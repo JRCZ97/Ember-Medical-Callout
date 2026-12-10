@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 (10 Dec 2026)
+- New iPad-style design: floating glass sidebar and cards, iOS switches and segmented controls, large titles, light and dark mode
+- Declining a call-out now clears the screen, ready for the next call-out
+
 ## 1.2.0 (10 Dec 2026)
 - Automatic updates from GitHub, with a banner and one-click restart; manual "Check for updates" button
 - Version shown in the settings panel

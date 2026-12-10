@@ -1,7 +1,7 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "Adds automatic updates from GitHub.",
+  "notes": "New iPad-style design. Declining a call-out now clears the screen for the next one.",
   "released": "2026-12-10"
 }
