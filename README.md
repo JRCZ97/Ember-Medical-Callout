@@ -4,6 +4,12 @@ A Windows desktop app for flight-simulation aeromedical flying. It puts you on 2
 
 **[Download the latest Windows version](download/EmberMedicalCallout-Windows.zip)**: unzip it and run `Ember Medical Call-out.exe`.
 
+## Live flight map (X-Plane 12 and SimBrief)
+
+- X-Plane 12.1.1 or later has a web API on port 8086, turned on by default. The app connects to it automatically while X-Plane is running (Settings › Network in X-Plane must not have incoming traffic disabled).
+- Enter your SimBrief username or Pilot ID in the sidebar, generate your flight in SimBrief, then press **Load SimBrief plan** to draw the route.
+- Map tiles need an internet connection. Map data © OpenStreetMap contributors, tiles © CARTO, map library Leaflet (BSD-2, see `app/resources/vendor/leaflet/LICENSE`).
+
 ## Features
 
 - Six aircraft: G-EMLN (London, Luton), G-EMNI (Northern Ireland, Belfast International), G-EMNW (North West, Manchester), G-EMSC (Scotland, Edinburgh), G-EMWL (Wales, Cardiff) and G-EMED (National, Cambridge)

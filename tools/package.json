@@ -1,1 +1,1 @@
-{ "name": "ember-medical-callout-tools", "private": true, "type": "module", "dependencies": { "resedit": "^2.0.0", "pe-library": "^1.0.0" } }
+{"name":"ember-medical-callout-tools","private":true,"type":"module","dependencies":{"leaflet":"^1.9.4","pe-library":"^1.0.0","resedit":"^2.0.0"}}

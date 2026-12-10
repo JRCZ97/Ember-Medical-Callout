@@ -38,6 +38,7 @@ button,select,input{font:inherit;color:inherit}
 <script>
 (function () { function fit() { var z = Math.max(1, Math.min(1.7, window.innerWidth / 1500)); document.documentElement.style.zoom = z; } fit(); window.addEventListener("resize", fit); })();
 </script>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
 .app{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;padding:18px;min-height:100vh;max-width:1680px;margin:0 auto}
 .side{border-radius:28px;padding:18px 14px 22px;align-self:start;position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto}
@@ -59,6 +60,7 @@ button,select,input{font:inherit;color:inherit}
 .switch::after,.opt input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s}
 .switch[aria-checked=true],.opt input[type=checkbox]:checked{background:#34C759}
 .switch[aria-checked=true]::after,.opt input[type=checkbox]:checked::after{transform:translateX(20px)}
+.fld{width:9.5em;min-height:36px;border:0;border-radius:10px;padding:6px 10px;background:var(--fill);font-size:15px;text-align:right}
 .foot{font-size:13px;color:var(--mute);margin:8px 12px 0;line-height:1.4}
 .facts{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0;font-size:14.5px}
 .facts dt,.facts dd{margin:0;padding:9px 14px;border-top:1px solid var(--sep)}.facts dt{color:var(--mute)}.facts dd{text-align:right;padding-left:0}
@@ -82,6 +84,14 @@ button,select,input{font:inherit;color:inherit}
     <label class="opt"><span>Clear finished call-outs automatically</span><input type="checkbox" id="autoclear"></label>
   </div>
   <p class="foot" id="standbyTxt"></p>
+  <div class="sh">Simulator</div>
+  <div class="list">
+    <label class="opt"><span>Connect to X-Plane 12</span><input type="checkbox" id="xpAuto"></label>
+    <label class="opt"><span>X-Plane web port</span><input class="fld" id="xpPort" inputmode="numeric" maxlength="5" aria-label="X-Plane web API port"></label>
+    <label class="opt"><span>SimBrief username or Pilot ID</span><input class="fld" id="sbUser" autocomplete="off" spellcheck="false" placeholder="e.g. 123456"></label>
+    <label class="opt"><span>Mark legs flown on landing</span><input type="checkbox" id="autoFlown"></label>
+  </div>
+  <p class="foot">X-Plane 12.1.1 or later. Its web API is on by default (port 8086); in X-Plane, Settings › Network must not have incoming traffic disabled.</p>
   <div class="sh">Aircraft</div>
   <div class="list"><dl class="facts" id="facts"></dl></div>
   <div class="sh">About</div>
@@ -201,6 +211,35 @@ td .flown[aria-pressed=true]{background:var(--tint);color:#fff}
 .log .empty{display:table-cell;color:var(--mute);padding:14px 12px;text-align:left}
 @media(max-width:600px){table{font-size:13px}th,td{padding:7px 6px}}
 </style>
+<style>
+.live{border-radius:28px;padding:18px 22px 20px}
+.livetop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.livetop h2{margin:0 auto 0 0;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.pill2{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;border-radius:999px;padding:6px 12px;background:var(--fill);white-space:nowrap}
+.pill2 i{width:8px;height:8px;border-radius:50%;background:#8a93ad}
+.pill2.ok i{background:#34C759;box-shadow:0 0 0 3px rgba(52,199,89,.25)}.pill2.bad i{background:var(--red)}
+.mapwrap{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--rim);height:clamp(320px,46vh,560px);background:light-dark(#dfe6ee,#0d1430)}
+#map{position:absolute;inset:0}
+.mapbtns{position:absolute;right:12px;top:12px;z-index:500;display:flex;gap:8px}
+.mapbtns button{min-height:36px;border:0;border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:600;cursor:pointer;background:light-dark(rgba(255,255,255,.88),rgba(20,30,60,.85));color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.18);backdrop-filter:blur(12px)}
+.mapbtns button[aria-pressed=true]{background:var(--tint);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:12px}
+.tile{background:var(--glass2);border:1px solid var(--rim);border-radius:16px;padding:10px 14px}
+.tile small{display:block;font-size:12.5px;color:var(--mute);font-weight:600}
+.tile b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.sbinfo{margin:10px 2px 0;font-size:14px;color:var(--mute)}
+.sbinfo b{color:var(--ink)}
+.leaflet-container{font:13px/1.4 Inter,"Segoe UI",sans-serif;background:transparent}
+.wpt{font-size:11px;font-weight:600;color:light-dark(#141E3C,#F2F4FA);text-shadow:0 0 3px light-dark(#fff,#000),0 0 3px light-dark(#fff,#000);white-space:nowrap}
+.plane{filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+</style>
+  <section class="live glass" aria-label="Live flight">
+    <div class="livetop"><h2>Live flight</h2><span class="pill2" id="xpPill"><i></i><span>X-Plane 12: off</span></span><span class="pill2" id="sbPill"><i></i><span>No SimBrief plan</span></span><button class="ghost" id="xpBtn">Connect</button><button class="ghost" id="sbBtn">Load SimBrief plan</button></div>
+    <div class="mapwrap"><div id="map" role="region" aria-label="Map of the flight"></div><div class="mapbtns"><button id="follow" aria-pressed="true">Follow aircraft</button><button id="fit">Show whole route</button></div></div>
+    <div class="tiles" id="tiles"></div>
+    <p class="sbinfo" id="sbInfo"></p>
+  </section>
+
   <section class="log glass" aria-label="Shift log">
     <div class="logtop"><h2>Shift log</h2><button class="ghost" id="csv">Copy as CSV</button><button class="ghost" id="clear">Clear</button></div>
     <div class="scroll"><table><thead><tr><th>Date</th><th>Call</th><th>Aircraft</th><th>Callsigns</th><th>Route</th><th>Mission</th><th>Status</th><th class="n">Block</th></tr></thead><tbody id="logbody"></tbody></table></div>
@@ -208,6 +247,7 @@ td .flown[aria-pressed=true]{background:var(--tint);color:#fff}
   </section>
 </main>
 </div>
+<script src="vendor/leaflet/leaflet.js"></script>
 <script src="js/neutralino.js"></script>
 <script>
 const DESK = typeof Neutralino !== "undefined";
@@ -413,7 +453,7 @@ function renderChips() {
 }
 
 function renderCard(m) {
-  CUR = m; const A = AC.find(a => a.reg === m.ac), tz = "Europe/London", total = m.legs.reduce((s, L) => s + L.blk, 0);
+  CUR = m; setTimeout(() => { if (typeof drawRoute === "function") drawRoute(); }, 0); const A = AC.find(a => a.reg === m.ac), tz = "Europe/London", total = m.legs.reduce((s, L) => s + L.blk, 0);
   const stops = [m.legs[0].a, ...m.legs.map(L => L.b)];
   const route = stops.map((s, i) => {
     const stop = `<div class="stop"><span class="code">${s}</span><small>${esc(AP[s].c)}</small></div>`;
@@ -447,7 +487,7 @@ const MARK = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKgAAACoCAYAAAB0S6W0
 let toastT = 0;
 function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 5000); }
 function emptyCard(msg) {
-  CUR = null; $("card").className = "card glass fresh";
+  CUR = null; setTimeout(() => { if (typeof drawRoute === "function") drawRoute(); }, 0); $("card").className = "card glass fresh";
   $("card").innerHTML = `<div class="empty"><img class="mark" src="${MARK}" alt=""><h2>No active call-out</h2><p>${ST.auto.on ? "Standing by. The next call-out will appear here." : "Random call-outs are off."} Press Call out to take one now.</p></div>`;
   if (msg) toast(msg);
   setTimeout(() => $("card").classList.remove("fresh"), 400);
@@ -526,9 +566,146 @@ function tick() {
   if (!ST.offer && !ST.active && ST.auto.on) { if (!ST.auto.next) scheduleNext(now); else if (now >= ST.auto.next) offer(build(ST.type, r5(new Date(now - 300000)))); }
   tickCountdown();
 }
+
+// ---------- live flight: X-Plane 12 web API + SimBrief route + Leaflet map ----------
+ST.sim = Object.assign({auto: true, port: 8086, sb: "", autoFlown: true}, ST.sim || {});
+const XP = {ws: null, ok: false, ids: {}, v: {}, trail: [], air: false, retry: 0, ver: "v1", last: 0};
+const DR = {lat: "sim/flightmodel/position/latitude", lon: "sim/flightmodel/position/longitude", alt: "sim/flightmodel/position/elevation", hdg: "sim/flightmodel/position/true_psi",
+  gs: "sim/flightmodel/position/groundspeed", ias: "sim/flightmodel/position/indicated_airspeed", vs: "sim/flightmodel/position/vh_ind_fpm", gnd: "sim/flightmodel/failures/onground_any", tail: "sim/aircraft/view/acf_tailnum"};
+let SB = null, MAP = null, L_ = {};
+const dist = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 3440.065 * 2 * Math.asin(Math.min(1, Math.sqrt(x))); };
+async function getJSON(url) {
+  try { const r = await fetch(url, {headers: {Accept: "application/json"}}); if (!r.ok) throw new Error("HTTP " + r.status); return await r.json(); }
+  catch (e) {
+    if (!DESK) throw e;
+    // the app's window may be refused by the server's cross-origin rules; ask Windows' own curl instead
+    const out = await Neutralino.os.execCommand(`curl -g -s -f -m 10 -H "Accept: application/json" "${url}"`);
+    if (out.exitCode !== 0 || !out.stdOut) throw new Error("not reachable");
+    return JSON.parse(out.stdOut);
+  }
+}
+function pill(id, cls, txt) { const el = $(id); el.className = "pill2" + (cls ? " " + cls : ""); el.lastElementChild.textContent = txt; }
+function xpStatus() {
+  pill("xpPill", XP.ok ? "ok" : ST.sim.auto ? "bad" : "", XP.ok ? `X-Plane 12: connected${XP.v.tail ? " · " + XP.v.tail : ""}` : ST.sim.auto ? "X-Plane 12: not found, retrying" : "X-Plane 12: off");
+  $("xpBtn").textContent = XP.ok ? "Disconnect" : "Connect";
+}
+async function xpConnect() {
+  if (XP.ws) return;
+  const port = Math.max(1, Math.min(65535, parseInt(ST.sim.port, 10) || 8086)), base = `http://localhost:${port}`;
+  try {
+    try { const c = await getJSON(`${base}/api/capabilities`), v = c && c.api && c.api.versions; if (v && v.length) XP.ver = v[v.length - 1]; } catch (e) { XP.ver = "v1"; }
+    const q = Object.values(DR).map(n => "filter[name]=" + n).join("&"), list = await getJSON(`${base}/api/${XP.ver}/datarefs?${q}`);
+    XP.ids = {}; (list.data || []).forEach(d => { const k = Object.keys(DR).find(k => DR[k] === d.name); if (k) XP.ids[d.id] = k; });
+    if (!Object.keys(XP.ids).length) throw new Error("no datarefs");
+  } catch (e) { XP.ok = false; xpStatus(); xpRetry(); return; }
+  const ws = new WebSocket(`ws://localhost:${port}/api/${XP.ver}`); XP.ws = ws;
+  ws.onopen = () => { XP.ok = true; XP.trail = []; xpStatus(); ws.send(JSON.stringify({req_id: 1, type: "dataref_subscribe_values", params: {datarefs: Object.keys(XP.ids).map(id => ({id: +id}))}})); };
+  ws.onmessage = ev => { let msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
+    if (msg.type !== "dataref_update_values") return;
+    for (const [id, val] of Object.entries(msg.data || {})) { const k = XP.ids[id]; if (!k) continue;
+      XP.v[k] = k === "tail" ? (() => { try { return atob(val).replace(/\0.*$/s, "").trim(); } catch (e) { return ""; } })() : (Array.isArray(val) ? val[0] : val); }
+    xpTick(); };
+  ws.onclose = () => { const was = XP.ok; XP.ws = null; XP.ok = false; xpStatus(); if (was) toast("Lost the connection to X-Plane 12."); xpRetry(); };
+  ws.onerror = () => {};
+}
+function xpRetry() { clearTimeout(XP.retry); if (ST.sim.auto) XP.retry = setTimeout(xpConnect, 5000); }
+function xpDisconnect() { clearTimeout(XP.retry); if (XP.ws) { const w = XP.ws; XP.ok = false; w.onclose = null; w.close(); XP.ws = null; } xpStatus(); }
+const fmtN = (x, d = 0) => x == null || isNaN(x) ? "–" : Number(x).toLocaleString("en-GB", {maximumFractionDigits: d, minimumFractionDigits: d});
+function destNow() {
+  if (SB) return {icao: SB.dest, la: SB.dla, lo: SB.dlo};
+  const m = ST.active ? byId(ST.active) : null; if (!m) return null;
+  const i = m.legs.findIndex((_, j) => !(m.flown && m.flown[j])); if (i < 0) return null;
+  const k = m.legs[i].b; return AP[k] ? {icao: k, la: AP[k].la, lo: AP[k].lo} : null;
+}
+function renderTiles() {
+  const v = XP.v, D = destNow(), has = XP.ok && v.lat != null, dn = has && D ? dist(v.lat, v.lon, D.la, D.lo) : null, gs = has ? v.gs * 1.943844 : null;
+  const T = [["Altitude", has ? `${fmtN(v.alt * 3.28084)} ft` : "–"], ["Ground speed", has ? `${fmtN(gs)} kt` : "–"], ["Airspeed", has ? `${fmtN(v.ias)} kt` : "–"],
+    ["Heading", has ? `${String(Math.round(((v.hdg % 360) + 360) % 360)).padStart(3, "0")}°T` : "–"], ["Vertical speed", has ? `${v.vs > 0 ? "+" : ""}${fmtN(Math.round(v.vs / 10) * 10)} fpm` : "–"],
+    [D ? `To ${D.icao}` : "To destination", dn != null ? `${fmtN(dn)} nm` : "–"], ["Time to go", dn != null && gs > 50 ? hm(Math.round(dn / gs * 60)) : "–"]];
+  $("tiles").innerHTML = T.map(([k, x]) => `<div class="tile"><small>${k}</small><b>${x}</b></div>`).join("");
+}
+const planeIcon = h => L.divIcon({className: "", iconSize: [34, 34], iconAnchor: [17, 17], html: `<svg class="plane" width="34" height="34" viewBox="-17 -17 34 34" style="transform:rotate(${h}deg)"><path d="M0-15 2.2-5 14 2v3L2.2 1.5 1.5 10 5.5 13v2.4L0 14l-5.5 1.4V13l4-3-.7-8.5L-14 5V2L-2.2-5Z" fill="#17A398" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>`});
+function xpTick() {
+  const v = XP.v; if (v.lat == null || v.lon == null) return;
+  const now = Date.now(), p = [v.lat, v.lon];
+  if (MAP) {
+    if (!L_.plane) L_.plane = L.marker(p, {icon: planeIcon(v.hdg || 0), zIndexOffset: 1000, keyboard: false}).addTo(MAP);
+    else { L_.plane.setLatLng(p); L_.plane.setIcon(planeIcon(v.hdg || 0)); }
+    if (now - XP.last > 2000) { XP.last = now; XP.trail.push(p); if (XP.trail.length > 4000) XP.trail.shift(); L_.trail.setLatLngs(XP.trail); }
+    if (ST.sim.follow !== false) MAP.panTo(p, {animate: false});
+  }
+  renderTiles(); xpStatus(); landingCheck();
+}
+// mark the next leg flown once the aircraft has flown and stopped at that leg's destination
+function landingCheck() {
+  const v = XP.v, m = ST.active ? byId(ST.active) : null; if (!ST.sim.autoFlown || !m || m.status !== "active") return;
+  const gs = (v.gs || 0) * 1.943844, onGnd = !!v.gnd;
+  if (!onGnd && gs > 60) XP.air = true;
+  const i = m.legs.findIndex((_, j) => !(m.flown && m.flown[j])); if (i < 0 || !XP.air || !onGnd || gs > 30) return;
+  const B = AP[m.legs[i].b]; if (!B || dist(v.lat, v.lon, B.la, B.lo) > 5) return;
+  XP.air = false; m.flown[i] = true; save(); if (CUR === m) renderCard(m);
+  toast(`${m.legs[i].cs} landed at ${m.legs[i].b}: leg marked as flown.`);
+}
+function initMap() {
+  if (MAP || typeof L === "undefined") return;
+  MAP = L.map("map", {zoomControl: true, attributionControl: true, worldCopyJump: true}).setView([54.5, -3], 5);
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark ? "dark_all" : "rastertiles/voyager"}/{z}/{x}/{y}{r}.png`, {maxZoom: 18, subdomains: "abcd",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(MAP);
+  L_.mission = L.layerGroup().addTo(MAP); L_.route = L.layerGroup().addTo(MAP);
+  L_.trail = L.polyline([], {color: "#C8A058", weight: 3, opacity: .9}).addTo(MAP);
+  MAP.on("dragstart", () => { ST.sim.follow = false; $("follow").setAttribute("aria-pressed", "false"); });
+}
+function drawMission() {
+  if (!MAP) return; L_.mission.clearLayers();
+  const m = CUR; if (!m || !m.legs) return;
+  const pts = [m.legs[0].a, ...m.legs.map(x => x.b)].filter(k => AP[k]);
+  pts.forEach(k => L.circleMarker([AP[k].la, AP[k].lo], {radius: 6, color: "#fff", weight: 2, fillColor: "#141E3C", fillOpacity: 1}).bindTooltip(`${k} · ${AP[k].c}`, {direction: "top"}).addTo(L_.mission));
+  if (!SB) m.legs.forEach(x => AP[x.a] && AP[x.b] && L.polyline([[AP[x.a].la, AP[x.a].lo], [AP[x.b].la, AP[x.b].lo]], {color: "#17A398", weight: 2.5, dashArray: "6 8", opacity: .8}).addTo(L_.mission));
+}
+function fitAll() {
+  if (!MAP) return; const b = [];
+  if (SB) SB.fix.forEach(f => b.push([f.la, f.lo]));
+  else if (CUR && CUR.legs) [CUR.legs[0].a, ...CUR.legs.map(x => x.b)].forEach(k => AP[k] && b.push([AP[k].la, AP[k].lo]));
+  if (XP.ok && XP.v.lat != null) b.push([XP.v.lat, XP.v.lon]);
+  if (b.length > 1) MAP.fitBounds(b, {padding: [40, 40]}); else if (b.length) MAP.setView(b[0], 9);
+}
+const sbUserOK = u => /^[A-Za-z0-9_.-]{1,40}$/.test(u);
+async function loadSimBrief() {
+  const u = String(ST.sim.sb || "").trim();
+  if (!u) { toast("Enter your SimBrief username or Pilot ID in the sidebar first."); $("sbUser").focus(); return; }
+  if (!sbUserOK(u)) { toast("That SimBrief username has characters SimBrief doesn't use."); return; }
+  pill("sbPill", "", "Loading SimBrief plan…");
+  try {
+    const j = await getJSON(`https://www.simbrief.com/api/xml.fetcher.php?${/^\d+$/.test(u) ? "userid" : "username"}=${encodeURIComponent(u)}&json=1`);
+    if (!j || !j.origin || !j.destination) throw new Error("no plan");
+    let fx = j.navlog && j.navlog.fix; fx = Array.isArray(fx) ? fx : fx ? [fx] : [];
+    const o = j.origin, d = j.destination;
+    const fix = [{id: o.icao_code, la: +o.pos_lat, lo: +o.pos_long, apt: 1}, ...fx.map(f => ({id: f.ident, la: +f.pos_lat, lo: +f.pos_long, sid: f.is_sid_star === "1"})), {id: d.icao_code, la: +d.pos_lat, lo: +d.pos_long, apt: 1}].filter(f => isFinite(f.la) && isFinite(f.lo));
+    const g = j.general || {}, atc = j.atc || {};
+    SB = {orig: o.icao_code, dest: d.icao_code, dla: +d.pos_lat, dlo: +d.pos_long, fix, route: g.route || "", cs: atc.callsign || `${g.icao_airline || ""}${g.flight_number || ""}`, fl: g.initial_altitude, dist: g.route_distance || g.air_distance, ete: j.times && j.times.est_time_enroute, reg: (j.aircraft || {}).reg};
+    drawRoute(); fitAll(); renderTiles();
+    toast(`SimBrief plan ${SB.orig}–${SB.dest} loaded.`);
+  } catch (e) { SB = null; drawRoute(); pill("sbPill", "bad", "SimBrief plan not loaded"); toast("Couldn't load the SimBrief plan. Check the username or Pilot ID, and that a flight plan has been generated."); }
+}
+function drawRoute() {
+  if (MAP) { L_.route.clearLayers(); drawMission(); }
+  if (!SB) { if ($("sbPill").className.indexOf("bad") < 0) pill("sbPill", "", "No SimBrief plan"); $("sbInfo").textContent = ""; return; }
+  if (MAP) {
+    // split the line where it crosses the 180° meridian so it doesn't wrap the globe
+    const seg = [[]]; SB.fix.forEach((f, i) => { const prev = SB.fix[i - 1]; if (prev && Math.abs(f.lo - prev.lo) > 180) seg.push([]); seg[seg.length - 1].push([f.la, f.lo]); });
+    seg.forEach(s_ => L.polyline(s_, {color: "#17A398", weight: 4, opacity: .95}).addTo(L_.route));
+    SB.fix.filter(f => f.apt).forEach(f => L.circleMarker([f.la, f.lo], {radius: 6, color: "#fff", weight: 2, fillColor: "#141E3C", fillOpacity: 1}).bindTooltip(f.id, {direction: "top", permanent: true, className: "", offset: [0, -6]}).addTo(L_.route));
+    SB.fix.forEach(f => { if (f.apt) return; L.circleMarker([f.la, f.lo], {radius: 3, color: "#17A398", weight: 2, fillColor: "#fff", fillOpacity: 1}).addTo(L_.route);
+      if (!f.sid && f.id && SB.fix.length < 120) L.marker([f.la, f.lo], {icon: L.divIcon({className: "", html: `<span class="wpt">${esc(f.id)}</span>`, iconSize: [0, 0], iconAnchor: [-6, 6]}), keyboard: false, interactive: false}).addTo(L_.route); });
+  }
+  const m = CUR, match = m && m.legs ? m.legs.find(x => x.a === SB.orig && x.b === SB.dest) : null;
+  pill("sbPill", match ? "ok" : "", `SimBrief: ${SB.orig}–${SB.dest}${SB.cs ? " · " + SB.cs : ""}`);
+  $("sbInfo").innerHTML = `<b>Route:</b> ${esc(SB.route || "direct")}${SB.fl ? ` · <b>FL${esc(String(Math.round(SB.fl / 100)).padStart(3, "0"))}</b>` : ""}${SB.dist ? ` · ${esc(String(SB.dist))} nm` : ""}${SB.ete ? ` · ${hm(Math.round(SB.ete / 60))} en route` : ""}${m && m.legs && !match ? ` · <span style="color:var(--red)">This plan isn't for any leg of the call-out on screen.</span>` : ""}`;
+}
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.7.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.08");
+const APPVER = () => (window.NL_APPVERSION || "1.8.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.09");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
@@ -613,6 +790,19 @@ $("csv").addEventListener("click", e => {
   const focus = (ST.active && byId(ST.active)) || (ST.offer && byId(ST.offer)) || ST.log.slice().sort((a, b) => b.call - a.call)[0];
   if (focus && (focus.status === "offer" || focus.status === "active" || (!ST.auto.autoclear && focus.status !== "declined"))) renderCard(focus); else emptyCard();
   renderLog(); tick(); setInterval(tick, 1000);
+  ST.sim = Object.assign({auto: true, port: 8086, sb: "", autoFlown: true}, ST.sim || {});
+  initMap(); drawMission(); renderTiles(); xpStatus(); drawRoute();
+  $("xpAuto").checked = !!ST.sim.auto; $("autoFlown").checked = !!ST.sim.autoFlown; $("xpPort").value = ST.sim.port; $("sbUser").value = ST.sim.sb || "";
+  $("follow").setAttribute("aria-pressed", String(ST.sim.follow !== false));
+  $("xpAuto").addEventListener("change", e => { ST.sim.auto = e.target.checked; save(); if (ST.sim.auto) xpConnect(); else xpDisconnect(); });
+  $("autoFlown").addEventListener("change", e => { ST.sim.autoFlown = e.target.checked; save(); });
+  $("xpPort").addEventListener("change", e => { const v = parseInt(e.target.value, 10); ST.sim.port = v >= 1 && v <= 65535 ? v : 8086; e.target.value = ST.sim.port; save(); xpDisconnect(); if (ST.sim.auto) xpConnect(); });
+  $("sbUser").addEventListener("change", e => { ST.sim.sb = e.target.value.trim(); save(); });
+  $("xpBtn").addEventListener("click", () => { if (XP.ok || XP.ws) { ST.sim.auto = false; $("xpAuto").checked = false; save(); xpDisconnect(); } else { xpConnect(); } });
+  $("sbBtn").addEventListener("click", loadSimBrief);
+  $("follow").addEventListener("click", e => { ST.sim.follow = ST.sim.follow === false; e.currentTarget.setAttribute("aria-pressed", String(ST.sim.follow)); save(); if (ST.sim.follow && XP.v.lat != null) MAP.panTo([XP.v.lat, XP.v.lon]); });
+  $("fit").addEventListener("click", () => { ST.sim.follow = false; $("follow").setAttribute("aria-pressed", "false"); fitAll(); });
+  if (ST.sim.auto) xpConnect();
   $("verTxt").textContent = `Ember Medical Call-out · version ${DISPVER()}`;
   $("checkUpd").addEventListener("click", () => checkUpdates(true));
   $("updBtn").addEventListener("click", () => { save(); Neutralino.app.restartProcess(); });

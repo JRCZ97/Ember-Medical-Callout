@@ -1,4 +1,4 @@
-Ember Medical Call-out  -  version 0.08
+Ember Medical Call-out  -  version 0.09
 ==========================================
 
 A desktop app for flight-simulation aeromedical flying. It puts you on 24/7
@@ -41,6 +41,13 @@ Requirements
   the "Evergreen" runtime from Microsoft's WebView2 download page.
 - No internet connection is needed. SimBrief buttons open SimBrief in your web
   browser.
+
+Live flight map (X-Plane 12 and SimBrief)
+  The "Live flight" panel connects to X-Plane 12 (12.1.1 or later) by itself
+  while X-Plane is running, and shows your aircraft on the map. In X-Plane,
+  Settings > Network must not have incoming traffic disabled. Put your SimBrief
+  username or Pilot ID in the sidebar, generate the flight on SimBrief, then
+  press "Load SimBrief plan" to draw the route. The map needs the internet.
 
 Updates
 -------
