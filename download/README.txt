@@ -1,4 +1,4 @@
-Ember Medical Call-out  -  version 0.11
+Ember Medical Call-out  -  version 0.12
 ==========================================
 
 A desktop app for flight-simulation aeromedical flying. It puts you on 24/7
@@ -41,6 +41,10 @@ Requirements
   the "Evergreen" runtime from Microsoft's WebView2 download page.
 - No internet connection is needed. SimBrief buttons open SimBrief in your web
   browser.
+
+Mission reports
+  When you complete a mission, an Ember Group mission report PDF is saved to
+  Documents > Ember Medical > Mission reports and opened.
 
 Live flight map (X-Plane 12 and SimBrief)
   The "Live flight" panel connects to X-Plane 12 (12.1.1 or later) by itself

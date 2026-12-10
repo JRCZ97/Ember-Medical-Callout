@@ -3,6 +3,13 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.12 (10 Dec 2026)
+- New aircraft ZK-EMZ (New Zealand), based at Auckland (NZAA): s/n 620, SELCAL BP-EK, Mode S C8158A, callsigns EMV701-749 (Priority 1), EMV7101-7199 (Priority 2-3), EMV750-799 (positioning); Auckland hospitals; New Zealand, Australian and Pacific destinations; times in New Zealand local time
+- Every call-out gets a reference when it is generated, e.g. EMM-NZ-261211-0042 (region, date, running number); shown on the card, in the shift log, the CSV and the tasking brief; older call-outs are given one too
+- Ember Group mission report PDF made automatically when a mission is completed, saved to Documents > Ember Medical > Mission reports and opened; also available from the Mission report button on any completed call-out
+- Fleet usage on the Flight log tab: call-outs, accepted, completed, declined or missed, abandoned, legs, block hours, distance, people carried, landings and average landing rate for every registration, with fleet totals and CSV copy
+- Map lines stay continuous across the 180 degree meridian (Pacific flights)
+
 ## 0.11 (10 Dec 2026)
 - Landing rate monitor: at each touchdown in X-Plane 12 the app records the rate (fpm), peak G, IAS, pitch and bounces, rates it (Butter, Smooth, Firm, Hard, Very hard) and shows it under the live map, with a pop-up note
 - Works with both the web API and XPUIPC (XPUIPC bridge now also reads G force and pitch, and polls faster)

@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.10.0",
-  "displayVersion": "0.11",
+  "version": "1.11.0",
+  "displayVersion": "0.12",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "Landing rate monitor, and the flight log has its own tab.",
+  "notes": "New Zealand aircraft ZK-EMZ, call-out references, Ember Group mission report PDFs and fleet usage.",
   "released": "2026-12-10"
 }
