@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.11.0",
-  "displayVersion": "0.12",
+  "version": "1.12.0",
+  "displayVersion": "0.13",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "New Zealand aircraft ZK-EMZ, call-out references, Ember Group mission report PDFs and fleet usage.",
+  "notes": "Norway LN-ENM and France F-HEMF, finances, fuel stops, aircraft locations and PDF records.",
   "released": "2026-12-10"
 }

@@ -3,6 +3,17 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.13 (10 Dec 2026)
+- New aircraft LN-ENM (Norway) at Oslo Gardermoen (ENGM): s/n 621, SELCAL CK-DR, Mode S 47A3C2, callsigns EMV801-849 / EMV8101-8199 / EMV850-899; Oslo hospitals; Norwegian destinations; costed in NOK
+- New aircraft F-HEMF (France) at Paris-Le Bourget (LFPB): s/n 622, SELCAL AE-HP, Mode S 39C4E5, callsigns EMV901-949 / EMV9101-9199 / EMV950-999; Paris hospitals; French destinations including overseas territories; costed in EUR
+- More New Zealand destinations (all main NZ airports, more of Australia and the Pacific) and far destinations such as Los Angeles, Singapore, Tokyo, Hong Kong, Santiago and Bali
+- Automatic fuel stops: any sector longer than 3,600 nm is split at a suitable international airport
+- Costs and revenue for every call-out (fuel, airport, navigation, crew, aircraft, ground transport, medical; health-service contract or travel insurer), shown on the card and in the mission report PDF
+- New Finances tab: fleet revenue, costs, margin and cost per block hour, per aircraft and per mission, CSV copy
+- Aircraft location: each aircraft's current airport is tracked as legs are flown and shown in Fleet usage and the sidebar; after an abandoned call-out the next one starts from where the aircraft was left and ends at home base
+- PDF records: every PDF made is listed on the Flight log tab with Open and Make again
+- Fleet usage registration column no longer squashed
+
 ## 0.12 (10 Dec 2026)
 - New aircraft ZK-EMZ (New Zealand), based at Auckland (NZAA): s/n 620, SELCAL BP-EK, Mode S C8158A, callsigns EMV701-749 (Priority 1), EMV7101-7199 (Priority 2-3), EMV750-799 (positioning); Auckland hospitals; New Zealand, Australian and Pacific destinations; times in New Zealand local time
 - Every call-out gets a reference when it is generated, e.g. EMM-NZ-261211-0042 (region, date, running number); shown on the card, in the shift log, the CSV and the tasking brief; older call-outs are given one too
