@@ -3,6 +3,11 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.10 (10 Dec 2026)
+- XPUIPC as a backup connection to X-Plane 12 (Windows): a small PowerShell bridge reads FSUIPC offsets through the XPUIPC plug-in
+- Connection setting: Automatic (web API first, then XPUIPC), Web API only, or XPUIPC only
+- Map now uses free OpenFreeMap vector tiles (Positron by day, Dark in dark mode) drawn with MapLibre
+
 ## 0.09 (10 Dec 2026)
 - Live flight map (OpenStreetMap/CARTO tiles via Leaflet): connects to X-Plane 12's built-in web API and shows the aircraft, its heading and a trail as you fly
 - Live altitude, ground speed, airspeed, heading, vertical speed, distance and time to destination

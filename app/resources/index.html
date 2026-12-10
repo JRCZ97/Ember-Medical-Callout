@@ -39,6 +39,7 @@ button,select,input{font:inherit;color:inherit}
 (function () { function fit() { var z = Math.max(1, Math.min(1.7, window.innerWidth / 1500)); document.documentElement.style.zoom = z; } fit(); window.addEventListener("resize", fit); })();
 </script>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
 <style>
 .app{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;padding:18px;min-height:100vh;max-width:1680px;margin:0 auto}
 .side{border-radius:28px;padding:18px 14px 22px;align-self:start;position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto}
@@ -87,11 +88,12 @@ button,select,input{font:inherit;color:inherit}
   <div class="sh">Simulator</div>
   <div class="list">
     <label class="opt"><span>Connect to X-Plane 12</span><input type="checkbox" id="xpAuto"></label>
+    <div class="segwrap"><div class="seg" id="xpModes" role="group" aria-label="How to connect"></div><div class="foot" id="xpModeTxt"></div></div>
     <label class="opt"><span>X-Plane web port</span><input class="fld" id="xpPort" inputmode="numeric" maxlength="5" aria-label="X-Plane web API port"></label>
     <label class="opt"><span>SimBrief username or Pilot ID</span><input class="fld" id="sbUser" autocomplete="off" spellcheck="false" placeholder="e.g. 123456"></label>
     <label class="opt"><span>Mark legs flown on landing</span><input type="checkbox" id="autoFlown"></label>
   </div>
-  <p class="foot">X-Plane 12.1.1 or later. Its web API is on by default (port 8086); in X-Plane, Settings › Network must not have incoming traffic disabled.</p>
+  <p class="foot">Web API: X-Plane 12.1.1 or later, on by default (port 8086); in X-Plane, Settings › Network must not have incoming traffic disabled. XPUIPC: install the XPUIPC plug-in in X-Plane (Windows only).</p>
   <div class="sh">Aircraft</div>
   <div class="list"><dl class="facts" id="facts"></dl></div>
   <div class="sh">About</div>
@@ -118,7 +120,7 @@ button,select,input{font:inherit;color:inherit}
 .seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;min-height:36px;font-size:14.5px;font-weight:500;cursor:pointer;white-space:nowrap}
 .seg button[aria-pressed=true]{background:light-dark(#fff,rgba(255,255,255,.2));box-shadow:0 2px 8px rgba(20,30,60,.14);font-weight:600}
 .seg small{display:none}
-#freqs{display:grid;grid-template-columns:repeat(4,1fr)}#freqs button{padding:7px 4px}
+#freqs{display:grid;grid-template-columns:repeat(4,1fr)}#xpModes{display:grid;grid-template-columns:repeat(3,1fr)}#xpModes button{padding:7px 4px}#freqs button{padding:7px 4px}
 input[type=datetime-local]{min-height:40px;border:0;border-radius:10px;padding:6px 10px;background:var(--fill);font-size:15px}
 </style>
 <main class="main">
@@ -248,6 +250,8 @@ td .flown[aria-pressed=true]{background:var(--tint);color:#fff}
 </main>
 </div>
 <script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/maplibre/maplibre-gl.js"></script>
+<script src="vendor/maplibre/leaflet-maplibre-gl.js"></script>
 <script src="js/neutralino.js"></script>
 <script>
 const DESK = typeof Neutralino !== "undefined";
@@ -585,31 +589,78 @@ async function getJSON(url) {
   }
 }
 function pill(id, cls, txt) { const el = $(id); el.className = "pill2" + (cls ? " " + cls : ""); el.lastElementChild.textContent = txt; }
+const XPM = {auto: ["Automatic", "Tries X-Plane's web API first, then XPUIPC."], web: ["Web API", "Only X-Plane 12's built-in web API."], ipc: ["XPUIPC", "Only the XPUIPC plug-in (Windows)."]};
+const canIPC = () => DESK && /win/i.test(window.NL_OS || "");
 function xpStatus() {
-  pill("xpPill", XP.ok ? "ok" : ST.sim.auto ? "bad" : "", XP.ok ? `X-Plane 12: connected${XP.v.tail ? " · " + XP.v.tail : ""}` : ST.sim.auto ? "X-Plane 12: not found, retrying" : "X-Plane 12: off");
-  $("xpBtn").textContent = XP.ok ? "Disconnect" : "Connect";
+  const how = XP.src === "ipc" ? " via XPUIPC" : XP.src === "web" ? "" : "";
+  const waiting = XP.proc && !XP.ok ? "X-Plane 12: XPUIPC waiting for X-Plane" : ST.sim.auto ? "X-Plane 12: not found, retrying" : "X-Plane 12: off";
+  pill("xpPill", XP.ok ? "ok" : ST.sim.auto ? "bad" : "", XP.ok ? `X-Plane 12: connected${how}${XP.v.tail ? " · " + XP.v.tail : ""}` : waiting);
+  $("xpBtn").textContent = XP.ok || XP.ws || XP.proc ? "Disconnect" : "Connect";
 }
-async function xpConnect() {
-  if (XP.ws) return;
-  const port = Math.max(1, Math.min(65535, parseInt(ST.sim.port, 10) || 8086)), base = `http://localhost:${port}`;
+function renderXpModes() {
+  const m = ST.sim.mode || "auto";
+  $("xpModes").innerHTML = Object.entries(XPM).map(([k, [l]]) => `<button aria-pressed="${m === k}" data-xpmode="${k}">${l}</button>`).join("");
+  $("xpModeTxt").textContent = XPM[m][1] + (m !== "web" && !canIPC() ? " XPUIPC needs the Windows app." : "");
+}
+// X-Plane 12 web API: look up dataref ids over REST, then stream values over a WebSocket
+function xpWeb() {
+  return new Promise(async done => {
+    if (XP.ws) return done(XP.ok);
+    const port = Math.max(1, Math.min(65535, parseInt(ST.sim.port, 10) || 8086)), base = `http://localhost:${port}`;
+    try {
+      try { const c = await getJSON(`${base}/api/capabilities`), v = c && c.api && c.api.versions; XP.ver = v && v.length ? v[v.length - 1] : "v1"; } catch (e) { XP.ver = "v1"; }
+      const q = Object.values(DR).map(n => "filter[name]=" + n).join("&"), list = await getJSON(`${base}/api/${XP.ver}/datarefs?${q}`);
+      XP.ids = {}; (list.data || []).forEach(d => { const k = Object.keys(DR).find(k => DR[k] === d.name); if (k) XP.ids[d.id] = k; });
+      if (!Object.keys(XP.ids).length) throw new Error("no datarefs");
+    } catch (e) { return done(false); }
+    const ws = new WebSocket(`ws://localhost:${port}/api/${XP.ver}`); XP.ws = ws; let opened = false;
+    const to = setTimeout(() => { if (!opened) { ws.onclose = null; ws.close(); XP.ws = null; done(false); } }, 5000);
+    ws.onopen = () => { opened = true; clearTimeout(to); stopIPC(); XP.ok = true; XP.src = "web"; XP.trail = []; xpStatus(); ws.send(JSON.stringify({req_id: 1, type: "dataref_subscribe_values", params: {datarefs: Object.keys(XP.ids).map(id => ({id: +id}))}})); done(true); };
+    ws.onmessage = ev => { let msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      if (msg.type !== "dataref_update_values") return;
+      for (const [id, val] of Object.entries(msg.data || {})) { const k = XP.ids[id]; if (!k) continue;
+        XP.v[k] = k === "tail" ? (() => { try { return atob(val).replace(/\0.*$/s, "").trim(); } catch (e) { return ""; } })() : (Array.isArray(val) ? val[0] : val); }
+      xpTick(); };
+    ws.onclose = () => { clearTimeout(to); const was = XP.ok && XP.src === "web"; XP.ws = null; if (was) { XP.ok = false; XP.src = null; toast("Lost the connection to X-Plane 12."); } xpStatus(); if (!opened) done(false); else xpRetry(); };
+    ws.onerror = () => {};
+  });
+}
+// XPUIPC: run a small PowerShell bridge (helpers/xpuipc-helper.ps1) that reads FSUIPC offsets
+async function startIPC() {
+  if (!canIPC() || XP.proc) return !!XP.proc;
   try {
-    try { const c = await getJSON(`${base}/api/capabilities`), v = c && c.api && c.api.versions; if (v && v.length) XP.ver = v[v.length - 1]; } catch (e) { XP.ver = "v1"; }
-    const q = Object.values(DR).map(n => "filter[name]=" + n).join("&"), list = await getJSON(`${base}/api/${XP.ver}/datarefs?${q}`);
-    XP.ids = {}; (list.data || []).forEach(d => { const k = Object.keys(DR).find(k => DR[k] === d.name); if (k) XP.ids[d.id] = k; });
-    if (!Object.keys(XP.ids).length) throw new Error("no datarefs");
-  } catch (e) { XP.ok = false; xpStatus(); xpRetry(); return; }
-  const ws = new WebSocket(`ws://localhost:${port}/api/${XP.ver}`); XP.ws = ws;
-  ws.onopen = () => { XP.ok = true; XP.trail = []; xpStatus(); ws.send(JSON.stringify({req_id: 1, type: "dataref_subscribe_values", params: {datarefs: Object.keys(XP.ids).map(id => ({id: +id}))}})); };
-  ws.onmessage = ev => { let msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
-    if (msg.type !== "dataref_update_values") return;
-    for (const [id, val] of Object.entries(msg.data || {})) { const k = XP.ids[id]; if (!k) continue;
-      XP.v[k] = k === "tail" ? (() => { try { return atob(val).replace(/\0.*$/s, "").trim(); } catch (e) { return ""; } })() : (Array.isArray(val) ? val[0] : val); }
-    xpTick(); };
-  ws.onclose = () => { const was = XP.ok; XP.ws = null; XP.ok = false; xpStatus(); if (was) toast("Lost the connection to X-Plane 12."); xpRetry(); };
-  ws.onerror = () => {};
+    const tmp = (await Neutralino.os.getPath("temp")).replace(/\\/g, "/");
+    const files = [["helpers/xpuipc-helper.ps1", "EmberMedical-xpuipc.ps1"], ["helpers/EmberFsuipc.cs", "EmberMedical-xpuipc.cs"]];
+    for (const [src, dst] of files) { const r = await fetch(src); await Neutralino.filesystem.writeBinaryFile(`${tmp}/${dst}`, await r.arrayBuffer()); }
+    const pid = await Neutralino.app.getProcessId();
+    XP.buf = "";
+    XP.proc = await Neutralino.os.spawnProcess(`"%SystemRoot%\\SysWOW64\\WindowsPowerShell\\v1.0\\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "${tmp}/EmberMedical-xpuipc.ps1" -ParentPid ${pid} -Source "${tmp}/EmberMedical-xpuipc.cs"`);
+    xpStatus(); return true;
+  } catch (e) { XP.proc = null; return false; }
 }
-function xpRetry() { clearTimeout(XP.retry); if (ST.sim.auto) XP.retry = setTimeout(xpConnect, 5000); }
-function xpDisconnect() { clearTimeout(XP.retry); if (XP.ws) { const w = XP.ws; XP.ok = false; w.onclose = null; w.close(); XP.ws = null; } xpStatus(); }
+function stopIPC() { if (XP.proc) { const id = XP.proc.id; XP.proc = null; Neutralino.os.updateSpawnedProcess(id, "exit").catch(() => {}); } if (XP.src === "ipc") { XP.ok = false; XP.src = null; } }
+function ipcLine(line) {
+  let d; try { d = JSON.parse(line); } catch (e) { return; }
+  if (d.s === "ok") {
+    const first = !(XP.ok && XP.src === "ipc"); XP.ok = true; XP.src = "ipc"; if (first) XP.trail = [];
+    ["lat", "lon", "alt", "hdg", "gs", "ias", "vs", "gnd", "tail"].forEach(k => XP.v[k] = d[k]); xpTick();
+  } else { if (XP.src === "ipc") { XP.ok = false; XP.src = null; } xpStatus(); }
+}
+if (DESK) Neutralino.events.on("spawnedProcess", ev => {
+  const d = ev.detail; if (!XP.proc || d.id !== XP.proc.id) return;
+  if (d.action === "stdOut") { XP.buf += d.data; const parts = XP.buf.split(/\r?\n/); XP.buf = parts.pop(); parts.forEach(ipcLine); }
+  if (d.action === "exit") { const was = XP.src === "ipc" && XP.ok; XP.proc = null; if (XP.src === "ipc") { XP.ok = false; XP.src = null; } if (was) toast("Lost the XPUIPC connection."); xpStatus(); xpRetry(); }
+});
+async function xpConnect() {
+  clearTimeout(XP.retry);
+  const m = ST.sim.mode || "auto";
+  if (m !== "ipc" && await xpWeb()) return;
+  if (m !== "web" && canIPC() && await startIPC()) { if (m === "auto") xpRetry(20000); return; }
+  xpStatus(); xpRetry();
+}
+// while XPUIPC is running in automatic mode, keep checking whether the web API has appeared
+function xpRetry(ms) { clearTimeout(XP.retry); if (ST.sim.auto) XP.retry = setTimeout(() => { if (XP.ws && XP.ok) return; xpConnect(); }, ms || 5000); }
+function xpDisconnect() { clearTimeout(XP.retry); if (XP.ws) { const w = XP.ws; w.onclose = null; w.close(); XP.ws = null; } stopIPC(); XP.ok = false; XP.src = null; xpStatus(); }
 const fmtN = (x, d = 0) => x == null || isNaN(x) ? "–" : Number(x).toLocaleString("en-GB", {maximumFractionDigits: d, minimumFractionDigits: d});
 function destNow() {
   if (SB) return {icao: SB.dest, la: SB.dla, lo: SB.dlo};
@@ -650,8 +701,11 @@ function initMap() {
   if (MAP || typeof L === "undefined") return;
   MAP = L.map("map", {zoomControl: true, attributionControl: true, worldCopyJump: true}).setView([54.5, -3], 5);
   const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-  L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark ? "dark_all" : "rastertiles/voyager"}/{z}/{x}/{y}{r}.png`, {maxZoom: 18, subdomains: "abcd",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(MAP);
+  // OpenFreeMap vector tiles (free, no key), drawn by MapLibre inside Leaflet
+  const ofm = st => `https://tiles.openfreemap.org/styles/${st}`, attrib = '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
+  if (L.maplibreGL) { try { L_.base = L.maplibreGL({style: ofm(dark ? "dark" : "positron")}).addTo(MAP); MAP.attributionControl.addAttribution(attrib); } catch (e) { L_.base = null; } }
+  if (!L_.base) $("map").insertAdjacentHTML("beforeend", `<p class="foot" style="position:absolute;left:12px;bottom:8px;z-index:400">The map background needs graphics acceleration (WebGL). The route and aircraft still show.</p>`);
+  $("map").addEventListener("click", e => { const a = e.target.closest("a[href^='http']"); if (a && DESK) { e.preventDefault(); Neutralino.os.open(a.href); } });
   L_.mission = L.layerGroup().addTo(MAP); L_.route = L.layerGroup().addTo(MAP);
   L_.trail = L.polyline([], {color: "#C8A058", weight: 3, opacity: .9}).addTo(MAP);
   MAP.on("dragstart", () => { ST.sim.follow = false; $("follow").setAttribute("aria-pressed", "false"); });
@@ -704,8 +758,8 @@ function drawRoute() {
   $("sbInfo").innerHTML = `<b>Route:</b> ${esc(SB.route || "direct")}${SB.fl ? ` · <b>FL${esc(String(Math.round(SB.fl / 100)).padStart(3, "0"))}</b>` : ""}${SB.dist ? ` · ${esc(String(SB.dist))} nm` : ""}${SB.ete ? ` · ${hm(Math.round(SB.ete / 60))} en route` : ""}${m && m.legs && !match ? ` · <span style="color:var(--red)">This plan isn't for any leg of the call-out on screen.</span>` : ""}`;
 }
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.8.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.09");
+const APPVER = () => (window.NL_APPVERSION || "1.9.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.10");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
@@ -794,11 +848,13 @@ $("csv").addEventListener("click", e => {
   initMap(); drawMission(); renderTiles(); xpStatus(); drawRoute();
   $("xpAuto").checked = !!ST.sim.auto; $("autoFlown").checked = !!ST.sim.autoFlown; $("xpPort").value = ST.sim.port; $("sbUser").value = ST.sim.sb || "";
   $("follow").setAttribute("aria-pressed", String(ST.sim.follow !== false));
+  renderXpModes();
+  $("xpModes").addEventListener("click", e => { const b = e.target.closest("[data-xpmode]"); if (!b) return; ST.sim.mode = b.dataset.xpmode; save(); renderXpModes(); xpDisconnect(); if (ST.sim.auto) xpConnect(); });
   $("xpAuto").addEventListener("change", e => { ST.sim.auto = e.target.checked; save(); if (ST.sim.auto) xpConnect(); else xpDisconnect(); });
   $("autoFlown").addEventListener("change", e => { ST.sim.autoFlown = e.target.checked; save(); });
   $("xpPort").addEventListener("change", e => { const v = parseInt(e.target.value, 10); ST.sim.port = v >= 1 && v <= 65535 ? v : 8086; e.target.value = ST.sim.port; save(); xpDisconnect(); if (ST.sim.auto) xpConnect(); });
   $("sbUser").addEventListener("change", e => { ST.sim.sb = e.target.value.trim(); save(); });
-  $("xpBtn").addEventListener("click", () => { if (XP.ok || XP.ws) { ST.sim.auto = false; $("xpAuto").checked = false; save(); xpDisconnect(); } else { xpConnect(); } });
+  $("xpBtn").addEventListener("click", () => { if (XP.ok || XP.ws || XP.proc) { ST.sim.auto = false; $("xpAuto").checked = false; save(); xpDisconnect(); } else { xpConnect(); } });
   $("sbBtn").addEventListener("click", loadSimBrief);
   $("follow").addEventListener("click", e => { ST.sim.follow = ST.sim.follow === false; e.currentTarget.setAttribute("aria-pressed", String(ST.sim.follow)); save(); if (ST.sim.follow && XP.v.lat != null) MAP.panTo([XP.v.lat, XP.v.lon]); });
   $("fit").addEventListener("click", () => { ST.sim.follow = false; $("follow").setAttribute("aria-pressed", "false"); fitAll(); });
@@ -811,7 +867,7 @@ $("csv").addEventListener("click", e => {
     setTray();
     let told = false;
     Neutralino.events.on("windowClose", () => { Neutralino.window.hide(); if (!told) { told = true; notify("Ember Medical is on standby", "Still running in the system tray. Right-click the tray icon to open or quit."); } });
-    Neutralino.events.on("trayMenuItemClicked", ev => { const id = ev.detail.id; if (id === "OPEN") { Neutralino.window.show(); Neutralino.window.focus(); } if (id === "TOGGLE") { ST.auto.on = !ST.auto.on; if (ST.auto.on) scheduleNext(Date.now()); save(); renderChips(); setTray(); } if (id === "QUIT") Neutralino.app.exit(); });
+    Neutralino.events.on("trayMenuItemClicked", ev => { const id = ev.detail.id; if (id === "OPEN") { Neutralino.window.show(); Neutralino.window.focus(); } if (id === "TOGGLE") { ST.auto.on = !ST.auto.on; if (ST.auto.on) scheduleNext(Date.now()); save(); renderChips(); setTray(); } if (id === "QUIT") { stopIPC(); setTimeout(() => Neutralino.app.exit(), 200); } });
   }
 }).catch(() => { $("card").innerHTML = `<p style="padding:24px">Something went wrong building the call-out. Reload the app to try again.</p>`; });
 }

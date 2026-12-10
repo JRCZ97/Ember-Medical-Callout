@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/neutralinojs/neutralinojs/main/schemas/neutralino.config.schema.json",
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "defaultMode": "window",
   "port": 0,
   "documentRoot": "/resources/",
@@ -52,6 +52,6 @@
     "clientVersion": "6.9.0"
   },
   "globalVariables": {
-    "DISPLAYVER": "0.09"
+    "DISPLAYVER": "0.10"
   }
 }

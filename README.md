@@ -8,7 +8,8 @@ A Windows desktop app for flight-simulation aeromedical flying. It puts you on 2
 
 - X-Plane 12.1.1 or later has a web API on port 8086, turned on by default. The app connects to it automatically while X-Plane is running (Settings › Network in X-Plane must not have incoming traffic disabled).
 - Enter your SimBrief username or Pilot ID in the sidebar, generate your flight in SimBrief, then press **Load SimBrief plan** to draw the route.
-- Map tiles need an internet connection. Map data © OpenStreetMap contributors, tiles © CARTO, map library Leaflet (BSD-2, see `app/resources/vendor/leaflet/LICENSE`).
+- Backup: if the web API can't be reached, the app can use the **XPUIPC** plug-in instead (Windows only). It starts a small bridge, `app/resources/helpers/xpuipc-helper.ps1`, in 32-bit Windows PowerShell, which reads FSUIPC offsets (position, altitude, heading, speeds, on-ground, ATC id) and passes them to the app. Choose Automatic, Web API or XPUIPC in the sidebar.
+- The map uses free [OpenFreeMap](https://openfreemap.org) vector tiles (© OpenMapTiles, data from OpenStreetMap), drawn with MapLibre GL JS (BSD-3) inside Leaflet (BSD-2); licences are in `app/resources/vendor/`. It needs an internet connection and graphics acceleration (WebGL).
 
 ## Features
 
