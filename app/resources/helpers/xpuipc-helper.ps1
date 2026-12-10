@@ -1,6 +1,6 @@
 # Ember Medical Call-out: XPUIPC bridge.
 # Started by the app in 32-bit Windows PowerShell when X-Plane's web API can't be reached.
-# Prints one JSON line about 4 times a second and stops when the app closes.
+# Prints one JSON line about 8 times a second and stops when the app closes.
 param([int]$ParentPid = 0, [string]$Source = "")
 $ErrorActionPreference = 'Stop'
 try {
@@ -16,5 +16,5 @@ while ($true) {
   }
   $line = $fs.Poll()
   [Console]::Out.WriteLine($line); [Console]::Out.Flush()
-  if ($line.StartsWith('{"s":"ok"')) { Start-Sleep -Milliseconds 250 } else { Start-Sleep -Seconds 3 }
+  if ($line.StartsWith('{"s":"ok"')) { Start-Sleep -Milliseconds 120 } else { Start-Sleep -Seconds 3 }
 }

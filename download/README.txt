@@ -1,4 +1,4 @@
-Ember Medical Call-out  -  version 0.10
+Ember Medical Call-out  -  version 0.11
 ==========================================
 
 A desktop app for flight-simulation aeromedical flying. It puts you on 24/7
@@ -48,6 +48,8 @@ Live flight map (X-Plane 12 and SimBrief)
   Settings > Network must not have incoming traffic disabled. Put your SimBrief
   username or Pilot ID in the sidebar, generate the flight on SimBrief, then
   press "Load SimBrief plan" to draw the route. The map needs the internet.
+  Each touchdown is measured (landing rate, G, bounces) and saved on the
+  Flight log tab.
   If the web connection doesn't work, install the XPUIPC plug-in in X-Plane
   and the app will use that instead (Connection: Automatic or XPUIPC).
 

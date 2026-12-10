@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.9.0",
-  "displayVersion": "0.10",
+  "version": "1.10.0",
+  "displayVersion": "0.11",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "XPUIPC backup connection to X-Plane 12, and free OpenFreeMap maps.",
+  "notes": "Landing rate monitor, and the flight log has its own tab.",
   "released": "2026-12-10"
 }

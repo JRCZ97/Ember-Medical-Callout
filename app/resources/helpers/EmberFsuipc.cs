@@ -26,9 +26,9 @@ public class EmberFsuipc
     ushort atom = 0;
     uint msg = 0;
 
-    // offsets: latitude, longitude, altitude, true heading, ground speed, IAS, vertical speed, on ground, ATC id
-    static readonly int[] OFF = { 0x0560, 0x0568, 0x0570, 0x0580, 0x02B4, 0x02BC, 0x02C8, 0x0366, 0x313C };
-    static readonly int[] LEN = { 8, 8, 8, 4, 4, 4, 4, 2, 12 };
+    // offsets: latitude, longitude, altitude, true heading, ground speed, IAS, vertical speed, on ground, ATC id, G force, pitch
+    static readonly int[] OFF = { 0x0560, 0x0568, 0x0570, 0x0580, 0x02B4, 0x02BC, 0x02C8, 0x0366, 0x313C, 0x11BA, 0x0578 };
+    static readonly int[] LEN = { 8, 8, 8, 4, 4, 4, 4, 2, 12, 2, 4 };
 
     public bool Open()
     {
@@ -87,6 +87,8 @@ public class EmberFsuipc
         uint hdg = (uint)Marshal.ReadInt32(view, at[3]);
         int gs = Marshal.ReadInt32(view, at[4]), ias = Marshal.ReadInt32(view, at[5]), vs = Marshal.ReadInt32(view, at[6]);
         short gnd = Marshal.ReadInt16(view, at[7]);
+        short gf = Marshal.ReadInt16(view, at[9]);
+        int pit = Marshal.ReadInt32(view, at[10]);
         byte[] t = new byte[12];
         Marshal.Copy(new IntPtr(view.ToInt64() + at[8]), t, 0, 12);
         string tail = Encoding.ASCII.GetString(t);
@@ -96,7 +98,7 @@ public class EmberFsuipc
 
         const double F32 = 4294967296.0;
         return String.Format(CultureInfo.InvariantCulture,
-            "{{\"s\":\"ok\",\"lat\":{0:R},\"lon\":{1:R},\"alt\":{2:R},\"hdg\":{3:R},\"gs\":{4:R},\"ias\":{5:R},\"vs\":{6:R},\"gnd\":{7},\"tail\":\"{8}\"}}",
+            "{{\"s\":\"ok\",\"lat\":{0:R},\"lon\":{1:R},\"alt\":{2:R},\"hdg\":{3:R},\"gs\":{4:R},\"ias\":{5:R},\"vs\":{6:R},\"gnd\":{7},\"tail\":\"{8}\",\"g\":{9:R},\"pitch\":{10:R}}}",
             lat * 90.0 / (10001750.0 * F32),      // degrees
             lon * 360.0 / (F32 * F32),            // degrees
             alt / F32,                            // metres
@@ -104,6 +106,8 @@ public class EmberFsuipc
             gs / 65536.0,                         // metres per second
             ias / 128.0,                          // knots
             vs * 60.0 * 3.28084 / 256.0,          // feet per minute
-            gnd != 0 ? 1 : 0, sb.ToString());
+            gnd != 0 ? 1 : 0, sb.ToString(),
+            gf / 625.0,                           // G (625 = 1 G)
+            -pit * 360.0 / F32);                  // degrees, nose up positive (FSUIPC uses nose up negative)
     }
 }

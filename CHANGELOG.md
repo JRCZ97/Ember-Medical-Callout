@@ -3,6 +3,11 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.11 (10 Dec 2026)
+- Landing rate monitor: at each touchdown in X-Plane 12 the app records the rate (fpm), peak G, IAS, pitch and bounces, rates it (Butter, Smooth, Firm, Hard, Very hard) and shows it under the live map, with a pop-up note
+- Works with both the web API and XPUIPC (XPUIPC bridge now also reads G force and pitch, and polls faster)
+- New Flight log tab holding the shift log and a Landings table with averages, softest landing and hard-landing count, copy as CSV and clear
+
 ## 0.10 (10 Dec 2026)
 - XPUIPC as a backup connection to X-Plane 12 (Windows): a small PowerShell bridge reads FSUIPC offsets through the XPUIPC plug-in
 - Connection setting: Automatic (web API first, then XPUIPC), Web API only, or XPUIPC only

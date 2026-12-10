@@ -102,6 +102,21 @@ button,select,input{font:inherit;color:inherit}
 
 <style>
 .main{display:flex;flex-direction:column;gap:18px;padding-top:4px}
+.tabs{display:inline-flex;gap:2px;padding:4px;border-radius:14px;background:var(--fill);align-self:flex-start;margin-left:6px}
+.tabs button{border:0;background:transparent;border-radius:10px;padding:8px 20px;min-height:40px;font-size:15.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tabs button[aria-selected=true]{background:light-dark(#fff,rgba(255,255,255,.2));box-shadow:0 2px 8px rgba(20,30,60,.14);font-weight:600}
+.tcount{font-size:12px;font-weight:700;background:var(--tint);color:#fff;border-radius:999px;padding:1px 8px}.tcount:empty{display:none}
+.pane{display:flex;flex-direction:column;gap:18px}.pane[hidden]{display:none}
+.ldlast{margin-top:12px}
+.ldcard{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;border-radius:18px;padding:14px 18px;background:var(--glass2);border:1px solid var(--rim)}
+.ldcard .big{font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+.ldcard .big small{font-size:15px;font-weight:600;color:var(--mute);margin-left:4px}
+.ldcard .kv{font-size:14px;color:var(--mute)}.ldcard .kv b{color:var(--ink);font-variant-numeric:tabular-nums}
+.ldcard .where{margin-left:auto;text-align:right;font-size:14px;color:var(--mute)}
+.ldcard.wait{color:var(--mute);font-size:14.5px}
+.rate{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:4px 11px;white-space:nowrap}
+.r0{background:#34C759;color:#fff}.r1{background:var(--tint);color:#fff}.r2{background:var(--gold);color:#141E3C}.r3{background:#FF9500;color:#141E3C}.r4{background:var(--red);color:#fff}
+.ldstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
 .upd{display:none;align-items:center;gap:12px 18px;flex-wrap:wrap;border-radius:18px;padding:12px 16px;font-weight:600;font-size:15px}
 .upd.show{display:flex}
 .top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;padding:6px 6px 0}
@@ -129,6 +144,8 @@ input[type=datetime-local]{min-height:40px;border:0;border-radius:10px;padding:6
     <div><h1>Call-out</h1><p id="subTitle">Ember Medical · 24/7 aeromedical response</p></div>
     <div class="acts2"><button class="pill glass" id="shift">24-hour shift</button><button class="go" id="go">Call out</button></div>
   </div>
+  <div class="tabs" role="tablist" aria-label="Views"><button role="tab" id="tab-call" aria-selected="true" aria-controls="pane-call" data-tab="call">Call-out</button><button role="tab" id="tab-log" aria-selected="false" aria-controls="pane-log" data-tab="log">Flight log</button></div>
+  <div class="pane" id="pane-call" role="tabpanel" aria-labelledby="tab-call">
   <div class="toolbar glass">
     <div class="tgrp"><span class="lbl" id="l-type">Mission</span><div class="seg" id="types" role="group" aria-labelledby="l-type"></div></div>
     <div class="tgrp"><span class="lbl" id="l-time">Time</span><div class="seg" id="times" role="group" aria-labelledby="l-time"></div></div>
@@ -239,14 +256,23 @@ td .flown[aria-pressed=true]{background:var(--tint);color:#fff}
     <div class="livetop"><h2>Live flight</h2><span class="pill2" id="xpPill"><i></i><span>X-Plane 12: off</span></span><span class="pill2" id="sbPill"><i></i><span>No SimBrief plan</span></span><button class="ghost" id="xpBtn">Connect</button><button class="ghost" id="sbBtn">Load SimBrief plan</button></div>
     <div class="mapwrap"><div id="map" role="region" aria-label="Map of the flight"></div><div class="mapbtns"><button id="follow" aria-pressed="true">Follow aircraft</button><button id="fit">Show whole route</button></div></div>
     <div class="tiles" id="tiles"></div>
+    <div class="ldlast" id="ldLast"></div>
     <p class="sbinfo" id="sbInfo"></p>
   </section>
 
+  </div>
+  <div class="pane" id="pane-log" role="tabpanel" aria-labelledby="tab-log" hidden>
+  <section class="log glass" aria-label="Landings">
+    <div class="logtop"><h2>Landings</h2><button class="ghost" id="ldCsv">Copy as CSV</button><button class="ghost" id="ldClear">Clear</button></div>
+    <div class="ldstats" id="ldStats"></div>
+    <div class="scroll"><table><thead><tr><th>Date</th><th>Time</th><th>Airport</th><th>Callsign</th><th>Aircraft</th><th class="n">Rate</th><th class="n">G</th><th class="n">IAS</th><th class="n">Pitch</th><th class="n">Bounces</th><th>Rating</th></tr></thead><tbody id="ldbody"></tbody></table></div>
+  </section>
   <section class="log glass" aria-label="Shift log">
     <div class="logtop"><h2>Shift log</h2><button class="ghost" id="csv">Copy as CSV</button><button class="ghost" id="clear">Clear</button></div>
     <div class="scroll"><table><thead><tr><th>Date</th><th>Call</th><th>Aircraft</th><th>Callsigns</th><th>Route</th><th>Mission</th><th>Status</th><th class="n">Block</th></tr></thead><tbody id="logbody"></tbody></table></div>
     <p class="note" style="padding:10px 2px 0">For flight simulation only. Aircraft, callsigns, people and medical details are invented; hospital names are real places used as destinations.</p>
   </section>
+  </div>
 </main>
 </div>
 <script src="vendor/leaflet/leaflet.js"></script>
@@ -549,6 +575,7 @@ function scheduleNext(from) {
 }
 function offer(m) {
   m.status = "offer"; m.expires = Date.now() + OFFER_MIN * 60000; ST.offer = m.id;
+  if (typeof showTab === "function") showTab("call");
   add(m); tone(); bringToFront();
   const A = AC.find(a => a.reg === m.ac);
   notify(`Ember Medical · ${m.pri === 1 ? "Priority 1" : m.pri === 2 ? "Priority 2" : "Priority 3"} call-out`, `${m.legs.map(L => L.cs).join("/")} ${LABEL[m.type]} ${m.legs[0].a}–${m.legs[0].b} for ${m.ac} (${A.name}). Respond within ${OFFER_MIN} minutes.`);
@@ -575,7 +602,7 @@ function tick() {
 ST.sim = Object.assign({auto: true, port: 8086, sb: "", autoFlown: true}, ST.sim || {});
 const XP = {ws: null, ok: false, ids: {}, v: {}, trail: [], air: false, retry: 0, ver: "v1", last: 0};
 const DR = {lat: "sim/flightmodel/position/latitude", lon: "sim/flightmodel/position/longitude", alt: "sim/flightmodel/position/elevation", hdg: "sim/flightmodel/position/true_psi",
-  gs: "sim/flightmodel/position/groundspeed", ias: "sim/flightmodel/position/indicated_airspeed", vs: "sim/flightmodel/position/vh_ind_fpm", gnd: "sim/flightmodel/failures/onground_any", tail: "sim/aircraft/view/acf_tailnum"};
+  gs: "sim/flightmodel/position/groundspeed", ias: "sim/flightmodel/position/indicated_airspeed", vs: "sim/flightmodel/position/vh_ind_fpm", gnd: "sim/flightmodel/failures/onground_any", tail: "sim/aircraft/view/acf_tailnum", g: "sim/flightmodel/forces/g_nrml", pitch: "sim/flightmodel/position/theta"};
 let SB = null, MAP = null, L_ = {};
 const dist = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 3440.065 * 2 * Math.asin(Math.min(1, Math.sqrt(x))); };
 async function getJSON(url) {
@@ -615,7 +642,7 @@ function xpWeb() {
     } catch (e) { return done(false); }
     const ws = new WebSocket(`ws://localhost:${port}/api/${XP.ver}`); XP.ws = ws; let opened = false;
     const to = setTimeout(() => { if (!opened) { ws.onclose = null; ws.close(); XP.ws = null; done(false); } }, 5000);
-    ws.onopen = () => { opened = true; clearTimeout(to); stopIPC(); XP.ok = true; XP.src = "web"; XP.trail = []; xpStatus(); ws.send(JSON.stringify({req_id: 1, type: "dataref_subscribe_values", params: {datarefs: Object.keys(XP.ids).map(id => ({id: +id}))}})); done(true); };
+    ws.onopen = () => { opened = true; clearTimeout(to); stopIPC(); LD.prevGnd = null; XP.ok = true; XP.src = "web"; XP.trail = []; xpStatus(); ws.send(JSON.stringify({req_id: 1, type: "dataref_subscribe_values", params: {datarefs: Object.keys(XP.ids).map(id => ({id: +id}))}})); done(true); };
     ws.onmessage = ev => { let msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
       if (msg.type !== "dataref_update_values") return;
       for (const [id, val] of Object.entries(msg.data || {})) { const k = XP.ids[id]; if (!k) continue;
@@ -642,8 +669,8 @@ function stopIPC() { if (XP.proc) { const id = XP.proc.id; XP.proc = null; Neutr
 function ipcLine(line) {
   let d; try { d = JSON.parse(line); } catch (e) { return; }
   if (d.s === "ok") {
-    const first = !(XP.ok && XP.src === "ipc"); XP.ok = true; XP.src = "ipc"; if (first) XP.trail = [];
-    ["lat", "lon", "alt", "hdg", "gs", "ias", "vs", "gnd", "tail"].forEach(k => XP.v[k] = d[k]); xpTick();
+    const first = !(XP.ok && XP.src === "ipc"); XP.ok = true; XP.src = "ipc"; if (first) { XP.trail = []; LD.prevGnd = null; }
+    ["lat", "lon", "alt", "hdg", "gs", "ias", "vs", "gnd", "tail", "g", "pitch"].forEach(k => XP.v[k] = d[k]); xpTick();
   } else { if (XP.src === "ipc") { XP.ok = false; XP.src = null; } xpStatus(); }
 }
 if (DESK) Neutralino.events.on("spawnedProcess", ev => {
@@ -685,7 +712,7 @@ function xpTick() {
     if (now - XP.last > 2000) { XP.last = now; XP.trail.push(p); if (XP.trail.length > 4000) XP.trail.shift(); L_.trail.setLatLngs(XP.trail); }
     if (ST.sim.follow !== false) MAP.panTo(p, {animate: false});
   }
-  renderTiles(); xpStatus(); landingCheck();
+  renderTiles(); xpStatus(); landingCheck(); landingMonitor();
 }
 // mark the next leg flown once the aircraft has flown and stopped at that leg's destination
 function landingCheck() {
@@ -757,9 +784,63 @@ function drawRoute() {
   pill("sbPill", match ? "ok" : "", `SimBrief: ${SB.orig}–${SB.dest}${SB.cs ? " · " + SB.cs : ""}`);
   $("sbInfo").innerHTML = `<b>Route:</b> ${esc(SB.route || "direct")}${SB.fl ? ` · <b>FL${esc(String(Math.round(SB.fl / 100)).padStart(3, "0"))}</b>` : ""}${SB.dist ? ` · ${esc(String(SB.dist))} nm` : ""}${SB.ete ? ` · ${hm(Math.round(SB.ete / 60))} en route` : ""}${m && m.legs && !match ? ` · <span style="color:var(--red)">This plan isn't for any leg of the call-out on screen.</span>` : ""}`;
 }
+
+// ---------- landing rate monitor ----------
+ST.landings = ST.landings || [];
+const LD = {prevGnd: null, airSince: 0, hist: [], td: null};
+const RATES = [[60, "Butter", 0], [180, "Smooth", 1], [300, "Firm", 2], [600, "Hard", 3], [1e9, "Very hard: inspect the aircraft", 4]];
+const fpmTxt = x => fmtN(x).replace(/^-/, "\u2212");
+const rateOf = fpm => RATES.find(r => Math.abs(fpm) <= r[0]);
+function nearestApt(la, lo) { let best = null, bd = 1e9; for (const k in AP) { const a = AP[k], d = dist(la, lo, a.la, a.lo); if (d < bd) { bd = d; best = k; } } return bd < 8 ? best : null; }
+function landingMonitor() {
+  const v = XP.v, now = Date.now(); if (v.gnd == null || v.lat == null) return;
+  const gnd = !!v.gnd;
+  if (LD.prevGnd === null) { LD.prevGnd = gnd; LD.airSince = gnd ? 0 : now; return; }
+  if (!gnd) { if (LD.prevGnd) LD.airSince = now; LD.hist.push([now, v.vs || 0, v.ias || 0, v.pitch || 0]); while (LD.hist.length && now - LD.hist[0][0] > 1500) LD.hist.shift(); }
+  // touchdown: on the ground after at least 15 s airborne, moving faster than 30 kt
+  if (gnd && !LD.prevGnd && !LD.td && LD.airSince && now - LD.airSince > 15000 && (v.gs || 0) * 1.943844 > 30) {
+    const recent = LD.hist.filter(h => now - h[0] < 700), last = recent.map(h => h[1]), fpm = Math.round(last.length ? Math.min(...last) : (v.vs || 0)), lh = LD.hist[LD.hist.length - 1] || [0, 0, v.ias || 0, v.pitch || 0];
+    const m = ST.active ? byId(ST.active) : null, leg = m ? m.legs.find((_, j) => !(m.flown && m.flown[j])) : null;
+    LD.td = {id: now, t: now, apt: nearestApt(v.lat, v.lon) || "", cs: leg ? leg.cs : "", tail: v.tail || "", fpm, g: v.g || 1, ias: Math.round(lh[2]), pitch: Math.round(lh[3] * 10) / 10, bounces: 0, src: XP.src};
+    const r = rateOf(fpm);
+    toast(`Touchdown${LD.td.apt ? " at " + LD.td.apt : ""}: ${fpmTxt(fpm)} fpm · ${r[1]}`); renderLanding(LD.td, true);
+    if (document.hidden) notify("Ember Medical · landing", `${LD.td.apt || "Touchdown"}: ${fpm} fpm (${r[1]})`);
+  }
+  // for 8 s after touchdown: highest G and any bounces
+  if (LD.td) {
+    if (now - LD.td.t < 8000) { if (gnd) LD.td.g = Math.max(LD.td.g, v.g || 0); if (gnd && !LD.prevGnd && now - LD.td.t > 200) LD.td.bounces++; renderLanding(LD.td, true); }
+    else ldFinish();
+  }
+  LD.prevGnd = gnd;
+}
+function ldFinish() {
+  if (!LD.td) return; const L = LD.td; LD.td = null; LD.hist = [];
+  L.g = Math.round(L.g * 100) / 100; ST.landings.push(L); ST.landings = ST.landings.slice(-500); save(); renderLanding(L, false); renderLandings();
+}
+// X-Plane only sends values that change, so a parked aircraft may go quiet: finish the record on a timer too
+setInterval(() => { if (LD.td && Date.now() - LD.td.t >= 8000) ldFinish(); }, 1000);
+function renderLanding(L, live) {
+  if (!L) { $("ldLast").innerHTML = `<div class="ldcard wait">Landing rate: shown here at your next touchdown while connected to X-Plane.</div>`; return; }
+  const r = rateOf(L.fpm), t = new Date(L.t);
+  $("ldLast").innerHTML = `<div class="ldcard"><div class="big">${L.fpm > 0 ? "+" : ""}${fpmTxt(L.fpm)}<small>fpm</small></div><span class="rate r${r[2]}">${r[1]}</span>
+    <span class="kv">G <b>${(L.g || 0).toFixed(2)}</b></span><span class="kv">IAS <b>${L.ias} kt</b></span><span class="kv">Pitch <b>${L.pitch}°</b></span><span class="kv">Bounces <b>${L.bounces}</b>${live ? " (counting…)" : ""}</span>
+    <span class="where">${live ? "Just now" : `${tLocal(t, "Europe/London")} · ${dLocal(t, "Europe/London")}`}<br><b style="color:var(--ink)">${L.apt ? `${L.apt}${AP[L.apt] ? " · " + esc(AP[L.apt].c) : ""}` : "Off-airport"}</b>${L.cs ? " · " + L.cs : ""}</span></div>`;
+}
+function renderLandings() {
+  const L = ST.landings.slice().reverse();
+  $("ldbody").innerHTML = L.length ? L.map(x => { const t = new Date(x.t), r = rateOf(x.fpm); return `<tr><td class="num" style="white-space:nowrap">${dLocal(t, "Europe/London").replace(/ \d{4}$/, "")}</td><td class="num">${tLocal(t, "Europe/London")}</td><td>${x.apt || "–"}</td><td class="num">${x.cs || "–"}</td><td>${esc(x.tail || "–")}</td><td class="n num"><b>${fpmTxt(x.fpm)}</b> fpm</td><td class="n num">${(x.g || 0).toFixed(2)}</td><td class="n num">${x.ias} kt</td><td class="n num">${x.pitch}°</td><td class="n num">${x.bounces}</td><td><span class="rate r${r[2]}">${r[1]}</span></td></tr>`; }).join("")
+    : `<tr><td colspan="11" class="empty">No landings yet. Connect X-Plane 12 on the Call-out tab and fly; each touchdown is recorded here.</td></tr>`;
+  const n = ST.landings.length, avg = n ? Math.round(ST.landings.reduce((a, x) => a + x.fpm, 0) / n) : null, best = n ? ST.landings.reduce((a, x) => Math.abs(x.fpm) < Math.abs(a.fpm) ? x : a) : null, hard = ST.landings.filter(x => rateOf(x.fpm)[2] >= 3).length;
+  $("ldStats").innerHTML = [["Landings", n || "–"], ["Average rate", avg != null ? `${fpmTxt(avg)} fpm` : "–"], ["Softest", best ? `${fpmTxt(best.fpm)} fpm` : "–"], ["Hard landings", n ? hard : "–"]].map(([k, x]) => `<div class="tile"><small>${k}</small><b>${x}</b></div>`).join("");
+  if (!LD.td) renderLanding(ST.landings[ST.landings.length - 1] || null, false);
+}
+function showTab(k) {
+  ["call", "log"].forEach(t => { $("tab-" + t).setAttribute("aria-selected", String(t === k)); $("pane-" + t).hidden = t !== k; });
+  ST.tab = k; document.querySelector(".top h1").textContent = k === "log" ? "Flight log" : "Call-out"; if (k === "call" && MAP) setTimeout(() => MAP.invalidateSize(), 0);
+}
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.9.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.10");
+const APPVER = () => (window.NL_APPVERSION || "1.10.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.11");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
@@ -818,7 +899,7 @@ document.addEventListener("click", e => {
   const fl = e.target.closest("[data-flown]"); if (fl && CUR && CUR.status === "active") { const i = +fl.dataset.flown; CUR.flown[i] = !CUR.flown[i]; save(); renderCard(CUR); return; }
   const ao = e.target.closest("[data-auto]"); if (ao) { ST.auto.on = ao.dataset.auto === "on"; if (ST.auto.on) scheduleNext(Date.now()); save(); renderChips(); setTray(); }
   const fq = e.target.closest("[data-freq]"); if (fq) { ST.auto.freq = fq.dataset.freq; scheduleNext(Date.now()); save(); renderChips(); }
-  if (row) { const m = ST.log.find(x => String(x.id) === row.dataset.id); if (m) { renderCard(m); $("card").scrollIntoView({behavior: "smooth", block: "start"}); } }
+  if (row) { const m = ST.log.find(x => String(x.id) === row.dataset.id); if (m) { showTab("call"); renderCard(m); $("card").scrollIntoView({behavior: "smooth", block: "start"}); } }
 });
 $("custom").addEventListener("change", e => { ST.custom = e.target.value; save(); });
 $("autoclear").addEventListener("change", e => { ST.auto.autoclear = e.target.checked; save(); });
@@ -859,6 +940,11 @@ $("csv").addEventListener("click", e => {
   $("follow").addEventListener("click", e => { ST.sim.follow = ST.sim.follow === false; e.currentTarget.setAttribute("aria-pressed", String(ST.sim.follow)); save(); if (ST.sim.follow && XP.v.lat != null) MAP.panTo([XP.v.lat, XP.v.lon]); });
   $("fit").addEventListener("click", () => { ST.sim.follow = false; $("follow").setAttribute("aria-pressed", "false"); fitAll(); });
   if (ST.sim.auto) xpConnect();
+  ST.landings = ST.landings || []; renderLandings();
+  document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab); });
+  document.querySelector(".tabs").addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const k = ST.tab === "log" ? "call" : "log"; showTab(k); $("tab-" + k).focus(); } });
+  $("ldClear").addEventListener("click", e => { if (!e.currentTarget.dataset.sure) { e.currentTarget.dataset.sure = 1; e.currentTarget.textContent = "Tap again to clear"; setTimeout(() => { const b = $("ldClear"); delete b.dataset.sure; b.textContent = "Clear"; }, 4000); return; } ST.landings = []; save(); renderLandings(); renderLanding(null); delete e.currentTarget.dataset.sure; e.currentTarget.textContent = "Clear"; });
+  $("ldCsv").addEventListener("click", e => { const rows = [["date", "time", "airport", "callsign", "aircraft", "rate_fpm", "g", "ias_kt", "pitch_deg", "bounces", "rating"]].concat(ST.landings.map(x => [dLocal(new Date(x.t), "Europe/London"), tLocal(new Date(x.t), "Europe/London"), x.apt, x.cs, x.tail, x.fpm, x.g, x.ias, x.pitch, x.bounces, rateOf(x.fpm)[1]])); copyText(rows.map(r => r.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(",")).join("\n"), e.target); });
   $("verTxt").textContent = `Ember Medical Call-out · version ${DISPVER()}`;
   $("checkUpd").addEventListener("click", () => checkUpdates(true));
   $("updBtn").addEventListener("click", () => { save(); Neutralino.app.restartProcess(); });
