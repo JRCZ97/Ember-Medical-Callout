@@ -1,0 +1,7 @@
+{
+  "applicationId": "uk.co.embergroup.medical.callout",
+  "version": "1.2.0",
+  "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
+  "notes": "Adds automatic updates from GitHub.",
+  "released": "2026-12-10"
+}

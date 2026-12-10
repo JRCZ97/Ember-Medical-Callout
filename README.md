@@ -1,0 +1,40 @@
+# Ember Medical Call-out
+
+A Windows desktop app for flight-simulation aeromedical flying. It puts you on 24/7 standby for the Ember Medical Falcon 8X fleet and pages you with random call-outs: callsigns, legs, local times, block times, cruise levels, crew and patients.
+
+**[Download the latest Windows version](download/EmberMedicalCallout-Windows.zip)**: unzip it and run `Ember Medical Call-out.exe`.
+
+## Features
+
+- Six aircraft: G-EMLN (London, Luton), G-EMNI (Northern Ireland, Belfast International), G-EMNW (North West, Manchester), G-EMSC (Scotland, Edinburgh), G-EMWL (Wales, Cardiff) and G-EMED (National, Cambridge)
+- Patient transfers, repatriations (including long-distance with crew rest), organ transport and neonatal transfers
+- Standby mode: random call-outs at Quiet, Normal, Busy or Demo frequency, with a Windows notification and pager tone
+- 15 minutes to accept or decline; an accepted job blocks new call-outs until every leg is flown and the mission is completed
+- Runs in the system tray when the window is closed
+- Shift log with CSV export, tasking brief copy and SimBrief links
+- Automatic updates from this repository
+
+## How updates work
+
+The app reads `update/update_manifest.json` from this repository at start-up and every 3 hours. When its `version` is newer than the installed one, it downloads `update/resources.neu`, replaces its own copy and asks you to restart. The repository must stay **public** so the app can read these files without signing in.
+
+## Making a release
+
+1. Change the app in `app/resources/`.
+2. Bump `version` in `app/neutralino.config.json`.
+3. Run `scripts/build.sh "What changed"` (needs Node.js and `npm i -g @neutralinojs/neu`).
+4. Commit and push. Installed apps pick the update up automatically.
+
+Only the app's resources update automatically. A new Neutralino runtime (the .exe) needs the full download again.
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `app/` | Neutralino project: config and the app's HTML, fonts and icons |
+| `tools/` | Icon and script that put the Ember Medical icon and version details on the .exe |
+| `scripts/build.sh` | Builds a release and writes the update files |
+| `update/` | Files the auto-updater reads |
+| `download/` | Full Windows download |
+
+For flight simulation only. Aircraft, callsigns, people and medical details are invented; hospital names are real places used as destinations. Fonts: Barlow and Inter (SIL Open Font License). Built with [Neutralinojs](https://neutralino.js.org).

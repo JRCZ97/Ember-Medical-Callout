@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Builds a release of Ember Medical Call-out and publishes the auto-update files.
+#   scripts/build.sh "Short note about what changed"
+# Bump "version" in app/neutralino.config.json first. Requires Node.js and:  npm i -g @neutralinojs/neu
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+NOTES="${1:-}"
+cd "$ROOT/app"
+VERSION=$(node -p "require('./neutralino.config.json').version")
+APPID=$(node -p "require('./neutralino.config.json').applicationId")
+echo "Building Ember Medical Call-out $VERSION"
+[ -d bin ] || neu update
+[ -d "$ROOT/tools/node_modules" ] || ( cd "$ROOT/tools" && npm install --silent )
+node "$ROOT/tools/patch-exe.mjs" bin/neutralino-win_x64.exe bin/neutralino-win_x64.exe "$ROOT/tools/ember.ico"
+rm -rf dist && neu build --release
+# auto-update files, read by the app from GitHub
+cp dist/EmberMedicalCallout/resources.neu "$ROOT/update/resources.neu"
+node -e "
+const fs = require('fs');
+fs.writeFileSync('$ROOT/update/update_manifest.json', JSON.stringify({
+  applicationId: '$APPID', version: '$VERSION',
+  resourcesURL: 'https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu',
+  notes: process.argv[1], released: new Date().toISOString().slice(0, 10)
+}, null, 2) + '\n');" "$NOTES"
+# full Windows download
+PKG="$(mktemp -d)/Ember Medical Call-out"; mkdir -p "$PKG"
+cp dist/EmberMedicalCallout/EmberMedicalCallout-win_x64.exe "$PKG/Ember Medical Call-out.exe"
+cp dist/EmberMedicalCallout/resources.neu "$PKG/resources.neu"
+cp "$ROOT/download/README.txt" resources/fonts/OFL-*.txt "$PKG/"
+rm -f "$ROOT/download/EmberMedicalCallout-Windows.zip"
+( cd "$(dirname "$PKG")" && zip -r -9 -q "$ROOT/download/EmberMedicalCallout-Windows.zip" "Ember Medical Call-out" )
+echo "Done: update/ and download/ are ready to commit and push."
