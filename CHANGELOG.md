@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.15 (10 Dec 2026)
+- Relief aircraft G-EMRL "Spirit of Readiness", G-EMRM "Spirit of Resilience" and ZK-EMR "Spirit of the Southern Cross" (matching the new relief liveries) listed in the sidebar with their status
+- Relief aircraft are only used when a base aircraft goes out of service, and then only at random (about two times in three); otherwise neighbouring bases cover
+
 ## 0.14 (10 Dec 2026)
 - Pre-flight briefing pack (PDF) made when you accept a call-out: crew, route and UTC times, alternates, fuel plan, live METAR/TAF (aviationweather.gov) or simulated weather, simulated NOTAMs, aircraft technical status and MEL items, organ clock, and a medical handover sheet
 - Weather that matters: fog below minima at a destination means you choose to delay, divert (adds a repositioning leg and road transfer) or cancel; icing adds de-icing time and cost
