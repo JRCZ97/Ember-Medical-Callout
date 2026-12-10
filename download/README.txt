@@ -1,4 +1,4 @@
-Ember Medical Call-out  -  version 0.13
+Ember Medical Call-out  -  version 0.14
 ==========================================
 
 A desktop app for flight-simulation aeromedical flying. It puts you on 24/7
@@ -42,7 +42,9 @@ Requirements
 - No internet connection is needed. SimBrief buttons open SimBrief in your web
   browser.
 
-Mission reports
+Briefings, statements and reports
+  Accepting a call-out saves a pre-flight briefing pack to Documents > Ember
+  Medical > Briefings; monthly statements go to Statements.
   When you complete a mission, an Ember Group mission report PDF is saved to
   Documents > Ember Medical > Mission reports and opened.
 

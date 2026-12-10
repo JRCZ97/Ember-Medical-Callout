@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.12.0",
-  "displayVersion": "0.13",
+  "version": "1.13.0",
+  "displayVersion": "0.14",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "Norway LN-ENM and France F-HEMF, finances, fuel stops, aircraft locations and PDF records.",
+  "notes": "Briefing packs, weather, organ clock, SimBrief automation, crews, maintenance with relief aircraft, fleet board, statements, career and outcomes.",
   "released": "2026-12-10"
 }

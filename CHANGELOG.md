@@ -3,6 +3,19 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.14 (10 Dec 2026)
+- Pre-flight briefing pack (PDF) made when you accept a call-out: crew, route and UTC times, alternates, fuel plan, live METAR/TAF (aviationweather.gov) or simulated weather, simulated NOTAMs, aircraft technical status and MEL items, organ clock, and a medical handover sheet
+- Weather that matters: fog below minima at a destination means you choose to delay, divert (adds a repositioning leg and road transfer) or cancel; icing adds de-icing time and cost
+- Organ cold-ischaemia clock (heart 4 h, lungs 6 h, liver 12 h, kidneys 24 h) starting at the donor airport; late organs can't be used
+- Automatic SimBrief: each leg opens SimBrief with callsign, registration, SELCAL, times, level, passengers, alternate and captain filled in; the plan is loaded back onto the map when generated
+- Crew roster per base (3 captains, 3 first officers, 2 doctors, 2 nurses) with duty and rest; when a base is out of hours, the call-out goes to the nearest free base
+- Maintenance: flight hours, A-checks every 600 h, random defects and MEL items; relief aircraft G-EMRL, G-EMRM (Europe) and ZK-EMR (Pacific) cover any base in maintenance, with neighbouring bases as backup
+- Fleet tab: map and status of every aircraft and relief aircraft, crews and their duty
+- Monthly Ember Group finance statement (PDF) from the Finances tab
+- Career tab: totals, 16 badges with progress, best landings
+- Mission outcomes after each job, shaped by response time, smoothness, weather and organ timing; shown on the card, notified and in the mission report
+- Mission report now includes crew, aircraft, conditions and the outcome
+
 ## 0.13 (10 Dec 2026)
 - New aircraft LN-ENM (Norway) at Oslo Gardermoen (ENGM): s/n 621, SELCAL CK-DR, Mode S 47A3C2, callsigns EMV801-849 / EMV8101-8199 / EMV850-899; Oslo hospitals; Norwegian destinations; costed in NOK
 - New aircraft F-HEMF (France) at Paris-Le Bourget (LFPB): s/n 622, SELCAL AE-HP, Mode S 39C4E5, callsigns EMV901-949 / EMV9101-9199 / EMV950-999; Paris hospitals; French destinations including overseas territories; costed in EUR

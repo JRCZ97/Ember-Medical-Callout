@@ -91,6 +91,7 @@ button,select,input{font:inherit;color:inherit}
     <div class="segwrap"><div class="seg" id="xpModes" role="group" aria-label="How to connect"></div><div class="foot" id="xpModeTxt"></div></div>
     <label class="opt"><span>X-Plane web port</span><input class="fld" id="xpPort" inputmode="numeric" maxlength="5" aria-label="X-Plane web API port"></label>
     <label class="opt"><span>SimBrief username or Pilot ID</span><input class="fld" id="sbUser" autocomplete="off" spellcheck="false" placeholder="e.g. 123456"></label>
+    <label class="opt"><span>Open SimBrief for each leg</span><input type="checkbox" id="sbAuto"></label>
     <label class="opt"><span>Mark legs flown on landing</span><input type="checkbox" id="autoFlown"></label>
   </div>
   <p class="foot">Web API: X-Plane 12.1.1 or later, on by default (port 8086); in X-Plane, Settings › Network must not have incoming traffic disabled. XPUIPC: install the XPUIPC plug-in in X-Plane (Windows only).</p>
@@ -117,6 +118,25 @@ button,select,input{font:inherit;color:inherit}
 .rate{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:4px 11px;white-space:nowrap}
 .r0{background:#34C759;color:#fff}.r1{background:var(--tint);color:#fff}.r2{background:var(--gold);color:#141E3C}.r3{background:#FF9500;color:#141E3C}.r4{background:var(--red);color:#fff}
 tr.tot td{border-top:2px solid var(--sep);font-weight:600;background:var(--fill)}
+.opsn{margin:4px 2px;font-size:14.5px}.opsn.warn{color:var(--red);font-weight:600}
+.outc{border-radius:14px;padding:10px 14px;margin-top:6px;background:var(--tintsoft)}.outc p{margin:4px 0 0}.oc-fair{background:light-dark(rgba(200,160,88,.18),rgba(200,160,88,.25))}.oc-poor{background:var(--redsoft)}
+.wxrow{display:flex;flex-wrap:wrap;gap:8px}.wx{background:var(--glass2);border:1px solid var(--rim);border-radius:12px;padding:6px 10px;font-size:14px;max-width:100%}
+.wx summary{cursor:pointer;display:flex;gap:8px;align-items:center}.wx code{display:block;font-size:12px;margin-top:6px;white-space:pre-wrap;word-break:break-word;color:var(--mute)}
+.wxc{font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:2px 6px}
+.wxalert{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-radius:16px;padding:12px 14px;margin:0 0 10px;background:var(--redsoft)}.wxalert .grow{flex:1 1 12em;color:var(--mute);font-size:14px}
+.orgbar{height:10px;border-radius:6px;background:var(--fill);overflow:hidden}.orgbar i{display:block;height:100%;border-radius:6px}
+.fcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:14px}.fsub{grid-column:1/-1;font-size:15px;margin:10px 2px 0;color:var(--mute)}
+.fcard{background:var(--glass2);border:1px solid var(--rim);border-radius:18px;padding:12px 14px;font-size:14px}
+.fhead{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}.fhead>div{flex:1 1 140px}.fhead b{display:block;font-size:16px}.fhead small{color:var(--mute);font-size:12.5px}.fhead .fst{margin-left:auto}
+.fst{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;background:var(--fill)}.fs-ok{background:#34C759;color:#fff}.fs-task{background:var(--tint);color:#fff}.fs-offer{background:var(--red);color:#fff}.fs-mx{background:#FF9500;color:#141E3C}.fs-away{background:var(--gold);color:#141E3C}
+.fkv{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 2px;color:var(--mute)}.fkv b{color:var(--ink)}.fmx{color:#C77700!important;font-weight:600}
+.fcard details summary{cursor:pointer;color:var(--tint);margin-top:6px}.fcard table{font-size:12.5px}
+#fleetmap{position:absolute;inset:0}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.badgec{background:var(--glass2);border:1px solid var(--rim);border-radius:16px;padding:10px 12px;opacity:.6}.badgec.got{opacity:1;border-color:var(--gold)}
+.badgec .bi{font-size:20px;color:var(--gold)}.badgec b{display:block}.badgec small{display:block;color:var(--mute);font-size:12px}
+.bprog{height:6px;border-radius:4px;background:var(--fill);margin:6px 0 3px;overflow:hidden}.bprog i{display:block;height:100%;background:var(--gold)}
+.stat.s-cancelled{background:var(--redsoft)}
 .ldstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
 .upd{display:none;align-items:center;gap:12px 18px;flex-wrap:wrap;border-radius:18px;padding:12px 16px;font-weight:600;font-size:15px}
 .upd.show{display:flex}
@@ -145,7 +165,7 @@ input[type=datetime-local]{min-height:40px;border:0;border-radius:10px;padding:6
     <div><h1>Call-out</h1><p id="subTitle">Ember Medical · 24/7 aeromedical response</p></div>
     <div class="acts2"><button class="pill glass" id="shift">24-hour shift</button><button class="go" id="go">Call out</button></div>
   </div>
-  <div class="tabs" role="tablist" aria-label="Views"><button role="tab" id="tab-call" aria-selected="true" aria-controls="pane-call" data-tab="call">Call-out</button><button role="tab" id="tab-log" aria-selected="false" aria-controls="pane-log" data-tab="log">Flight log</button><button role="tab" id="tab-fin" aria-selected="false" aria-controls="pane-fin" data-tab="fin">Finances</button></div>
+  <div class="tabs" role="tablist" aria-label="Views"><button role="tab" id="tab-call" aria-selected="true" aria-controls="pane-call" data-tab="call">Call-out</button><button role="tab" id="tab-fleet" aria-selected="false" aria-controls="pane-fleet" data-tab="fleet">Fleet</button><button role="tab" id="tab-log" aria-selected="false" aria-controls="pane-log" data-tab="log">Flight log</button><button role="tab" id="tab-fin" aria-selected="false" aria-controls="pane-fin" data-tab="fin">Finances</button><button role="tab" id="tab-car" aria-selected="false" aria-controls="pane-car" data-tab="car">Career</button></div>
   <div class="pane" id="pane-call" role="tabpanel" aria-labelledby="tab-call">
   <div class="toolbar glass">
     <div class="tgrp"><span class="lbl" id="l-type">Mission</span><div class="seg" id="types" role="group" aria-labelledby="l-type"></div></div>
@@ -268,11 +288,18 @@ td .flown[aria-pressed=true]{background:var(--tint);color:#fff}
   </section>
 
   </div>
+  <div class="pane" id="pane-fleet" role="tabpanel" aria-labelledby="tab-fleet" hidden>
+  <section class="log glass" aria-label="Fleet board">
+    <div class="logtop"><h2>Fleet board</h2><span class="why">Every aircraft, where it is and whether it can fly. Relief aircraft cover bases in maintenance.</span></div>
+    <div class="mapwrap" style="height:clamp(260px,38vh,460px)"><div id="fleetmap" role="region" aria-label="Map of the fleet"></div></div>
+    <div class="fcards" id="fleetCards"></div>
+  </section>
+  </div>
   <div class="pane" id="pane-log" role="tabpanel" aria-labelledby="tab-log" hidden>
   <section class="log glass" aria-label="Fleet usage">
     <div class="logtop"><h2>Fleet usage</h2><button class="ghost" id="useCsv">Copy as CSV</button></div>
     <div class="ldstats" id="useStats"></div>
-    <div class="scroll"><table><thead><tr><th class="regc">Aircraft</th><th class="regc">Now at</th><th class="n">Call-outs</th><th class="n">Accepted</th><th class="n">Completed</th><th class="n">Declined or missed</th><th class="n">Abandoned</th><th class="n">Legs</th><th class="n">Block hours</th><th class="n">Distance (nm)</th><th class="n">People carried</th><th class="n">Landings</th><th class="n">Avg rate (fpm)</th><th>Last flown</th></tr></thead><tbody id="usebody"></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th class="regc">Aircraft</th><th class="regc">Now at</th><th class="n">Call-outs</th><th class="n">Accepted</th><th class="n">Completed</th><th class="n">Declined or missed</th><th class="n">Abandoned or cancelled</th><th class="n">Legs</th><th class="n">Block hours</th><th class="n">Distance (nm)</th><th class="n">People carried</th><th class="n">Landings</th><th class="n">Avg rate (fpm)</th><th>Last flown</th></tr></thead><tbody id="usebody"></tbody></table></div>
   </section>
   <section class="log glass" aria-label="Landings">
     <div class="logtop"><h2>Landings</h2><button class="ghost" id="ldCsv">Copy as CSV</button><button class="ghost" id="ldClear">Clear</button></div>
@@ -289,12 +316,25 @@ td .flown[aria-pressed=true]{background:var(--tint);color:#fff}
     <div class="scroll"><table><thead><tr><th>Made</th><th>Document</th><th>Reference</th><th class="regc">Aircraft</th><th>Callsigns</th><th>Saved to</th><th></th></tr></thead><tbody id="docbody"></tbody></table></div>
   </section>
   </div>
+  <div class="pane" id="pane-car" role="tabpanel" aria-labelledby="tab-car" hidden>
+  <section class="log glass" aria-label="Pilot career">
+    <div class="logtop"><h2>Pilot career</h2></div>
+    <div class="ldstats" id="carStats"></div>
+    <h3 class="fsub">Badges</h3><div class="badges" id="carBadges"></div>
+    <h3 class="fsub">Best landings</h3>
+    <div class="scroll"><table><thead><tr><th>Date</th><th>Airport</th><th class="regc">Aircraft</th><th class="n">Rate</th><th class="n">G</th><th>Rating</th></tr></thead><tbody id="carBest"></tbody></table></div>
+  </section>
+  </div>
   <div class="pane" id="pane-fin" role="tabpanel" aria-labelledby="tab-fin" hidden>
   <section class="log glass" aria-label="Finances">
     <div class="logtop"><h2>Finances</h2><button class="ghost" id="finCsv">Copy as CSV</button></div>
     <div class="ldstats" id="finStats"></div>
     <p class="note" style="padding:0 2px 12px">Fleet totals in pounds for completed (and abandoned) missions. Each aircraft is costed in its own currency: GBP, NZD, NOK or EUR. Figures are indicative, for simulation.</p>
     <div class="scroll"><table><thead><tr><th class="regc">Aircraft</th><th class="n">Missions</th><th class="n">Block</th><th class="n">Revenue</th><th class="n">Costs</th><th class="n">Margin</th><th class="n">Margin (GBP)</th></tr></thead><tbody id="finAc"></tbody></table></div>
+  </section>
+  <section class="log glass" aria-label="Monthly statement">
+    <div class="logtop"><h2>Monthly statement</h2><select id="finMonth" class="fld" style="width:auto;text-align:left" aria-label="Month"></select><button class="ghost" id="finStmt">Make statement (PDF)</button></div>
+    <p class="note" style="padding:0 2px">An Ember Group finance statement for the month: totals, each aircraft, costs by category, busiest routes and every mission.</p>
   </section>
   <section class="log glass" aria-label="Missions">
     <div class="logtop"><h2>Missions</h2></div>
@@ -456,8 +496,9 @@ function fuelPath(a, b) {
   }
   path.push(b); return path;
 }
-function build(type, call) {
-  const A = ac(); NAMES = A.names || null; const P = pools(A), b = A.base, night = hourIn(call, A.tz) < 7 || hourIn(call, A.tz) >= 21;
+let ORGAN_LAST = null;
+function build(type, call, A_) {
+  const A = A_ || ac(); NAMES = A.names || null; ORGAN_LAST = null; const P = pools(A), b = A.base, night = hourIn(call, A.tz) < 7 || hourIn(call, A.tz) >= 21;
   if (type === "any") type = night ? wpick(["pt", "org", "neo", "rep", "long"], [42, 26, 18, 12, 2]) : wpick(["pt", "rep", "org", "neo", "long"], [30, 34, 13, 11, 12]);
   const doc = Math.random() < .15 ? {t: A.lead[0], n: `${A.lead[1]} ${A.lead[2]}`, age: 44 + R(10)} : person(null, 30, 62);
   const nurse = person(null, 26, 58);
@@ -495,7 +536,7 @@ function build(type, call) {
              [a, b, [pt, ...team, ...rel], `Repatriation of ${cond[0]} from a hospital in ${where(a)} to ${H}`, 0]];
     g(a, "from", `A hospital in ${where(a)}`, "away", 20 + 5 * R(8)); g(b, "to", H, /T|C/.test(cond[1]) && Math.random() < .5 ? "p2" : "rep", HH[2]);
   } else if (type === "org") {
-    const a = pick(Math.random() < .55 ? P.dom : P.near), organ = pick(ORGANS);
+    const a = pick(Math.random() < .55 ? P.dom : P.near), organ = pick(ORGANS); ORGAN_LAST = organ;
     const rt = [{...person(null, 38, 62), role: "Transplant surgeon"}, {...person(null, 29, 40), role: "Surgical fellow"}, {...person(null, 28, 55), role: "Organ-preservation practitioner"}];
     pri = 1; const TX = hospFor(A, "X");
     g(a, "to", `The donor hospital in ${where(a)}`, "awayorg", 15 + 5 * R(6)); g(b, "to", TX[0], "org", TX[2]);
@@ -533,7 +574,7 @@ function build(type, call) {
   const rg = pri === 1 ? A.cs1 : A.cs;
   for (let i = 0; i < 200; i++) { n0 = rg[0] + R(rg[1] - rg[0] - legs.length + 2); if (legs.every((_, j) => !used.has(n0 + j))) break; }
   legs.forEach((L, j) => L.cs = `${ICAO}${n0 + j}`);
-  return {id: Date.now() + R(1000), ref: nextRef(A, call), ac: A.reg, type, pri, night, call: +call, day, legs, gnd, cs: legs.map((_, j) => n0 + j)};
+  return {id: Date.now() + R(1000), ref: nextRef(A, call), ac: A.reg, organ: ORGAN_LAST || undefined, type, pri, night, call: +call, day, legs, gnd, cs: legs.map((_, j) => n0 + j)};
 }
 
 
@@ -546,7 +587,7 @@ function nextRef(A, call) {
   const d = new Date(call), y = fmt(d, A.tz, {year: "2-digit"}), mo = fmt(d, A.tz, {month: "2-digit"}), da = fmt(d, A.tz, {day: "2-digit"});
   return `EMM-${A.ab}-${y}${mo}${da}-${String(ST.refSeq).padStart(4, "0")}`;
 }
-const blankUse = () => ({offered: 0, accepted: 0, declined: 0, missed: 0, abandoned: 0, completed: 0, legs: 0, blockMin: 0, nm: 0, pob: 0, patients: 0, first: 0, last: 0});
+const blankUse = () => ({offered: 0, accepted: 0, declined: 0, missed: 0, abandoned: 0, cancelled: 0, completed: 0, legs: 0, blockMin: 0, nm: 0, pob: 0, patients: 0, first: 0, last: 0});
 function use(m, what) {
   ST.usage = ST.usage || {}; const u = ST.usage[m.ac] = Object.assign(blankUse(), ST.usage[m.ac] || {});
   u[what] = (u[what] || 0) + 1;
@@ -573,8 +614,8 @@ function renderUsage() {
   const T = rows.reduce((t, r) => { for (const k in r.u) if (typeof r.u[k] === "number" && k !== "first" && k !== "last") t[k] = (t[k] || 0) + r.u[k]; t.n = (t.n || 0) + r.n; return t; }, {});
   const hrs = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`, most = rows.slice().sort((x, y) => y.u.blockMin - x.u.blockMin)[0];
   $("useStats").innerHTML = [["Call-outs", fmtN(T.offered || 0)], ["Completed", fmtN(T.completed || 0)], ["Block hours", hrs(T.blockMin || 0)], ["Distance", `${fmtN(T.nm || 0)} nm`], ["Busiest aircraft", most && most.u.blockMin ? most.a.reg : "–"]].map(([k, x]) => `<div class="tile"><small>${k}</small><b>${x}</b></div>`).join("");
-  $("usebody").innerHTML = rows.map(({a, u, n, avg}) => `<tr><td class="regc"><b>${a.reg}</b><div class="why">${esc(a.name)} · ${a.base} · s/n ${a.sn}</div></td><td class="regc">${(() => { const k = locOf(a.reg); return `<b>${k}</b><div class="why">${esc(AP[k] ? AP[k].c : "")}${k === a.base ? " · at base" : ' · <span style="color:var(--red)">away from base</span>'}</div>`; })()}</td><td class="n num">${u.offered}</td><td class="n num">${u.accepted}</td><td class="n num">${u.completed}</td><td class="n num">${u.declined + u.missed}</td><td class="n num">${u.abandoned}</td><td class="n num">${u.legs}</td><td class="n num">${hrs(u.blockMin)}</td><td class="n num">${fmtN(u.nm)}</td><td class="n num">${u.pob}</td><td class="n num">${n}</td><td class="n num">${avg != null ? fpmTxt(avg) : "–"}</td><td class="num" style="white-space:nowrap">${u.last ? dLocal(new Date(u.last), a.tz).replace(/ \d{4}$/, "") : "–"}</td></tr>`).join("")
-    + `<tr class="tot"><td><b>Fleet</b></td><td></td><td class="n num">${T.offered || 0}</td><td class="n num">${T.accepted || 0}</td><td class="n num">${T.completed || 0}</td><td class="n num">${(T.declined || 0) + (T.missed || 0)}</td><td class="n num">${T.abandoned || 0}</td><td class="n num">${T.legs || 0}</td><td class="n num">${hrs(T.blockMin || 0)}</td><td class="n num">${fmtN(T.nm || 0)}</td><td class="n num">${T.pob || 0}</td><td class="n num">${T.n || 0}</td><td></td><td></td></tr>`;
+  $("usebody").innerHTML = rows.map(({a, u, n, avg}) => `<tr><td class="regc"><b>${a.reg}</b><div class="why">${esc(a.name)} · ${a.base} · s/n ${a.sn}</div></td><td class="regc">${(() => { const k = locOf(a.reg); return `<b>${k}</b><div class="why">${esc(AP[k] ? AP[k].c : "")}${k === a.base ? " · at base" : ' · <span style="color:var(--red)">away from base</span>'}</div>`; })()}</td><td class="n num">${u.offered}</td><td class="n num">${u.accepted}</td><td class="n num">${u.completed}</td><td class="n num">${u.declined + u.missed}</td><td class="n num">${u.abandoned + (u.cancelled || 0)}</td><td class="n num">${u.legs}</td><td class="n num">${hrs(u.blockMin)}</td><td class="n num">${fmtN(u.nm)}</td><td class="n num">${u.pob}</td><td class="n num">${n}</td><td class="n num">${avg != null ? fpmTxt(avg) : "–"}</td><td class="num" style="white-space:nowrap">${u.last ? dLocal(new Date(u.last), a.tz).replace(/ \d{4}$/, "") : "–"}</td></tr>`).join("")
+    + `<tr class="tot"><td><b>Fleet</b></td><td></td><td class="n num">${T.offered || 0}</td><td class="n num">${T.accepted || 0}</td><td class="n num">${T.completed || 0}</td><td class="n num">${(T.declined || 0) + (T.missed || 0)}</td><td class="n num">${(T.abandoned || 0) + (T.cancelled || 0)}</td><td class="n num">${T.legs || 0}</td><td class="n num">${hrs(T.blockMin || 0)}</td><td class="n num">${fmtN(T.nm || 0)}</td><td class="n num">${T.pob || 0}</td><td class="n num">${T.n || 0}</td><td></td><td></td></tr>`;
 }
 
 
@@ -655,6 +696,17 @@ async function missionPDF(m, open) {
   if (!lands.length) { font("normal", 9); col(MUTE); T("No landings were recorded from the simulator during this mission.", X0, y); y += 8; }
   lands.forEach(x => { need(8); const r = rateOf(x.fpm); font("bold", 9.5); col(INK); T(`${x.apt || "Off-airport"}${x.cs ? " · " + x.cs : ""}`, X0, y); font("normal", 9); T(`${x.fpm} fpm · ${(x.g || 0).toFixed(2)} G · ${x.ias} kt · pitch ${x.pitch} deg · ${x.bounces} bounce${x.bounces === 1 ? "" : "s"}`, X0 + 52, y);
     doc.setFillColor(...(r[2] >= 4 ? RED : r[2] >= 2 ? GOLD : TEAL)); doc.roundedRect(X1 - 30, y - 3.6, 30, 5, 2.5, 2.5, "F"); font("bold", 7.5); col(r[2] === 2 ? NAVY : [255, 255, 255]); T(r[1].split(":")[0], X1 - 15, y, {align: "center"}); y += 7; });
+  // crew, aircraft, weather and outcome
+  h2("Crew, aircraft and conditions");
+  { const tail = m.tail || m.ac, cr = m.crew || {}, rowsT = [];
+    if (m.crew) rowsT.push(`Flight crew: Captain ${crewName(cr.cpt)}, First Officer ${crewName(cr.fo)}.`);
+    rowsT.push(`Aircraft: ${tail}${tail !== m.ac ? ` (relief for ${m.ac})` : ""}${ST.fl && ST.fl[tail] ? `, ${ST.fl[tail].hours.toLocaleString("en-GB")} flight hours` : ""}.`);
+    if (m.cover) rowsT.push(`${m.cover.from} was unavailable (${m.cover.why}); tasked to ${m.ac}.`);
+    if (m.wx) rowsT.push(`Weather: ${Object.values(m.wx.apts)[0].sim ? "simulated" : "live METAR/TAF"}${m.wx.ice.length ? `; de-icing at ${m.wx.ice.join(", ")}` : ""}${m.delays ? `; delayed ${m.delays} min for fog` : ""}${m.diverted ? `; diverted ${m.diverted} time(s)` : ""}.`);
+    if (m.type === "org" && m.delivered) rowsT.push(`Organ clock: donor ${organOf(m)} reached theatre in ${hm(Math.round(m.delivered.total / 60000))} (limit ${ISCH[organOf(m)] || 8} h): ${m.delivered.ok ? "within limit" : "over limit"}.`);
+    rowsT.forEach(t => { need(6); font("normal", 9); col(INK); doc.splitTextToSize(pdfTxt(t), X1 - X0).forEach(l => { need(5); doc.text(l, X0, y); y += 4.2; }); });
+    y += 2;
+    if (m.outcome) { need(18); const oc = {good: [226, 245, 243], fair: [250, 241, 222], poor: [252, 232, 233]}[m.outcome.grade]; const lines = doc.splitTextToSize(pdfTxt(m.outcome.text + (m.outcome.notes.length ? " " + m.outcome.notes.join(" ") : "")), X1 - X0 - 8); doc.setFillColor(...oc); doc.roundedRect(X0, y - 1, X1 - X0, 7 + lines.length * 4.2, 2, 2, "F"); font("bold", 8); col(MUTE); T("PATIENT OUTCOME", X0 + 4, y + 3.5, {charSpace: .3}); font("normal", 9); col(INK); doc.text(lines, X0 + 4, y + 8); y += 11 + lines.length * 4.2; } }
   // costs and finances
   const F = finance(m); h2(`Costs and finances (${F.cur})${F.estimate ? ", estimate" : ""}`);
   const row = (a, b_, v, bold) => { need(6); font(bold ? "bold" : "normal", 8.8); col(bold ? INK : MUTE); T(a, X0, y); col(INK); doc.text(doc.splitTextToSize(pdfTxt(b_), 120)[0], X0 + 24, y); T(moneyPDF(v, F.cur), X1, y, {align: "right"}); y += 4.8; };
@@ -708,11 +760,12 @@ const NAVNM = {uk: 1.10, no: 1.05, eu: 1.05, nz: .55, au: .55, pac: .45, us: .40
 const GCOST = {"Emergency ambulance, blue lights": 420, "Emergency ambulance": 380, "Critical-care ambulance": 850, "Ambulance with police escort": 520, "Air ambulance helicopter": 3600, "Patient transport ambulance": 260, "Neonatal transport ambulance": 950, "Neonatal ambulance with police escort": 1050, "Police car escort, blue lights": 0, "Police motorcycle escort": 0, "Police escort relay between forces": 0, "Transplant team car, no escort": 180, "Local ambulance meets the aircraft airside": 650, "Local ambulance at the terminal": 520, "Local police escort to the donor hospital": 0, "Hospital courier car": 220};
 const landFee = k => { const a = AP[k]; if (!a) return 500; const r = region(k); if (r === "pac") return 700; return /International|Changi|Heathrow|Gatwick|Charles de Gaulle|Gardermoen|Schiphol/i.test(a.n) ? 1150 : 430; };
 function finance(m) {
-  const A = AC.find(a => a.reg === m.ac) || ac(), cur = A.cur || "GBP", L = (m.status === "abandoned" ? m.legs.filter((_, i) => m.flown && m.flown[i]) : m.legs);
+  const A = AC.find(a => a.reg === m.ac) || ac(), cur = A.cur || "GBP", L = (m.status === "abandoned" || m.status === "cancelled" ? m.legs.filter((_, i) => m.flown && m.flown[i]) : m.legs);
   const loc = v => v / FX[cur], lines = [], add = (cat, label, gbp) => { if (gbp) lines.push({cat, label, v: loc(gbp)}); };
   const bh = L.reduce((a, x) => a + x.blk, 0) / 60, nmTot = L.reduce((a, x) => a + x.d, 0);
   L.forEach(x => { const kg = Math.round((x.blk / 60) * 1050 / 10) * 10; add("Fuel", `${x.cs} ${x.a}-${x.b}: ${kg.toLocaleString("en-GB")} kg Jet A-1 at ${x.a}`, kg * FUELKG[region(x.a)]); });
   L.forEach(x => add("Airport", `Landing and handling at ${x.b}`, landFee(x.b)));
+  ((m.wx && m.wx.ice) || []).forEach(k => { if (L.some(x => x.a === k)) add("Airport", `De-icing at ${k}`, 1800); });
   add("Navigation", `En-route and terminal charges, ${nmTot.toLocaleString("en-GB")} nm`, L.reduce((a, x) => a + x.d * (NAVNM[region(x.a)] + NAVNM[region(x.b)]) / 2, 0));
   const duty = L.length ? Math.max(4, (L[L.length - 1].arr - L[0].dep) / 3600000 + 1.5) : 0;
   add("Crew", `Flight crew, ${duty.toFixed(1)} h duty`, duty * 310);
@@ -738,6 +791,10 @@ function financeHTML(m) {
   return `<div class="sub"><h3>Costs and revenue${F.estimate ? " (estimate)" : ""}</h3><div class="fin">
     <div class="fintop"><div><small>Revenue</small><b>${money(F.revenue, F.cur)}</b></div><div><small>Costs</small><b>${money(F.cost, F.cur)}</b></div><div><small>Margin</small><b class="${F.margin < 0 ? "neg" : "pos"}">${money(F.margin, F.cur)}</b><span class="why"> ${F.pct.toFixed(0)}%</span></div></div>
     <details><summary>Breakdown: ${Object.entries(cats).map(([k, v]) => `${k} ${money(v, F.cur)}`).join(" · ")}</summary><table><tbody>${F.lines.map(x => `<tr><td class="why">${x.cat}</td><td>${esc(x.label)}</td><td class="n num">${money(x.v, F.cur)}</td></tr>`).join("")}${F.rev.map(x => `<tr><td class="why">Revenue</td><td>${esc(x.label)}</td><td class="n num">${money(x.v, F.cur)}</td></tr>`).join("")}</tbody></table></details></div></div>`;
+}
+function renderMonths() {
+  const ks = [...new Set(ST.log.filter(m => m.status === "done" || m.status === "abandoned").map(m => monthKey(m.doneAt || m.call)))].sort().reverse(), cur_ = $("finMonth").value;
+  $("finMonth").innerHTML = ks.length ? ks.map(k => `<option value="${k}"${k === cur_ ? " selected" : ""}>${monthName(k)}</option>`).join("") : `<option value="">No completed missions yet</option>`;
 }
 function renderFinance() {
   if (!$("finbody")) return;
@@ -767,7 +824,7 @@ function callTime(mode) {
 }
 
 function renderChips() {
-  $("chips").innerHTML = AC.map(a => `<button class="row fleet" aria-pressed="${a.reg === ST.ac}" data-ac="${a.reg}"><span class="ic">${a.ab}</span><span class="t"><b>${a.reg}</b><small>${a.name} · ${a.base}${locOf(a.reg) !== a.base ? ` · <span style="color:var(--red)">at ${locOf(a.reg)}</span>` : ""}</small></span><span class="ck" aria-hidden="true">✓</span></button>`).join("");
+  $("chips").innerHTML = AC.map(a => `<button class="row fleet" aria-pressed="${a.reg === ST.ac}" data-ac="${a.reg}"><span class="ic">${a.ab}</span><span class="t"><b>${a.reg}</b><small>${a.name} · ${a.base}${locOf(a.reg) !== a.base ? ` · <span style="color:var(--red)">at ${locOf(a.reg)}</span>` : ""}${ST.fl && ST.fl[a.reg] && ST.fl[a.reg].mx ? ` · <span style="color:#C77700">maintenance${ST.fl[a.reg].coveredBy ? ", relief " + ST.fl[a.reg].coveredBy : ""}</span>` : ""}</small></span><span class="ck" aria-hidden="true">✓</span></button>`).join("");
   $("types").innerHTML = TYPES.map(([k, l, w]) => `<button aria-pressed="${ST.type === k}" data-type="${k}"${w ? ' class="wide"' : ""}>${l}</button>`).join("");
   $("times").innerHTML = TIMES.map(([k, l]) => `<button aria-pressed="${ST.time === k}" data-time="${k}">${l}</button>`).join("");
   $("customBox").hidden = ST.time !== "custom";
@@ -798,12 +855,13 @@ function renderCard(m) {
     <td class="n num">${hm(L.blk)}</td><td class="n num">FL${String(L.fl).padStart(3, "0")}</td><td class="n num">${L.ppl.length}</td></tr><tr><td></td><td colspan="7" class="why">${esc(L.why)}</td></tr>`).join("");
   const seen = new Map(); m.legs.forEach(L => L.ppl.forEach(p => seen.set(p.n + p.role, p)));
   const people = [...seen.values()].map(p => `<div class="person"><b>${esc(p.t ? `${p.t} ${p.n}` : p.n)}${p.age != null ? `, ${p.age}` : ""}</b><small>${esc(p.role)}</small></div>`).join("");
-  const sb = m.legs.map(L => `<a href="https://www.simbrief.com/system/dispatch.php?type=FA8X&orig=${L.a}&dest=${L.b}&airline=${ICAO}&fltnum=${L.cs.slice(3)}&reg=${m.ac}" target="_blank" rel="noopener">SimBrief ${L.cs} ${L.a}–${L.b}</a>`).join("");
+  const sb = m.legs.map((L, i) => `<a href="${esc(sbLink(m, i))}" target="_blank" rel="noopener">SimBrief ${L.cs} ${L.a}–${L.b}</a>`).join("") + (["active", "done", "abandoned"].includes(m.status) ? `<button class="ghost" data-act="brief">Briefing pack (PDF)</button>` : "");
   const priTxt = m.pri === 1 ? "Priority 1 · time critical" : m.pri === 2 ? "Priority 2 · urgent" : "Priority 3 · planned";
   $("card").className = "card glass fresh";
   $("card").innerHTML = statusBar(m) + `<div class="pri p${m.pri}"><span class="badge">${priTxt}</span><span class="what">${LABEL[m.type]}${m.night ? " · night call-out" : ""}</span><span class="when num">Call received ${tLocal(new Date(m.call), tz)} · ${dLocal(new Date(m.call), tz)}</span></div>
     <div class="head"><h1>${m.legs.map(L => L.cs).join(" / ")}</h1><p>${m.ref ? `<b class="refb">${m.ref}</b> · ` : ""}${m.ac} · ${esc(A.name)} · ${hm(total)} block · airborne ${tLocal(new Date(m.legs[0].dep), tz)}${tz !== "Europe/London" ? ` ${esc(A.name)} time` : ""}</p></div>
     <div class="route">${route}</div>
+    ${opsHTML(m)}${wxHTML(m)}${organHTML(m)}
     <div class="sub"><h3>Legs</h3><div class="scroll"><table><thead><tr><th>Callsign</th><th>From</th><th>To</th><th class="n">Dep (local)</th><th class="n">Arr (local)</th><th class="n">Block</th><th class="n">FL</th><th class="n">On board</th></tr></thead><tbody>${rows}</tbody></table></div></div>
     ${groundHTML(m)}
     ${m.status !== "plan" ? financeHTML(m) : ""}
@@ -814,7 +872,7 @@ function renderCard(m) {
   $("copy").onclick = e => copyText(brief(m), e.target);
   tickCountdown();
 }
-const STATUS = {offer: "Awaiting response", active: "On task", done: "Completed", missed: "Missed", declined: "Declined", abandoned: "Abandoned", plan: "Planned"};
+const STATUS = {offer: "Awaiting response", active: "On task", done: "Completed", missed: "Missed", declined: "Declined", abandoned: "Abandoned", cancelled: "Cancelled", plan: "Planned"};
 const MARK = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKgAAACoCAYAAAB0S6W0AAAso0lEQVR42u29a2xcV57g9zvn3HvrzSKr+BZFSbbkh+Rnu7vtdrujHve4Z3unJ73TiDNAPkywj9kNsMA+gMligA3iNIIsgiTAbi8yC2wmiwCTTT7s7G5vu3vc49huW21Zli2/JNmURImiHnw/iqwi63nvPScfzi2KUssySVFuW7x/oEyoSBWt4o//90OwfSLhsIQjQfuJoaGnUg3lPSCEeMjo8Dsg+jB6j5DyQWOMAQSxfBnECCGE0foMQl4GMyukes0Y83EybJ2dmDhev/alhx04ogG9Hd9YbA+Yzwv4ixCgeP/TOeryB8D3ga8IxB4hpYdZ+7dijI5/5F9CEUJeQ0aA0bplMJeBD4Cfk9I/XTx3bMV+wfMK/sLcLqji9v7u87INZtfubx5SQv19MN+T0tlrMGB0BKMJo+9lYP2/MpYvmyYFo9f9LJUQEoREINA6uATiF6EJ/3Tp6lufrANV26//3AB9XrXBLAw/c1AK8Q8x5g+FdJKYEKN1aF9ZiOh7xEDetcBiwBireqRCKIwOGgjx59qYH5euHB25kZk7C+jhww5HjgR9fc9lgkT9fxKIvyelSmodgDFBZAdk/LPbkWJNphCOlA5ahw2D+ddOM/VPZ2dfqbbZuVOAtjWhLg4/8x0h5L+UQh5cB6aKNWUs6wKNcA1Uo0eM0f9g8crR1yLlZTZq8jeo6V5ov6guDn/rj6UQrwo4qEM/AAxCODGcsVynzCwTRod+IOCgFOLV4vC3/jgKmkzE1HZo0Bck/EgXi0/nZNb550I6f1uHzSgyE7Epj2UjClUDSJWQRgf/Rq8G/3hx8dhKm63bANS+QGHoqV1SeP+fVPKgDgMfQawxY9mC2SeQynF1qEe0aX23NHF88rMgFZ8BpykMPTUopPtLKdR9RvtBpLpjiWWLmJpASNfRJhw12n+2NHF8Cl4QnwapuBW4Q0NPJetSfSSFG8MZyx2A1B9N6fCxiYnjjXVpq40ESYcVIOpS/amUMZyxbHtJyjHaD6R076tL9adWIR5WN/tSddM85+UjQXH46T9WKvlPTOj7COHG72os21431dpXTuKJZMdAtV4+etSyd1nfwsTbbH9xzze/LZCvYBs64oAoljtZiQoQQhj0c4uX33rjxoqTvB7Wg6av77kMRvyZQDhg4uR7LHc2X4pRAuFgxJ/19T2XgYPXdbmtA/R5CT/SgVf7Z1I6+40OgzjPGcvnwKg0OgykdPYHXu2f2Wj+eXmjiZeA6Rl66l4jnTPR83HXUSyfp6nXgBE6eHB+4vhYu6wekfq8AIwW8k+EdByIm4lj+dxNvRHScbSQf2KBfV6wTlOa7n3PHDChOCXABRO3yMXyG9CiwhjwhTKPLIwfPR/V0g/bRhDf/CMpnQRoHcMZy29Gi2otpZPAN//IAntYCkDkh5/pdOE0Qg5itIn7OWPhN9VPKqTA6CkfHi5fObosAaOM+T0hnV2YMLwjcAoRdZOKmz9iiaUdrJswFNLZpYz5PcBI+6z4na3OjHxmM58UoA34IbQCaPnRxwCC0HoUQtivk+IazLHsaH80YhIxNPRUqi7USSHVAYzW26ZBhbAw+iF0pKGQBc9BIOxvQhgiai1MtQGrDfADcNS1h4p6pA1RUiGWHWTmpdHh+ZQJH3Ua0jkoEMNWzW0jnH4AQ92IQ8OIvk7oSK0D1ECoEU0fU29BrQnlGqa0gllYgZklKNfAkeA5Fti1Ea0Y1rvezKONEHK4IcRBRxtzSEmVMCYIQahtbqtCPLoX8eAQLFdpD3kKzJpZF1JYbdn0Ecs1zFIVShXM3DJML2OuzMNcxf7qJFwLqzYxqHd3O54WQiVCHRxS6Y49/1hI+Zj9qW9jaVNKqNRhchHSCUQhB83AatZQW//TD+xzDR8CDUkPUcgi9vQi9g8idncjhntgsIBIubDSsKBLYUEV4k54zrF8ITaZSIk2FZXOD/9dIeSBbQcUrGacW8ZMLCJyKcRgwT6nzbWAaH1wpLUFtRH5rqkEYqiI2D9gPw4WLegNHxZW7Ou4Mah3K6AGM60y+d3/VAjRY3/CdyDnk3BhaRUzPocQArGrAEnPRvFS3CQddQOwzQjWbAqxtxdxbz+ivwuKOUQQwnzZQu25a/suYuEuaBcVAqMDle7a+79HpXdxh/wJC2mtiRmfRVSbiMEuyKeteZfi1sHWelgbvn1+sIA4MAiDXVDIIcIIVK3BjRv/7wY8wYCUPSqdH37hjpc2jbHghBpzeR4WVhC9ndCdg1a4MeW9HtaWD0GI6Mkj7h9E9HchcilMo2VBlcKa/jiQ+tKbepXOD/8Pn1NkZgMnJW3gNLGIKGShrzPKfumNK/G2KxCEVgt35xH370L0diISLqZchXLV/lJIGYP6JValnx+g68VzYL4C47OYlIcYKFiY/PDWJv/TtGoQgh8iBjoR9+1CdGUQ2mDmKjZT4MVm/8sqvxlATRQ8VeowNgNaW780m/psv/RWGrVlR1nEcC/inj5EyoOVOiyuWM3tyDiIigHdpF/a8uHinIW1rxPRmbWalC3Ebe2vb/o293r/IKK3AxEazHzFZg7iICoGdFOQtsuYl+cxs8uI3jyipwOCqFq0leSCjKJ+P4T+LsR9g4ikC0s1KK3Y7xn7pjGgGzb3Ioq6Z5cxl+cR+ayt30sBYbg1SNtm37daU9w/iOjOQ60Fc+XoXx9H+jGgmwHVc6G0ihmbRSQcm5BPeBYyKdhySk0b658OdCH299s/zy5DvWV/MeL+vhjQTSX1q03MhWnbkjdQgFzK+o9b7RVd06YhpDzEA7sQ6QRmcQVKVQupjMulMaCbCZ4CDRdnbdvdQJfNmW41eFoPamhHrsT+fmvyK3WYW7afU3GUHwO6UUiVtFptYgEzXUL2dkJ3hzXP2twepMZ2+Iu+TsS+Pmvqp0r2dZ3YL40B3czIiKtgtgzjc9CZiYInufXg6UaTn0sh7t9l1wZML9oUlaNiTRoDupngyYHlGubCNCLpbU/wtN7kOxLu32W7rKaXbN9pu980lhjQjVWeHKi1MOenEVojBrogl7TR+W1DauzKgP39iHzGJvWXVi24MaQxoBsPnpTtiBpfFzx1ZrYneDIGEWjEcDdioMvORs2Vr/nCscmPAd2QJpWRVptYtIFNfyeimLs2p3Q7kIJt4+vuQOzuxixXrclXMq48xYBuMnhSCubLmEtziGIHojfPptv2brqZ31avRGcGsa8Ps1KDyVKUhoo1aQzoZiP8chUuTNtovK/LPhdsA6SBRmQTiHsG7Oz+1YUI0jgNFQO6GXEcqDbh/DTGkTZ4Srq2R/R2II0ifJH0kPcOIBo+5uqC9TNiSGNAN1158gMYm4aGb6dHc+ntCZ60HcgTBwbsTNTlOUuwin3SGNBNte1F48yX52yKaFdx+yJ8rcFRiP0DNpF/aS72SWNAtxjhSwHTS3YWf6Br+yJ8bX8JxP5+2/V/ee7a7H8MaQzopmBSEhYqtm2vO2cnSOH2a/ihrdWLA+s0aQxpDOh6Sx51ON+UM2Ou7WwSjoJKDXNhBtGRRvR3WpBCvQ2QSsS9A4h6y45Ry0h7x5DuXECFEDiOwnEUSkm7pWTdQykZfU4ho6VkwnUw1Qb63ITVfLsKUYQfbTkXt1O/V3bLSa2JuTR/zb2IF6hvb5LmywKn1pparUEYBBjAcRyUknYjo9aEoSbUIRKBdBSOUihH4SY9VGgwr5zE1Jrw7Ycw2RSi0YqqUmxtMVoQ2uj+rz+B8EPMu+dtv4AUcXS/kwAVQuD7AQZDT08X2XSKXC5DsdBJNpvBGEOz2WRltcbycoVGo0mzFdBstWg2W9RrdfwgRBnwXjtJolLH+f7X0F1ZdK1hY6etNJu0IU0nkL/7VYwfoj8csxMBIoZ0RwAqpYWzM5/jhz/4bX74g99m355dZLNppJDICCxtDEYbQq2p1epMzywwdvEqo+cvceqTUc6OXqSyWqNerbPy5scwvUjyD75Fcl8/NFqEobaHd7YyPeqHkE8jfu+rCN/HnL4CKS+GdLsUVPfwM1/Yd1EpxcpqlSe/9gg//l/+hIcPHYjK7XrN97xV9sj3fVqtgGq1xsi5i7z51gf86uh7jF24RLUrReN3Hkfc209SKhwEGoPeClTazlKZqUX0f3wbzk/b3tIY0Ls7SDLGkEh4TE/P8fqRd/ASHvfsHSKVTBCGGq1NpKjMrz8AJSWe55LJpNm7Zxff+Pqj/P4Pfpvf+e636FEJVj4ao571aOUS1IMAIQSeVPbu2WZro0GIKOYQxQ7M1JItFrhxZ/6OiOK1NszNl3j9yAmuXJnm0IP76S52IqVEa4OUAimvj+zXQ95+OI5DMuHR39fNk08+yg+/802+nilgmi0WpaZhNPXQB7NJUMU6SHs7ER0pzNVFu3YnhvTuB9RxJImERxiEnDx9jjd+9S6dnR3cs3cIz3Ox6U9zHZg3pqGuWWObK1WOIp1Jc8/wIM/ecy/f27WHjOsxWa9SDXwa2pZIPakwwvCZx0vbnww0Ylc3IpXAXJ6FRiuecbrbAW0D6Lg2tTQ7X+L1N44zMTnHQwf309mZQwhBGOpoHk7cNBsghEC2gTWRvykFCdelJ5Ph6b5Bvj98D3nP4/LqCiutFi0TIoXEFQK9oabn6ILJnh6EkpixGZt3jatNd38lSRuDkgLP82g0W3x46gxHjr5Hd7GTvXuH8FwnMuc3h/RGYGW0yNdE9SlHSroSCZ7sHeB7u/eSdBzGymVW/Jb93kIihbg1Z+26vdGIvb2IQGPGpuOrejsBULFOm7qui5KCqel5fnnkXaam53no4AHy+dy1sicbA7X90Mago+CqkEjyjd5BfmtwN9XAZ3y1YgOpCOQNlUSlQOzpsXP3F2dtH2kM6c5oFtHaoJQi4brU6g0+ODnCm2+9T29PkX17duE4DtqYqPd4Y1C0taqJQHWlpD+d4bcGd/NooYdLqxWmqqtoDLL9tdwiRxpGvaS7uxHlKubqfLxMd6cAuj69lPBchBRcnZzljV+9y/xCiUceuo9cNoMxrEX6m6leyXUaNakcDuS7eG5omJznMbK0SLnVQkmJEp9xBCIIIZuE3k7MXNkuLXOd2B/dSe12YVubJlxWV2u8/+EIx989ye5dfewZHkAphdZ6Qyb/ZqCGkbvQ4SX4em8/T/UNMlVd5WKlbNtQb+WbRisgRSGH6EhbLVqpR5DGlO4IQK/TpgkPgPFLE/zyVyeorFZ5+NAB0unUhgOoX7fWNsDRxuBIye5MjmcHd9PheZwuzVNutXCluoXJj3Kkg132yMPYjN0sHa8k33kNy2HY1qYJyuUVTrz/Ce998An37t3N0K4+pBRb06YRqG3/NOd6fK2nn8eKvVxcKXNxpYwrrSb91BypNoihotWcF+LIfkcCul6bJqOS6IWxy7z+5gmCIOShg/tJJBJrZdLNatP1Zl9Jyb5cnm8P7KYRhJwuLRBobaN8IW6efhLY+6ONwELqqpjCHTXycZ02DXEcRSLhsbCwxDvvneb0x+d54P599Pd1byoddTOz39amXYkEz/QP0ptM81FpnlKzTkIp28xys2bnhGsXoC2twsSCjexjU7/zABURRACpZJJWq8XI2Yv86q33SHouBx/cj+s413VHbUWbBkaTUg6Pd/fycLGHC5VlLpSXSTrOzSH1Q+hI2YG+qRIsxo0lOxLQG7Wp67p4nsvU9Dxvv3uKi+NXePjgAbq68lsOoNraNDQGCezL5flm/yALjTqnlxZwhERyE0iDEHrykE5iLs7YmXslYyJ3KqDrtWk6naRaq3Py41GOvXOS7u5O7tu/DykFYRhuSZu2gyMNdCdT/Gf9QwRa8/7CPKHRuOurT+2rzFojBgu2Zn9+6vqAKpadBej12lTjeS6OUoxfnuTY8Q+Zm1/ikYfvI5tJ35bJF0IQGk3WdflG3yA5z+ODxXlW/Bbe+lJnuxwqhI3sG75tdHadGNKdDmg70hdCkE6nWCpX+PCjET48eYZ79g4xvHvg1zr3N5uOCo0moRRP9PSyO5vjVGmB6doqace9lp9v3xlNONAXBU2Ti3GlaacDeqM2TSWTGGM4d/4SR9/+EKMNDz90AM/zoha+rZn8MOqAOtRV5IHOAmeWSoxVymQc99oMVASpyKWhM4O5Mg+VWtxDGgO6ztKGGqUkqVSKmZl53n3/NOfHrnDogXvp7u5aa3L+tIURn5WKMlHw9JXuPi6uLDOyXLKQrhEYbdLr6bCzTKNTNh0l46BpxwO6/jKN1ppMJkWj0eLUx6Mcf+8kxa5OHrj/HhtA6RC5SWjEuuBpMJ3hqb4BJqpVTi7Ok3ac6/sIATFQQBiDGZ20Ub2IAd3xgHJdG5+O0lEOY+NXefvdU5SWlnnkIRtABdFw3WabTtr9psVEiqf7Bphr1Hh/Yd7mSgEj7NJcHGWT+OWaXVDmOTs6tN+hQZK45aNdq89lM5SWK7z/4Rk+OXOB/ffsZtdgn+3Av2EGaqPBU2AMnV6Cb/bvYqnV5MT8DJ5ykIBpz9mnEzaJP7EIS9UdnR/dcYC286Faa8IwJAxDAj8gCEKCwP5Za43WmiAISSWTCAGfjJzn+LunSCYTPHToAEopgmDzJr8Nac51ebpvgLLf4t25GVwprZ5sX3guZBHZJIxOQxDsWH90RwGqtabRaBCGIV1dXfT397Fr1wDDe3YzPDzE0NAu+vt7KRYKZLNZHNex63PqdZSjuHxpirdPnGRmZsEO6+VzhKG2DSCb0KbtCD/tuDzdN8iq73N8bhYvGp1GR8FTb6cNo85OgNyZ4yJf6M0ibPMSiI6OHA8/8jB7hobIdWRJpVN4nofrukghI4hDgiDA9wMazQbNRpNqrUZpcYml5WXGxy8zMTHFE48/wH/3T/4bnvvO02vpKrVJUxwYgyMElVaL//HD4/zZmdOkovq9DkK756neRP+n45h3ztsIvz3lR7yb6a4y61prwiBksL+fw4efQWOorlbXyp/ru5qEsIsg2g8hBbVqnUqlQq1WZXm5zNnRMf6PP3+RCxcn+C9/+BzFYhfG6LV6/kY0qhOZ+w7P47//ylMIIfjXZ06TVgrhKEwzgHQS+e1H0DNle8TBc9hJhO6oWrzv+0xOTXNxfBwlJd3FItpoms0Wxujr/dIgoNVq0Ww2aTaagCGdSdHV2cXu3UMcOng/yvFYKtcoLa0Sak1PdxdOu81ug218bZ80pRye6h2g6vscn5++1qEfhtCZRWRTmHOTNojaQf7ojvJBhRBUVla4enWCqakZlpeWyOfz9PR0XyttRl3xN2rR9ud936feaOD7Pv29PfT19zI3X2FuocJSpU6t3iSTTtpBvg2C2vZJk8rhqb4Byq0Wx+dm8JRCGmxCvzdv01HnJq9d24sBvfuk3XK3WCpx6dJlJqemWV1ZpVAs0JnPr0XxNwK1Pg3V3gPVarVotVpks2mEVEzPlphfqDBfqrCyUieZ9EinEpGLcWtQb9SkpUaDd+ambZ401BhH2TXmpajJeYdcY95xgLbHQTzPQzqKuZlZLl2+wtT0DH6rRV9vL5lsBt/3PzPXeS1vaneTJBIexhgWSqvMzpeZX6xQWW2QSnpk0p8NaluTphyrSefqdd6ZmyHperapJOUhujvs8YaV+o4w9Tu2kmQPLkAimcAYw+TEJJevXGV2dg6DoX+gj2QiQavl28VhG9BWbXPueQ5KSpbLVabnllksrayZ/lTSXQP10yANjCHjuDzVN8BMrcr7C7OkHNfea+rMIDJJzNmJHVGv3/GlTqslIRmNhIxfuszExCQLCyU816Wvrw9HKVqt1oaj84h93GjZ2RqoSyv4fkC+I43rqk/1T6UQBFqTcz2e7O1nfKXMR6UF0lLZRH5vJ6IVYC5M3/U37eNa/DpQpZQkk0lWV2tcvDjO1OQ05UqFTDZDT3cRY9hULd5EW8lcVyGlpLS8wvTcEuVKDaUUXfnMp2pTKQSh1nR4CZ7o6We0vMQnyyXSQoDrYPrydkvJzHLkj8aA7hhQ23P1paUlzl+4yMzMLPV6g0Khi3w+TxAEhKHe8DqddoOyFzUiz82XmZkvU2+0yGaSpFLeTbVpeyCvmEjyaHcPn5QWubBSJoWEdAIKWTsqUm/dtaY+BvQWoLquHQuZnZ3j4sVx5uYWMFrT09tNJp2m1WptqmlkDVTPpdn0mZpZorS0iuMoCvksQv66NhVR4NSXSvNAV4EPF+a4Wl0lKZUF1FFwbvJa83MM6A4LpADPsxru8uWrXL58heXlZRzHobe3F8/zNuWfXtPS9vBYaXmVqZklmq0WHdk0qeT12lREnVAa2J3JsSfbwTsLMyzWanieC32dUK7Clfmof1TEgO7MQEqQTCZoNZtcuHCRickpatUamUyaYrEIWP/Umn2xCS3tEAQhU7PLLJVXSSY8Otu+afR926Aa4N58J8VkkmPzM1TrTZykB315zKU5C+pd1poXA7rFQKpcrjB6/gIzM7P4vk9XVyednXl8PyAMN96G135NpaTVprNLGANd+QyuE23la5/cif7Owa4inlS8NTNNGIaojjRkU5izkzZfehf5ozGgWwTVcRSu6zI9PcuFCxcplZZAQHd3kfQW/FOw0X6jGTA5U6Jaa5LPpcikk2vOa3t7ngQe6+6hqTVHpydxpEL25jEtHy7O3FXHbWNAt+GOkxGG8fHLXLp0mVq1RiKZoLu7aPOnvr+ptFT7UO7sQpmF0grZdGLN5BtjNzu3tz9/taePhVaDd6anSCRdxGABPbEI8+Wt3yGNAb07A6lUKkGj0eT86AUmpqYIgoCOfAddnfm1DqnNdN87jqKyWmdyegnlSAqdWZSyd6GUtJF9Qime7O3n0mqFj2ZnSWZSiO4cenQaUW/dFZdFYkC32T/1PI9SqcS50fMsLi4ihaRQKJLNZjZt9l1H0WgFTEyV8P2QrnyWZMK9DtKM4/LVnn4+WVpktLxEsqcTIQXm3FSkkr/ckMaA3qH8qZSSq1cmGBu7SL1eJ5lMUCwWcF2HVmtjZt8Ye8TMGJiZW6KyUqerM0MmbfsHRHRftCuR4FChm3dmp5hu1EkMdmMWyjC1ZHOjX+LUUwzoncyfJhL4LZ/R8+e5cnUSozUdHR22rS9qjv4ss2+MdSeVkiyWVpkvrZDvSNORS6/5mO2Z+6FcjmOTE1TQeIMFzPlp2/X0JV41HgO6FQCj/0iJbWiOekSVktc1OUshUEqSSCRYXl7mzNlzLMyXcFyHrkIn2Ux2U2bfdSSV1TrTs0tkMykKnZm1q3kGOJDvJKUc3pyeJMgmUKkkejRKPX1JTX0M6GbfMClxHAfHURgDvh/QbLXs9GejRaPRpNHwaTRsM7MfBIRa4zqOvdw8M8OFixcJgoBMJk2+M4+SKjL78pbW2ACuUjTqPhPTi3gJh+6uHFJKwsjkP1Lsoe77vDU/gxrsQlXqhJfnLchfwlJoDOgGpX1Rud5sUl6uUC6vAoKOXIZioZO+viKD/T0M9PfQ11ekv69IsdBJNpPGUbZaVC6vUK3WWamsMDJyhisTkySTHt3FAvl8R9SEcmuzb6IIv+UHTEwvIoWgWMjhOorQGJt+6u1nemWF95fm8XZ1I8fn0MuriC9hlWnHjB3f7ixTq9Wi1mgyNNDHPfuGGOjrZvfuAYZ39dPbWySfz5HNpFBKrS0FazZalMsrlJbKzC0sMTU9y8zsIqVSmdJSmSsT0yyWljl06CDfefYwD9x/gGw2w+pq9aZjJzf+wgSBxgCPPDjM4w/tJZXyCEKNoyQL9Rp/783XeHn2Krlzs+h/9ya61rSrxrWJAb3bgp5sNs1//te/ze/+tcM8fOgAA/09W1oXDrCwsMT5sSuMnB3j1MejfDwyiu9rdg/vY3jPMHv3DpP0XPwgWPMvPw3SMLTTqPfdO8jXHt9PLpPED0NcpRhZXOCPjv2S08uLZF7+iPCNj+16HSm/NEfEYhO/Ae0ZhiF9vUX+qz/4Pk99/dHr4Gy1fIIg/LWZJ60NBoPRJhppts9hIJNNs3uon6889iDf++4z/Bd/47sc2D9MeXmRWq1GMpmg3miBUDbw+pR7SjbCtxWj+YUKK9U6PcUO0qkEQajpy2QYTmU4tjDDcncW9+oiZrFij9rGPuhdFBgpxdLyCj/52Wu89faHVCqraK1JpRLkchkcR103ELc+im/7rkJIpIyaPqKLzXYHlCGZ9Ni3d4hnDz/Jt77xKKFfR0pBNp2m1fJptgIMrMFqfm2Oyb52aXmVpUqNnkKOTDpBoDX7850khOCt5QWCjhTq4iy61kB8SRbkxoBuIkhSSjI1Pc9LL/+KV15/m6tXp+1uJqCrqwPHsaMdbfDWJ+PbR8NufEgZ3ayPtG4iYWE99OA++nps5SiR9AjCkHqjRag1jlJIKa6z0iL6xViuVCktrdJd7CCbTqINPFrsoew3eddUoemjLs+jQ22DJhMDehdpUolSimTCo95o8tHJs/z7n77CifdPU6msYrDd8rlcZm12PghDa4qF+LXmjfWg2pa66/tPM5k0uwaK7BvupTOXRghJEGrq9SZBqHFvcn9eSUl5tc58qUx3oYNcJokUkq8XexlbqXAqrfGuLiEXKmglv/BFphjQTQVLkSaUAikkbpQPnZ1b5K9eOcpLL7/JxfGJtVRRRy6L6zo2mDEaHepojfivUyFYv9NJrLtVY6Hr6syyb08vxa4cxhhafkCt0Vwrh66nXynBymqT+YUKxUKWXCZJwnF4otDLBytLXHQ1ifE5TLXxhd+FHwO6RVDXLs1FFSQ7+uEzcnaM//DTVyJftYaUkoTnkste06phW6t+SuK8HROtdxFs7R3yuTT7hnspdOUIgpBmM6DW8BHC+srtMqtUgmqtwdx8hUIhSy6TIu8luDfXwfFwlbmVFZJXF+0WvS+wqY8B3ZZNJVxX6lSOw2JpmVdfP86LL73B+bErgE2wZ3MZXMdZu7q80VM31zSrPeaQ77CgZjMpms0WjYZPs+VfC6Si3tJqrcnsQpliV5ZcNsXudJaM6/C251O7NIs7X7GpJxEDuiNW6gghUFEU7zoK3/c5NzrOf/zpq7zx5nusrlbxPJek55HJpK5bTGbWXaz7dM0q1mpKQkiKhSz79vThuopqvUmj0SKM7tqDDcJqtRZz8xGkuRQH8wUqhJzQNRibQa020I5CmBjQHdXN1A6q7I5RydJSmddeP85Pf/46F8evopTC9Vw6shmUY9ctXp8B2BiojqPo7+1kaKCIH4RUa7YfQKyluQTVeovZ+TKFriyduTRfLfYy7mlOzs3iXFlEBhrzBTT1MaB32Fdd06pKrQHb9H1Gzozxkxdf4+ixD2j6PulUgkQiQSqZiFJPJjrm8Onmvw3qtYvOHsND3eRzaVarDWqNpt38HLkf1VqT+YUyXV1ZujuyPF7o5YNkwNjZcZILK9bUxxp0Z/uqSqkojykxGOYXSrz82jF+9tIbTEzOkkh4JBIeuY71QZWOTLq45Za9dld/oTPLnqFuQq1ZWW1Qb/pIIawbULWQFgo5hro62NvVxTumxtwn4ySrTbTrfKHKoDGgv0Ff1Y20qkBQrzf46NRZfvLia7z/wSdIKUmnU6RTSTzPXVtjfqugam002Rg8z2VooEhXV4bKSp1qrYHWdg6/WmsyX7LR/UM9vXjdHbw9NUn9wjReaAiV+ML4ozGgXwCt6joKpVSUiA+ZmJzhpb96k1+8cpTKao18R5ZkMkEqlVwXVN18M55YO7VjP3blM+wZ6sYPNOVKDd8PcBxFrdZiobRCdyHH07uGmO9Jc+LUWZhZQjmOXRoRAxrLeq2qlIxSULZcWi6v8NbxD/nJi68yfmmSdDpJJp26Ifo3NzX/7VyqWadNO3JplstVarUmSkpq9RaLS6sMFjv4rf33MuIEfPzeJyRW6gjvi2HqY0C/iOYfu1vUiXpLG40mI2cv8J9+/jpvv3MS5Ug68zlS6SRudLam7acSrcm5/nCZ/VjsyrJroEC11qCyUscYqNYalMpV9vcWePKh+zh29QqXPxkjYwRa/ebb8mJAv+CwOkrhug5CQLPlMzk1x8uvvsVfvfIWtVqD7mIX6fQ1P9VovWae1zeqtFNS7UhfKcnS8iotP2RltcHSSpUndg+y+7EDHP3gY0rjUyQTnr30HAMay2cHVRIvGmf2/YBSqcxbb3/IT372GtOzC3QXOslkUiSTCZvsN1wH6vqUlKNs3rTQmV0z+UvlKqvVBt89dB/B7gLH3v6IcLGCk0pgomt6MaCxbHgHvuu6hGHIykqVk6fO8h9efJWRs2N05DJ0dXaQSifXqlI3HikzxiAR5PNpdg0UqNWbVFbrzC6UaTVb/I1nnmDKr3HinVN4fnhtTETEgMayGfPvOCQ8F20M1Vqd82OX+fkvjvD2uydJeC49PQVSqUQUUAl7CQ+ua3pOJl2GBotIKVlarnJpcoGUkHz3u9/k9LkLnDl5jnQqtQZ5DGgsmwJVR9F/IuHZfGqjydWr07z6+tu8+sZxtIGB/h5S6QRKqTVQrzP5Uam0K59haWmVMxen2JXr4PHDj/PeyRGmxibIZNO2XVDEgMayhZKq3ZlvW/uUUtQbTWZmFnjzrQ/4y5ePUK832D3UTzqVxHHUOtMv1sZUujqzDPYXKFdqnBq5xOP37qWwu5sT752mtryCl/RsJ/7n2OUcA8rdM9wHEEZ50fYV50azydzCIu+cOM3P/vJ1lsorDA/1k0mncBznOpcBIJ1OsGeoh1qjxcnT4xx+8jGafp0TJ07jRDX9z9Pax4DedaDeeFHPbjRptXzmF5b48OQIP/3L15mdLzG8eyAa+nPWkv4GQ8Jz2DPUTaA1Z89M8My3nmB+fp6TH50lk0mtVbFiQGPZHj9V24AqmUzg+wELi8ucPH2WF196g+mZefYMD9ARgSqwXVRSSnYPFpFKMD21xL3372NycpLxsQnSmVTUaRUDGss2ghqGGsdRpJIJgjBkcXGJUx+P8vOXjnB1Ypbh4QHy+RyO46xpyb6eTlKeQxA6uEoyfukK5coqnud+LpF9DOgOM/8W1NCCmkoSBJr5xRKnRy7wl391hImpOfbtGaKrs2Nto3NnPkM+m6DY3cvM7DznRi9Ec/7yM1f0xIDGsqWAykb+IY6ybX061MzPl/j4kwu89PKvmJ1d4J59Q3R25BBCkEq6dBdyHDhwL2dGxzl79jyZTPq6MekY0Fi2H1QsqCrqPw3DkJnZBU5/PMovXjnK4uIS++/dQy6XQSlJX08nDz98kNMfn+fs2Qt0dGTvaFSv0vnhFwAR/7hiUNvz/JlMiiAMmJye5+Spc7zyy7eprKyyf/8wmXSK/p4uHn/sEKc+HuXc6EU6ctk75Y8ale7cE2vQWK7PpYYhSiky6RS+73NlYoYPPhzhjTdPEIYh9+wdYu/wAF//6sOMnLnIyJkxstn0dfNR2/U/pNIdu/9ASNUD0UmzWGJQ1/uojkMmnaTRaDF+eZJ33jvNseMfkU6nOPzMEzz37DcYu3SVUx+PkvC8bfJFjRZCCbQ+o1L5Pb8rhDwQASrjH08s14Nqo37XtaCuVmuMjV/l6LEPeO+DT/jaVx/ib/3h7zM7u8AHH41Em/5uGyMthJLGmPdUumP4OSHlY1E/VQxoLLcAVZPwXJLJBKXlCudGL/GLl99kdbXB3/zDH5LJpHjvw0/QWqNub924EUJKo80xlcrv7pBC/n4MaCwbzaNqbUilEiQ8l+mZeU68f5oPPxrhnn1D7Ns7xNXJGer1RtQ9tXVANfqfq0znHgf4rxE4cTQfy0YlDM3aanQhBGfPjXFhfAKjNY1Gk1qtsXV/1KYVWkLwP4uhoadSdaFOCqkOYLTG3sqNJZZNnYB0PYfVlRrGGJumWrcWfbP+J0JKo8PzKRM+KicmjtcF4oQQ0oDR8Vsey1b802ajRSqVIJVK0Gr5txnBSyMQJyYmjtelRda8HJv3WG7/2IRdfKZu/x6TiJhEAiIU4mdGB5MIpaLTj7HEctsLfrdm3pUyOpgMhfgZNmo/rMpXji6hzYtCKBGb+Vh+g2hHCXrzYvnK0SU4rCQcsTv+XPEvtA6a9soT8XGvWH4DN3ql1Dpo4op/YV3OI1pak/68XBg/OooJ/62QSoIJ4/crls+Zz1BIJTHhv10YPzoKz0tAtwMjCZieoafuNdI50z67EwdOsXyOF841YIQOHpyfOD4WsaflmnPK83J+4vgFY8y/EtJRmFiLxvK5RVWhkI4yxvyr+YnjF9rakxs0pIAXRF/fsVSQqH8khdxv7FKeOHEfy50OjKQ2+oLTTD02O/t0HX5k2nGQvF7NjojZ2VeqCPNHBhOACOOAKZY7a9pFaDABwvzR7OwrVRgR65m7oZo/Yjh82KmffPNiKj/UUCrx14wOAwQqfi9juQN4BtLxXK39P1m8cuz/5fBhh8svhTdujL6JHHbgiC4Of/P/lNL9myb0A4Rw4nc0lm30OwOhXEdr//9avPLW34HDEo4E3ORE5M1EAAwNPZWsS/WRFO59RseQxrKNcErX0cYfTenwsYmJ44110fx1Ij/dN3hBTEwcbxgdPqtNOCqk62BMEL+7sWwPnOGo0eGzFs4XxKfFOreI0H+k4QVRmjg+abT/rNF6RCrXweDHgVMsW/I4Db5UrmO0HjHaf7Y0cXzSwvmjTy2vf0bwc8TAC7Je+X8qKXfX/y080SuV+1VjArO2sT+WWDaQSgKQTsIxJvw3pho8X5p9ewFekLeCk41Xiq69UHH4W38sBf8rCGyEL1RccYrl07WmCYVUDhi04b9dvPLm/3YjU9sA6LUbUYAuDj/zHSHkv5RCHtQ6AGNiUGP5NTARwpHSQRs9Yoz+B4tXjr7WLqtv1E2Um66XHj7sLF45+ppqJL4e6uDHIBpSuU60WzqI+0l3tOiIAWGZEI1QBz9WjcTXF68cfY3Dh512zX0zWnEL8ryCvwgBCsPPHJRC/EOM+UMhnSQmxGgd2lcWYp3mjeXubPIwYAwGhJQKoTA6aCDEn2tjfly6cnTkRmbYpNneqghb1LfftGv3Nw8pof4+mO9J6ew12BEnYzRR+16UShBxl9SXGkij1/0slRAShD2Iq3VwCcQvQhP+6dLVtz5ZB6beauZnO0CR8Lxog1q8/+kcdfkD4PvAVwRij5DSu/a/ZyJoY+FLN3e0TrcIMFq3DOYy8AHwc1L6p4vnjq2sA9Pcrsu3nZpM3liuGhp6KtVQ3gNCiIeMDr8Dog+j9wgpHzTrT0zE8oXXnEIIYbQ+g5CXwcwKqV4zxnycDFtnJyaO17mhTL5dscj/Dxce4XZsleCtAAAAAElFTkSuQmCC";
 let toastT = 0;
 function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 5000); }
@@ -828,6 +886,15 @@ function groundHTML(m) {
   if (!m.gnd || !m.gnd.length) return "";
   return `<div class="sub"><h3>Hospital and ground transfer</h3><div class="gnd">${m.gnd.map((G, i) => `<div class="grow2"><div class="gtop"><span class="code">${G.apt}</span><span class="garrow">${G.dir === "to" ? "→" : "←"}</span><b>${esc(G.hosp[0].toUpperCase() + G.hosp.slice(1))}</b><span class="why">${G.dir === "to" ? "from the aircraft" : "to the aircraft"} · about ${G.mins} min by road</span></div><div class="seg gseg" role="group" aria-label="Ground transfer at ${G.apt}">${GMODES[G.kind].map(([o], j) => `<button aria-pressed="${o === G.mode}" data-gnd="${i}:${j}">${esc(o)}</button>`).join("")}</div></div>`).join("")}</div></div>`;
 }
+function opsHTML(m) {
+  if (m.status === "plan") return "";
+  const tail = m.tail || m.ac, out = [];
+  if (m.cover) out.push(`<p class="opsn warn">${m.cover.from} unavailable (${esc(m.cover.why)}). Tasked to ${m.ac} instead.</p>`);
+  if (tail !== m.ac) out.push(`<p class="opsn">Operated by relief aircraft <b>${tail}</b> while ${m.ac} is in maintenance${ST.fl[m.ac] && ST.fl[m.ac].mx ? ` (${esc(ST.fl[m.ac].mx.reason.toLowerCase())})` : ""}.</p>`);
+  if (m.crew) out.push(`<p class="opsn">Flight crew: Captain ${esc(crewName(m.crew.cpt))}, First Officer ${esc(crewName(m.crew.fo))}${(ST.fl[tail] && ST.fl[tail].mel.length) ? ` · MEL: ${esc(ST.fl[tail].mel.join("; "))}` : ""}</p>`);
+  if (m.outcome) out.push(`<div class="outc oc-${m.outcome.grade}"><b>Outcome</b><p>${esc(m.outcome.text)}</p>${m.outcome.notes.length ? `<p class="why">${esc(m.outcome.notes.join(" "))}</p>` : ""}</div>`);
+  return out.length ? `<div class="sub">${out.join("")}</div>` : "";
+}
 function statusBar(m) {
   const tz = tzOf(m), t = x => tLocal(new Date(x), tz);
   if (m.status === "offer") return `<div class="state offer"><b>Incoming call-out</b><span class="grow">Respond within <span class="cd" id="cd"></span></span><button class="btn accept" data-act="accept">Accept call-out</button><button class="btn decline" data-act="decline">Decline</button></div>`;
@@ -836,6 +903,7 @@ function statusBar(m) {
   if (m.status === "missed") return `<div class="state"><b>Missed</b><span class="grow">Not answered within 15 minutes; reassigned to another crew.</span><button class="btn decline" data-act="clear">Clear page</button></div>`;
   if (m.status === "declined") return `<div class="state"><b>Declined</b><span class="grow">Passed to another crew.</span><button class="btn decline" data-act="clear">Clear page</button></div>`;
   if (m.status === "abandoned") return `<div class="state"><b>Abandoned</b><span class="grow">Stood down before completion.</span><button class="btn decline" data-act="clear">Clear page</button></div>`;
+  if (m.status === "cancelled") return `<div class="state"><b>Cancelled</b><span class="grow">Cancelled because of the weather.</span><button class="btn decline" data-act="clear">Clear page</button></div>`;
   if (m.status === "plan") return `<div class="state"><b>Planned</b><span class="grow">Part of a generated 24-hour shift preview.</span><button class="btn decline" data-act="clear">Clear page</button></div>`;
   return "";
 }
@@ -855,7 +923,7 @@ function brief(m) {
 function copyText(txt, btn) { const old = btn.textContent; (DESK ? Neutralino.clipboard.writeText(txt) : navigator.clipboard.writeText(txt)).then(() => { btn.textContent = "Copied"; }, () => { btn.textContent = "Copy not allowed here"; }); setTimeout(() => btn.textContent = old, 1600); }
 
 function renderLog() {
-  if (typeof renderUsage === "function" && $("usebody")) { renderUsage(); renderFinance(); renderDocs(); }
+  if (typeof renderUsage === "function" && $("usebody")) { renderUsage(); renderFinance(); renderDocs(); renderFleet(); renderCareer(); }
   const L = ST.log.slice().sort((a, b) => b.call - a.call);
   $("logbody").innerHTML = L.length ? L.map(m => `<tr data-id="${m.id}"><td class="num" style="white-space:nowrap">${m.ref || "–"}</td><td class="num" style="white-space:nowrap">${dLocal(new Date(m.call), tzOf(m)).replace(/ \d{4}$/, "")}</td><td class="num">${tLocal(new Date(m.call), tzOf(m))}</td><td>${m.ac}</td><td class="num">${m.legs.map(x => x.cs).join(", ")}</td><td class="num">${[m.legs[0].a, ...m.legs.map(x => x.b)].join("–")}</td><td><span class="dot" style="background:${COL[m.type]}"></span>${LABEL[m.type]}</td><td><span class="stat s-${m.status || "plan"}">${STATUS[m.status] || "Generated"}</span></td><td class="n num">${hm(m.legs.reduce((s, x) => s + x.blk, 0))}</td></tr>`).join("")
     : `<tr><td colspan="9" class="empty">No call-outs yet. Stay on standby, or press Call out.</td></tr>`;
@@ -877,7 +945,18 @@ function scheduleNext(from) {
   const h = hourIn(new Date(from + mins * 60000), ac().tz); if (ST.auto.freq !== "demo" && (h < 6 || h >= 23)) mins *= 1.5;
   ST.auto.next = from + Math.round(mins * 60000); save();
 }
+// choose the station (or a neighbour, or the relief aircraft) and offer the call-out
+function dispatch(call) {
+  const p = pickStation(ST.ac);
+  if (p.none) { toast(`No aircraft can take a call-out: ${ST.ac} ${p.why}, and no neighbouring base is free.`); scheduleNext(Date.now()); return; }
+  const m = build(ST.type, call, AC.find(a => a.reg === p.st)); m.tail = p.tail;
+  if (p.from) m.cover = {from: p.from, why: p.why};
+  offer(m);
+}
 function offer(m) {
+  m.offeredAt = Date.now(); m.crew = crewFor(m.ac);
+  if (m.crew) { const ppl = m.legs.flatMap(L => L.ppl); [["Flight doctor", m.crew.doc], ["Flight nurse", m.crew.nurse]].forEach(([role, id]) => { const c = crewById(id); if (!c) return; ppl.filter(p => p.role === role).forEach(p => { p.t = c.t; p.n = c.n; p.age = 30 + (c.n.length * 7) % 28; }); }); }
+  setTimeout(() => wxCheck(m), 200);
   m.status = "offer"; m.expires = Date.now() + OFFER_MIN * 60000; ST.offer = m.id; use(m, "offered");
   if (typeof showTab === "function") showTab("call");
   add(m); tone(); bringToFront();
@@ -889,17 +968,20 @@ function act(kind) {
   const m = CUR; if (!m) return;
   if (kind === "clear" && m.status !== "offer" && m.status !== "active") { emptyCard(); return; }
   if (kind === "pdf") { missionPDF(m, true); return; }
-  if (kind === "accept" && m.status === "offer") { m.status = "active"; m.acceptedAt = Date.now(); m.flown = m.legs.map(() => false); ST.offer = null; ST.active = m.id; use(m, "accepted"); }
+  if (kind === "brief") { briefingPDF(m, true); return; }
+  if (kind === "accept" && m.status === "offer") { m.status = "active"; m.acceptedAt = Date.now(); m.flown = m.legs.map(() => false); ST.offer = null; ST.active = m.id; use(m, "accepted"); crewOn(m); setTimeout(() => { briefingPDF(m, false); sbPlanLeg(m, 0, true); }, 300); }
   else if (kind === "decline" && m.status === "offer") { m.status = "declined"; ST.offer = null; use(m, "declined"); scheduleNext(Date.now()); save(); renderLog(); renderChips(); emptyCard(`${m.legs.map(L => L.cs).join(" / ")} declined and passed to another crew.`); return; }
-  else if (kind === "complete" && m.status === "active") { m.status = "done"; m.doneAt = Date.now(); ST.active = null; use(m, "completed"); ST.loc = ST.loc || {}; ST.loc[m.ac] = m.legs[m.legs.length - 1].b; setTimeout(() => missionPDF(m, true), 50); scheduleNext(Date.now()); notify("Ember Medical", `${m.legs.map(L => L.cs).join("/")} complete. Back on standby.`); if (ST.auto.autoclear) { save(); renderLog(); renderChips(); emptyCard(`${m.legs.map(L => L.cs).join(" / ")} completed.`); return; } }
-  else if (kind === "abandon" && m.status === "active") { if (!m.confirmAbandon) { m.confirmAbandon = true; renderCard(m); setTimeout(() => { if (m.confirmAbandon) { m.confirmAbandon = false; if (CUR === m) renderCard(m); } }, 4000); return; } m.confirmAbandon = false; m.status = "abandoned"; m.doneAt = Date.now(); ST.active = null; locFrom(m); use(m, "abandoned"); { const at = ST.loc[m.ac], A_ = AC.find(a => a.reg === m.ac); if (at && at !== A_.base) toast(`${m.ac} stays at ${at}. Its next call-out starts there and ends back at ${A_.base}.`); } scheduleNext(Date.now()); if (ST.auto.autoclear) { save(); renderLog(); renderChips(); emptyCard(`${m.legs.map(L => L.cs).join(" / ")} stood down.`); return; } }
+  else if (kind === "complete" && m.status === "active") { m.status = "done"; m.doneAt = Date.now(); ST.active = null; use(m, "completed"); ST.loc = ST.loc || {}; ST.loc[m.ac] = m.legs[m.legs.length - 1].b; crewOff(m, true); afterFlight(m); m.outcome = outcomeFor(m); notify("Ember Medical · outcome", m.outcome.text); setTimeout(() => missionPDF(m, true), 50); scheduleNext(Date.now()); notify("Ember Medical", `${m.legs.map(L => L.cs).join("/")} complete. Back on standby.`); if (ST.auto.autoclear) { save(); renderLog(); renderChips(); emptyCard(`${m.legs.map(L => L.cs).join(" / ")} completed.`); return; } }
+  else if (kind === "abandon" && m.status === "active") { if (!m.confirmAbandon) { m.confirmAbandon = true; renderCard(m); setTimeout(() => { if (m.confirmAbandon) { m.confirmAbandon = false; if (CUR === m) renderCard(m); } }, 4000); return; } m.confirmAbandon = false; m.status = "abandoned"; m.doneAt = Date.now(); ST.active = null; locFrom(m); use(m, "abandoned"); crewOff(m, m.flown && m.flown.some(Boolean)); afterFlight(m); { const at = ST.loc[m.ac], A_ = AC.find(a => a.reg === m.ac); if (at && at !== A_.base) toast(`${m.ac} stays at ${at}. Its next call-out starts there and ends back at ${A_.base}.`); } scheduleNext(Date.now()); if (ST.auto.autoclear) { save(); renderLog(); renderChips(); emptyCard(`${m.legs.map(L => L.cs).join(" / ")} stood down.`); return; } }
   save(); renderCard(m); renderLog(); renderChips();
 }
 function tick() {
   const now = Date.now();
   if (ST.offer) { const m = byId(ST.offer); if (!m) ST.offer = null; else if (now > m.expires) { m.status = "missed"; ST.offer = null; use(m, "missed"); scheduleNext(now); save(); notify("Ember Medical", `Call-out ${m.legs.map(L => L.cs).join("/")} missed and reassigned to another crew.`); if (CUR === m) { if (ST.auto.autoclear) emptyCard(`${m.legs.map(L => L.cs).join(" / ")} was not answered in time and went to another crew.`); else renderCard(m); } renderLog(); renderChips(); } }
   if (ST.active && !byId(ST.active)) ST.active = null;
-  if (!ST.offer && !ST.active && ST.auto.on) { if (!ST.auto.next) scheduleNext(now); else if (now >= ST.auto.next) offer(build(ST.type, r5(new Date(now - 300000)))); }
+  if (!ST.offer && !ST.active && ST.auto.on) { if (!ST.auto.next) scheduleNext(now); else if (now >= ST.auto.next) dispatch(r5(new Date(now - 300000))); }
+  fleetTick(); sbPoll();
+  if (CUR && CUR.type === "org" && CUR.status === "active" && CUR.clamp && !CUR.delivered && $("orgLeft") && now % 15000 < 1000) renderCard(CUR);
   tickCountdown();
 }
 
@@ -915,7 +997,7 @@ async function getJSON(url) {
   catch (e) {
     if (!DESK) throw e;
     // the app's window may be refused by the server's cross-origin rules; ask Windows' own curl instead
-    const out = await Neutralino.os.execCommand(`curl -g -s -f -m 10 -H "Accept: application/json" "${url}"`);
+    const out = await Neutralino.os.execCommand(`curl -g -s -f -m 15 -A "EmberMedicalCallout/${DISPVER()}" -H "Accept: application/json" "${url}"`);
     if (out.exitCode !== 0 || !out.stdOut) throw new Error("not reachable");
     return JSON.parse(out.stdOut);
   }
@@ -1026,7 +1108,7 @@ function landingCheck() {
   if (!onGnd && gs > 60) XP.air = true;
   const i = m.legs.findIndex((_, j) => !(m.flown && m.flown[j])); if (i < 0 || !XP.air || !onGnd || gs > 30) return;
   const B = AP[m.legs[i].b]; if (!B || dist(v.lat, v.lon, B.la, B.lo) > 5) return;
-  XP.air = false; m.flown[i] = true; locFrom(m); save(); if (CUR === m) renderCard(m); renderLog();
+  XP.air = false; m.flown[i] = true; organFlown(m, i); if (m.legs[i + 1]) sbPlanLeg(m, i + 1, true); locFrom(m); save(); if (CUR === m) renderCard(m); renderLog();
   toast(`${m.legs[i].cs} landed at ${m.legs[i].b}: leg marked as flown.`);
 }
 // keep lines continuous across the 180° meridian (New Zealand to the Pacific islands)
@@ -1146,12 +1228,470 @@ function renderLandings() {
   if (!LD.td) renderLanding(ST.landings[ST.landings.length - 1] || null, false);
 }
 function showTab(k) {
-  ["call", "log", "fin"].forEach(t => { $("tab-" + t).setAttribute("aria-selected", String(t === k)); $("pane-" + t).hidden = t !== k; });
-  ST.tab = k; document.querySelector(".top h1").textContent = {log: "Flight log", fin: "Finances", call: "Call-out"}[k]; if (k === "call" && MAP) setTimeout(() => MAP.invalidateSize(), 0);
+  ["call", "fleet", "log", "fin", "car"].forEach(t => { $("tab-" + t).setAttribute("aria-selected", String(t === k)); $("pane-" + t).hidden = t !== k; });
+  ST.tab = k; document.querySelector(".top h1").textContent = {log: "Flight log", fin: "Finances", call: "Call-out", fleet: "Fleet", car: "Career"}[k]; if (k === "call" && MAP) setTimeout(() => MAP.invalidateSize(), 0);
+  if (k === "fleet") { renderFleet(); setTimeout(() => { if (FMAP) { FMAP.invalidateSize(); renderFleet(); } }, 50); }
+  if (k === "car") renderCareer(); if (k === "fin") { renderFinance(); renderMonths(); }
 }
+
+// =====================================================================
+// 0.14 operations: relief aircraft, maintenance, crews, weather, organ
+// clock, SimBrief automation, briefing pack, statements, career, outcomes
+// =====================================================================
+const RELIEF = [
+  {reg: "G-EMRL", name: "Relief (Europe)", ab: "R1", base: "EGSC", tz: "Europe/London", sn: "623", selcal: "DG-KM", hex: "43C1D5", covers: ["G-EMLN", "G-EMNI", "G-EMNW", "G-EMSC", "G-EMWL", "G-EMED", "LN-ENM", "F-HEMF"]},
+  {reg: "G-EMRM", name: "Relief (Europe)", ab: "R2", base: "EGCC", tz: "Europe/London", sn: "625", selcal: "EJ-MR", hex: "43C2E7", covers: ["G-EMLN", "G-EMNI", "G-EMNW", "G-EMSC", "G-EMWL", "G-EMED", "LN-ENM", "F-HEMF"]},
+  {reg: "ZK-EMR", name: "Relief (Pacific)", ab: "RP", base: "NZAA", tz: "Pacific/Auckland", sn: "624", selcal: "BL-CQ", hex: "C81F3B", covers: ["ZK-EMZ"]}
+];
+const A_CHECK = 600;   // flight hours between A-checks
+const DEFECTS = [["Bird strike inspection, left engine", 6, 18], ["Hydraulic leak, No. 2 system", 8, 30], ["Main wheel tyre change", 3, 6], ["Brake wear limit reached", 4, 10], ["Flight management computer replacement", 5, 14],
+  ["Windshield heat fault", 6, 20], ["Engine borescope inspection", 10, 36], ["Cabin pressurisation fault", 8, 24], ["Medical oxygen system leak check", 3, 8], ["Stretcher loading system repair", 4, 12], ["Lightning strike inspection", 12, 30], ["Bleed air leak warning", 6, 16]];
+const MELS = ["APU inoperative: ground power and air start needed at outstations", "Weather radar intermittent: avoid known convective weather", "Galley oven inoperative", "Cabin PA inoperative", "One cabin reading light inoperative", "Right landing light inoperative"];
+const allTails = () => AC.map(a => a.reg).concat(RELIEF.map(r => r.reg));
+const isRelief = reg => RELIEF.some(r => r.reg === reg);
+const reliefBy = reg => RELIEF.find(r => r.reg === reg);
+function seedRand(str) { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
+function fleetInit() {
+  ST.fl = ST.fl || {};
+  allTails().forEach(reg => { if (!ST.fl[reg]) { const r = seedRand(reg); ST.fl[reg] = {hours: Math.round(900 + r() * 2600), sinceA: Math.round(r() * 480), mx: null, mel: r() < .35 ? [MELS[Math.floor(r() * MELS.length)]] : [], cover: null, coveredBy: null}; } });
+  // crews: 3 captains, 3 first officers, 2 doctors, 2 nurses per station
+  ST.crews = ST.crews || {}; ST.cst = ST.cst || {};
+  AC.forEach(A => { if (ST.crews[A.reg]) return; const r = seedRand("crew" + A.reg), N = A.names || {M, F, S}, pk = a => a[Math.floor(r() * a.length)], L = [];
+    const mk = (role, i) => { const fem = r() < .45; L.push({id: `${A.ab}-${role.split(" ").map(w => w[0]).join("")}${i}`, role, t: fem ? pk(["Mrs", "Ms", "Miss"]) : "Mr", n: `${pk(fem ? N.F : N.M)} ${pk(N.S)}`}); };
+    [1, 2, 3].forEach(i => mk("Captain", i)); [1, 2, 3].forEach(i => mk("First Officer", i)); [1, 2].forEach(i => mk("Flight doctor", i)); [1, 2].forEach(i => mk("Flight nurse", i));
+    if (A.lead) L[6] = {...L[6], t: A.lead[0], n: `${A.lead[1]} ${A.lead[2]}`};
+    ST.crews[A.reg] = L; });
+}
+const crewSt = id => { ST.cst = ST.cst || {}; return (ST.cst[id] = ST.cst[id] || {busy: null, rest: 0, log: []}); };
+const crewFree = c => { const s_ = crewSt(c.id); return !s_.busy && s_.rest < Date.now(); };
+function crewFor(st, type) {
+  const L = ST.crews[st] || [], free = role => L.filter(c => c.role === role && crewFree(c));
+  const cpt = free("Captain")[0], fo = free("First Officer")[0];
+  if (!cpt || !fo) return null;
+  return {cpt: cpt.id, fo: fo.id, doc: (free("Flight doctor")[0] || {}).id, nurse: (free("Flight nurse")[0] || {}).id};
+}
+const crewById = id => { for (const k in ST.crews) { const c = ST.crews[k].find(x => x.id === id); if (c) return c; } return null; };
+const crewName = id => { const c = crewById(id); return c ? `${c.t} ${c.n}` : "–"; };
+function nextCrewFree(st) { const L = (ST.crews[st] || []).filter(c => c.role === "Captain" || c.role === "First Officer"); const t = L.map(c => crewSt(c.id)).filter(s_ => !s_.busy).map(s_ => s_.rest).sort((a, b) => a - b); return t.length ? t[0] : 0; }
+function crewOn(m) { if (!m.crew) return; Object.values(m.crew).filter(Boolean).forEach(id => { crewSt(id).busy = m.id; crewSt(id).start = Date.now(); }); }
+function crewOff(m, flew) {
+  if (!m.crew) return; const now = Date.now();
+  Object.values(m.crew).filter(Boolean).forEach(id => { const s_ = crewSt(id); const start = s_.start || m.acceptedAt || now; s_.busy = null;
+    if (flew) { const duty = now - start + 75 * 60000; s_.rest = now + Math.max(12 * 3600000, duty); s_.log.push([start - 45 * 60000, now + 30 * 60000]); s_.log = s_.log.filter(x => x[1] > now - 28 * 864e5); } });
+}
+const duty28 = id => crewSt(id).log.reduce((a, x) => a + (x[1] - x[0]), 0) / 3600000;
+// is a station able to take a call-out right now, and with which aircraft?
+function stationState(st) {
+  const f = ST.fl[st] || {}, A = AC.find(a => a.reg === st);
+  if (f.mx && !f.coveredBy) return {ok: false, why: `in maintenance (${f.mx.reason}) and no relief aircraft is free`};
+  const tail = f.mx ? f.coveredBy : st;
+  if (!crewFor(st)) { const t = nextCrewFree(st); return {ok: false, why: `crews out of hours${t ? ` until ${tLocal(new Date(t), A.tz)}` : ""}`}; }
+  return {ok: true, tail};
+}
+function pickStation(pref) {
+  const s0 = stationState(pref); if (s0.ok) return {st: pref, tail: s0.tail};
+  const P = AC.find(a => a.reg === pref), others = AC.filter(a => a.reg !== pref && AP[a.base] && AP[P.base]).sort((a, b) => nm(P.base, a.base) - nm(P.base, b.base));
+  for (const a of others) { const s_ = stationState(a.reg); if (s_.ok && nm(P.base, a.base) < 2500) return {st: a.reg, tail: s_.tail, from: pref, why: s_.why || s0.why}; }
+  return {none: true, why: s0.why};
+}
+// maintenance
+function mxStart(reg, kind, reason, hours) {
+  const f = ST.fl[reg]; if (!f || f.mx) return;
+  f.mx = {kind, reason, start: Date.now(), until: Date.now() + hours * 3600000};
+  if (isRelief(reg)) { if (f.cover) { const st = f.cover; f.cover = null; ST.fl[st].coveredBy = null; assignRelief(st); } }
+  else assignRelief(reg);
+  const by = !isRelief(reg) && f.coveredBy ? ` Relief aircraft ${f.coveredBy} covers ${reg}.` : !isRelief(reg) ? " No relief aircraft is free; neighbouring bases will cover." : "";
+  notify("Ember Medical · maintenance", `${reg}: ${reason}, about ${Math.round(hours)} h.${by}`); toast(`${reg} into maintenance: ${reason}.${by}`);
+  save(); renderFleet();
+}
+function assignRelief(st) {
+  const r = RELIEF.find(x => x.covers.includes(st) && !ST.fl[x.reg].mx && !ST.fl[x.reg].cover);
+  if (r) { ST.fl[r.reg].cover = st; ST.fl[st].coveredBy = r.reg; ST.loc = ST.loc || {}; ST.loc[r.reg] = AC.find(a => a.reg === st).base; }
+  else ST.fl[st].coveredBy = null;
+}
+function mxEnd(reg) {
+  const f = ST.fl[reg]; if (!f || !f.mx) return;
+  const was = f.mx; f.mx = null;
+  if (!isRelief(reg) && f.coveredBy) { const r = f.coveredBy; ST.fl[r].cover = null; f.coveredBy = null; ST.loc[r] = reliefBy(r).base; }
+  // a free relief can now go to any station still waiting for one
+  AC.forEach(a => { const g = ST.fl[a.reg]; if (g.mx && !g.coveredBy) assignRelief(a.reg); });
+  toast(`${reg} is back in service after ${was.reason.toLowerCase()}.`); save(); renderFleet();
+}
+let lastFleetTick = 0;
+function fleetTick() {
+  const now = Date.now(); if (now - lastFleetTick < 60000) return; const mins = lastFleetTick ? Math.min(60, (now - lastFleetTick) / 60000) : 1; lastFleetTick = now;
+  allTails().forEach(reg => { const f = ST.fl[reg]; if (f.mx && now >= f.mx.until) mxEnd(reg); });
+  const busy = new Set([ST.active, ST.offer].filter(Boolean).map(id => { const m = byId(id); return m ? (m.tail || m.ac) : null; }));
+  allTails().forEach(reg => { const f = ST.fl[reg]; if (f.mx || busy.has(reg)) return;
+    if (Math.random() < .02 * mins / 1440) { const d = pick(DEFECTS); mxStart(reg, "defect", d[0], d[1] + Math.random() * (d[2] - d[1])); }
+    else if (Math.random() < .03 * mins / 1440) { if (f.mel.length && Math.random() < .6) f.mel.shift(); else if (f.mel.length < 2) f.mel.push(pick(MELS.filter(x => !f.mel.includes(x)))); save(); renderFleet(); } });
+}
+function afterFlight(m) {
+  const reg = m.tail || m.ac, f = ST.fl[reg]; if (!f) return;
+  const flown = m.legs.filter((_, i) => m.flown && m.flown[i]), h = flown.reduce((a, L) => a + L.blk, 0) / 60;
+  f.hours = Math.round((f.hours + h) * 10) / 10; f.sinceA = Math.round((f.sinceA + h) * 10) / 10;
+  const hard = (ST.landings || []).some(x => m.acceptedAt && x.t >= m.acceptedAt && rateOf(x.fpm)[2] >= 4);
+  if (hard) mxStart(reg, "defect", "Hard landing inspection", 8 + Math.random() * 8);
+  else if (f.sinceA >= A_CHECK) { f.sinceA = 0; mxStart(reg, "check", `Scheduled A-check (${A_CHECK} h)`, 20 + Math.random() * 8); }
+  else if (Math.random() < .07) { const d = pick(DEFECTS); mxStart(reg, "defect", d[0], d[1] + Math.random() * (d[2] - d[1])); }
+}
+
+// ---------- weather ----------
+const SM = 1609.34;
+function wxParse(o) {
+  const vRaw = o.visib, vis = vRaw == null ? null : String(vRaw).includes("+") ? 10 * SM : parseFloat(vRaw) * SM;
+  const cl = (o.clouds || []).filter(c => /BKN|OVC|VV/.test(c.cover || "")).map(c => +c.base).filter(x => !isNaN(x)), ceil = cl.length ? Math.min(...cl) : null;
+  let cat = o.fltCat || (vis != null && (vis < 1 * SM || (ceil != null && ceil < 500)) ? "LIFR" : vis != null && (vis < 3 * SM || (ceil != null && ceil < 1000)) ? "IFR" : vis != null && (vis <= 5 * SM || (ceil != null && ceil <= 3000)) ? "MVFR" : "VFR");
+  return {raw: o.rawOb || "", vis, ceil, temp: o.temp, wx: o.wxString || "", cat};
+}
+function wxSim(k, when) {
+  const a = AP[k], mo = +fmt(new Date(when), a.tz, {month: "numeric"}), south = a.la < 0, winter = south ? mo >= 5 && mo <= 9 : mo >= 11 || mo <= 3;
+  const r = Math.random(), fog = r < .06, low = !fog && r < .18, temp = Math.round(winter ? -4 + Math.random() * 10 : 8 + Math.random() * 16);
+  const precip = Math.random() < (winter ? .35 : .2) ? (temp <= 0 ? pick(["-SN", "SN", "-FZRA", "-FZDZ"]) : pick(["-RA", "RA", "-DZ", "SHRA"])) : "";
+  const vis = fog ? 150 + R(6) * 50 : low ? 2000 + R(6) * 500 : 9999, ceil = fog ? 100 : low ? 600 + R(4) * 100 : precip ? 1400 + R(10) * 200 : null;
+  const d = new Date(when), z = s_ => String(s_).padStart(2, "0"), dew = temp - (fog ? 0 : 2 + R(5));
+  const wind = `${z(R(36) * 10 || 360).padStart(3, "0")}${z(3 + R(18))}KT`, vv = vis >= 9999 ? "9999" : String(vis).padStart(4, "0");
+  const cloud = fog ? "VV001" : ceil ? `BKN${z(Math.round(ceil / 100)).padStart(3, "0")}` : pick(["FEW035", "SCT040", "NSC"]);
+  const tt = t_ => (t_ < 0 ? "M" : "") + z(Math.abs(t_));
+  const raw = `${k} ${z(d.getUTCDate())}${z(d.getUTCHours())}20Z ${wind} ${vv}${fog ? " FG" : precip ? " " + precip : ""} ${cloud} ${tt(temp)}/${tt(dew)} Q${1000 + R(30)}`;
+  const cat = fog ? "LIFR" : low ? "IFR" : ceil && ceil < 3000 ? "MVFR" : "VFR";
+  return {raw, taf: "", vis, ceil, temp, wx: fog ? "FG" : precip, cat, sim: true};
+}
+async function wxFetch(ids) {
+  const out = {};
+  if (!DESK) return out;
+  try {
+    const met = await getJSON(`https://aviationweather.gov/api/data/metar?ids=${ids.join(",")}&format=json`);
+    (Array.isArray(met) ? met : []).forEach(o => { if (o && o.icaoId && !out[o.icaoId]) out[o.icaoId] = wxParse(o); });
+    const taf = await getJSON(`https://aviationweather.gov/api/data/taf?ids=${ids.join(",")}&format=json`);
+    (Array.isArray(taf) ? taf : []).forEach(o => { if (o && o.icaoId && out[o.icaoId] && !out[o.icaoId].taf) out[o.icaoId].taf = o.rawTAF || ""; });
+  } catch (e) {}
+  return out;
+}
+async function wxCheck(m) {
+  if (m.wx) return;
+  const ids = [...new Set([m.legs[0].a, ...m.legs.map(L => L.b)])], live = Math.abs(m.legs[0].dep - Date.now()) < 3 * 3600000 ? await wxFetch(ids) : {};
+  const apts = {}; ids.forEach(k => apts[k] = live[k] ? {...live[k], sim: false} : wxSim(k, m.legs[0].dep));
+  const below = w => (w.vis != null && w.vis < 550) || (w.ceil != null && w.ceil < 200);
+  const icy = w => w.temp != null && w.temp <= 3 && /FZ|SN|SG|PL|RA|DZ|BR|FG|UP/.test(w.wx || "");
+  m.wx = {at: Date.now(), apts, fog: m.legs.map((L, i) => below(apts[L.b]) ? i : -1).filter(i => i >= 0), ice: [...new Set(m.legs.map(L => L.a).filter(k => icy(apts[k])))]};
+  if (m.wx.ice.length && !m.deiced) { m.deiced = true; m.legs.forEach((L, i) => { if (m.wx.ice.includes(L.a)) shiftFrom(m, i, 20); }); }
+  save(); if (CUR === m) renderCard(m);
+  if (m.wx.fog.length && (m.status === "offer" || m.status === "active")) { const i = m.wx.fog[0]; notify("Ember Medical · weather", `${m.legs[i].b} below minima (fog) for ${m.legs[i].cs}. Delay, divert or cancel.`); }
+}
+function shiftFrom(m, i, mins) { for (let j = i; j < m.legs.length; j++) { m.legs[j].dep += mins * 60000; m.legs[j].arr += mins * 60000; } }
+function altFor(k, avoid) {
+  const a = AP[k]; if (!a) return null;
+  let best = null, bd = 1e9;
+  for (const x in AP) { if (x === k || (avoid || []).includes(x)) continue; const d = nm(k, x); if (d < 20 || d > 220) continue; const sc = d + (AP[x].k === a.k ? 0 : 60) + (/International/.test(AP[x].n) ? -15 : 0); if (sc < bd) { bd = sc; best = x; } }
+  return best;
+}
+function wxAct(m, what) {
+  if (!m.wx || !m.wx.fog.length) return; const i = m.wx.fog[0], L = m.legs[i];
+  if (m.flown && m.flown[i]) return;
+  if (what === "delay") {
+    shiftFrom(m, i, 60); m.delays = (m.delays || 0) + 60;
+    if (Math.random() < .6) { m.wx.fog.shift(); toast(`Fog at ${L.b} lifting: ${L.cs} delayed 1 hour and now above minima.`); }
+    else toast(`Still below minima at ${L.b} after a 1-hour delay. Delay again, divert or cancel.`);
+  } else if (what === "divert") {
+    const alt = altFor(L.b, m.wx.fog.map(j => m.legs[j].b)); if (!alt) { toast("No suitable alternate found nearby."); return; }
+    const A = AC.find(a => a.reg === m.ac), gap = m.legs[i + 1] ? m.legs[i + 1].dep - L.arr : 0, orig = L.b;
+    L.b = alt; L.blk = block(L.a, alt); L.arr = L.dep + L.blk * 60000; L.fl = cruise(L.a, alt); L.d = Math.round(nm(L.a, alt)); L.why += ` (diverted to ${where(alt)}: fog at ${where(orig)})`;
+    const ppl = L.ppl.filter(p => !/patient|baby/i.test(p.role));
+    const pos = {a: alt, b: orig, dep: L.arr + 120 * 60000, blk: block(alt, orig), fl: cruise(alt, orig), d: Math.round(nm(alt, orig)), ppl, why: `Reposition from ${where(alt)} once the fog at ${where(orig)} clears (patient taken on by road)`, cs: `${ICAO}${A.pos[0] + R(A.pos[1] - A.pos[0])}`};
+    pos.arr = pos.dep + pos.blk * 60000; m.legs.splice(i + 1, 0, pos); if (m.flown) m.flown.splice(i + 1, 0, false);
+    if (m.legs[i + 2]) shiftFrom(m, i + 2, Math.max(0, (pos.arr + gap - m.legs[i + 2].dep) / 60000));
+    if (L.ppl.some(p => /patient|baby/i.test(p.role))) m.gnd = (m.gnd || []).concat([{apt: alt, dir: "to", hosp: `Road transfer from ${where(alt)} to the receiving hospital`, kind: "p2", mode: "Critical-care ambulance", mins: Math.round(nm(alt, orig) * 1.5 + 20)}]);
+    m.wx.fog.shift(); m.diverted = (m.diverted || 0) + 1; toast(`${L.cs} diverted to ${alt}; repositioning leg ${pos.cs} added.`);
+  } else if (what === "cancel") {
+    m.status = "cancelled"; m.doneAt = Date.now(); if (ST.offer === m.id) ST.offer = null; if (ST.active === m.id) { ST.active = null; locFrom(m); crewOff(m, m.flown && m.flown.some(Boolean)); } else crewOff(m, false);
+    use(m, "cancelled"); scheduleNext(Date.now()); toast(`${m.legs.map(x => x.cs).join(" / ")} cancelled because of the weather.`);
+  }
+  save(); renderCard(m); renderLog(); renderChips();
+}
+function wxHTML(m) {
+  if (!m.wx) return m.status === "plan" ? "" : `<div class="sub"><h3>Weather</h3><p class="why">Checking the latest weather…</p></div>`;
+  const cc = {VFR: "#34C759", MVFR: "#2D7FF9", IFR: "#D7262E", LIFR: "#B04FD8"};
+  const chips = Object.entries(m.wx.apts).map(([k, w]) => `<details class="wx"><summary><span class="wxc" style="background:${cc[w.cat] || "#8a93ad"}">${w.cat}</span><b>${k}</b><span class="why">${w.vis != null ? (w.vis >= 9999 ? "10 km+" : w.vis >= 5000 ? Math.round(w.vis / 1000) + " km" : Math.round(w.vis) + " m") : "–"}${w.ceil != null ? ` · cloud ${w.ceil} ft` : ""}${w.temp != null ? ` · ${w.temp}°C` : ""}${w.sim ? " · simulated" : ""}</span></summary><code>${esc(w.raw)}</code>${w.taf ? `<code>${esc(w.taf)}</code>` : ""}</details>`).join("");
+  const open = m.status === "offer" || m.status === "active", fog = m.wx.fog.length ? m.legs[m.wx.fog[0]] : null;
+  const alert = fog && open ? `<div class="wxalert"><b>Fog at ${fog.b}: below landing minima for ${fog.cs}.</b><span class="grow">Visibility ${Math.round(m.wx.apts[fog.b].vis || 0)} m. Choose what to do.</span><button class="btn done" data-wx="delay">Delay 1 hour</button><button class="btn accept" data-wx="divert">Divert to ${altFor(fog.b) || "alternate"}</button><button class="btn decline" data-wx="cancel">Cancel call-out</button></div>` : "";
+  const ice = m.wx.ice.length ? `<p class="why" style="margin:6px 2px 0">Icing conditions: de-icing at ${m.wx.ice.join(", ")} (20 minutes added and charged).</p>` : "";
+  return `<div class="sub"><h3>Weather${m.wx.apts[Object.keys(m.wx.apts)[0]].sim ? " (simulated: live reports not available for these times)" : " (live METAR and TAF)"}</h3>${alert}<div class="wxrow">${chips}</div>${ice}</div>`;
+}
+
+// ---------- organ cold-ischaemia clock ----------
+const ISCH = {heart: 4, lungs: 6, liver: 12, kidneys: 24, "pancreas and kidney": 12};
+const organOf = m => m.organ || (m.legs[0].why.match(/donor (.+)$/) || [, "organ"])[1];
+function organHTML(m) {
+  if (m.type !== "org") return "";
+  const org = organOf(m), lim = (ISCH[org] || 8) * 3600000, road = ((m.gnd || []).find(G => G.kind === "org") || {mins: 30}).mins * 60000;
+  if (!m.clamp) return `<div class="sub"><h3>Organ clock</h3><p class="why">The ${org} must reach theatre within ${ISCH[org] || 8} hours of retrieval. The clock starts when you mark the flight to the donor airport as flown (or land there in X-Plane).</p></div>`;
+  const end = m.delivered ? m.delivered.at : Date.now(), used = end - m.clamp + (m.delivered ? 0 : road), left = lim - used;
+  const pct = Math.max(0, Math.min(100, used / lim * 100)), col_ = left < 0 ? "var(--red)" : left < 3600000 ? "var(--gold)" : "var(--tint)";
+  const txt = m.delivered ? (m.delivered.ok ? `Delivered to theatre in ${hm(Math.round(m.delivered.total / 60000))}: within the ${ISCH[org] || 8}-hour limit.` : `Reached theatre after ${hm(Math.round(m.delivered.total / 60000))}: over the ${ISCH[org] || 8}-hour limit.`)
+    : left > 0 ? `<b id="orgLeft">${hm(Math.floor(left / 60000))}</b> left to land and drive ${Math.round(road / 60000)} min to theatre` : `<b>Over the limit</b> by ${hm(Math.round(-left / 60000))}`;
+  return `<div class="sub"><h3>Organ clock: donor ${org}</h3><div class="orgbar"><i style="width:${pct}%;background:${col_}"></i></div><p class="why" style="margin:6px 2px 0">${txt}</p></div>`;
+}
+function organFlown(m, i) {
+  if (m.type !== "org") return;
+  if (i === 0 && !m.clamp) m.clamp = Date.now();
+  if (i === m.legs.length - 1 && m.clamp && !m.delivered) { const road = ((m.gnd || []).find(G => G.kind === "org") || {mins: 30}).mins * 60000, total = Date.now() - m.clamp + road; m.delivered = {at: Date.now(), total, ok: total <= (ISCH[organOf(m)] || 8) * 3600000}; }
+}
+
+// ---------- SimBrief automation ----------
+function sbLink(m, i) {
+  const L = m.legs[i], A = AC.find(a => a.reg === m.ac), d = new Date(L.dep), mon = "JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC".substr(d.getUTCMonth() * 3, 3), z = n => String(n).padStart(2, "0");
+  const tail = m.tail || m.ac, rel = reliefBy(tail), q = {airline: ICAO, fltnum: L.cs.slice(3), callsign: L.cs, type: "FA8X", orig: L.a, dest: L.b, date: `${z(d.getUTCDate())}${mon}${z(d.getUTCFullYear() % 100)}`, deph: d.getUTCHours(), depm: d.getUTCMinutes(), steh: Math.floor(L.blk / 60), stem: L.blk % 60, reg: tail, selcal: (rel ? rel.selcal : A.selcal).replace("-", ""), pax: L.ppl.length, fl: `FL${String(L.fl).padStart(3, "0")}`};
+  const alt = altFor(L.b); if (alt) q.altn = alt;
+  if (m.crew && m.crew.cpt) q.cpt = crewName(m.crew.cpt).replace(/^(Mr|Mrs|Ms|Miss) /, "").toUpperCase();
+  return "https://dispatch.simbrief.com/options/custom?" + Object.entries(q).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
+}
+function openURL(u) { if (DESK) Neutralino.os.open(u).catch(() => {}); else window.open(u, "_blank", "noopener"); }
+const SBW = {mid: null, leg: -1, since: 0, until: 0, last: 0};
+function sbPlanLeg(m, i, auto) {
+  if (!m.legs[i]) return; if (!auto || ST.sim.sbAuto !== false) openURL(sbLink(m, i));
+  SBW.mid = m.id; SBW.leg = i; SBW.since = Date.now() - 60000; SBW.until = Date.now() + 25 * 60000;
+}
+async function sbPoll() {
+  const now = Date.now(); if (!SBW.mid || now > SBW.until || now - SBW.last < 30000 || !ST.sim.sb || !sbUserOK(String(ST.sim.sb).trim())) return; SBW.last = now;
+  const m = byId(SBW.mid), L = m && m.legs[SBW.leg]; if (!L || m.status !== "active") { SBW.mid = null; return; }
+  try {
+    const u = String(ST.sim.sb).trim(), j = await getJSON(`https://www.simbrief.com/api/xml.fetcher.php?${/^\d+$/.test(u) ? "userid" : "username"}=${encodeURIComponent(u)}&json=1`);
+    const gen = j && j.params && +j.params.time_generated * 1000;
+    if (j && j.origin && j.destination && j.origin.icao_code === L.a && j.destination.icao_code === L.b && (!gen || gen >= SBW.since)) { SBW.mid = null; await loadSimBrief(true); toast(`SimBrief plan for ${L.cs} ${L.a}–${L.b} loaded onto the map.`); }
+  } catch (e) {}
+}
+
+// ---------- outcomes ----------
+function outcomeFor(m) {
+  const resp = m.offeredAt && m.acceptedAt ? (m.acceptedAt - m.offeredAt) / 60000 : 3;
+  const lands = (ST.landings || []).filter(x => m.acceptedAt && x.t >= m.acceptedAt && x.t <= (m.doneAt || Date.now()) + 60000);
+  const avg = lands.length ? lands.reduce((a, x) => a + Math.abs(x.fpm), 0) / lands.length : 150, hard = lands.some(x => Math.abs(x.fpm) > 300);
+  let score = 100 - Math.max(0, resp - 3) * 2.5 - (m.delays || 0) / 6 - (m.diverted ? 12 : 0) - (hard ? 15 : 0) + (avg < 120 ? 6 : 0);
+  const ppl = []; m.legs.forEach(L => L.ppl.forEach(p => { if (/patient|baby/i.test(p.role) && !ppl.some(q => q.n === p.n)) ppl.push(p); }));
+  const pt = ppl[0], who = pt ? (pt.t ? `${pt.t} ${pt.n}${pt.age != null ? ` (${pt.age})` : ""}` : "The baby") : "The patient", G = (m.gnd || []).slice(-1)[0], H = G ? G.hosp : "the receiving hospital";
+  const notes = [];
+  if (resp <= 3) notes.push("The control room noted the immediate response."); else if (resp > 10) notes.push(`It took ${Math.round(resp)} minutes to accept the call-out.`);
+  if (lands.length) notes.push(hard ? "A firm arrival was reported by the medical team." : avg < 120 ? "The medical team praised the smooth ride." : "");
+  if (m.diverted) notes.push("The weather diversion added time by road.");
+  let grade, text;
+  if (m.type === "org") {
+    const ok = m.delivered ? m.delivered.ok : score >= 60, org = organOf(m);
+    grade = ok ? "good" : "poor";
+    text = ok ? `The donor ${org} reached theatre in time and the transplant at ${H} went ahead. The recipient is recovering on the transplant unit.` : `The donor ${org} reached theatre after its safe cold-ischaemia time and could not be used. The recipient remains on the waiting list.`;
+  } else if (m.type === "neo") {
+    grade = score >= 75 ? "good" : score >= 50 ? "fair" : "poor";
+    text = {good: `${who} settled well in the incubator and was handed over at ${H}. Stable on the neonatal unit and gaining weight.`, fair: `${who} needed extra breathing support after handover at ${H} but is stable on the neonatal unit.`, poor: `${who} became unsettled during the transfer and needed intensive support at ${H}. The team will review the timings.`}[grade];
+  } else {
+    grade = score >= 75 ? "good" : score >= 50 ? "fair" : "poor";
+    text = {good: `${who} was handed over at ${H} in a stable condition and is recovering well.`, fair: `${who} was admitted to intensive care at ${H} and remains stable.`, poor: `${who} deteriorated during the transfer and needed urgent treatment on arrival at ${H}.`}[grade];
+  }
+  return {grade, text, notes: notes.filter(Boolean), score: Math.round(score)};
+}
+
+// ---------- shared PDF helpers ----------
+function pdfKit(m, title, tzOverride) {
+  const doc = new window.jspdf.jsPDF({unit: "mm", format: "a4"}), W = 210, X0 = 14, X1 = 196, K = {doc, W, X0, X1, y: 0};
+  K.NAVY = [20, 30, 60]; K.TEAL = [23, 163, 152]; K.GOLD = [200, 160, 88]; K.INK = [20, 30, 60]; K.MUTE = [107, 115, 144]; K.RED = [215, 38, 46]; K.PANEL = [243, 245, 249]; K.LINE = [222, 226, 235];
+  K.col = c => doc.setTextColor(...c); K.font = (st, sz) => { doc.setFont("helvetica", st); doc.setFontSize(sz); }; K.T = (s_, x, yy, o) => doc.text(pdfTxt(s_), x, yy, o);
+  const grp = (document.querySelector(".grp img.dark-only") || {}).src, med = (document.querySelector(".logo img.dark-only") || {}).src;
+  K.header = (first, sub, ref) => {
+    doc.setFillColor(...K.NAVY); doc.rect(0, 0, W, first ? 42 : 14, "F"); doc.setFillColor(...K.TEAL); doc.rect(0, first ? 42 : 14, W, 1.6, "F");
+    if (first) { if (grp) try { doc.addImage(grp, "PNG", X0, 11, 62, 62 * 119 / 438); } catch (e) {} if (med) try { doc.addImage(med, "PNG", X0 + 1, 30, 30, 30 * 119 / 438); } catch (e) {}
+      K.font("bold", 8.5); K.col(K.GOLD); K.T(title.toUpperCase(), X1, 15, {align: "right", charSpace: .6}); K.font("bold", 16); K.col([255, 255, 255]); K.T(ref || "", X1, 24, {align: "right"}); K.font("normal", 9); K.col([200, 208, 228]); K.T(sub || "", X1, 31, {align: "right"}); K.y = 54; }
+    else { K.font("bold", 8.5); K.col([255, 255, 255]); K.T(`EMBER GROUP · ${title.toUpperCase()}`, X0, 9); K.T(ref || "", X1, 9, {align: "right"}); K.y = 24; }
+  };
+  K.need = h => { if (K.y + h > 274) { doc.addPage(); K.header(false, "", K.ref); } };
+  K.h2 = t => { K.need(14); K.font("bold", 8.5); K.col(K.TEAL); K.T(t.toUpperCase(), X0, K.y, {charSpace: .5}); doc.setDrawColor(...K.LINE); doc.setLineWidth(.3); doc.line(X0, K.y + 2, X1, K.y + 2); K.y += 8; };
+  K.para = (t, sz, c, st) => { K.font(st || "normal", sz || 9); K.col(c || K.INK); const L = doc.splitTextToSize(pdfTxt(t), X1 - X0); L.forEach(l => { K.need(5); doc.text(l, X0, K.y); K.y += (sz || 9) * .42; }); K.y += 1.5; };
+  K.table = (cols, rows, opt) => { // cols: [label, x, align]
+    K.need(10); K.font("bold", 7.3); K.col(K.MUTE); cols.forEach(([l, x, al]) => K.T(l.toUpperCase(), x, K.y, al ? {align: al} : undefined)); K.y += 2;
+    rows.forEach(r => { K.need(7); doc.setDrawColor(...K.LINE); doc.line(X0, K.y, X1, K.y); K.y += 4.6; r.forEach((v, i) => { K.font(i === 0 && opt && opt.boldFirst ? "bold" : "normal", (opt && opt.sz) || 8.6); K.col(K.INK); const [, x, al] = cols[i]; K.T(String(v), x, K.y, al ? {align: al} : undefined); }); K.y += 1.2; });
+    K.y += 4;
+  };
+  K.finish = () => { const n = doc.getNumberOfPages(), made = `${tLocal(new Date(), tzOverride || "Europe/London")} ${dLocal(new Date(), tzOverride || "Europe/London")}`;
+    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setDrawColor(...K.LINE); doc.setLineWidth(.3); doc.line(X0, 282, X1, 282); K.font("bold", 7.5); K.col(K.NAVY); K.T("EMBER GROUP  ·  Ember Medical", X0, 287); K.font("normal", 7.5); K.col(K.MUTE); K.T(`Page ${i} of ${n}`, X1, 287, {align: "right"}); K.font("normal", 6.8); K.T(`For flight simulation only. People, medical details, NOTAMs and finances are fictional. Made ${made} by Ember Medical Call-out ${DISPVER()}.`, X0, 291.5); } };
+  return K;
+}
+async function savePDF(doc, name, rec, open) {
+  name = name.replace(/[\\/:*?"<>|]/g, "-");
+  if (!DESK) { doc.save(name); addDoc({...rec, path: `Downloads/${name}`}); return; }
+  try {
+    const docs = (await Neutralino.os.getPath("documents")).replace(/\\/g, "/"), sub = rec.folder || "Mission reports";
+    const bytes = doc.output("arraybuffer"), mk = d => Neutralino.filesystem.createDirectory(d).catch(() => {});
+    let dir = `${docs}/Ember Medical/${sub}`;
+    try { await Neutralino.filesystem.writeBinaryFile(`${dir}/${name}`, bytes); }
+    catch (e) { await mk(`${docs}/Ember Medical`); await mk(dir); try { await Neutralino.filesystem.writeBinaryFile(`${dir}/${name}`, bytes); } catch (e2) { dir = docs; await Neutralino.filesystem.writeBinaryFile(`${dir}/${name}`, bytes); } }
+    const path = `${dir}/${name}`; addDoc({...rec, path});
+    toast(`${rec.kind} saved: Documents › ${dir === docs ? "" : `Ember Medical › ${sub} › `}${name}`);
+    if (open) Neutralino.os.open(path).catch(() => {});
+  } catch (e) { toast(`Couldn't save the ${rec.kind.toLowerCase()}.`); }
+}
+
+// ---------- pre-flight briefing pack ----------
+const NOTAMT = ["Main runway ILS glide path unserviceable {t}", "Taxiway {x} closed for resurfacing", "Crane 160 ft AMSL 1.3 nm final approach, lit", "Bird activity reported on and around the aerodrome", "Fuel: Jet A-1 available H24, prior notice for out-of-hours uplift", "Apron stand {n} withdrawn", "Ambulance flights: priority handling available, contact handling agent on arrival", "Runway edge lights partially unserviceable", "VOR unserviceable for maintenance {t}", "Displaced threshold in use, landing distance reduced by 250 m", "Fire cover reduced to category 7 {t}", "Temporary obstacle (mobile crane) east of the runway"];
+function notamsFor(k, when) {
+  const r = seedRand(k + new Date(when).toISOString().slice(0, 10)), n = 2 + Math.floor(r() * 3), z = x => String(x).padStart(2, "0"), out = [];
+  for (let i = 0; i < n; i++) { const t = NOTAMT[Math.floor(r() * NOTAMT.length)], h = Math.floor(r() * 18); out.push(`${k} ${String.fromCharCode(65 + Math.floor(r() * 3))}${String(100 + Math.floor(r() * 899))}/${String(new Date(when).getUTCFullYear()).slice(2)}  ${t.replace("{t}", `${z(h)}00-${z(h + 4)}00 UTC`).replace("{x}", String.fromCharCode(65 + Math.floor(r() * 8))).replace("{n}", 1 + Math.floor(r() * 30))}`); }
+  return [...new Set(out)];
+}
+function fuelFor(L, extra) {
+  const burn = 1050, taxi = 150, trip = Math.round(Math.max(20, L.blk - 10) / 60 * burn / 10) * 10, cont = Math.max(100, Math.round(trip * .05 / 10) * 10), alt = altFor(L.b), altD = alt ? nm(L.b, alt) : 100;
+  const altF = Math.round(((altD / 420) * 60 + 20) / 60 * 980 / 10) * 10, fin = 450, ext = extra || 0, block_ = taxi + trip + cont + altF + fin + ext;
+  const pay = L.ppl.length * 95 + 280, zfw = 16800 + pay, tow = zfw + block_ - taxi, lw = tow - trip;
+  return {taxi, trip, cont, alt, altF, fin, ext, block: block_, zfw, tow, lw};
+}
+function vitals(p, type) {
+  const r = seedRand(p.n + (p.age || 0)), i = (a, b) => a + Math.floor(r() * (b - a + 1));
+  if (/baby/i.test(p.n)) return `Gestation ${i(26, 34)} weeks, weight ${(0.8 + r() * 1.6).toFixed(2)} kg, heart rate ${i(130, 170)}, SpO2 ${i(90, 97)}% on CPAP`;
+  return `Heart rate ${i(64, 118)}, blood pressure ${i(96, 148)}/${i(55, 92)}, SpO2 ${i(92, 99)}%, respiratory rate ${i(12, 24)}, GCS ${i(8, 15)}, temperature ${(36 + r() * 1.8).toFixed(1)}°C`;
+}
+async function briefingPDF(m, open) {
+  if (!window.jspdf) return;
+  if (!m.wx) await wxCheck(m);
+  const A = AC.find(a => a.reg === m.ac), tail = m.tail || m.ac, K = pdfKit(m, "Pre-flight briefing", A.tz), {doc, X0, X1} = K; K.ref = m.ref;
+  K.header(true, `${LABEL[m.type]} · Priority ${m.pri} · ${tail}${tail !== m.ac ? ` (relief for ${m.ac})` : ""}`, m.ref);
+  K.font("bold", 20); K.col(K.INK); K.T(m.legs.map(L => L.cs).join(" / "), X0, K.y); K.y += 7;
+  K.font("normal", 10); K.col(K.MUTE); K.T(`Call received ${tLocal(new Date(m.call), A.tz)} ${dLocal(new Date(m.call), A.tz)} (${A.name} time) · briefing made ${tLocal(new Date(), A.tz)}`, X0, K.y); K.y += 8;
+  K.h2("Crew");
+  const cr = m.crew || {}; K.table([["Role", X0], ["Name", X0 + 40], ["Duty (28 days)", X1, "right"]], [["Captain", crewName(cr.cpt), cr.cpt ? `${duty28(cr.cpt).toFixed(1)} h` : "–"], ["First Officer", crewName(cr.fo), cr.fo ? `${duty28(cr.fo).toFixed(1)} h` : "–"], ...(m.type === "org" ? [["Retrieval team", "Provided by the transplant service", ""]] : m.type === "neo" ? [["Neonatal team", "Hospital neonatal transport team", ""]] : [["Flight doctor", crewName(cr.doc), ""], ["Flight nurse", crewName(cr.nurse), ""]])]);
+  K.h2("Route and times");
+  K.table([["Callsign", X0], ["From", X0 + 22], ["To", X0 + 40], ["ETD (UTC)", X0 + 58], ["ETA (UTC)", X0 + 86], ["Block", 140, "right"], ["Level", 158, "right"], ["NM", 172, "right"], ["Alternate", X1, "right"]],
+    m.legs.map(L => { const z = d => `${String(new Date(d).getUTCHours()).padStart(2, "0")}${String(new Date(d).getUTCMinutes()).padStart(2, "0")}Z ${String(new Date(d).getUTCDate()).padStart(2, "0")}`; return [L.cs, L.a, L.b, z(L.dep), z(L.arr), hm(L.blk), `FL${String(L.fl).padStart(3, "0")}`, L.d, altFor(L.b) || "-"]; }), {boldFirst: true});
+  m.legs.forEach(L => K.para(`${L.cs}: ${L.why}`, 8, K.MUTE, "italic"));
+  K.h2("Fuel plan (kg)");
+  K.table([["Leg", X0], ["Taxi", 52, "right"], ["Trip", 72, "right"], ["Cont 5%", 92, "right"], ["Alternate", 114, "right"], ["Final res", 134, "right"], ["Extra", 150, "right"], ["Block", 168, "right"], ["TOW", X1, "right"]],
+    m.legs.map((L, i) => { const f = fuelFor(L, m.wx && m.wx.fog.includes(i) ? 400 : 0); return [`${L.cs} ${L.a}-${L.b}`, f.taxi, f.trip, f.cont, `${f.altF}${f.alt ? " " + f.alt : ""}`, f.fin, f.ext, f.block, f.tow.toLocaleString("en-GB")]; }), {sz: 8});
+  K.para("Falcon 8X planning: 1,050 kg/h average burn, final reserve 30 minutes, basic operating weight 16,800 kg, maximum take-off weight 33,113 kg. Check against your SimBrief OFP.", 7.5, K.MUTE);
+  K.h2(`Weather${m.wx && Object.values(m.wx.apts)[0].sim ? " (simulated)" : " (live METAR / TAF, aviationweather.gov)"}`);
+  Object.entries(m.wx ? m.wx.apts : {}).forEach(([k, w]) => { K.need(12); K.font("bold", 8.8); K.col(K.INK); K.T(`${k}  ${w.cat}`, X0, K.y); K.y += 4.2; K.para(w.raw || "No report", 8, K.INK, "courier"); if (w.taf) K.para(w.taf, 7.6, K.MUTE, "courier"); });
+  if (m.wx && m.wx.fog.length) K.para(`WARNING: ${m.wx.fog.map(i => m.legs[i].b).join(", ")} below landing minima (fog). Extra fuel of 400 kg added. Decide on delay, diversion or cancellation in the app.`, 8.8, K.RED, "bold");
+  if (m.wx && m.wx.ice.length) K.para(`Icing: de-icing at ${m.wx.ice.join(", ")}.`, 8.8, K.INK, "bold");
+  K.h2("NOTAMs (simulated, for practice: use official sources for real operations)");
+  [...new Set([m.legs[0].a, ...m.legs.map(L => L.b)])].forEach(k => notamsFor(k, m.legs[0].dep).forEach(t => K.para(t, 7.8, K.INK, "courier")));
+  const f = ST.fl[tail] || {};
+  K.h2(`Aircraft ${tail} technical status`);
+  K.para(`${f.hours ? f.hours.toLocaleString("en-GB") : "-"} flight hours. ${Math.max(0, A_CHECK - (f.sinceA || 0)).toFixed(0)} h to the next A-check.`, 8.8);
+  (f.mel && f.mel.length ? f.mel : ["No deferred defects (MEL items)."]).forEach(t => K.para(`MEL: ${t}`, 8.6, K.INK));
+  if (m.type === "org") K.para(`Organ clock: donor ${organOf(m)} must reach theatre within ${ISCH[organOf(m)] || 8} hours of retrieval (cold-ischaemia limit). Clock starts at the donor airport.`, 9, K.RED, "bold");
+  // medical handover sheet
+  doc.addPage(); K.header(false, "", m.ref); K.font("bold", 16); K.col(K.INK); K.T("Medical handover sheet", X0, K.y + 2); K.y += 10;
+  const pts = []; m.legs.forEach(L => L.ppl.forEach(p => { if (/patient|baby/i.test(p.role) && !pts.some(q => q.n === p.n)) pts.push(p); }));
+  if (!pts.length) K.para(m.type === "org" ? `No patient on board. Donor ${organOf(m)} in a sterile transport box with the retrieval team. Keep the box upright and cool; do not open. Hand over to theatre staff with the paperwork.` : "No patient on board for this tasking.", 9.5);
+  pts.forEach(p => {
+    const L = m.legs.find(x => x.ppl.includes(p)) || m.legs[0], G = (m.gnd || []).filter(x => x.dir === "to").slice(-1)[0];
+    K.h2(p.t ? `${p.t} ${p.n}${p.age != null ? `, ${p.age}` : ""}` : p.n);
+    K.para(`Condition: ${L.why}`, 9);
+    K.para(`Observations at handover: ${vitals(p, m.type)}`, 9);
+    K.para(`Allergies: ${pick(["none known", "penicillin", "latex", "none known", "codeine"])}. Infection status: ${pick(["no known infection", "screening swabs sent", "no known infection"])}.`, 9);
+    K.para(`Equipment: ${/baby/i.test(p.n) ? "transport incubator, neonatal ventilator, monitor, syringe drivers" : pick(["transport ventilator, monitor, syringe drivers, suction", "monitor, oxygen, syringe driver, vacuum mattress", "monitor, oxygen, defibrillator, syringe drivers"])}.`, 9);
+    K.para(`Receiving: ${G ? G.hosp : "receiving hospital"} (${/baby/i.test(p.n) ? "neonatal intensive care" : m.pri === 1 ? "emergency department resuscitation bay" : pick(["intensive care unit", "high-dependency unit", "specialist ward"])}). Ground: ${G ? G.mode : "ambulance"}.`, 9);
+    K.para("Handed over by: ____________________     Received by: ____________________     Time: ________", 9);
+  });
+  K.finish();
+  await savePDF(doc, `${m.ref || "Briefing"} briefing ${m.legs.map(L => L.cs).join("-")}.pdf`, {id: Date.now(), t: Date.now(), kind: "Pre-flight briefing", folder: "Briefings", ref: m.ref, mid: m.id, ac: tail, cs: m.legs.map(L => L.cs).join(" / ")}, open);
+}
+
+// ---------- monthly statement ----------
+const monthKey = t => fmt(new Date(t), "Europe/London", {year: "numeric"}) + "-" + fmt(new Date(t), "Europe/London", {month: "2-digit"});
+const monthName = k => new Date(k + "-15").toLocaleDateString("en-GB", {month: "long", year: "numeric"});
+async function statementPDF(key, open) {
+  if (!window.jspdf) return;
+  const M = ST.log.filter(m => (m.status === "done" || m.status === "abandoned") && monthKey(m.doneAt || m.call) === key).sort((a, b) => a.call - b.call);
+  const K = pdfKit(null, "Monthly statement"), {doc, X0, X1} = K; K.ref = monthName(key);
+  K.header(true, "Ember Medical · all bases", monthName(key));
+  K.font("bold", 20); K.col(K.INK); K.T(`Finance statement, ${monthName(key)}`, X0, K.y); K.y += 9;
+  const rows = M.map(m => ({m, F: finance(m)})), tot = rows.reduce((t, {F}) => { t.r += F.gbp.revenue; t.c += F.gbp.cost; t.h += F.bh; return t; }, {r: 0, c: 0, h: 0});
+  K.table([["Missions", X0], ["Block hours", 58], ["Revenue", 98], ["Costs", 136], ["Margin", X1, "right"]], [[String(M.length), hm(Math.round(tot.h * 60)), moneyPDF(tot.r, "GBP"), moneyPDF(tot.c, "GBP"), `${moneyPDF(tot.r - tot.c, "GBP")} (${tot.r ? ((tot.r - tot.c) / tot.r * 100).toFixed(1) : 0}%)`]], {sz: 10});
+  K.h2("By aircraft (own currency, and GBP)");
+  K.table([["Station", X0], ["Missions", 52, "right"], ["Block", 70, "right"], ["Revenue", 104, "right"], ["Costs", 136, "right"], ["Margin", 166, "right"], ["Margin GBP", X1, "right"]],
+    AC.map(a => { const R_ = rows.filter(x => x.m.ac === a.reg); if (!R_.length) return null; const r = R_.reduce((s_, x) => s_ + x.F.revenue, 0), c = R_.reduce((s_, x) => s_ + x.F.cost, 0), h = R_.reduce((s_, x) => s_ + x.F.bh, 0); return [`${a.reg} ${a.name}`, R_.length, hm(Math.round(h * 60)), moneyPDF(r, a.cur), moneyPDF(c, a.cur), moneyPDF(r - c, a.cur), moneyPDF((r - c) * FX[a.cur], "GBP")]; }).filter(Boolean), {sz: 8.2, boldFirst: true});
+  K.h2("Costs by category (GBP)");
+  const cats = {}; rows.forEach(({F}) => F.lines.forEach(x => cats[x.cat] = (cats[x.cat] || 0) + x.v * FX[F.cur]));
+  K.table([["Category", X0], ["Amount", 120, "right"], ["Share", X1, "right"]], Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, moneyPDF(v, "GBP"), `${tot.c ? (v / tot.c * 100).toFixed(1) : 0}%`]));
+  K.h2("Busiest routes");
+  const rt = {}; M.forEach(m => m.legs.forEach(L => { const k = [L.a, L.b].sort().join(" - "); rt[k] = rt[k] || {n: 0, h: 0}; rt[k].n++; rt[k].h += L.blk; }));
+  K.table([["Route", X0], ["Sectors", 120, "right"], ["Block", X1, "right"]], Object.entries(rt).sort((a, b) => b[1].n - a[1].n || b[1].h - a[1].h).slice(0, 10).map(([k, v]) => [k, v.n, hm(v.h)]));
+  K.h2("Missions");
+  K.table([["Reference", X0], ["Station", 56], ["Mission", 76], ["Block", 128, "right"], ["Revenue", 152, "right"], ["Margin", X1, "right"]], rows.map(({m, F}) => [m.ref || "-", m.ac, `${LABEL[m.type]}${m.status === "abandoned" ? " (abandoned)" : ""}`, hm(Math.round(F.bh * 60)), moneyPDF(F.revenue, F.cur), moneyPDF(F.margin, F.cur)]), {sz: 7.8});
+  K.finish();
+  await savePDF(doc, `Ember Medical statement ${key}.pdf`, {id: Date.now(), t: Date.now(), kind: "Monthly statement", folder: "Statements", ref: monthName(key), ac: "Fleet", cs: `${M.length} missions`}, open);
+}
+
+// ---------- pilot career ----------
+const BADGES = [
+  ["First call-out", "Complete your first mission", s_ => [s_.done, 1]],
+  ["Priority 1", "Complete 10 Priority 1 missions", s_ => [s_.p1, 10]],
+  ["Organ courier", "Deliver an organ inside its time limit", s_ => [s_.organOK, 1]],
+  ["Against the clock", "Deliver 5 organs in time", s_ => [s_.organOK, 5]],
+  ["Night owl", "Complete 10 night call-outs", s_ => [s_.night, 10]],
+  ["Butter", "10 landings under 60 fpm", s_ => [s_.butter, 10]],
+  ["Butter master", "100 landings under 60 fpm", s_ => [s_.butter, 100]],
+  ["Pacific crossing", "Fly a sector across the 180° line", s_ => [s_.dateline, 1]],
+  ["Technical stop", "Complete a mission with a fuel stop", s_ => [s_.fuelstop, 1]],
+  ["Long haul", "Complete a mission of 10+ block hours", s_ => [s_.long10, 1]],
+  ["Weather wise", "Divert or delay for weather and finish the job", s_ => [s_.wx, 1]],
+  ["Ice breaker", "Complete a mission with de-icing", s_ => [s_.ice, 1]],
+  ["Globetrotter", "Fly for all 9 stations", s_ => [s_.stations, 9]],
+  ["Relief pilot", "Fly a relief aircraft", s_ => [s_.relief, 1]],
+  ["Centurion", "Complete 100 missions", s_ => [s_.done, 100]],
+  ["1,000 hours", "Log 1,000 block hours", s_ => [Math.floor(s_.hours), 1000]]
+];
+function careerStats() {
+  const D = ST.log.filter(m => m.status === "done"), L = ST.landings || [], s_ = {done: D.length};
+  s_.hours = D.reduce((a, m) => a + m.legs.reduce((b, x) => b + x.blk, 0), 0) / 60;
+  s_.p1 = D.filter(m => m.pri === 1).length; s_.night = D.filter(m => m.night).length; s_.organOK = D.filter(m => m.delivered && m.delivered.ok).length;
+  s_.butter = L.filter(x => Math.abs(x.fpm) <= 60).length; s_.landings = L.length; s_.avg = L.length ? Math.round(L.reduce((a, x) => a + x.fpm, 0) / L.length) : null;
+  s_.dateline = D.some(m => m.legs.some(x => AP[x.a] && AP[x.b] && Math.abs(AP[x.a].lo - AP[x.b].lo) > 180)) ? 1 : 0;
+  s_.fuelstop = D.some(m => m.legs.some(x => /fuel stop/.test(x.why))) ? 1 : 0; s_.long10 = D.some(m => m.legs.reduce((a, x) => a + x.blk, 0) >= 600) ? 1 : 0;
+  s_.wx = D.some(m => m.diverted || m.delays) ? 1 : 0; s_.ice = D.some(m => m.wx && m.wx.ice && m.wx.ice.length) ? 1 : 0;
+  s_.stations = new Set(D.map(m => m.ac)).size; s_.relief = D.some(m => m.tail && isRelief(m.tail)) ? 1 : 0;
+  s_.nm = D.reduce((a, m) => a + m.legs.reduce((b, x) => b + x.d, 0), 0);
+  s_.best = L.slice().sort((a, b) => Math.abs(a.fpm) - Math.abs(b.fpm)).slice(0, 5);
+  s_.good = D.filter(m => m.outcome && m.outcome.grade === "good").length;
+  return s_;
+}
+function renderCareer() {
+  if (!$("carStats")) return; const s_ = careerStats();
+  $("carStats").innerHTML = [["Missions", s_.done], ["Block hours", hm(Math.round(s_.hours * 60))], ["Distance", `${fmtN(s_.nm)} nm`], ["Landings", s_.landings], ["Average rate", s_.avg != null ? `${fpmTxt(s_.avg)} fpm` : "–"], ["Good outcomes", s_.done ? `${Math.round(s_.good / s_.done * 100)}%` : "–"]].map(([k, x]) => `<div class="tile"><small>${k}</small><b>${x}</b></div>`).join("");
+  $("carBadges").innerHTML = BADGES.map(([n, d, f]) => { const [v, t] = f(s_), got = v >= t; return `<div class="badgec${got ? " got" : ""}"><span class="bi">${got ? "★" : "☆"}</span><b>${n}</b><small>${d}</small><div class="bprog"><i style="width:${Math.min(100, v / t * 100)}%"></i></div><small>${Math.min(v, t).toLocaleString("en-GB")} / ${t.toLocaleString("en-GB")}</small></div>`; }).join("");
+  $("carBest").innerHTML = s_.best.length ? s_.best.map(x => `<tr><td class="num">${dLocal(new Date(x.t), "Europe/London").replace(/ \d{4}$/, "")}</td><td>${x.apt || "–"}</td><td class="regc">${x.ac || "–"}</td><td class="n num"><b>${fpmTxt(x.fpm)}</b> fpm</td><td class="n num">${(x.g || 0).toFixed(2)}</td><td><span class="rate r${rateOf(x.fpm)[2]}">${rateOf(x.fpm)[1]}</span></td></tr>`).join("") : `<tr><td colspan="6" class="empty">Fly with X-Plane connected to record landings.</td></tr>`;
+}
+
+// ---------- fleet board ----------
+let FMAP = null, FL_ = null;
+function fleetStatus(reg) {
+  const f = ST.fl[reg] || {}, act = [ST.active, ST.offer].map(byId).find(m => m && (m.tail || m.ac) === reg);
+  if (f.mx) return ["mx", `Maintenance until ${tLocal(new Date(f.mx.until), "Europe/London")}`];
+  if (act) return [act.status === "offer" ? "offer" : "task", act.status === "offer" ? "Call-out waiting" : "On task"];
+  if (isRelief(reg)) return f.cover ? ["task", `Covering ${f.cover}`] : ["ok", "Spare"];
+  const A = AC.find(a => a.reg === reg); if (locOf(reg) !== A.base) return ["away", `Away at ${locOf(reg)}`];
+  if (!crewFor(reg)) return ["rest", "Crews out of hours"];
+  return ["ok", "Available"];
+}
+const locAny = reg => isRelief(reg) ? ((ST.loc || {})[reg] || reliefBy(reg).base) : locOf(reg);
+function renderFleet() {
+  if (!$("fleetCards")) return;
+  const card = reg => { const A = AC.find(a => a.reg === reg) || reliefBy(reg), f = ST.fl[reg] || {}, [k, t] = fleetStatus(reg), at = locAny(reg);
+    const crews = isRelief(reg) ? "" : `<details><summary>Crews</summary><table><tbody>${(ST.crews[reg] || []).map(c => { const s_ = crewSt(c.id); return `<tr><td>${c.role}</td><td>${esc(c.t + " " + c.n)}</td><td class="why">${s_.busy ? "On duty" : s_.rest > Date.now() ? `Resting until ${tLocal(new Date(s_.rest), A.tz)}` : "Available"}</td><td class="n num">${duty28(c.id).toFixed(1)} h / 28 d</td></tr>`; }).join("")}</tbody></table></details>`;
+    return `<div class="fcard"><div class="fhead"><span class="ic">${A.ab}</span><div><b>${reg}</b><small>${esc(A.name)} · ${A.base} · s/n ${A.sn}</small></div><span class="fst fs-${k}">${t}</span></div>
+      <div class="fkv"><span>Now at <b>${at}</b> ${AP[at] ? esc(AP[at].c) : ""}</span><span>Hours <b>${fmtN(f.hours)}</b></span><span>A-check in <b>${Math.max(0, Math.round(A_CHECK - f.sinceA))} h</b></span>${f.coveredBy ? `<span>Relief <b>${f.coveredBy}</b></span>` : ""}</div>
+      ${f.mx ? `<p class="why fmx">${esc(f.mx.reason)} · back ${tLocal(new Date(f.mx.until), "Europe/London")} ${dLocal(new Date(f.mx.until), "Europe/London").replace(/ \d{4}$/, "")}</p>` : ""}${(f.mel || []).map(x => `<p class="why">MEL: ${esc(x)}</p>`).join("")}${crews}</div>`; };
+  $("fleetCards").innerHTML = AC.map(a => card(a.reg)).join("") + `<h3 class="fsub">Relief aircraft</h3>` + RELIEF.map(r => card(r.reg)).join("");
+  if (!FMAP && typeof L !== "undefined" && !$("pane-fleet").hidden) {
+    FMAP = L.map("fleetmap", {worldCopyJump: false}).setView([50, 0], 3);
+    if (L.maplibreGL) try { L.maplibreGL({style: `https://tiles.openfreemap.org/styles/${matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "positron"}`}).addTo(FMAP); FMAP.attributionControl.addAttribution('<a href="https://openfreemap.org">OpenFreeMap</a> &copy; OpenMapTiles Data from OpenStreetMap'); } catch (e) {}
+    FL_ = L.layerGroup().addTo(FMAP);
+  }
+  if (FMAP) { FL_.clearLayers(); const cc = {ok: "#34C759", task: "#17A398", offer: "#D7262E", mx: "#FF9500", away: "#C8A058", rest: "#8a93ad"};
+    allTails().forEach(reg => { const at = locAny(reg), p = AP[at]; if (!p) return; const [k, t] = fleetStatus(reg), lo = p.lo < -30 && reg.startsWith("ZK") ? p.lo + 360 : p.lo;
+      L.circleMarker([p.la, lo], {radius: 9, color: "#fff", weight: 2, fillColor: cc[k], fillOpacity: 1}).bindTooltip(`<b>${reg}</b> · ${at}<br>${t}`, {direction: "top"}).addTo(FL_); });
+    if (!FMAP._fitted && FL_.getLayers().length) { FMAP._fitted = true; FMAP.fitBounds(L.featureGroup(FL_.getLayers()).getBounds(), {padding: [30, 30]}); } }
+}
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.12.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.13");
+const APPVER = () => (window.NL_APPVERSION || "1.13.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.14");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
@@ -1207,10 +1747,11 @@ document.addEventListener("click", e => {
   if (ti) { ST.time = ti.dataset.time; save(); renderChips(); }
   const a_ = e.target.closest("[data-act]"); if (a_ && !a_.disabled) { act(a_.dataset.act); return; }
   const gb = e.target.closest("[data-gnd]"); if (gb && CUR && CUR.gnd) { const [i, j] = gb.dataset.gnd.split(":").map(Number); CUR.gnd[i].mode = GMODES[CUR.gnd[i].kind][j][0]; save(); renderCard(CUR); return; }
+  const wxb = e.target.closest("[data-wx]"); if (wxb && CUR) { wxAct(CUR, wxb.dataset.wx); return; }
   const dop = e.target.closest("[data-docopen]"); if (dop && DESK) { Neutralino.os.open(dop.dataset.docopen).catch(() => toast("That file has been moved or deleted.")); return; }
   const drm = e.target.closest("[data-docremake]"); if (drm) { const d = (ST.docs || []).find(x => String(x.id) === drm.dataset.docremake), m = d && byId(d.mid); if (m) missionPDF(m, true); else toast("That call-out is no longer in the log."); return; }
   const frow = e.target.closest("#finbody tr[data-id]"); if (frow) { const m = ST.log.find(x => String(x.id) === frow.dataset.id); if (m) { showTab("call"); renderCard(m); $("card").scrollIntoView({behavior: "smooth", block: "start"}); } return; }
-  const fl = e.target.closest("[data-flown]"); if (fl && CUR && CUR.status === "active") { const i = +fl.dataset.flown; CUR.flown[i] = !CUR.flown[i]; locFrom(CUR); save(); renderCard(CUR); renderLog(); return; }
+  const fl = e.target.closest("[data-flown]"); if (fl && CUR && CUR.status === "active") { const i = +fl.dataset.flown; CUR.flown[i] = !CUR.flown[i]; if (CUR.flown[i]) { organFlown(CUR, i); if (CUR.legs[i + 1] && !CUR.flown[i + 1]) sbPlanLeg(CUR, i + 1, true); } locFrom(CUR); save(); renderCard(CUR); renderLog(); return; }
   const ao = e.target.closest("[data-auto]"); if (ao) { ST.auto.on = ao.dataset.auto === "on"; if (ST.auto.on) scheduleNext(Date.now()); save(); renderChips(); setTray(); }
   const fq = e.target.closest("[data-freq]"); if (fq) { ST.auto.freq = fq.dataset.freq; scheduleNext(Date.now()); save(); renderChips(); }
   if (row) { const m = ST.log.find(x => String(x.id) === row.dataset.id); if (m) { showTab("call"); renderCard(m); $("card").scrollIntoView({behavior: "smooth", block: "start"}); } }
@@ -1219,7 +1760,7 @@ $("custom").addEventListener("change", e => { ST.custom = e.target.value; save()
 $("autoclear").addEventListener("change", e => { ST.auto.autoclear = e.target.checked; save(); });
 $("popup").addEventListener("change", e => { ST.auto.popup = e.target.checked; save(); });
 $("sound").addEventListener("change", e => { ST.auto.sound = e.target.checked; save(); });
-$("go").addEventListener("click", () => { if (ST.active || ST.offer) return; offer(build(ST.type, callTime(ST.time))); });
+$("go").addEventListener("click", () => { if (ST.active || ST.offer) return; dispatch(callTime(ST.time)); });
 $("shift").addEventListener("click", () => { if (!ST.active && !ST.offer) shift(); });
 $("clear").addEventListener("click", () => { ST.log = ST.log.filter(m => m.id === ST.active || m.id === ST.offer); save(); renderLog(); });
 $("csv").addEventListener("click", e => {
@@ -1230,7 +1771,7 @@ $("csv").addEventListener("click", e => {
 
 (DESK ? Neutralino.storage.getData("emberMed").then(t => { try { ST = Object.assign(ST, JSON.parse(t)); } catch (e) {} }).catch(() => {}) : Promise.resolve()).then(() => AIRPORTS).then(list => {
   list.forEach(([i, n, c, k, la, lo, tz]) => AP[i] = {i, n, c, k, la, lo, tz});
-  migrateLog(); save();
+  migrateLog(); fleetInit(); save();
   if (ST.custom === "") { const d = new Date(Date.now() + 3600000), z = ac().tz; ST.custom = `${fmt(d, z, {year: "numeric"})}-${fmt(d, z, {month: "2-digit"})}-${fmt(d, z, {day: "2-digit"})}T22:30`; }
   $("custom").value = ST.custom;
   renderChips();
@@ -1256,10 +1797,12 @@ $("csv").addEventListener("click", e => {
   $("fit").addEventListener("click", () => { ST.sim.follow = false; $("follow").setAttribute("aria-pressed", "false"); fitAll(); });
   if (ST.sim.auto) xpConnect();
   ST.landings = ST.landings || []; ST.loc = ST.loc || {}; renderLandings(); renderUsage(); renderFinance(); renderDocs();
+  renderMonths(); $("finStmt").addEventListener("click", () => { const k = $("finMonth").value; if (k) statementPDF(k, true); else toast("Complete a mission first."); });
+  $("sbAuto").checked = ST.sim.sbAuto !== false; $("sbAuto").addEventListener("change", e => { ST.sim.sbAuto = e.target.checked; save(); });
   $("finCsv").addEventListener("click", e => { const rows = [["reference", "date", "aircraft", "mission", "status", "currency", "block_hours", "revenue", "costs", "margin", "margin_gbp"]].concat(ST.log.filter(m => m.status === "done" || m.status === "abandoned").sort((a, b) => a.call - b.call).map(m => { const F = finance(m); return [m.ref || "", m.day, m.ac, LABEL[m.type], m.status, F.cur, F.bh.toFixed(2), Math.round(F.revenue), Math.round(F.cost), Math.round(F.margin), Math.round(F.gbp.margin)]; })); copyText(rows.map(r => r.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(",")).join("\n"), e.target); });
   $("useCsv").addEventListener("click", e => { const U = ST.usage || {}, rows = [["aircraft", "name", "base", "serial", "callouts", "accepted", "completed", "declined", "missed", "abandoned", "legs", "block_minutes", "distance_nm", "people_carried", "landings"]].concat(AC.map(a => { const u = Object.assign(blankUse(), U[a.reg] || {}); return [a.reg, a.name, a.base, a.sn, u.offered, u.accepted, u.completed, u.declined, u.missed, u.abandoned, u.legs, u.blockMin, u.nm, u.pob, (ST.landings || []).filter(x => x.ac === a.reg).length]; })); copyText(rows.map(r => r.join(",")).join("\n"), e.target); });
   document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab); });
-  document.querySelector(".tabs").addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const o = ["call", "log", "fin"], k = o[(o.indexOf(ST.tab || "call") + (e.key === "ArrowRight" ? 1 : 2)) % 3]; showTab(k); $("tab-" + k).focus(); } });
+  document.querySelector(".tabs").addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const o = ["call", "fleet", "log", "fin", "car"], k = o[(o.indexOf(ST.tab || "call") + (e.key === "ArrowRight" ? 1 : 4)) % 5]; showTab(k); $("tab-" + k).focus(); } });
   $("ldClear").addEventListener("click", e => { if (!e.currentTarget.dataset.sure) { e.currentTarget.dataset.sure = 1; e.currentTarget.textContent = "Tap again to clear"; setTimeout(() => { const b = $("ldClear"); delete b.dataset.sure; b.textContent = "Clear"; }, 4000); return; } ST.landings = []; save(); renderLandings(); renderLanding(null); delete e.currentTarget.dataset.sure; e.currentTarget.textContent = "Clear"; });
   $("ldCsv").addEventListener("click", e => { const rows = [["date", "time", "airport", "callsign", "aircraft", "rate_fpm", "g", "ias_kt", "pitch_deg", "bounces", "rating"]].concat(ST.landings.map(x => [dLocal(new Date(x.t), "Europe/London"), tLocal(new Date(x.t), "Europe/London"), x.apt, x.cs, x.tail, x.fpm, x.g, x.ias, x.pitch, x.bounces, rateOf(x.fpm)[1]])); copyText(rows.map(r => r.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(",")).join("\n"), e.target); });
   $("verTxt").textContent = `Ember Medical Call-out · version ${DISPVER()}`;
