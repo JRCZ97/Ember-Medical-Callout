@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.6.0",
-  "displayVersion": "0.07",
+  "version": "1.7.0",
+  "displayVersion": "0.08",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "Version numbers are now 0.0x. Declining a call-out leaves a clean screen.",
+  "notes": "Random receiving hospitals and ground transfers (ambulance or police) for each call-out.",
   "released": "2026-12-10"
 }

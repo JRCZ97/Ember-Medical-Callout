@@ -164,6 +164,10 @@ tbody tr:last-child td{border-bottom:0}
 td.n,th.n{text-align:right;white-space:nowrap}
 td .code{font-size:16px;font-weight:600}
 .why{color:var(--mute);font-size:13.5px}
+.gnd{background:var(--glass2);border:1px solid var(--rim);border-radius:16px}
+.grow2{padding:12px 14px;display:grid;gap:8px}.grow2+.grow2{border-top:1px solid var(--sep)}
+.gtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.gtop .code{font-weight:700}.garrow{color:var(--tint);font-weight:700}
+.gseg{justify-self:start}.gseg button{font-size:13.5px;padding:6px 10px;min-height:32px}
 .people{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px}
 .person{background:var(--glass2);border:1px solid var(--rim);border-radius:16px;padding:10px 14px}
 .person b{display:block;font-weight:600}.person small{color:var(--mute)}
@@ -288,6 +292,29 @@ function pools(A) {
     reg: A.reg_.filter(k => AP[k] && k !== b), spec: A.spec.filter(k => AP[k] && k !== b)
   };
 }
+
+// receiving hospitals near each base: [name, tags, minutes by road from the base airport]
+// tags: G general/A&E, T major trauma, C cardiac, K children, B burns, N neonatal, X transplant
+const HOSP = {
+ "G-EMLN": [["Luton and Dunstable University Hospital","GN",10],["Lister Hospital, Stevenage","G",25],["Watford General Hospital","G",30],["the Royal London Hospital","T",55],["St Mary's Hospital, Paddington","T",55],["St Bartholomew's Hospital","C",55],["Harefield Hospital","CX",45],["the Royal Free Hospital","X",45],["Great Ormond Street Hospital","K",55],["Evelina London Children's Hospital","K",60],["Chelsea and Westminster Hospital burns unit","B",60],["the Royal London Hospital neonatal unit","N",55]],
+ "G-EMNI": [["Antrim Area Hospital","GN",15],["the Royal Victoria Hospital, Belfast","TCB",30],["the Royal Belfast Hospital for Sick Children","K",30],["Belfast City Hospital","XG",30],["the Royal Jubilee Maternity Hospital neonatal unit","N",30],["the Ulster Hospital, Dundonald","G",40],["Craigavon Area Hospital","GN",40],["Causeway Hospital, Coleraine","G",45]],
+ "G-EMNW": [["Wythenshawe Hospital","GCXB",10],["Manchester Royal Infirmary","GX",25],["Salford Royal Hospital","T",30],["the Royal Manchester Children's Hospital","K",25],["St Mary's Hospital neonatal unit, Manchester","N",25],["Stepping Hill Hospital, Stockport","G",25],["the Royal Preston Hospital","T",50],["Alder Hey Children's Hospital, Liverpool","K",50],["Liverpool Heart and Chest Hospital","C",50],["Aintree University Hospital","T",50]],
+ "G-EMSC": [["the Royal Infirmary of Edinburgh","GTCX",30],["the Royal Hospital for Children and Young People, Edinburgh","K",30],["the Simpson Centre neonatal unit, Edinburgh","N",30],["St John's Hospital burns unit, Livingston","BG",20],["the Western General Hospital, Edinburgh","G",25],["Forth Valley Royal Hospital, Larbert","G",35],["the Queen Elizabeth University Hospital, Glasgow","TX",50],["the Golden Jubilee National Hospital, Clydebank","C",55],["the Royal Hospital for Children, Glasgow","K",50]],
+ "G-EMWL": [["the University Hospital of Wales, Cardiff","GTCXN",25],["the Noah's Ark Children's Hospital for Wales","K",25],["the Welsh Centre for Burns, Morriston Hospital","BC",45],["University Hospital Llandough","G",20],["the Princess of Wales Hospital, Bridgend","G",25],["the Grange University Hospital, Cwmbran","GN",35],["Southmead Hospital, Bristol","T",55],["the Bristol Heart Institute","C",55],["Bristol Royal Hospital for Children","K",55]],
+ "G-EMED": [["Addenbrooke's Hospital, Cambridge","GTX",15],["Royal Papworth Hospital","CX",15],["the Rosie Hospital neonatal unit, Cambridge","N",15],["Addenbrooke's Hospital children's services","K",15],["Hinchingbrooke Hospital, Huntingdon","G",25],["West Suffolk Hospital, Bury St Edmunds","G",35],["Peterborough City Hospital","GN",40],["the St Andrew's Centre for burns, Broomfield Hospital","B",60],["Norfolk and Norwich University Hospital","G",75]]
+};
+// ground-transfer options by kind of call-out, with how likely each is
+const GMODES = {
+ p1:  [["Emergency ambulance, blue lights", 40], ["Critical-care ambulance", 30], ["Ambulance with police escort", 20], ["Air ambulance helicopter", 10]],
+ p2:  [["Emergency ambulance", 55], ["Critical-care ambulance", 30], ["Ambulance with police escort", 15]],
+ rep: [["Patient transport ambulance", 55], ["Emergency ambulance", 30], ["Critical-care ambulance", 15]],
+ org: [["Police car escort, blue lights", 45], ["Police motorcycle escort", 30], ["Police escort relay between forces", 15], ["Transplant team car, no escort", 10]],
+ neo: [["Neonatal transport ambulance", 70], ["Neonatal ambulance with police escort", 30]],
+ away: [["Local ambulance meets the aircraft airside", 70], ["Local ambulance at the terminal", 30]],
+ awayorg: [["Local police escort to the donor hospital", 60], ["Hospital courier car", 40]]
+};
+const gpick = k => wpick(GMODES[k].map(x => x[0]), GMODES[k].map(x => x[1]));
+function hospFor(A, tags) { const L = HOSP[A.reg].filter(h => [...tags].some(t => h[1].includes(t))); return pick(L.length ? L : HOSP[A.reg]); }
 const where = k => UK.has(AP[k].k) ? AP[k].c : `${AP[k].c}, ${AP[k].k}`;
 function person(sex, lo, hi, title) { sex = sex || (Math.random() < .5 ? "M" : "F"); const t = title || (sex === "M" ? "Mr" : wpick(["Mrs", "Ms", "Miss"], [4, 4, 2])); return {t, n: `${pick(sex === "M" ? M : F)} ${pick(S)}`, age: lo + R(hi - lo + 1)}; }
 const pname = p => `${p.t} ${p.n}`;
@@ -299,7 +326,8 @@ function build(type, call) {
   const nurse = person(null, 26, 58);
   const team = [{...doc, role: "Flight doctor"}, {...nurse, role: "Flight nurse"}];
   let steps = [], pri = 2, pt = null, out = [];
-  const cond = pick(COND), H = {C: A.cardiac, K: A.child, T: A.trauma, B: A.burns}[cond[1]] || A.hosp;
+  const cond = pick(COND), HH = hospFor(A, {C: "C", K: "K", T: "T", B: "B"}[cond[1]] || "G"), H = HH[0], gnd = [];
+  const g = (apt, dir, h, kind, mins) => gnd.push({apt, dir, hosp: h, kind, mode: gpick(kind), mins});
   if (type === "pt") {
     const r = Math.random(), toSpec = r > .55 && r < .85 && P.spec.length;
     const a = pick(r < .55 && P.reg.length ? P.reg : toSpec ? P.spec : P.dom);
@@ -308,12 +336,16 @@ function build(type, call) {
     if (pt.role === "Child patient") pt.t = pt.t === "Mr" ? "Master" : "Miss";
     const rel = /with a (parent|relative)/.test(what) ? [{...person(null, 28, 60), role: what.includes("parent") ? "Parent" : "Relative"}] : [];
     pri = cond[1] === "T" || cond[1] === "C" ? 1 : 2;
+    const pk = pri === 1 ? "p1" : "p2";
     if (toSpec) {
-      steps = [[b, a, [pt, ...team, ...rel], `${what[0].toUpperCase() + what.slice(1)} flown from ${A.hosp} to ${pick(SPECU)} near ${where(a)}`, 45 + 15 * R(2)],
+      const from = hospFor(A, "G"), unit = pick(SPECU);
+      g(b, "from", from[0], pk, from[2]); g(a, "to", `${unit[0].toUpperCase() + unit.slice(1)} near ${where(a)}`, pk, 15 + 5 * R(6));
+      steps = [[b, a, [pt, ...team, ...rel], `${what[0].toUpperCase() + what.slice(1)} flown from ${from[0]} to ${unit} near ${where(a)}`, 45 + 15 * R(2)],
                [a, b, team, `Return to base with the medical team after the transfer to ${where(a)}`, 0]];
     } else {
       steps = [[b, a, team, `Flight doctor and nurse flown to ${where(a)} to collect ${what}`, 40 + 10 * R(3)],
-               [a, b, [pt, ...team, ...rel], `Transfer of ${what} from ${where(a)} to ${H}; ambulance waiting at ${AP[b].c}`, 0]];
+               [a, b, [pt, ...team, ...rel], `Transfer of ${what} from ${where(a)} to ${H}`, 0]];
+      g(a, "from", `The hospital in ${where(a)}`, "away", 15 + 5 * R(6)); g(b, "to", H, pk, HH[2]);
     }
   } else if (type === "rep" || type === "long") {
     const a = pick(type === "long" ? P.long : P.abr);
@@ -322,21 +354,26 @@ function build(type, call) {
     const rel = /with a (parent|relative)/.test(cond[0]) || Math.random() < .3 ? [{...person(null, 25, 70), role: cond[0].includes("parent") ? "Parent" : "Relative"}] : [];
     pri = 3;
     steps = [[b, a, team, `Flight doctor and nurse flown to ${where(a)} to collect ${cond[0]}` + (type === "long" ? " (10–12 hour crew rest before the return)" : ""), type === "long" ? 600 + 30 * R(5) : 60 + 15 * R(3)],
-             [a, b, [pt, ...team, ...rel], `Repatriation of ${cond[0]} from a hospital in ${where(a)} to ${H}; ambulance waiting at ${AP[b].c}`, 0]];
+             [a, b, [pt, ...team, ...rel], `Repatriation of ${cond[0]} from a hospital in ${where(a)} to ${H}`, 0]];
+    g(a, "from", `A hospital in ${where(a)}`, "away", 20 + 5 * R(8)); g(b, "to", H, /T|C/.test(cond[1]) && Math.random() < .5 ? "p2" : "rep", HH[2]);
   } else if (type === "org") {
     const a = pick(Math.random() < .55 ? P.dom : P.near), organ = pick(ORGANS);
     const rt = [{...person(null, 38, 62), role: "Transplant surgeon"}, {...person(null, 29, 40), role: "Surgical fellow"}, {...person(null, 28, 55), role: "Organ-preservation practitioner"}];
-    pri = 1;
+    pri = 1; const TX = hospFor(A, "X");
+    g(a, "to", `The donor hospital in ${where(a)}`, "awayorg", 15 + 5 * R(6)); g(b, "to", TX[0], "org", TX[2]);
     steps = [[b, a, rt, `Organ retrieval team flown to ${where(a)} for a donor ${organ}`, 150 + 30 * R(4)],
-             [a, b, rt, `Donor ${organ} from ${where(a)} flown home for a waiting patient at ${A.tx}; blue-light transfer from the airport`, 0]];
+             [a, b, rt, `Donor ${organ} from ${where(a)} flown home for a waiting patient at ${TX[0]}`, 0]];
   } else {
     const a = pick(Math.random() < .7 ? P.reg.concat(P.spec) : P.dom);
     const nt = [{...person(null, 36, 62), role: "Neonatal consultant"}, {...person("F", 26, 58), role: "Neonatal nurse"}, {...person(null, 25, 55), role: "Transport technician"}];
     const baby = {t: "", n: "Premature baby, in transport incubator", age: null, role: "Patient"};
     pri = 1;
-    steps = Math.random() < .6
-      ? [[b, a, nt, `Neonatal team and transport incubator flown to ${where(a)}`, 60 + 15 * R(2)], [a, b, [baby, ...nt], `Premature baby flown from ${where(a)} to ${A.neo}`, 0]]
-      : [[b, a, [baby, ...nt], `Baby flown from ${A.neo} to a specialist neonatal unit near ${where(a)}`, 60 + 15 * R(2)], [a, b, nt, `Return to base with the neonatal team and incubator`, 0]];
+    const NU = hospFor(A, "N");
+    if (Math.random() < .6) { g(a, "from", `The neonatal unit in ${where(a)}`, "neo", 15 + 5 * R(6)); g(b, "to", NU[0], "neo", NU[2]); }
+    else { g(b, "from", NU[0], "neo", NU[2]); g(a, "to", `A specialist neonatal unit near ${where(a)}`, "neo", 15 + 5 * R(6)); }
+    steps = gnd[0].apt !== b
+      ? [[b, a, nt, `Neonatal team and transport incubator flown to ${where(a)}`, 60 + 15 * R(2)], [a, b, [baby, ...nt], `Premature baby flown from ${where(a)} to ${NU[0]}`, 0]]
+      : [[b, a, [baby, ...nt], `Baby flown from ${NU[0]} to a specialist neonatal unit near ${where(a)}`, 60 + 15 * R(2)], [a, b, nt, `Return to base with the neonatal team and incubator`, 0]];
   }
   // times: crew airborne 30-45 minutes after the call
   let t = r5(new Date(call.getTime() + (30 + 5 * R(4)) * 60000)), legs = [];
@@ -347,7 +384,7 @@ function build(type, call) {
   const rg = pri === 1 ? A.cs1 : A.cs;
   for (let i = 0; i < 200; i++) { n0 = rg[0] + R(rg[1] - rg[0] - legs.length + 2); if (legs.every((_, j) => !used.has(n0 + j))) break; }
   legs.forEach((L, j) => L.cs = `${ICAO}${n0 + j}`);
-  return {id: Date.now() + R(1000), ac: A.reg, type, pri, night, call: +call, day, legs, cs: legs.map((_, j) => n0 + j)};
+  return {id: Date.now() + R(1000), ac: A.reg, type, pri, night, call: +call, day, legs, gnd, cs: legs.map((_, j) => n0 + j)};
 }
 
 function callTime(mode) {
@@ -397,6 +434,7 @@ function renderCard(m) {
     <div class="head"><h1>${m.legs.map(L => L.cs).join(" / ")}</h1><p>${m.ac} · ${esc(A.name)} · ${hm(total)} block · airborne ${tLocal(new Date(m.legs[0].dep), tz)}</p></div>
     <div class="route">${route}</div>
     <div class="sub"><h3>Legs</h3><div class="scroll"><table><thead><tr><th>Callsign</th><th>From</th><th>To</th><th class="n">Dep (local)</th><th class="n">Arr (local)</th><th class="n">Block</th><th class="n">FL</th><th class="n">On board</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+    ${groundHTML(m)}
     <div class="sub"><h3>On board</h3><div class="people">${people}</div></div>
     <div class="acts"><button class="ghost" id="copy">Copy tasking brief</button>${sb}</div>
     <p class="note">Times are local at each airport. Block = chocks-off to chocks-on. FL by the semicircular rule. SimBrief links open SimBrief in your web browser with the route filled in.</p>`;
@@ -413,6 +451,10 @@ function emptyCard(msg) {
   $("card").innerHTML = `<div class="empty"><img class="mark" src="${MARK}" alt=""><h2>No active call-out</h2><p>${ST.auto.on ? "Standing by. The next call-out will appear here." : "Random call-outs are off."} Press Call out to take one now.</p></div>`;
   if (msg) toast(msg);
   setTimeout(() => $("card").classList.remove("fresh"), 400);
+}
+function groundHTML(m) {
+  if (!m.gnd || !m.gnd.length) return "";
+  return `<div class="sub"><h3>Hospital and ground transfer</h3><div class="gnd">${m.gnd.map((G, i) => `<div class="grow2"><div class="gtop"><span class="code">${G.apt}</span><span class="garrow">${G.dir === "to" ? "→" : "←"}</span><b>${esc(G.hosp[0].toUpperCase() + G.hosp.slice(1))}</b><span class="why">${G.dir === "to" ? "from the aircraft" : "to the aircraft"} · about ${G.mins} min by road</span></div><div class="seg gseg" role="group" aria-label="Ground transfer at ${G.apt}">${GMODES[G.kind].map(([o], j) => `<button aria-pressed="${o === G.mode}" data-gnd="${i}:${j}">${esc(o)}</button>`).join("")}</div></div>`).join("")}</div></div>`;
 }
 function statusBar(m) {
   const t = x => tLocal(new Date(x), "Europe/London");
@@ -433,6 +475,7 @@ function tickCountdown() {
 function brief(m) {
   const A = AC.find(a => a.reg === m.ac);
   const lines = [`EMBER MEDICAL TASKING · ${m.ac} (${A.name}) · ${ICAO} "${TEL}" · SELCAL ${A.selcal} · Mode S ${A.hex}`, `${LABEL[m.type]} · Priority ${m.pri}${m.night ? " · night" : ""} · call ${tLocal(new Date(m.call), "Europe/London")} ${dLocal(new Date(m.call), "Europe/London")}`];
+  (m.gnd || []).forEach(G => lines.push(`GROUND ${G.apt} ${G.dir === "to" ? "->" : "<-"} ${G.hosp}: ${G.mode} (about ${G.mins} min)`));
   m.legs.forEach(L => lines.push(`${L.cs}  ${L.a}-${L.b}  dep ${tLocal(new Date(L.dep), AP[L.a].tz)}  arr ${tLocal(new Date(L.arr), AP[L.b].tz)}  block ${hm(L.blk)}  FL${String(L.fl).padStart(3, "0")}  ${L.d} nm  pax ${L.ppl.length}`, `   ${L.why}`));
   return lines.join("\n");
 }
@@ -484,8 +527,8 @@ function tick() {
   tickCountdown();
 }
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.6.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.07");
+const APPVER = () => (window.NL_APPVERSION || "1.7.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.08");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
@@ -540,6 +583,7 @@ document.addEventListener("click", e => {
   if (ty) { ST.type = ty.dataset.type; save(); renderChips(); }
   if (ti) { ST.time = ti.dataset.time; save(); renderChips(); }
   const a_ = e.target.closest("[data-act]"); if (a_ && !a_.disabled) { act(a_.dataset.act); return; }
+  const gb = e.target.closest("[data-gnd]"); if (gb && CUR && CUR.gnd) { const [i, j] = gb.dataset.gnd.split(":").map(Number); CUR.gnd[i].mode = GMODES[CUR.gnd[i].kind][j][0]; save(); renderCard(CUR); return; }
   const fl = e.target.closest("[data-flown]"); if (fl && CUR && CUR.status === "active") { const i = +fl.dataset.flown; CUR.flown[i] = !CUR.flown[i]; save(); renderCard(CUR); return; }
   const ao = e.target.closest("[data-auto]"); if (ao) { ST.auto.on = ao.dataset.auto === "on"; if (ST.auto.on) scheduleNext(Date.now()); save(); renderChips(); setTray(); }
   const fq = e.target.closest("[data-freq]"); if (fq) { ST.auto.freq = fq.dataset.freq; scheduleNext(Date.now()); save(); renderChips(); }

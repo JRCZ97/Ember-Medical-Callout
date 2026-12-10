@@ -3,6 +3,11 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.08 (10 Dec 2026)
+- Receiving hospital picked at random for each call-out from real hospitals near the base, matched to the case (trauma, cardiac, children's, burns, neonatal, transplant)
+- New "Hospital and ground transfer" section: each end of the trip shows the hospital, rough drive time and how the patient, baby or organ gets there (ambulance, critical-care ambulance, police escort, helicopter, neonatal ambulance), chosen to suit the call-out; tap another option to change it
+- Ground transfers included in the copied tasking brief
+
 ## 0.07 (10 Dec 2026)
 - Version numbers are now 0.0x (this is release 7); earlier releases renumbered 0.01-0.06
 - Declining a call-out now leaves a completely clean screen; the "declined" note shows for a few seconds at the bottom and fades away
