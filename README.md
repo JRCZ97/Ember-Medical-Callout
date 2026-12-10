@@ -21,7 +21,7 @@ The app reads `update/update_manifest.json` from this repository at start-up and
 ## Making a release
 
 1. Change the app in `app/resources/`.
-2. Bump `version` in `app/neutralino.config.json`.
+2. In `app/neutralino.config.json`, raise the internal `version` (1.x.0, it must always go up so installed copies update) and set `globalVariables.DISPLAYVER` to the release shown to users (0.0x).
 3. Run `scripts/build.sh "What changed"` (needs Node.js and `npm i -g @neutralinojs/neu`).
 4. Commit and push. Installed apps pick the update up automatically.
 

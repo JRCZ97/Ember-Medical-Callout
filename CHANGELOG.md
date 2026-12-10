@@ -1,6 +1,13 @@
 # Changelog
 
-## 1.5.0 (10 Dec 2026)
+Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
+version, 1.x.0, so that copies installed before the change still update automatically.)
+
+## 0.07 (10 Dec 2026)
+- Version numbers are now 0.0x (this is release 7); earlier releases renumbered 0.01-0.06
+- Declining a call-out now leaves a completely clean screen; the "declined" note shows for a few seconds at the bottom and fades away
+
+## 0.06 (10 Dec 2026)
 - New ICAO designator EMV, telephony "EMBER MED" (replaces EMB, which belongs to Embraer)
 - Callsign blocks per aircraft: 3-digit numbers for Priority 1, 4-digit for Priority 2-3, and a 3-digit block for positioning, training and engineering flights
 
@@ -13,20 +20,20 @@
 | G-EMWL | Wales (EGFF) | EMV501-549 | EMV5101-5199 | EMV550-599 |
 | G-EMED | National (EGSC) | EMV601-649 | EMV6001-6999 | EMV650-699 |
 
-## 1.4.0 (10 Dec 2026)
+## 0.05 (10 Dec 2026)
 - "Clear page" button on finished, missed, declined, abandoned and planned call-outs
 - New setting "Clear finished call-outs automatically" (on by default): completed, missed and abandoned call-outs clear the screen by themselves
 - The fastest standby frequency is now called "Urgent" (was "Demo")
 
-## 1.3.0 (10 Dec 2026)
+## 0.04 (10 Dec 2026)
 - New iPad-style design: floating glass sidebar and cards, iOS switches and segmented controls, large titles, light and dark mode
 - Declining a call-out now clears the screen, ready for the next call-out
 
-## 1.2.0 (10 Dec 2026)
+## 0.03 (10 Dec 2026)
 - Automatic updates from GitHub, with a banner and one-click restart; manual "Check for updates" button
 - Version shown in the settings panel
 
-## 1.1.0 (10 Dec 2026)
+## 0.02 (10 Dec 2026)
 - Opens maximised and scales the layout to the window
 - Standby mode: random call-outs with Windows notifications and pager tone, at Quiet, Normal, Busy or Demo frequency
 - 15-minute accept/decline window; missed call-outs are logged
@@ -34,6 +41,6 @@
 - Runs in the system tray when the window is closed
 - Status column in the shift log
 
-## 1.0.0 (10 Dec 2026)
+## 0.01 (10 Dec 2026)
 - First desktop release in the Ember Group livery
 - Scotland base moved to Edinburgh (EGPH)

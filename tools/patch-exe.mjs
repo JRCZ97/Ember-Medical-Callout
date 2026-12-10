@@ -11,7 +11,7 @@ ResEdit.Resource.IconGroupEntry.replaceIconsForResource(res.entries, gid, lang, 
 const vis = ResEdit.Resource.VersionInfo.fromEntries(res.entries);
 const vi = vis.length ? vis[0] : ResEdit.Resource.VersionInfo.createEmpty();
 vi.setFileVersion(1, 0, 0, 0, 1033); vi.setProductVersion(1, 0, 0, 0, 1033);
-vi.setStringValues({ lang: 1033, codepage: 1200 }, { FileDescription: 'Ember Medical Call-out', ProductName: 'Ember Medical Call-out', CompanyName: 'Ember Group (virtual carrier)', LegalCopyright: 'Ember Group', OriginalFilename: 'Ember Medical Call-out.exe', InternalName: 'EmberMedicalCallout', FileVersion: '1.0.0', ProductVersion: '1.0.0' });
+vi.setStringValues({ lang: 1033, codepage: 1200 }, { FileDescription: 'Ember Medical Call-out', ProductName: 'Ember Medical Call-out', CompanyName: 'Ember Group (virtual carrier)', LegalCopyright: 'Ember Group', OriginalFilename: 'Ember Medical Call-out.exe', InternalName: 'EmberMedicalCallout', FileVersion: process.argv[5] || '1.0.0', ProductVersion: process.argv[5] || '1.0.0' });
 vi.outputToResourceEntries(res.entries);
 res.outputResource(exe);
 fs.writeFileSync(outFile, Buffer.from(exe.generate()));

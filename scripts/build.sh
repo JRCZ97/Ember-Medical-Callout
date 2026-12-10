@@ -1,24 +1,26 @@
 #!/usr/bin/env bash
 # Builds a release of Ember Medical Call-out and publishes the auto-update files.
 #   scripts/build.sh "Short note about what changed"
-# Bump "version" in app/neutralino.config.json first. Requires Node.js and:  npm i -g @neutralinojs/neu
+# Bump "version" (internal, must always go up) and globalVariables.DISPLAYVER (shown to users, 0.0x)
+# in app/neutralino.config.json first. Requires Node.js and:  npm i -g @neutralinojs/neu
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 NOTES="${1:-}"
 cd "$ROOT/app"
 VERSION=$(node -p "require('./neutralino.config.json').version")
 APPID=$(node -p "require('./neutralino.config.json').applicationId")
-echo "Building Ember Medical Call-out $VERSION"
+DISPLAY=$(node -p "(require('./neutralino.config.json').globalVariables || {}).DISPLAYVER || require('./neutralino.config.json').version")
+echo "Building Ember Medical Call-out $DISPLAY (internal $VERSION)"
 [ -d bin ] || neu update
 [ -d "$ROOT/tools/node_modules" ] || ( cd "$ROOT/tools" && npm install --silent )
-node "$ROOT/tools/patch-exe.mjs" bin/neutralino-win_x64.exe bin/neutralino-win_x64.exe "$ROOT/tools/ember.ico"
+node "$ROOT/tools/patch-exe.mjs" bin/neutralino-win_x64.exe bin/neutralino-win_x64.exe "$ROOT/tools/ember.ico" "$DISPLAY"
 rm -rf dist && neu build --release
 # auto-update files, read by the app from GitHub
 cp dist/EmberMedicalCallout/resources.neu "$ROOT/update/resources.neu"
 node -e "
 const fs = require('fs');
 fs.writeFileSync('$ROOT/update/update_manifest.json', JSON.stringify({
-  applicationId: '$APPID', version: '$VERSION',
+  applicationId: '$APPID', version: '$VERSION', displayVersion: '$DISPLAY',
   resourcesURL: 'https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu',
   notes: process.argv[1], released: new Date().toISOString().slice(0, 10)
 }, null, 2) + '\n');" "$NOTES"
