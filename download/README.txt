@@ -1,4 +1,4 @@
-Ember Medical Call-out  -  version 1.3.0
+Ember Medical Call-out  -  version 1.4.0
 ==========================================
 
 A desktop app for flight-simulation aeromedical flying. It puts you on 24/7
@@ -18,7 +18,7 @@ Standby and call-outs
 ---------------------
 - Pick your aircraft at the top. Random call-outs come for that aircraft.
 - Standby is on by default. Choose how often: Quiet (2-5 h), Normal (45-180 min),
-  Busy (15-60 min) or Demo (1-3 min, to try it out). Night-time gaps are longer.
+  Busy (15-60 min) or Urgent (1-3 min). Night-time gaps are longer.
 - When a call-out arrives you get a Windows notification and the pager tone, and
   the window comes to the front (both can be switched off).
 - You have 15 minutes to Accept or Decline. Unanswered call-outs are logged as

@@ -1,7 +1,7 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "New iPad-style design. Declining a call-out now clears the screen for the next one.",
+  "notes": "Clear page button, automatic clearing of finished call-outs, and the Demo frequency is now called Urgent.",
   "released": "2026-12-10"
 }

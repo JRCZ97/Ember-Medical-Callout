@@ -79,6 +79,7 @@ button,select,input{font:inherit;color:inherit}
     <div class="segwrap"><div class="seg" id="freqs" role="group" aria-label="How often"></div><div class="foot" id="freqTxt"></div></div>
     <label class="opt"><span>Bring window to front</span><input type="checkbox" id="popup"></label>
     <label class="opt"><span>Pager tone</span><input type="checkbox" id="sound"></label>
+    <label class="opt"><span>Clear finished call-outs automatically</span><input type="checkbox" id="autoclear"></label>
   </div>
   <p class="foot" id="standbyTxt"></p>
   <div class="sh">Aircraft</div>
@@ -107,6 +108,7 @@ button,select,input{font:inherit;color:inherit}
 .seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;min-height:36px;font-size:14.5px;font-weight:500;cursor:pointer;white-space:nowrap}
 .seg button[aria-pressed=true]{background:light-dark(#fff,rgba(255,255,255,.2));box-shadow:0 2px 8px rgba(20,30,60,.14);font-weight:600}
 .seg small{display:none}
+#freqs{display:grid;grid-template-columns:repeat(4,1fr)}#freqs button{padding:7px 4px}
 input[type=datetime-local]{min-height:40px;border:0;border-radius:10px;padding:6px 10px;background:var(--fill);font-size:15px}
 </style>
 <main class="main">
@@ -239,7 +241,7 @@ const COND = [["a patient injured on holiday","A"],["a patient after a heart att
 const SPECU = ["specialist cardiac surgery","specialist neurosurgery","a burns unit","a liver unit","paediatric intensive care","a spinal injuries unit"];
 const ORGANS = ["heart","lungs","liver","kidneys","heart","liver","pancreas and kidney"];
 
-let AP = {}, ST = {ac:"G-EMSC", type:"any", time:"now", custom:"", log:[], auto:{on:true, freq:"normal", popup:true, sound:true, next:0}, offer:null, active:null}, CUR = null;
+let AP = {}, ST = {ac:"G-EMSC", type:"any", time:"now", custom:"", log:[], auto:{on:true, freq:"normal", popup:true, sound:true, autoclear:true, next:0}, offer:null, active:null}, CUR = null;
 try { const s = JSON.parse(localStorage.getItem("emberMed.v1") || "null"); if (s) ST = Object.assign(ST, s); } catch (e) {}
 const save = () => { try { localStorage.setItem("emberMed.v1", JSON.stringify(ST)); } catch (e) {} if (DESK) Neutralino.storage.setData("emberMed", JSON.stringify(ST)).catch(() => {}); };
 const $ = id => document.getElementById(id);
@@ -360,7 +362,7 @@ function renderChips() {
   $("freqs").innerHTML = Object.entries(FREQ).map(([k, [l, lo, hi]]) => `<button aria-pressed="${ST.auto.freq === k}" data-freq="${k}">${l}</button>`).join("");
   { const [l, lo, hi] = FREQ[ST.auto.freq] || FREQ.normal; $("freqTxt").textContent = `${l}: a call-out every ${lo >= 60 ? `${lo / 60}–${hi / 60} hours` : `${lo}–${hi} minutes`}, at random.`; }
   $("subTitle").textContent = `${ac().reg} · ${ac().name} · Falcon 8X · 24/7 aeromedical response`;
-  $("popup").checked = !!ST.auto.popup; $("sound").checked = !!ST.auto.sound;
+  $("autoclear").checked = !!ST.auto.autoclear; $("popup").checked = !!ST.auto.popup; $("sound").checked = !!ST.auto.sound;
   $("standbyTxt").textContent = ST.active ? "On task: random call-outs are held until you complete the current mission." : ST.offer ? "A call-out is waiting for your answer." : ST.auto.on ? "Standing by. The next call-out will come at a random time. Closing the window keeps the app running in the system tray." : "Random call-outs are off.";
   $("go").disabled = !!(ST.active || ST.offer); $("go").textContent = ST.active ? "On a job: complete it first" : ST.offer ? "Answer the waiting call-out" : "Call out";
   $("shift").disabled = !!(ST.active || ST.offer);
@@ -408,11 +410,11 @@ function statusBar(m) {
   const t = x => tLocal(new Date(x), "Europe/London");
   if (m.status === "offer") return `<div class="state offer"><b>Incoming call-out</b><span class="grow">Respond within <span class="cd" id="cd"></span></span><button class="btn accept" data-act="accept">Accept call-out</button><button class="btn decline" data-act="decline">Decline</button></div>`;
   if (m.status === "active") { const all = m.legs.every((_, i) => m.flown && m.flown[i]); return `<div class="state"><b>On task</b><span class="grow">Accepted ${t(m.acceptedAt)}. New call-outs are held until this one is complete. Mark each leg flown, then complete the mission.</span><button class="btn done" data-act="complete"${all ? "" : " disabled"}>Mission complete</button><button class="btn decline" data-act="abandon">${m.confirmAbandon ? "Tap again to abandon" : "Abandon"}</button></div>`; }
-  if (m.status === "done") return `<div class="state"><b>Completed</b><span class="grow">Accepted ${t(m.acceptedAt)} · completed ${t(m.doneAt)} ${dLocal(new Date(m.doneAt), "Europe/London")}</span></div>`;
-  if (m.status === "missed") return `<div class="state"><b>Missed</b><span class="grow">Not answered within 15 minutes; reassigned to another crew.</span></div>`;
-  if (m.status === "declined") return `<div class="state"><b>Declined</b><span class="grow">Passed to another crew.</span></div>`;
-  if (m.status === "abandoned") return `<div class="state"><b>Abandoned</b><span class="grow">Stood down before completion.</span></div>`;
-  if (m.status === "plan") return `<div class="state"><b>Planned</b><span class="grow">Part of a generated 24-hour shift preview.</span></div>`;
+  if (m.status === "done") return `<div class="state"><b>Completed</b><span class="grow">Accepted ${t(m.acceptedAt)} · completed ${t(m.doneAt)} ${dLocal(new Date(m.doneAt), "Europe/London")}</span><button class="btn decline" data-act="clear">Clear page</button></div>`;
+  if (m.status === "missed") return `<div class="state"><b>Missed</b><span class="grow">Not answered within 15 minutes; reassigned to another crew.</span><button class="btn decline" data-act="clear">Clear page</button></div>`;
+  if (m.status === "declined") return `<div class="state"><b>Declined</b><span class="grow">Passed to another crew.</span><button class="btn decline" data-act="clear">Clear page</button></div>`;
+  if (m.status === "abandoned") return `<div class="state"><b>Abandoned</b><span class="grow">Stood down before completion.</span><button class="btn decline" data-act="clear">Clear page</button></div>`;
+  if (m.status === "plan") return `<div class="state"><b>Planned</b><span class="grow">Part of a generated 24-hour shift preview.</span><button class="btn decline" data-act="clear">Clear page</button></div>`;
   return "";
 }
 function tickCountdown() {
@@ -436,7 +438,7 @@ function renderLog() {
 function add(m) { ST.log.push(m); ST.log = ST.log.slice(-200); save(); renderCard(m); renderLog(); }
 const byId = id => ST.log.find(x => x.id === id);
 const OFFER_MIN = 15;
-const FREQ = {quiet: ["Quiet", 120, 300], normal: ["Normal", 45, 180], busy: ["Busy", 15, 60], demo: ["Demo", 1, 3]};
+const FREQ = {quiet: ["Quiet", 120, 300], normal: ["Normal", 45, 180], busy: ["Busy", 15, 60], demo: ["Urgent", 1, 3]};
 function notify(title, body) { if (DESK) Neutralino.os.showNotification(title, body, "INFO").catch(() => {}); }
 function tone() {
   if (!ST.auto.sound) return;
@@ -459,21 +461,22 @@ function offer(m) {
 }
 function act(kind) {
   const m = CUR; if (!m) return;
+  if (kind === "clear" && m.status !== "offer" && m.status !== "active") { emptyCard(); return; }
   if (kind === "accept" && m.status === "offer") { m.status = "active"; m.acceptedAt = Date.now(); m.flown = m.legs.map(() => false); ST.offer = null; ST.active = m.id; }
   else if (kind === "decline" && m.status === "offer") { m.status = "declined"; ST.offer = null; scheduleNext(Date.now()); save(); renderLog(); renderChips(); emptyCard(`${m.legs.map(L => L.cs).join(" / ")} declined and passed to another crew.`); return; }
-  else if (kind === "complete" && m.status === "active") { m.status = "done"; m.doneAt = Date.now(); ST.active = null; scheduleNext(Date.now()); notify("Ember Medical", `${m.legs.map(L => L.cs).join("/")} complete. Back on standby.`); }
-  else if (kind === "abandon" && m.status === "active") { if (!m.confirmAbandon) { m.confirmAbandon = true; renderCard(m); setTimeout(() => { if (m.confirmAbandon) { m.confirmAbandon = false; if (CUR === m) renderCard(m); } }, 4000); return; } m.confirmAbandon = false; m.status = "abandoned"; ST.active = null; scheduleNext(Date.now()); }
+  else if (kind === "complete" && m.status === "active") { m.status = "done"; m.doneAt = Date.now(); ST.active = null; scheduleNext(Date.now()); notify("Ember Medical", `${m.legs.map(L => L.cs).join("/")} complete. Back on standby.`); if (ST.auto.autoclear) { save(); renderLog(); renderChips(); emptyCard(`${m.legs.map(L => L.cs).join(" / ")} completed.`); return; } }
+  else if (kind === "abandon" && m.status === "active") { if (!m.confirmAbandon) { m.confirmAbandon = true; renderCard(m); setTimeout(() => { if (m.confirmAbandon) { m.confirmAbandon = false; if (CUR === m) renderCard(m); } }, 4000); return; } m.confirmAbandon = false; m.status = "abandoned"; ST.active = null; scheduleNext(Date.now()); if (ST.auto.autoclear) { save(); renderLog(); renderChips(); emptyCard(`${m.legs.map(L => L.cs).join(" / ")} stood down.`); return; } }
   save(); renderCard(m); renderLog(); renderChips();
 }
 function tick() {
   const now = Date.now();
-  if (ST.offer) { const m = byId(ST.offer); if (!m) ST.offer = null; else if (now > m.expires) { m.status = "missed"; ST.offer = null; scheduleNext(now); save(); notify("Ember Medical", `Call-out ${m.legs.map(L => L.cs).join("/")} missed and reassigned to another crew.`); if (CUR === m) renderCard(m); renderLog(); renderChips(); } }
+  if (ST.offer) { const m = byId(ST.offer); if (!m) ST.offer = null; else if (now > m.expires) { m.status = "missed"; ST.offer = null; scheduleNext(now); save(); notify("Ember Medical", `Call-out ${m.legs.map(L => L.cs).join("/")} missed and reassigned to another crew.`); if (CUR === m) { if (ST.auto.autoclear) emptyCard(`${m.legs.map(L => L.cs).join(" / ")} was not answered in time and went to another crew.`); else renderCard(m); } renderLog(); renderChips(); } }
   if (ST.active && !byId(ST.active)) ST.active = null;
   if (!ST.offer && !ST.active && ST.auto.on) { if (!ST.auto.next) scheduleNext(now); else if (now >= ST.auto.next) offer(build(ST.type, r5(new Date(now - 300000)))); }
   tickCountdown();
 }
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.3.0");
+const APPVER = () => (window.NL_APPVERSION || "1.4.0");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
@@ -534,6 +537,7 @@ document.addEventListener("click", e => {
   if (row) { const m = ST.log.find(x => String(x.id) === row.dataset.id); if (m) { renderCard(m); $("card").scrollIntoView({behavior: "smooth", block: "start"}); } }
 });
 $("custom").addEventListener("change", e => { ST.custom = e.target.value; save(); });
+$("autoclear").addEventListener("change", e => { ST.auto.autoclear = e.target.checked; save(); });
 $("popup").addEventListener("change", e => { ST.auto.popup = e.target.checked; save(); });
 $("sound").addEventListener("change", e => { ST.auto.sound = e.target.checked; save(); });
 $("go").addEventListener("click", () => { if (ST.active || ST.offer) return; offer(build(ST.type, callTime(ST.time))); });
@@ -551,10 +555,10 @@ $("csv").addEventListener("click", e => {
   $("custom").value = ST.custom;
   renderChips();
   ST.log = ST.log.filter(m => m.legs && m.legs.every(L => AP[L.a] && AP[L.b]));
-  ST.auto = Object.assign({on: true, freq: "normal", popup: true, sound: true, next: 0}, ST.auto || {});
+  ST.auto = Object.assign({on: true, freq: "normal", popup: true, sound: true, autoclear: true, next: 0}, ST.auto || {});
   renderChips();
   const focus = (ST.active && byId(ST.active)) || (ST.offer && byId(ST.offer)) || ST.log.slice().sort((a, b) => b.call - a.call)[0];
-  if (focus && focus.status !== "declined") renderCard(focus); else emptyCard();
+  if (focus && (focus.status === "offer" || focus.status === "active" || (!ST.auto.autoclear && focus.status !== "declined"))) renderCard(focus); else emptyCard();
   renderLog(); tick(); setInterval(tick, 1000);
   $("verTxt").textContent = `Ember Medical Call-out · version ${APPVER()}`;
   $("checkUpd").addEventListener("click", () => checkUpdates(true));

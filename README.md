@@ -8,7 +8,7 @@ A Windows desktop app for flight-simulation aeromedical flying. It puts you on 2
 
 - Six aircraft: G-EMLN (London, Luton), G-EMNI (Northern Ireland, Belfast International), G-EMNW (North West, Manchester), G-EMSC (Scotland, Edinburgh), G-EMWL (Wales, Cardiff) and G-EMED (National, Cambridge)
 - Patient transfers, repatriations (including long-distance with crew rest), organ transport and neonatal transfers
-- Standby mode: random call-outs at Quiet, Normal, Busy or Demo frequency, with a Windows notification and pager tone
+- Standby mode: random call-outs at Quiet, Normal, Busy or Urgent frequency, with a Windows notification and pager tone
 - 15 minutes to accept or decline; an accepted job blocks new call-outs until every leg is flown and the mission is completed
 - Runs in the system tray when the window is closed
 - Shift log with CSV export, tasking brief copy and SimBrief links

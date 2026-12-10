@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 (10 Dec 2026)
+- "Clear page" button on finished, missed, declined, abandoned and planned call-outs
+- New setting "Clear finished call-outs automatically" (on by default): completed, missed and abandoned call-outs clear the screen by themselves
+- The fastest standby frequency is now called "Urgent" (was "Demo")
+
 ## 1.3.0 (10 Dec 2026)
 - New iPad-style design: floating glass sidebar and cards, iOS switches and segmented controls, large titles, light and dark mode
 - Declining a call-out now clears the screen, ready for the next call-out
