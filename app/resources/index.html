@@ -210,25 +210,26 @@ const AIRPORTS = [["LFMN","Nice Côte d'Azur","Nice","France",43.665,7.215,"Euro
 <script>
 {
 const AC = [
- {reg:"G-EMLN",name:"London",base:"EGGW",cs:[5101,5198],sup:91,sn:"615",selcal:"BH-AD",hex:"42A7BA",lead:["Mrs","Priya","Venkatesh"],
+ {reg:"G-EMLN",name:"London",base:"EGGW",cs:[1101,1199],cs1:[101,149],pos:[150,199],sn:"615",selcal:"BH-AD",hex:"42A7BA",lead:["Mrs","Priya","Venkatesh"],
   hosp:"Luton and Dunstable University Hospital",trauma:"a London major trauma centre (road transfer)",cardiac:"a London cardiac centre (road transfer)",child:"a London children's hospital (road transfer)",burns:"a London burns centre (road transfer)",neo:"the Luton and Dunstable neonatal unit",tx:"a London transplant centre",
   reg_:["EGJJ","EGJB","EGHE","EGHQ","EGTE","EGHH","EGHI","EGKA","EGMD","EGSH","EGSC","EGTK","EGBJ"],spec:["EGBB","EGCC","EGNX","EGGD","EGNT","EGPH"]},
- {reg:"G-EMNI",name:"Northern Ireland",base:"EGAA",cs:[5201,5298],sup:92,sn:"616",selcal:"FJ-BQ",hex:"4273A0",lead:["Mr","Ciaran","McAllister"],
+ {reg:"G-EMNI",name:"Northern Ireland",base:"EGAA",cs:[2101,2199],cs1:[201,249],pos:[250,299],sn:"616",selcal:"FJ-BQ",hex:"4273A0",lead:["Mr","Ciaran","McAllister"],
   hosp:"Antrim Area Hospital",trauma:"the Royal Victoria Hospital, Belfast",cardiac:"the Royal Victoria Hospital, Belfast",child:"the Royal Belfast Hospital for Sick Children",burns:"the Royal Victoria Hospital burns unit",neo:"the Royal Jubilee Maternity Hospital neonatal unit",tx:"Belfast City Hospital",
   reg_:["EGAE","EGAC","EGNS","EGPI","EGEC","EGPK","EIDW","EIKN","EIDL","EGNC"],spec:["EIDW","EGCC","EGBB","EGLL","EGGP","EGPF","EGNT"]},
- {reg:"G-EMNW",name:"North West",base:"EGCC",cs:[5301,5398],sup:93,sn:"617",selcal:"CF-GM",hex:"410F06",lead:["Ms","Joanne","Holroyd"],
+ {reg:"G-EMNW",name:"North West",base:"EGCC",cs:[3101,3199],cs1:[301,349],pos:[350,399],sn:"617",selcal:"CF-GM",hex:"410F06",lead:["Ms","Joanne","Holroyd"],
   hosp:"Wythenshawe Hospital",trauma:"Salford Royal Hospital",cardiac:"Wythenshawe Hospital's heart and lung centre",child:"the Royal Manchester Children's Hospital",burns:"the Wythenshawe burns unit",neo:"St Mary's Hospital neonatal unit, Manchester",tx:"Wythenshawe Hospital and Manchester Royal Infirmary",
   reg_:["EGNS","EGNH","EGNC","EGGP","EGNR","EGNM","EGNV","EGNT","EGNJ","EGAE","EGAC","EGPK"],spec:["EGLL","EGBB","EGNX","EGPH","EGPF","EGNT","EGGD"]},
- {reg:"G-EMSC",name:"Scotland",base:"EGPH",cs:[5401,5498],sup:94,sn:"618",selcal:"AG-LM",hex:"42EBA7",lead:["Mr","Fraser","MacLeod"],
+ {reg:"G-EMSC",name:"Scotland",base:"EGPH",cs:[4101,4199],cs1:[401,449],pos:[450,499],sn:"618",selcal:"AG-LM",hex:"42EBA7",lead:["Mr","Fraser","MacLeod"],
   hosp:"the Royal Infirmary of Edinburgh",trauma:"the Royal Infirmary of Edinburgh major trauma centre",cardiac:"the Royal Infirmary of Edinburgh cardiothoracic unit",child:"the Royal Hospital for Children and Young People, Edinburgh",burns:"the St John's Hospital burns unit, Livingston (road transfer)",neo:"the Simpson Centre neonatal unit, Edinburgh",tx:"the Scottish Liver Transplant Unit, Royal Infirmary of Edinburgh",
   reg_:["EGPO","EGPA","EGPB","EGPL","EGPI","EGPU","EGEC","EGPC","EGPE","EGPD","EGPN","EGPF","EGPK","EGNC","EGAA"],spec:["EGPF","EGNT","EGCC","EGLL","EGBB"]},
- {reg:"G-EMWL",name:"Wales",base:"EGFF",cs:[5501,5598],sup:95,sn:"619",selcal:"LM-JQ",hex:"42CE78",lead:["Mrs","Sian","Llewellyn"],
+ {reg:"G-EMWL",name:"Wales",base:"EGFF",cs:[5101,5199],cs1:[501,549],pos:[550,599],sn:"619",selcal:"LM-JQ",hex:"42CE78",lead:["Mrs","Sian","Llewellyn"],
   hosp:"the University Hospital of Wales, Cardiff",trauma:"the University Hospital of Wales major trauma centre",cardiac:"the University Hospital of Wales",child:"the Noah's Ark Children's Hospital for Wales",burns:"the Welsh Centre for Burns, Morriston Hospital (road transfer)",neo:"the University Hospital of Wales neonatal unit",tx:"the University Hospital of Wales",
   reg_:["EGFH","EGFE","EGNR","EGGP","EGHQ","EGTE","EGHE","EGJJ","EGJB","EIDW","EICK","EGGD","EGBJ"],spec:["EGBB","EGGD","EGLL","EGCC","EGGP","EGNX"]},
- {reg:"G-EMED",name:"National",base:"EGSC",cs:[5601,5998],sup:96,sn:"604",selcal:"DR-KS",hex:"427C66",lead:["Mrs","Helen","Mortimer"],
+ {reg:"G-EMED",name:"National",base:"EGSC",cs:[6001,6999],cs1:[601,649],pos:[650,699],sn:"604",selcal:"DR-KS",hex:"427C66",lead:["Mrs","Helen","Mortimer"],
   hosp:"Addenbrooke's Hospital, Cambridge",trauma:"Addenbrooke's Hospital major trauma centre",cardiac:"Royal Papworth Hospital, Cambridge",child:"Addenbrooke's Hospital children's services",burns:"a regional burns centre (road transfer)",neo:"the Rosie Hospital neonatal unit, Cambridge",tx:"Royal Papworth Hospital",
   reg_:["EGJJ","EGJB","EGNS","EGAA","EGPH","EGPF","EGCC","EGNT","EGHQ","EGFF"],spec:["EGLL","EGBB","EGCC","EGNT","EGPF"]}
 ];
+const ICAO = "EMV", TEL = "EMBER MED";
 const TYPES = [["any","Any call-out",1],["pt","Patient transfer",0],["rep","Repatriation",0],["long","Long-distance repatriation",0],["org","Organ transport",0],["neo","Neonatal transfer",0]];
 const TIMES = [["now","Now"],["rand","Random (24 h)"],["night","Night only"],["custom","Set a time"]];
 const UK = new Set(["United Kingdom","Jersey","Guernsey","Isle of Man"]);
@@ -340,8 +341,9 @@ function build(type, call) {
   // callsigns: random within this aircraft's block, consecutive, not reused on the same day in the log
   const day = dLocal(new Date(legs[0].dep), "Europe/London"), used = new Set(ST.log.filter(x => x.ac === A.reg && x.day === day).flatMap(x => x.cs));
   let n0 = 0;
-  for (let i = 0; i < 200; i++) { n0 = A.cs[0] + R(A.cs[1] - A.cs[0] - legs.length + 2); if (legs.every((_, j) => !used.has(n0 + j))) break; }
-  legs.forEach((L, j) => L.cs = `EMB${n0 + j}`);
+  const rg = pri === 1 ? A.cs1 : A.cs;
+  for (let i = 0; i < 200; i++) { n0 = rg[0] + R(rg[1] - rg[0] - legs.length + 2); if (legs.every((_, j) => !used.has(n0 + j))) break; }
+  legs.forEach((L, j) => L.cs = `${ICAO}${n0 + j}`);
   return {id: Date.now() + R(1000), ac: A.reg, type, pri, night, call: +call, day, legs, cs: legs.map((_, j) => n0 + j)};
 }
 
@@ -367,7 +369,7 @@ function renderChips() {
   $("go").disabled = !!(ST.active || ST.offer); $("go").textContent = ST.active ? "On a job: complete it first" : ST.offer ? "Answer the waiting call-out" : "Call out";
   $("shift").disabled = !!(ST.active || ST.offer);
   const A = ac();
-  $("facts").innerHTML = [["Aircraft", `${A.reg} · Falcon 8X · s/n ${A.sn}`], ["Base", `${AP[A.base] ? esc(AP[A.base].n) : A.base} (${A.base}), 24 h`], ["Hospital", esc(A.hosp)], ["SELCAL", A.selcal], ["Mode S", A.hex], ["Callsigns", `EMB${A.cs[0]}–${A.cs[1]}`], ["Base lead", `${A.lead.join(" ")}`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+  $("facts").innerHTML = [["Aircraft", `${A.reg} · Falcon 8X · s/n ${A.sn}`], ["Base", `${AP[A.base] ? esc(AP[A.base].n) : A.base} (${A.base}), 24 h`], ["Hospital", esc(A.hosp)], ["SELCAL", A.selcal], ["Mode S", A.hex], ["Telephony", `${TEL} (${ICAO})`], ["Priority 1", `${ICAO}${A.cs1[0]}–${A.cs1[1]}`], ["Priority 2–3", `${ICAO}${A.cs[0]}–${A.cs[1]}`], ["Positioning", `${ICAO}${A.pos[0]}–${A.pos[1]}`], ["Base lead", `${A.lead.join(" ")}`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
 }
 
 function renderCard(m) {
@@ -385,7 +387,7 @@ function renderCard(m) {
     <td class="n num">${hm(L.blk)}</td><td class="n num">FL${String(L.fl).padStart(3, "0")}</td><td class="n num">${L.ppl.length}</td></tr><tr><td></td><td colspan="7" class="why">${esc(L.why)}</td></tr>`).join("");
   const seen = new Map(); m.legs.forEach(L => L.ppl.forEach(p => seen.set(p.n + p.role, p)));
   const people = [...seen.values()].map(p => `<div class="person"><b>${esc(p.t ? `${p.t} ${p.n}` : p.n)}${p.age != null ? `, ${p.age}` : ""}</b><small>${esc(p.role)}</small></div>`).join("");
-  const sb = m.legs.map(L => `<a href="https://www.simbrief.com/system/dispatch.php?type=FA8X&orig=${L.a}&dest=${L.b}&airline=EMB&fltnum=${L.cs.slice(3)}&reg=${m.ac}" target="_blank" rel="noopener">SimBrief ${L.cs} ${L.a}–${L.b}</a>`).join("");
+  const sb = m.legs.map(L => `<a href="https://www.simbrief.com/system/dispatch.php?type=FA8X&orig=${L.a}&dest=${L.b}&airline=${ICAO}&fltnum=${L.cs.slice(3)}&reg=${m.ac}" target="_blank" rel="noopener">SimBrief ${L.cs} ${L.a}–${L.b}</a>`).join("");
   const priTxt = m.pri === 1 ? "Priority 1 · time critical" : m.pri === 2 ? "Priority 2 · urgent" : "Priority 3 · planned";
   $("card").className = "card glass fresh";
   $("card").innerHTML = statusBar(m) + `<div class="pri p${m.pri}"><span class="badge">${priTxt}</span><span class="what">${LABEL[m.type]}${m.night ? " · night call-out" : ""}</span><span class="when num">Call received ${tLocal(new Date(m.call), tz)} · ${dLocal(new Date(m.call), tz)}</span></div>
@@ -424,7 +426,7 @@ function tickCountdown() {
 }
 function brief(m) {
   const A = AC.find(a => a.reg === m.ac);
-  const lines = [`EMBER MEDICAL TASKING · ${m.ac} (${A.name}) · SELCAL ${A.selcal} · Mode S ${A.hex}`, `${LABEL[m.type]} · Priority ${m.pri}${m.night ? " · night" : ""} · call ${tLocal(new Date(m.call), "Europe/London")} ${dLocal(new Date(m.call), "Europe/London")}`];
+  const lines = [`EMBER MEDICAL TASKING · ${m.ac} (${A.name}) · ${ICAO} "${TEL}" · SELCAL ${A.selcal} · Mode S ${A.hex}`, `${LABEL[m.type]} · Priority ${m.pri}${m.night ? " · night" : ""} · call ${tLocal(new Date(m.call), "Europe/London")} ${dLocal(new Date(m.call), "Europe/London")}`];
   m.legs.forEach(L => lines.push(`${L.cs}  ${L.a}-${L.b}  dep ${tLocal(new Date(L.dep), AP[L.a].tz)}  arr ${tLocal(new Date(L.arr), AP[L.b].tz)}  block ${hm(L.blk)}  FL${String(L.fl).padStart(3, "0")}  ${L.d} nm  pax ${L.ppl.length}`, `   ${L.why}`));
   return lines.join("\n");
 }
@@ -476,7 +478,7 @@ function tick() {
   tickCountdown();
 }
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.4.0");
+const APPVER = () => (window.NL_APPVERSION || "1.5.0");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

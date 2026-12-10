@@ -1,7 +1,7 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "Clear page button, automatic clearing of finished call-outs, and the Demo frequency is now called Urgent.",
+  "notes": "New ICAO code EMV with telephony EMBER MED, and new callsign blocks for each aircraft.",
   "released": "2026-12-10"
 }

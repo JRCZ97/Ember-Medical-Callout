@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5.0 (10 Dec 2026)
+- New ICAO designator EMV, telephony "EMBER MED" (replaces EMB, which belongs to Embraer)
+- Callsign blocks per aircraft: 3-digit numbers for Priority 1, 4-digit for Priority 2-3, and a 3-digit block for positioning, training and engineering flights
+
+| Aircraft | Region | Priority 1 | Priority 2-3 | Positioning |
+|---|---|---|---|---|
+| G-EMLN | London (EGGW) | EMV101-149 | EMV1101-1199 | EMV150-199 |
+| G-EMNI | Northern Ireland (EGAA) | EMV201-249 | EMV2101-2199 | EMV250-299 |
+| G-EMNW | North West (EGCC) | EMV301-349 | EMV3101-3199 | EMV350-399 |
+| G-EMSC | Scotland (EGPH) | EMV401-449 | EMV4101-4199 | EMV450-499 |
+| G-EMWL | Wales (EGFF) | EMV501-549 | EMV5101-5199 | EMV550-599 |
+| G-EMED | National (EGSC) | EMV601-649 | EMV6001-6999 | EMV650-699 |
+
 ## 1.4.0 (10 Dec 2026)
 - "Clear page" button on finished, missed, declined, abandoned and planned call-outs
 - New setting "Clear finished call-outs automatically" (on by default): completed, missed and abandoned call-outs clear the screen by themselves
