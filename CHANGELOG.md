@@ -3,6 +3,11 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.17 (11 Dec 2026)
+- EI-EMD (Dublin), EC-NEM (Madrid), VH-EMQ (Sydney) and relief aircraft G-EMRN and VH-EMR are now part of the fleet from the start (no set-up or lease), matching their new liveries
+- Career includes the historical flight logs for G-EMLN, G-EMNI, G-EMNW, G-EMSC, G-EMWL and G-EMED (9 Jul 2023 - 8 Jul 2026): missions, hours, distance, night and Priority 1 jobs, organs, reconstructed landing rates and approach scores, badges and best landings, with a per-aircraft history table and an on/off switch
+- Airframe hours for those six aircraft start from their flight-log totals
+
 ## 0.16 (11 Dec 2026)
 - Back up and restore (Flight log data, landings, finances, crews, fleet) to a file, plus a daily automatic backup in Documents > Ember Medical > Backups
 - Landing replay: height and vertical speed for the last 30 seconds before each touchdown, under the live map and on any row of the Landings table

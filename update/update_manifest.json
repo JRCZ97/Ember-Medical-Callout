@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.15.0",
-  "displayVersion": "0.16",
+  "version": "1.16.0",
+  "displayVersion": "0.17",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "Backups, landing replay and approach scores, compact window, MSFS via FSUIPC7, spoken calls, in-flight events, live tracking, contracts, fleet expansion, fuel prices, annual report, closures, seasons and pilot profiles.",
+  "notes": "All new aircraft in the fleet, and your flight-log history in the career.",
   "released": "2026-12-11"
 }

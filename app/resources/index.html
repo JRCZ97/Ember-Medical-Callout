@@ -340,6 +340,7 @@ td .flown[aria-pressed=true]{background:var(--tint);color:#fff}
   <section class="log glass" aria-label="Pilot career">
     <div class="logtop"><h2>Pilot career: <span id="carName"></span></h2><span class="why">Switch pilot in the sidebar. Fleet and finances are shared.</span></div>
     <div class="ldstats" id="carStats"></div>
+    <h3 class="fsub">Flight-log history</h3><div id="carHist"></div>
     <h3 class="fsub">Badges</h3><div class="badges" id="carBadges"></div>
     <h3 class="fsub">Best landings</h3>
     <div class="scroll"><table><thead><tr><th>Date</th><th>Airport</th><th class="regc">Aircraft</th><th class="n">Rate</th><th class="n">G</th><th>Rating</th></tr></thead><tbody id="carBest"></tbody></table></div>
@@ -1699,25 +1700,28 @@ const BADGES = [
   ["1,000 hours", "Log 1,000 block hours", s_ => [Math.floor(s_.hours), 1000]]
 ];
 function careerStats() {
-  const D = ST.log.filter(m => m.status === "done" && mine(m)), L = (ST.landings || []).filter(mine), s_ = {done: D.length};
-  s_.stable = L.filter(x => x.app && x.app.score >= 85).length;
-  s_.hours = D.reduce((a, m) => a + m.legs.reduce((b, x) => b + x.blk, 0), 0) / 60;
-  s_.p1 = D.filter(m => m.pri === 1).length; s_.night = D.filter(m => m.night).length; s_.organOK = D.filter(m => m.delivered && m.delivered.ok).length;
+  const D = ST.log.filter(m => m.status === "done" && mine(m)), H = histOn() ? histStats() : null, L = (ST.landings || []).filter(mine).concat(H ? H.land : []), s_ = {done: D.length + (H ? H.done : 0)};
+  s_.stable = L.filter(x => x.app && x.app.score >= 85).length; s_.H = H;
+  s_.hours = D.reduce((a, m) => a + m.legs.reduce((b, x) => b + x.blk, 0), 0) / 60 + (H ? H.hours : 0);
+  s_.p1 = D.filter(m => m.pri === 1).length + (H ? H.p1 : 0); s_.night = D.filter(m => m.night).length + (H ? H.night : 0); s_.organOK = D.filter(m => m.delivered && m.delivered.ok).length + (H ? H.organ : 0);
   s_.butter = L.filter(x => Math.abs(x.fpm) <= 60).length; s_.landings = L.length; s_.avg = L.length ? Math.round(L.reduce((a, x) => a + x.fpm, 0) / L.length) : null;
-  s_.dateline = D.some(m => m.legs.some(x => AP[x.a] && AP[x.b] && Math.abs(AP[x.a].lo - AP[x.b].lo) > 180)) ? 1 : 0;
-  s_.fuelstop = D.some(m => m.legs.some(x => /fuel stop/.test(x.why))) ? 1 : 0; s_.long10 = D.some(m => m.legs.reduce((a, x) => a + x.blk, 0) >= 600) ? 1 : 0;
+  s_.dateline = D.some(m => m.legs.some(x => AP[x.a] && AP[x.b] && Math.abs(AP[x.a].lo - AP[x.b].lo) > 180)) || (H && H.dateline) ? 1 : 0;
+  s_.fuelstop = D.some(m => m.legs.some(x => /fuel stop/.test(x.why))) ? 1 : 0; s_.long10 = D.some(m => m.legs.reduce((a, x) => a + x.blk, 0) >= 600) || (H && H.long10) ? 1 : 0;
   s_.wx = D.some(m => m.diverted || m.delays) ? 1 : 0; s_.ice = D.some(m => m.wx && m.wx.ice && m.wx.ice.length) ? 1 : 0;
-  s_.stations = new Set(D.map(m => m.ac)).size; s_.relief = D.some(m => m.tail && isRelief(m.tail)) ? 1 : 0;
-  s_.nm = D.reduce((a, m) => a + m.legs.reduce((b, x) => b + x.d, 0), 0);
+  s_.stations = new Set(D.map(m => m.ac).concat(H ? [...H.regs] : [])).size; s_.relief = D.some(m => m.tail && isRelief(m.tail)) ? 1 : 0;
+  s_.nm = D.reduce((a, m) => a + m.legs.reduce((b, x) => b + x.d, 0), 0) + (H ? H.nm : 0);
   s_.best = L.slice().sort((a, b) => Math.abs(a.fpm) - Math.abs(b.fpm)).slice(0, 5);
-  s_.good = D.filter(m => m.outcome && m.outcome.grade === "good").length;
+  s_.good = D.filter(m => m.outcome && m.outcome.grade === "good").length; s_.doneLive = D.length;
   return s_;
 }
 function renderCareer() {
   if (!$("carStats")) return; const s_ = careerStats(); $("carName").textContent = pilotName(ST.pilot);
-  $("carStats").innerHTML = [["Missions", s_.done], ["Block hours", hm(Math.round(s_.hours * 60))], ["Distance", `${fmtN(s_.nm)} nm`], ["Landings", s_.landings], ["Average rate", s_.avg != null ? `${fpmTxt(s_.avg)} fpm` : "–"], ["Good outcomes", s_.done ? `${Math.round(s_.good / s_.done * 100)}%` : "–"]].map(([k, x]) => `<div class="tile"><small>${k}</small><b>${x}</b></div>`).join("");
+  $("carStats").innerHTML = [["Missions", s_.done], ["Block hours", hm(Math.round(s_.hours * 60))], ["Distance", `${fmtN(s_.nm)} nm`], ["Landings", s_.landings], ["Average rate", s_.avg != null ? `${fpmTxt(s_.avg)} fpm` : "–"], ["Good outcomes", s_.doneLive ? `${Math.round(s_.good / s_.doneLive * 100)}%` : "–"]].map(([k, x]) => `<div class="tile"><small>${k}</small><b>${x}</b></div>`).join("");
   $("carBadges").innerHTML = BADGES.map(([n, d, f]) => { const [v, t] = f(s_), got = v >= t; return `<div class="badgec${got ? " got" : ""}"><span class="bi">${got ? "★" : "☆"}</span><b>${n}</b><small>${d}</small><div class="bprog"><i style="width:${Math.min(100, v / t * 100)}%"></i></div><small>${Math.min(v, t).toLocaleString("en-GB")} / ${t.toLocaleString("en-GB")}</small></div>`; }).join("");
-  $("carBest").innerHTML = s_.best.length ? s_.best.map(x => `<tr><td class="num">${dLocal(new Date(x.t), "Europe/London").replace(/ \d{4}$/, "")}</td><td>${x.apt || "–"}</td><td class="regc">${x.ac || "–"}</td><td class="n num"><b>${fpmTxt(x.fpm)}</b> fpm</td><td class="n num">${(x.g || 0).toFixed(2)}</td><td><span class="rate r${rateOf(x.fpm)[2]}">${rateOf(x.fpm)[1]}</span></td></tr>`).join("") : `<tr><td colspan="6" class="empty">Fly with X-Plane connected to record landings.</td></tr>`;
+  $("carHist").innerHTML = !HIST ? "" : `<label class="opt" style="padding:0"><span>Include the historical flight logs (9 Jul 2023 – 8 Jul 2026) for ${esc(pilotName(ST.histPilot || "p1"))}</span><input type="checkbox" id="histOn"${ST.histOff ? "" : " checked"}></label>`
+    + (s_.H ? `<p class="why">${fmtN(s_.H.done)} medical missions and ${fmtN(s_.H.land.length)} landings from the G-EMLN, G-EMNI, G-EMNW, G-EMSC, G-EMWL and G-EMED flight logs are counted in this career. Landing rates and approach scores for those flights are reconstructed.</p><div class="scroll"><table><thead><tr><th class="regc">Aircraft</th><th class="n">Missions</th><th class="n">Block hours</th><th class="n">Landings</th><th class="n">Avg rate</th></tr></thead><tbody>${Object.entries(s_.H.per).map(([r, P]) => `<tr><td class="regc"><b>${r}</b></td><td class="n num">${fmtN(P.m)}</td><td class="n num">${hm(Math.round(P.h * 60))}</td><td class="n num">${fmtN(P.l)}</td><td class="n num">${fpmTxt(P.avg)} fpm</td></tr>`).join("")}</tbody></table></div>` : "");
+  if ($("histOn")) $("histOn").onchange = e => { ST.histOff = !e.target.checked; if (e.target.checked) ST.histPilot = ST.pilot; save(); renderCareer(); };
+  $("carBest").innerHTML = s_.best.length ? s_.best.map(x => `<tr><td class="num">${dLocal(new Date(x.t), "Europe/London").replace(/ \d{4}$/, "")}</td><td>${x.apt || "–"}</td><td class="regc">${x.ac || "–"}${x.hist ? ' <span class="why">(log)</span>' : ""}</td><td class="n num"><b>${fpmTxt(x.fpm)}</b> fpm</td><td class="n num">${(x.g || 0).toFixed(2)}</td><td><span class="rate r${rateOf(x.fpm)[2]}">${rateOf(x.fpm)[1]}</span></td></tr>`).join("") : `<tr><td colspan="6" class="empty">Fly with X-Plane connected to record landings.</td></tr>`;
 }
 
 // ---------- fleet board ----------
@@ -1760,6 +1764,26 @@ function renderFleet() {
 // seasonal demand, pilot profiles
 // =====================================================================
 const OPT = () => (ST.opt = Object.assign({voice: true, events: true, share: false, topic: ""}, ST.opt || {}));
+
+
+// ---------- historical flight logs (9 Jul 2023 - 8 Jul 2026) for the career ----------
+let HIST = null;
+fetch("history.json").then(r => r.json()).then(j => { HIST = j; histFleet(); renderCareer(); }).catch(() => {});
+const MEDT = new Set(["pt", "rep", "long", "org", "neo"]);
+function histOn() { return HIST && ST.histOff !== true && (ST.histPilot || "p1") === ST.pilot; }
+function histFleet() {   // airframe hours start from the flight-log totals
+  if (!HIST || ST.histFleet || !ST.fl) return;
+  Object.entries(HIST.regs).forEach(([reg, h]) => { const f = ST.fl[reg]; if (!f) return; const hrs = h.m.reduce((a, m) => a + m[5], 0) / 60; f.hours = Math.round(Math.max(f.hours, 40 + hrs)); f.sinceA = Math.round(hrs % A_CHECK); });
+  ST.histFleet = 1; save(); renderFleet();
+}
+function histStats() {
+  const s_ = {done: 0, hours: 0, p1: 0, night: 0, organ: 0, nm: 0, long10: 0, dateline: 0, land: [], regs: new Set(), per: {}};
+  Object.entries(HIST.regs).forEach(([reg, h]) => { const P = s_.per[reg] = {m: 0, h: 0, l: h.l.length, avg: 0};
+    h.m.forEach(m => { s_.hours += m[5] / 60; P.h += m[5] / 60; s_.nm += m[6]; if (!MEDT.has(m[0])) return; s_.done++; P.m++; s_.regs.add(reg); if (m[1] === 1) s_.p1++; if (m[2]) s_.night++; if (m[0] === "org") s_.organ++; if (m[5] >= 600) s_.long10 = 1; if (m[9]) s_.dateline = 1; });
+    P.avg = h.l.length ? Math.round(h.l.reduce((a, x) => a + x[2], 0) / h.l.length) : 0;
+    h.l.forEach(x => s_.land.push({t: x[0], apt: x[1], ac: reg, fpm: x[2], g: x[3], app: {score: x[4]}, hist: true})); });
+  return s_;
+}
 
 // ---------- pilot profiles ----------
 function pilots() {
@@ -1981,20 +2005,21 @@ function renderContracts() {
 
 // ---------- fleet expansion ----------
 const CATALOG = [
-  {kind: "base", reg: "EI-EMD", name: "Ireland", ab: "IE", base: "EIDW", tz: "Europe/Dublin", home: ["Ireland"], cs: [1250, 1289], cs1: [1201, 1249], pos: [1290, 1299], sn: "626", selcal: "FH-KR", hex: "4CA7E2", lead: ["Mrs", "Siobhan", "Gallagher"], cur: "EUR", payer: "HSE National Ambulance Service contract",
+  {kind: "base", std: true, reg: "EI-EMD", name: "Ireland", spirit: "Spirit of the Emerald Isle", ab: "IE", base: "EIDW", tz: "Europe/Dublin", home: ["Ireland"], cs: [1250, 1289], cs1: [1201, 1249], pos: [1290, 1299], sn: "626", selcal: "FH-KR", hex: "4CA7E2", lead: ["Mrs", "Siobhan", "Gallagher"], cur: "EUR", payer: "HSE National Ambulance Service contract",
    hosp: "the Mater Misericordiae University Hospital", reg_: ["EICK", "EINN", "EIKN", "EIKY", "EISG", "EIWF", "EIDL", "EICM", "EGAA", "EGAC"], spec: ["EGLL", "EGCC", "EGAA", "EGPH"], setup: 250000, lease: 180000,
    names: {M: ["Seán", "Conor", "Ciarán", "Darragh", "Liam", "Oisín", "Patrick", "Cian"], F: ["Aoife", "Siobhan", "Niamh", "Orla", "Ciara", "Róisín", "Saoirse", "Clodagh"], S: ["Murphy", "Kelly", "O'Sullivan", "Walsh", "O'Brien", "Byrne", "Ryan", "Gallagher", "Doyle", "McCarthy"]}},
-  {kind: "base", reg: "EC-NEM", name: "Spain", ab: "ES", base: "LEMD", tz: "Europe/Madrid", home: ["Spain"], cs: [2250, 2289], cs1: [2201, 2249], pos: [2290, 2299], sn: "627", selcal: "AL-DP", hex: "3443C1", lead: ["Mrs", "Lucía", "Navarro"], cur: "EUR", payer: "Spanish regional health service contract",
+  {kind: "base", std: true, reg: "EC-NEM", name: "Spain", spirit: "Spirit of the Sierra", ab: "ES", base: "LEMD", tz: "Europe/Madrid", home: ["Spain"], cs: [2250, 2289], cs1: [2201, 2249], pos: [2290, 2299], sn: "627", selcal: "AL-DP", hex: "3443C1", lead: ["Mrs", "Lucía", "Navarro"], cur: "EUR", payer: "Spanish regional health service contract",
    hosp: "Hospital Universitario La Paz", reg_: ["LEBL", "LEPA", "LEMG", "LEZL", "LEVC", "LEAL", "LEBB", "LEST", "LEIB", "LEMH", "GCLP", "GCTS", "GCXO", "LEAS", "LEGR", "LEXJ"], spec: ["LEBL", "LFPB", "LPPT", "EGLL"], setup: 250000, lease: 175000,
    names: {M: ["Javier", "Alejandro", "Pablo", "Daniel", "Sergio", "Álvaro", "Diego", "Carlos"], F: ["Lucía", "María", "Carmen", "Laura", "Elena", "Paula", "Sara", "Marta"], S: ["García", "Fernández", "González", "Rodríguez", "López", "Martínez", "Sánchez", "Navarro", "Romero", "Torres"]}},
-  {kind: "base", reg: "VH-EMQ", name: "Australia", ab: "AU", base: "YSSY", tz: "Australia/Sydney", home: ["Australia"], cs: [3250, 3289], cs1: [3201, 3249], pos: [3290, 3299], sn: "628", selcal: "CJ-EM", hex: "7C6D2A", lead: ["Ms", "Kylie", "Fraser"], cur: "AUD", payer: "NSW Health contract",
+  {kind: "base", std: true, reg: "VH-EMQ", name: "Australia", spirit: "Spirit of the Harbour", ab: "AU", base: "YSSY", tz: "Australia/Sydney", home: ["Australia"], cs: [3250, 3289], cs1: [3201, 3249], pos: [3290, 3299], sn: "628", selcal: "CJ-EM", hex: "7C6D2A", lead: ["Ms", "Kylie", "Fraser"], cur: "AUD", payer: "NSW Health contract",
    hosp: "Royal Prince Alfred Hospital", reg_: ["YBBN", "YMML", "YSCB", "YBCG", "YSCH", "YWLM", "YSDU", "YBRK", "YBMK", "YBTL", "YBCS", "YMLT", "YMHB", "YPAD", "YBAS", "YSNF"], spec: ["YMML", "YBBN", "NZAA"], far: ["WSSS", "WADD", "VTBS", "RJAA", "VHHH", "PHNL", "NFFN"], setup: 300000, lease: 190000,
    names: {M: ["Jack", "Lachlan", "Mitchell", "Cooper", "Riley", "Brodie", "Hamish", "Tom"], F: ["Chloe", "Kylie", "Jessica", "Tahlia", "Matilda", "Sophie", "Isabella", "Grace"], S: ["Smith", "Jones", "Williams", "Brown", "Wilson", "Taylor", "Kelly", "Fraser", "Nguyen", "Mitchell"]}},
-  {kind: "relief", reg: "G-EMRN", name: "Relief (Europe)", spirit: "Spirit of Endeavour", livery: "navy and copper", ab: "R3", base: "EGNX", tz: "Europe/London", sn: "629", selcal: "BK-GR", hex: "43C3F1", region: "Europe", setup: 200000, lease: 150000},
-  {kind: "relief", reg: "VH-EMR", name: "Relief (Australia)", spirit: "Spirit of the Outback", livery: "navy and ochre", ab: "RA", base: "YSSY", tz: "Australia/Sydney", sn: "630", selcal: "DH-LQ", hex: "7C6D3B", region: "Pacific", setup: 200000, lease: 150000}
+  {kind: "relief", std: true, reg: "G-EMRN", name: "Relief (Europe)", spirit: "Spirit of Endeavour", livery: "navy and copper", ab: "R3", base: "EGNX", tz: "Europe/London", sn: "629", selcal: "BK-GR", hex: "43C3F1", region: "Europe", setup: 200000, lease: 150000},
+  {kind: "relief", std: true, reg: "VH-EMR", name: "Relief (Australia)", spirit: "Spirit of the Outback", livery: "navy and ochre", ab: "RA", base: "YSSY", tz: "Australia/Sydney", sn: "630", selcal: "DH-LQ", hex: "7C6D3B", region: "Pacific", setup: 200000, lease: 150000}
 ];
 const owned = () => (ST.owned = ST.owned || []);
 function applyOwned() {
+  CATALOG.forEach(c => { if (c.std && !owned().includes(c.reg)) owned().push(c.reg); });
   owned().forEach(reg => { const c = CATALOG.find(x => x.reg === reg); if (!c) return;
     if (c.kind === "base" && !AC.some(a => a.reg === reg)) { const a = {...c}; a.tz = a.tz || "Europe/London"; AC.push(a); }
     if (c.kind === "relief" && !RELIEF.some(r => r.reg === reg)) RELIEF.push({...c}); });
@@ -2015,14 +2040,14 @@ function replaceAirframe(reg) {
 }
 function leaseTick() {
   const mk = monthKey(Date.now()); if (!owned().length) return; ST.leaseMonth = ST.leaseMonth || mk;
-  if (ST.leaseMonth !== mk) { owned().forEach(reg => { const c = CATALOG.find(x => x.reg === reg); if (c) addAdj(`Lease ${monthName(ST.leaseMonth)}: ${reg}`, -c.lease, "lease"); }); ST.leaseMonth = mk; save(); }
+  if (ST.leaseMonth !== mk) { owned().forEach(reg => { const c = CATALOG.find(x => x.reg === reg); if (c && !c.std) addAdj(`Lease ${monthName(ST.leaseMonth)}: ${reg}`, -c.lease, "lease"); }); ST.leaseMonth = mk; save(); }
 }
 function renderExpand() {
   if (!$("expBox")) return; const F = fund();
   $("expFund").textContent = money(F, "GBP");
   $("expBox").innerHTML = CATALOG.map(c => { const have = owned().includes(c.reg);
     return `<div class="fcard"><div class="fhead"><span class="ic">${c.ab}</span><div><b>${c.reg}</b><small>${c.kind === "base" ? `New base: ${c.name}, ${c.base}` : `${c.name}, ${c.spirit}`} · s/n ${c.sn}</small></div><span class="fst ${have ? "fs-ok" : ""}">${have ? "In the fleet" : "Available"}</span></div>
-      <div class="fkv"><span>Set-up <b>${money(c.setup, "GBP")}</b></span><span>Lease <b>${money(c.lease, "GBP")}</b>/month</span>${c.cur ? `<span>Costed in <b>${c.cur}</b></span>` : ""}</div>
+      <div class="fkv">${c.std ? `<span>Part of the Ember fleet</span>` : `<span>Set-up <b>${money(c.setup, "GBP")}</b></span><span>Lease <b>${money(c.lease, "GBP")}</b>/month</span>`}${c.cur ? `<span>Costed in <b>${c.cur}</b></span>` : ""}${c.spirit ? `<span><i>${esc(c.spirit)}</i></span>` : ""}</div>
       ${have ? "" : `<button class="ghost" data-buy="${c.reg}"${F < c.setup ? " disabled" : ""}>${F < c.setup ? `Fund needs ${money(c.setup, "GBP")}` : "Add to the fleet"}</button>`}</div>`; }).join("");
 }
 
@@ -2092,8 +2117,8 @@ async function annualPDF(year, open) {
 }
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.15.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.16");
+const APPVER = () => (window.NL_APPVERSION || "1.16.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.17");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
@@ -2177,7 +2202,7 @@ $("csv").addEventListener("click", e => {
 
 (DESK ? Neutralino.storage.getData("emberMed").then(t => { try { ST = Object.assign(ST, JSON.parse(t)); } catch (e) {} }).catch(() => {}) : Promise.resolve()).then(() => AIRPORTS).then(list => {
   list.forEach(([i, n, c, k, la, lo, tz]) => AP[i] = {i, n, c, k, la, lo, tz});
-  applyOwned(); AC.forEach(a => { a.tz = a.tz || "Europe/London"; a.ab = a.ab || a.reg.slice(4); a.cur = a.cur || "GBP"; a.payer = a.payer || "NHS commissioning contract"; }); migrateLog(); fleetInit(); pilots(); save();
+  applyOwned(); AC.forEach(a => { a.tz = a.tz || "Europe/London"; a.ab = a.ab || a.reg.slice(4); a.cur = a.cur || "GBP"; a.payer = a.payer || "NHS commissioning contract"; }); migrateLog(); fleetInit(); pilots(); histFleet(); save();
   if (ST.custom === "") { const d = new Date(Date.now() + 3600000), z = ac().tz; ST.custom = `${fmt(d, z, {year: "numeric"})}-${fmt(d, z, {month: "2-digit"})}-${fmt(d, z, {day: "2-digit"})}T22:30`; }
   $("custom").value = ST.custom;
   renderChips();
