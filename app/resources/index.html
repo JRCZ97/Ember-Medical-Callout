@@ -1718,9 +1718,10 @@ function renderCareer() {
   if (!$("carStats")) return; const s_ = careerStats(); $("carName").textContent = pilotName(ST.pilot);
   $("carStats").innerHTML = [["Missions", s_.done], ["Block hours", hm(Math.round(s_.hours * 60))], ["Distance", `${fmtN(s_.nm)} nm`], ["Landings", s_.landings], ["Average rate", s_.avg != null ? `${fpmTxt(s_.avg)} fpm` : "–"], ["Good outcomes", s_.doneLive ? `${Math.round(s_.good / s_.doneLive * 100)}%` : "–"]].map(([k, x]) => `<div class="tile"><small>${k}</small><b>${x}</b></div>`).join("");
   $("carBadges").innerHTML = BADGES.map(([n, d, f]) => { const [v, t] = f(s_), got = v >= t; return `<div class="badgec${got ? " got" : ""}"><span class="bi">${got ? "★" : "☆"}</span><b>${n}</b><small>${d}</small><div class="bprog"><i style="width:${Math.min(100, v / t * 100)}%"></i></div><small>${Math.min(v, t).toLocaleString("en-GB")} / ${t.toLocaleString("en-GB")}</small></div>`; }).join("");
-  $("carHist").innerHTML = !HIST ? "" : `<label class="opt" style="padding:0"><span>Include the historical flight logs (9 Jul 2023 – 8 Jul 2026) for ${esc(pilotName(ST.histPilot || "p1"))}</span><input type="checkbox" id="histOn"${ST.histOff ? "" : " checked"}></label>`
+  const histMine = ST.histPilot === ST.pilot;
+  $("carHist").innerHTML = !HIST ? `<p class="why">${HIST_ERR ? `The flight-log history couldn't be loaded (${esc(HIST_ERR)}).` : "Loading the flight-log history…"}</p>` : `<label class="opt" style="padding:0"><span>${histMine ? `Include the historical flight logs (9 Jul 2023 – 8 Jul 2026) in ${esc(pilotName(ST.pilot))}'s career` : `The flight-log history is counted for ${esc(pilotName(ST.histPilot))}. Switch on to move it to ${esc(pilotName(ST.pilot))}`}</span><input type="checkbox" id="histOn"${histMine && !ST.histOff ? " checked" : ""}></label>`
     + (s_.H ? `<p class="why">${fmtN(s_.H.done)} medical missions and ${fmtN(s_.H.land.length)} landings from the G-EMLN, G-EMNI, G-EMNW, G-EMSC, G-EMWL and G-EMED flight logs are counted in this career. Landing rates and approach scores for those flights are reconstructed.</p><div class="scroll"><table><thead><tr><th class="regc">Aircraft</th><th class="n">Missions</th><th class="n">Block hours</th><th class="n">Landings</th><th class="n">Avg rate</th></tr></thead><tbody>${Object.entries(s_.H.per).map(([r, P]) => `<tr><td class="regc"><b>${r}</b></td><td class="n num">${fmtN(P.m)}</td><td class="n num">${hm(Math.round(P.h * 60))}</td><td class="n num">${fmtN(P.l)}</td><td class="n num">${fpmTxt(P.avg)} fpm</td></tr>`).join("")}</tbody></table></div>` : "");
-  if ($("histOn")) $("histOn").onchange = e => { ST.histOff = !e.target.checked; if (e.target.checked) ST.histPilot = ST.pilot; save(); renderCareer(); };
+  if ($("histOn")) $("histOn").onchange = e => { if (e.target.checked) { ST.histPilot = ST.pilot; ST.histOff = false; } else ST.histOff = true; save(); renderCareer(); };
   $("carBest").innerHTML = s_.best.length ? s_.best.map(x => `<tr><td class="num">${dLocal(new Date(x.t), "Europe/London").replace(/ \d{4}$/, "")}</td><td>${x.apt || "–"}</td><td class="regc">${x.ac || "–"}${x.hist ? ' <span class="why">(log)</span>' : ""}</td><td class="n num"><b>${fpmTxt(x.fpm)}</b> fpm</td><td class="n num">${(x.g || 0).toFixed(2)}</td><td><span class="rate r${rateOf(x.fpm)[2]}">${rateOf(x.fpm)[1]}</span></td></tr>`).join("") : `<tr><td colspan="6" class="empty">Fly with X-Plane connected to record landings.</td></tr>`;
 }
 
@@ -1768,9 +1769,12 @@ const OPT = () => (ST.opt = Object.assign({voice: true, events: true, share: fal
 
 // ---------- historical flight logs (9 Jul 2023 - 8 Jul 2026) for the career ----------
 let HIST = null;
-fetch("history.json").then(r => r.json()).then(j => { HIST = j; histFleet(); renderCareer(); }).catch(() => {});
+let HIST_ERR = "";
+function loadHist(n) { fetch(n ? "/history.json" : "history.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(j => { HIST = j; HIST_ERR = ""; histFleet(); renderCareer(); }).catch(e => { if (!n) loadHist(1); else { HIST_ERR = String(e && e.message || e); renderCareer(); } }); }
+loadHist(0);
 const MEDT = new Set(["pt", "rep", "long", "org", "neo"]);
-function histOn() { return HIST && ST.histOff !== true && (ST.histPilot || "p1") === ST.pilot; }
+// the flight-log history belongs to one pilot: whoever is selected the first time it loads (changeable on the Career tab)
+function histOn() { if (HIST && !ST.histPilot && ST.pilot) { ST.histPilot = ST.pilot; save(); } return !!HIST && ST.histOff !== true && ST.histPilot === ST.pilot; }
 function histFleet() {   // airframe hours start from the flight-log totals
   if (!HIST || ST.histFleet || !ST.fl) return;
   Object.entries(HIST.regs).forEach(([reg, h]) => { const f = ST.fl[reg]; if (!f) return; const hrs = h.m.reduce((a, m) => a + m[5], 0) / 60; f.hours = Math.round(Math.max(f.hours, 40 + hrs)); f.sinceA = Math.round(hrs % A_CHECK); });
@@ -2117,8 +2121,8 @@ async function annualPDF(year, open) {
 }
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.16.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.17");
+const APPVER = () => (window.NL_APPVERSION || "1.17.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.18");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
