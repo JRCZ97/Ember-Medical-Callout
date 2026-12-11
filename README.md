@@ -4,6 +4,10 @@ A Windows desktop app for flight-simulation aeromedical flying. It puts you on 2
 
 **[Download the latest Windows version](download/EmberMedicalCallout-Windows.zip)**: unzip it and run `Ember Medical Call-out.exe`.
 
+## Live tracking page
+
+`docs/track/` is published with GitHub Pages at https://jrcz97.github.io/Ember-Medical-Callout/track/. When "Share live tracking" is on, the app posts the aircraft position every 15 seconds to a private-by-obscurity ntfy.sh topic, and the page reads it (`?t=<topic>`). Turn it off in the app at any time.
+
 ## Live flight map (X-Plane 12 and SimBrief)
 
 - X-Plane 12.1.1 or later has a web API on port 8086, turned on by default. The app connects to it automatically while X-Plane is running (Settings › Network in X-Plane must not have incoming traffic disabled).

@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.14.0",
-  "displayVersion": "0.15",
+  "version": "1.15.0",
+  "displayVersion": "0.16",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "Relief aircraft with their new liveries, used at random when a base aircraft is out of service.",
-  "released": "2026-12-10"
+  "notes": "Backups, landing replay and approach scores, compact window, MSFS via FSUIPC7, spoken calls, in-flight events, live tracking, contracts, fleet expansion, fuel prices, annual report, closures, seasons and pilot profiles.",
+  "released": "2026-12-11"
 }

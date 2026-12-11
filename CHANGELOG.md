@@ -3,6 +3,23 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.16 (11 Dec 2026)
+- Back up and restore (Flight log data, landings, finances, crews, fleet) to a file, plus a daily automatic backup in Documents > Ember Medical > Backups
+- Landing replay: height and vertical speed for the last 30 seconds before each touchdown, under the live map and on any row of the Landings table
+- Approach scoring from 1,000 ft: sink rate, speed stability, bank below 500 ft, heading stability in the last 300 ft, touchdown; 0-100 with notes
+- Compact window: a small always-on-top window with just the live map, data, next waypoint and landing rate, to sit beside the simulator
+- Microsoft Flight Simulator 2020/2024 support through FSUIPC7, using the same bridge as XPUIPC; the helper now also reads radio altitude and bank
+- Spoken pager and radio calls (Windows voices): call-outs, touchdown rates, medic messages
+- In-flight medical events with the simulator connected: cabin-altitude limit, expedite, or a medical diversion to the nearest suitable airport; they shape the outcome
+- Live tracking: share a link to a page showing your aircraft as you fly (opt-in; positions go through ntfy.sh to the tracking page on GitHub Pages)
+- Contracts: choose a quarterly contract (Standard, Premium response, Volume) with targets, bonuses and penalties
+- Fleet expansion: an Ember Group fund (start-up capital plus margins, contracts, leases, investment) to add bases in Ireland (EI-EMD, Dublin), Spain (EC-NEM, Madrid) and Australia (VH-EMQ, Sydney), extra relief aircraft (G-EMRN, VH-EMR), and replace high-hours airframes
+- Weekly fuel price swings by region
+- Ember Group annual report (PDF)
+- Aerodrome closures from (simulated) NOTAMs force a delay, diversion or cancellation
+- Seasonal demand: ski accidents in the Alps in winter, beach holidays in summer, Pacific cyclone evacuations in season
+- Pilot profiles: several pilots share the fleet and finances, each with their own career
+
 ## 0.15 (10 Dec 2026)
 - Relief aircraft G-EMRL "Spirit of Readiness", G-EMRM "Spirit of Resilience" and ZK-EMR "Spirit of the Southern Cross" (matching the new relief liveries) listed in the sidebar with their status
 - Relief aircraft are only used when a base aircraft goes out of service, and then only at random (about two times in three); otherwise neighbouring bases cover
