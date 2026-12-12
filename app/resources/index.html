@@ -155,6 +155,15 @@ tr.ldrow{cursor:pointer}tr.ldrow:hover{background:var(--fill)}
 body.compact .side,body.compact .top,body.compact .tabs,body.compact .toolbar,body.compact #card,body.compact .upd,body.compact #pane-fleet,body.compact #pane-log,body.compact #pane-fin,body.compact #pane-car{display:none!important}
 body.compact .app{grid-template-columns:minmax(0,1fr);padding:8px;gap:8px}body.compact .main{gap:8px;padding:0}body.compact .live{padding:10px 12px;border-radius:18px}body.compact .mapwrap{height:52vh}
 body.compact .livetop h2{font-size:17px}body.compact .tiles{grid-template-columns:repeat(2,1fr)}body.compact #pane-call{display:flex!important}
+.livset{display:flex;flex-direction:column;gap:2px;margin:12px 0;background:var(--glass2);border:1px solid var(--rim);border-radius:16px;padding:6px 4px}
+.livrow{padding:8px 12px;display:flex;flex-direction:column;gap:8px}.livpick{display:flex;gap:8px;flex-wrap:wrap}.livpick .fld{flex:1 1 22em;width:auto;text-align:left}
+.livbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.livc{display:flex;flex-direction:column;gap:6px}.livimg{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:var(--fill)}
+.side .sh.shbtn{display:flex;align-items:center;gap:8px;width:calc(100% - 20px);border:0;background:transparent;cursor:pointer;font-family:inherit;text-align:left;padding:4px 2px;border-radius:8px}.side .sh.shbtn:hover{color:var(--tint)}
+.side .sh.shbtn .chev{margin-left:auto;transition:transform .2s;opacity:.6;font-size:12px}.side .sh.shbtn[aria-expanded=false] .chev{transform:rotate(-90deg)}
+.side .sh.shbtn .shsum{font-weight:500;text-transform:none;letter-spacing:0;opacity:.75;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:12em}
+.side .sh.shbtn[aria-expanded=true] .shsum{display:none}.shbody[hidden]{display:none!important}
+.sidetools{display:flex;justify-content:flex-end;gap:6px;margin:4px 6px -4px}.sidetools button{border:0;background:transparent;color:var(--tint);font-size:12.5px;cursor:pointer;padding:4px 6px}
 .ldstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
 .upd{display:none;align-items:center;gap:12px 18px;flex-wrap:wrap;border-radius:18px;padding:12px 16px;font-weight:600;font-size:15px}
 .upd.show{display:flex}
@@ -183,7 +192,7 @@ input[type=datetime-local]{min-height:40px;border:0;border-radius:10px;padding:6
     <div><h1>Call-out</h1><p id="subTitle">Ember Medical · 24/7 aeromedical response</p></div>
     <div class="acts2"><button class="pill glass" id="shift">24-hour shift</button><button class="go" id="go">Call out</button></div>
   </div>
-  <div class="tabs" role="tablist" aria-label="Views"><button role="tab" id="tab-call" aria-selected="true" aria-controls="pane-call" data-tab="call">Call-out</button><button role="tab" id="tab-fleet" aria-selected="false" aria-controls="pane-fleet" data-tab="fleet">Fleet</button><button role="tab" id="tab-log" aria-selected="false" aria-controls="pane-log" data-tab="log">Flight log</button><button role="tab" id="tab-fin" aria-selected="false" aria-controls="pane-fin" data-tab="fin">Finances</button><button role="tab" id="tab-car" aria-selected="false" aria-controls="pane-car" data-tab="car">Career</button></div>
+  <div class="tabs" role="tablist" aria-label="Views"><button role="tab" id="tab-call" aria-selected="true" aria-controls="pane-call" data-tab="call">Call-out</button><button role="tab" id="tab-fleet" aria-selected="false" aria-controls="pane-fleet" data-tab="fleet">Fleet</button><button role="tab" id="tab-log" aria-selected="false" aria-controls="pane-log" data-tab="log">Flight log</button><button role="tab" id="tab-fin" aria-selected="false" aria-controls="pane-fin" data-tab="fin">Finances</button><button role="tab" id="tab-car" aria-selected="false" aria-controls="pane-car" data-tab="car">Career</button><button role="tab" id="tab-liv" aria-selected="false" aria-controls="pane-liv" data-tab="liv">Liveries</button></div>
   <div class="pane" id="pane-call" role="tabpanel" aria-labelledby="tab-call">
   <div class="toolbar glass">
     <div class="tgrp"><span class="lbl" id="l-type">Mission</span><div class="seg" id="types" role="group" aria-labelledby="l-type"></div></div>
@@ -348,6 +357,20 @@ td .flown[aria-pressed=true]{background:var(--tint);color:#fff}
     <h3 class="fsub">Badges</h3><div class="badges" id="carBadges"></div>
     <h3 class="fsub">Best landings</h3>
     <div class="scroll"><table><thead><tr><th>Date</th><th>Airport</th><th class="regc">Aircraft</th><th class="n">Rate</th><th class="n">G</th><th>Rating</th></tr></thead><tbody id="carBest"></tbody></table></div>
+  </section>
+  </div>
+  <div class="pane" id="pane-liv" role="tabpanel" aria-labelledby="tab-liv" hidden>
+  <section class="log glass" aria-label="Livery manager">
+    <div class="logtop"><h2>Livery manager</h2><span class="why">Ember Group liveries for the X-Plane 12 Falcon 8X, delivered from GitHub. New and updated liveries install themselves.</span></div>
+    <div class="livset">
+      <div class="livrow"><label for="livPath"><b>Install folder</b> <span class="why">the Falcon 8X's <i>liveries</i> folder (or the aircraft folder) in X-Plane 12</span></label>
+        <div class="livpick"><input class="fld" id="livPath" spellcheck="false" autocomplete="off" placeholder="X-Plane 12\Aircraft\Falcon 8X\liveries"><button class="ghost" id="livBrowse">Browse…</button><button class="ghost" id="livFind">Find automatically</button></div></div>
+      <label class="opt"><span>Keep installed liveries up to date automatically</span><input type="checkbox" id="livAuto"></label>
+      <label class="opt"><span>Install new Ember liveries automatically</span><input type="checkbox" id="livNew"></label>
+    </div>
+    <div class="livbar"><button class="go" id="livAll" style="min-height:42px;font-size:15.5px;padding:8px 20px">Install and update all</button><button class="ghost" id="livCheck">Check for liveries now</button><span class="why" id="livTxt"></span></div>
+    <div class="fcards" id="livCards"></div>
+    <p class="foot" style="margin:14px 2px 0">Each livery is checked against its published checksum before it is unpacked. Only folders the app installed (marked with <i>ember-livery.json</i>) are ever updated or removed. X-Plane picks up new liveries the next time the Falcon 8X is loaded.</p>
   </section>
   </div>
   <div class="pane" id="pane-fin" role="tabpanel" aria-labelledby="tab-fin" hidden>
@@ -1300,9 +1323,10 @@ function renderLandings() {
   if (!LD.td) renderLanding(ST.landings[ST.landings.length - 1] || null, false);
 }
 function showTab(k) {
-  ["call", "fleet", "log", "fin", "car"].forEach(t => { $("tab-" + t).setAttribute("aria-selected", String(t === k)); $("pane-" + t).hidden = t !== k; });
-  ST.tab = k; document.querySelector(".top h1").textContent = {log: "Flight log", fin: "Finances", call: "Call-out", fleet: "Fleet", car: "Career"}[k]; if (k === "call" && MAP) setTimeout(() => MAP.invalidateSize(), 0);
+  ["call", "fleet", "log", "fin", "car", "liv"].forEach(t => { $("tab-" + t).setAttribute("aria-selected", String(t === k)); $("pane-" + t).hidden = t !== k; });
+  ST.tab = k; document.querySelector(".top h1").textContent = {log: "Flight log", fin: "Finances", call: "Call-out", fleet: "Fleet", car: "Career", liv: "Liveries"}[k]; if (k === "call" && MAP) setTimeout(() => MAP.invalidateSize(), 0);
   if (k === "fleet") { renderFleet(); setTimeout(() => { if (FMAP) { FMAP.invalidateSize(); renderFleet(); } }, 50); }
+  if (k === "liv") { renderLiveries(); livFetch().then(livScan).then(renderLiveries); }
   if (k === "car") renderCareer(); if (k === "fin") { renderFinance(); renderMonths(); renderYears(); renderContracts(); } if (k === "fleet") renderExpand();
 }
 
@@ -2347,9 +2371,195 @@ function chalHTML() {
   return `<div class="badges">${cards}</div><h3 class="fsub">Leaderboard, ${monthName(mk)}</h3><div class="scroll"><table><thead><tr><th>#</th><th>Pilot</th><th class="n">Points</th><th class="n">Challenges this month</th><th class="n">All-time challenges</th></tr></thead><tbody>${board.map((b, i) => `<tr${b.p.id === ST.pilot ? ' style="font-weight:600"' : ""}><td>${i + 1}</td><td>${esc(b.p.name)}</td><td class="n num">${b.pts}</td><td class="n num">${b.done} / 3</td><td class="n num">${b.all}</td></tr>`).join("")}</tbody></table></div><p class="why">Points: 100 per challenge, 10 per mission, 2 per landing under 100 fpm and 2 per approach scoring 85+. New challenges each month.</p>`;
 }
 
+// ---------- livery manager: Ember liveries for the X-Plane 12 Falcon 8X, fed from the GitHub repo ----------
+const LIV_RAW = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/";
+let LIV = null, LIVI = {}, LIVQ = [], LIVBUSY = null, LIVERR = "";
+const livS = () => { ST.liv = ST.liv || {}; const s = ST.liv; if (s.path == null) s.path = ""; if (s.auto == null) s.auto = true; if (s.autoNew == null) s.autoNew = true; return s; };
+const ISWIN = () => /win/i.test(window.NL_OS || "");
+const psq = x => "'" + String(x).replace(/'/g, "''") + "'";
+const shq = x => "'" + String(x).replace(/'/g, "'\\''") + "'";
+const sep = () => ISWIN() ? "\\" : "/";
+const joinP = (a, b) => a.replace(/[\\/]+$/, "") + sep() + b;
+const KINDL = {base: "Base aircraft", relief: "Relief aircraft", special: "Special livery"};
+async function runScript(ps, sh) {
+  const tmp = (await Neutralino.os.getPath("temp")).replace(/\\/g, "/"), enc = new TextEncoder();
+  if (ISWIN()) { const f = `${tmp}/EmberMedical-livery.ps1`; await Neutralino.filesystem.writeBinaryFile(f, enc.encode("﻿" + ps).buffer); return Neutralino.os.execCommand(`powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${f}"`); }
+  const f = `${tmp}/EmberMedical-livery.sh`; await Neutralino.filesystem.writeBinaryFile(f, enc.encode(sh).buffer); return Neutralino.os.execCommand(`/bin/sh "${f}"`);
+}
+async function dirList(p) { try { return await Neutralino.filesystem.readDirectory(p); } catch (e) { return null; } }
+// what is in the chosen liveries folder: our marker file says which version is installed
+async function livScan() {
+  LIVI = {}; const p = livS().path; if (!DESK || !p) return null;
+  const L = await dirList(p); if (!L) return null;
+  for (const e of L.filter(e => e.type === "DIRECTORY")) {
+    let mk = null; try { mk = JSON.parse(new TextDecoder().decode(await Neutralino.filesystem.readBinaryFile(joinP(joinP(p, e.entry), "ember-livery.json")))); } catch (x) {}
+    LIVI[e.entry] = mk || {manual: true};
+  }
+  return LIVI;
+}
+async function livFetch() { try { LIV = await getJSON(LIV_RAW + "liveries/index.json"); LIVERR = ""; } catch (e) { LIVERR = "Couldn't reach GitHub to check for liveries."; } return LIV; }
+const livState = l => { const i = LIVI[l.id]; return !i ? "none" : i.manual ? "manual" : (i.version || 0) < l.version ? "update" : "ok"; };
+// the person may pick the aircraft folder or the liveries folder itself
+async function livNormalise(p) {
+  p = p.replace(/[\\/]+$/, ""); if (/[\\/]liveries$/i.test(p)) return p;
+  const L = await dirList(p); if (!L) return p;
+  const lv = L.find(e => e.type === "DIRECTORY" && /^liveries$/i.test(e.entry)); if (lv) return joinP(p, lv.entry);
+  if (L.some(e => /\.acf$/i.test(e.entry))) return joinP(p, "liveries");
+  return p;
+}
+async function livSetPath(p, quiet) {
+  if (!p) return; p = await livNormalise(p); livS().path = p; save(); $("livPath").value = p;
+  await livScan(); renderLiveries();
+  if (!quiet) toast(`Liveries will be installed in ${p}`);
+  livAuto(true);
+}
+async function livFind() {
+  $("livTxt").textContent = "Looking for X-Plane 12 and the Falcon 8X…";
+  const ps = `$ErrorActionPreference='SilentlyContinue'
+$c=@(); $f=Join-Path $env:LOCALAPPDATA 'x-plane_install_12.txt'
+if(Test-Path -LiteralPath $f){ $c += Get-Content -LiteralPath $f | Where-Object { $_ -and (Test-Path -LiteralPath $_.Trim()) } | ForEach-Object { $_.Trim() } }
+foreach($d in Get-PSDrive -PSProvider FileSystem){ foreach($s in 'X-Plane 12','Games\\X-Plane 12','Program Files (x86)\\Steam\\steamapps\\common\\X-Plane 12','SteamLibrary\\steamapps\\common\\X-Plane 12'){ $x=Join-Path $d.Root $s; if(Test-Path -LiteralPath $x){ $c += $x } } }
+$r=@(); foreach($x in ($c | Select-Object -Unique)){ $a=Join-Path $x 'Aircraft'; if(Test-Path -LiteralPath $a){ Get-ChildItem -LiteralPath $a -Recurse -Depth 4 -Filter *.acf | Where-Object { $_.Name -match 'falcon|8x' -or $_.DirectoryName -match 'falcon.?8x|8x' } | ForEach-Object { $r += (Join-Path $_.DirectoryName 'liveries') } } }
+ConvertTo-Json -InputObject @($r | Select-Object -Unique) -Compress`;
+  const sh = `c=""; for f in "$HOME/.x-plane/x-plane_install_12.txt" "$HOME/Library/Preferences/x-plane_install_12.txt"; do [ -f "$f" ] && c="$c
+$(cat "$f")"; done
+c="$c
+$HOME/X-Plane 12
+$HOME/Desktop/X-Plane 12
+$HOME/.steam/steam/steamapps/common/X-Plane 12
+$HOME/Library/Application Support/Steam/steamapps/common/X-Plane 12"
+printf '%s\\n' "$c" | while IFS= read -r d; do d="\${d%/}"; [ -d "$d/Aircraft" ] && find "$d/Aircraft" -maxdepth 5 -iname '*.acf' 2>/dev/null | grep -i 'falcon\\|8x' | while IFS= read -r a; do echo "$(dirname "$a")/liveries"; done; done | sort -u`;
+  try {
+    const out = await runScript(ps, sh); let found = [];
+    if (ISWIN()) { try { found = JSON.parse(out.stdOut.trim() || "[]"); } catch (e) {} } else found = out.stdOut.split("\n").filter(Boolean);
+    found = (Array.isArray(found) ? found : [found]).filter(Boolean);
+    if (!found.length) { $("livTxt").textContent = "Couldn't find the Falcon 8X automatically. Use Browse to pick its folder in X-Plane 12 › Aircraft."; return; }
+    await livSetPath(found[0]);
+    $("livTxt").textContent = found.length > 1 ? `Found ${found.length} Falcon 8X folders; using the first. Browse to pick another.` : "Found the Falcon 8X.";
+  } catch (e) { $("livTxt").textContent = "Couldn't search for X-Plane: " + (e.message || e); }
+}
+async function livBrowse() {
+  try { const p = await Neutralino.os.showFolderDialog("Choose the Falcon 8X folder (or its liveries folder) in X-Plane 12", livS().path ? {defaultPath: livS().path} : {}); if (p) await livSetPath(p); }
+  catch (e) { toast("Couldn't open the folder picker."); }
+}
+async function livInstall(l) {
+  const dst = livS().path, url = LIV_RAW + l.file.split("/").map(encodeURIComponent).join("/"), marker = JSON.stringify({id: l.id, reg: l.reg, version: l.version, sha256: l.sha256, installed: new Date().toISOString(), by: "Ember Medical Call-out"});
+  const old = l.replaces && LIVI[l.replaces] && !LIVI[l.replaces].manual ? l.replaces : "";
+  const ps = `$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
+$dst=${psq(dst)}; $id=${psq(l.id)}; $zip=Join-Path $env:TEMP ('ember-livery-' + [guid]::NewGuid().ToString() + '.zip'); $stage=Join-Path $dst '.ember-staging'
+try {
+  Invoke-WebRequest -UseBasicParsing -UserAgent 'EmberMedicalCallout' -Uri ${psq(url)} -OutFile $zip
+  $h=(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower()
+  if($h -ne ${psq(l.sha256)}){ throw 'the download was incomplete or damaged (checksum mismatch)' }
+  if(!(Test-Path -LiteralPath $dst)){ New-Item -ItemType Directory -Path $dst | Out-Null }
+  if(Test-Path -LiteralPath $stage){ Remove-Item -LiteralPath $stage -Recurse -Force }
+  Expand-Archive -LiteralPath $zip -DestinationPath $stage -Force
+  $src=Join-Path $stage $id; if(!(Test-Path -LiteralPath $src)){ throw 'the livery folder was missing from the download' }
+  $out=Join-Path $dst $id; if(Test-Path -LiteralPath $out){ Remove-Item -LiteralPath $out -Recurse -Force }
+  Move-Item -LiteralPath $src -Destination $out
+  [IO.File]::WriteAllText((Join-Path $out 'ember-livery.json'), ${psq(marker)})
+  ${old ? `$o=Join-Path $dst ${psq(old)}; if(Test-Path -LiteralPath $o){ Remove-Item -LiteralPath $o -Recurse -Force }` : ""}
+  'OK'
+} catch { 'ERR ' + $_.Exception.Message } finally { Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue; Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue }`;
+  const sh = `dst=${shq(dst)}; id=${shq(l.id)}; tmp=$(mktemp -d) || exit 1; trap 'rm -rf "$tmp" "$dst/.ember-staging"' EXIT
+fail(){ echo "ERR $1"; exit 0; }
+curl -fsSL -A EmberMedicalCallout -o "$tmp/l.zip" ${shq(url)} || fail "the download failed"
+h=$( (sha256sum "$tmp/l.zip" 2>/dev/null || shasum -a 256 "$tmp/l.zip") | cut -d' ' -f1)
+[ "$h" = ${shq(l.sha256)} ] || fail "the download was incomplete or damaged (checksum mismatch)"
+mkdir -p "$dst" && rm -rf "$dst/.ember-staging" && mkdir "$dst/.ember-staging" || fail "can't write to the liveries folder"
+unzip -q -o "$tmp/l.zip" -d "$dst/.ember-staging" || fail "couldn't unpack the livery"
+[ -d "$dst/.ember-staging/$id" ] || fail "the livery folder was missing from the download"
+rm -rf "$dst/$id" && mv "$dst/.ember-staging/$id" "$dst/$id" || fail "can't write to the liveries folder"
+printf '%s' ${shq(marker)} > "$dst/$id/ember-livery.json"
+${old ? `rm -rf "$dst/"${shq(old)}` : ""}
+echo OK`;
+  const out = await runScript(ps, sh), txt = (out.stdOut || "").trim();
+  if (!/(^|\n)OK\s*$/.test(txt)) throw new Error((txt.match(/ERR (.*)/) || [])[1] || (out.stdErr || "").trim().split("\n")[0] || "unknown error");
+}
+async function livRemove(l) {
+  const p = joinP(livS().path, l.id);
+  const out = await runScript(`$p=${psq(p)}; if(Test-Path -LiteralPath (Join-Path $p 'ember-livery.json')){ Remove-Item -LiteralPath $p -Recurse -Force; 'OK' } else { 'ERR not installed by Ember Medical Call-out' }`,
+    `p=${shq(p)}; [ -f "$p/ember-livery.json" ] && rm -rf "$p" && echo OK || echo "ERR not installed by Ember Medical Call-out"`);
+  if (!/OK/.test(out.stdOut || "")) throw new Error(((out.stdOut || "").match(/ERR (.*)/) || [])[1] || "couldn't remove it");
+}
+// one job at a time; X-Plane loads new liveries when the aircraft is next loaded
+function livQueue(regs, why) {
+  regs.forEach(r => { if (!LIVQ.includes(r) && LIVBUSY !== r) LIVQ.push(r); }); renderLiveries(); if (!LIVBUSY) livRun(why);
+}
+async function livRun(why) {
+  let done = [], failed = [];
+  while (LIVQ.length) {
+    const reg = LIVQ.shift(), l = LIV && LIV.liveries.find(x => x.reg === reg); if (!l) continue;
+    LIVBUSY = reg; renderLiveries();
+    try { await livInstall(l); done.push(l.reg); } catch (e) { failed.push(`${l.reg}: ${e.message}`); }
+    await livScan();
+  }
+  LIVBUSY = null; renderLiveries();
+  if (done.length) toast(`${why === "auto" ? "Liveries updated automatically" : "Installed"}: ${done.join(", ")}. Reload the Falcon 8X in X-Plane to see changes.`);
+  if (failed.length) { $("livTxt").textContent = "Some liveries didn't install: " + failed.join("; "); if (!done.length) toast("Livery install failed: " + failed[0]); }
+}
+async function livAuto(force) {
+  const s = livS(); if (!DESK || !s.path || (!s.auto && !force)) return;
+  await livFetch(); await livScan(); renderLiveries(); if (!LIV || !s.auto) return;
+  const todo = LIV.liveries.filter(l => { const st = livState(l); return st === "update" || (st === "none" && s.autoNew && !(s.skip || []).includes(l.reg)); }).map(l => l.reg);
+  if (todo.length) livQueue(todo, "auto");
+}
+function renderLiveries() {
+  if (!$("livCards")) return; const s = livS();
+  $("livAuto").checked = !!s.auto; $("livNew").checked = !!s.autoNew; if (document.activeElement !== $("livPath")) $("livPath").value = s.path || "";
+  if (!DESK) { $("livCards").innerHTML = `<p class="why">The livery manager works in the desktop app, which can write to your X-Plane folder.</p>`; return; }
+  const L = LIV ? LIV.liveries : [], need = L.filter(l => ["none", "update", "manual"].includes(livState(l)));
+  $("livAll").disabled = !s.path || !L.length || !!LIVBUSY; $("livAll").textContent = need.length ? `Install and update all (${need.length})` : "All up to date";
+  if (!LIVBUSY && !/didn't install|Looking|Found|Couldn't find/.test($("livTxt").textContent)) $("livTxt").textContent = LIVERR || (!s.path ? "Choose where X-Plane's Falcon 8X is installed to start." : LIV ? `${L.length} liveries available · last checked ${tLocal(new Date(), "Europe/London")}` : "");
+  if (LIVBUSY) $("livTxt").textContent = `Installing ${LIVBUSY}… (about 20 MB)${LIVQ.length ? ` · ${LIVQ.length} more queued` : ""}`;
+  const groups = ["base", "special", "relief"].map(k => [k, L.filter(l => l.kind === k)]).filter(g => g[1].length);
+  $("livCards").innerHTML = !L.length ? `<p class="why">${LIVERR || "Checking GitHub for liveries…"}</p>` : groups.map(([k, ls]) => `<h3 class="fsub">${KINDL[k]}</h3>` + ls.map(l => {
+    const st = LIVBUSY === l.reg ? "busy" : LIVQ.includes(l.reg) ? "queued" : livState(l), i = LIVI[l.id] || {};
+    const chip = {busy: `<span class="fst fs-task">Installing…</span>`, queued: `<span class="fst">Queued</span>`, none: `<span class="fst">Not installed</span>`, manual: `<span class="fst fs-mx">Installed by hand</span>`, update: `<span class="fst fs-offer">Update: v${i.version} → v${l.version}</span>`, ok: `<span class="fst fs-ok">Up to date · v${l.version}</span>`}[st];
+    const btn = st === "busy" || st === "queued" ? "" : `<button class="ghost" data-liv="${esc(l.reg)}" ${!s.path ? "disabled" : ""}>${{none: "Install", manual: "Replace with tracked copy", update: "Update", ok: "Reinstall"}[st]}</button>${st === "ok" || st === "update" ? `<button class="ghost" data-livrm="${esc(l.reg)}">Remove</button>` : ""}`;
+    return `<div class="fcard livc">${l.preview ? `<img class="livimg" loading="lazy" alt="${esc(l.reg)} livery" src="${LIV_RAW + l.preview}">` : ""}
+      <div class="fhead"><div><b>${esc(l.reg)}</b><small>${esc(l.name)}</small></div>${chip}</div>
+      <div class="fkv"><span>Version <b>${l.version}</b></span><span>Updated <b>${esc(l.updated)}</b></span><span><b>${(l.size / 1e6).toFixed(0)} MB</b></span></div>
+      <p class="why" style="margin:4px 0 8px">${esc(l.notes || "")}</p><div style="display:flex;gap:8px;flex-wrap:wrap">${btn}</div></div>`;
+  }).join("")).join("");
+}
+
+// ---------- collapsible sidebar sections ----------
+const SIDESUM = {
+  "Pilot": () => pilotName(ST.pilot),
+  "Fleet": () => ac().reg,
+  "Relief aircraft": () => { const n = (typeof RELIEF !== "undefined" ? RELIEF : []).length; return n ? `${n} aircraft` : ""; },
+  "Standby": () => ST.active ? "On task" : ST.auto.on ? "Random call-outs on" : "Off",
+  "Simulator": () => XP.ok ? "Connected" : ST.sim.auto ? "Waiting" : "Off",
+  "Aircraft": () => ac().reg,
+  "About": () => DISPVER()
+};
+function sideCollapse() {
+  const side = document.querySelector(".side"); if (!side || side.dataset.coll) return; side.dataset.coll = "1";
+  ST.side = ST.side || {}; const kids = [...side.children]; let cur = null; const secs = [];
+  kids.forEach(el => {
+    if (el.classList.contains("sh")) {
+      const name = el.textContent.trim(), btn = document.createElement("button");
+      btn.className = "sh shbtn"; btn.type = "button"; btn.innerHTML = `<span>${esc(name)}</span><span class="shsum"></span><span class="chev" aria-hidden="true">▼</span>`;
+      const body = document.createElement("div"); body.className = "shbody"; body.id = "shb-" + name.replace(/\W+/g, "-").toLowerCase();
+      btn.setAttribute("aria-controls", body.id); el.replaceWith(btn); btn.after(body); cur = {name, btn, body}; secs.push(cur);
+    } else if (cur) cur.body.appendChild(el);
+  });
+  const set = (sc, open) => { sc.btn.setAttribute("aria-expanded", String(open)); sc.body.hidden = !open; ST.side[sc.name] = !open; };
+  secs.forEach(sc => { set(sc, !ST.side[sc.name]); sc.btn.addEventListener("click", () => { set(sc, sc.body.hidden); save(); sideSums(); }); });
+  const tools = document.createElement("div"); tools.className = "sidetools";
+  tools.innerHTML = `<button type="button" id="sideAllC">Collapse all</button><button type="button" id="sideAllE">Expand all</button>`;
+  side.insertBefore(tools, secs[0] ? secs[0].btn : null);
+  $("sideAllC").addEventListener("click", () => { secs.forEach(sc => set(sc, false)); save(); sideSums(); });
+  $("sideAllE").addEventListener("click", () => { secs.forEach(sc => set(sc, true)); save(); sideSums(); });
+  window.SIDESECS = secs; sideSums(); setInterval(sideSums, 2000);
+}
+function sideSums() { (window.SIDESECS || []).forEach(sc => { if (!sc.body.hidden) return; let t = ""; try { t = SIDESUM[sc.name] ? SIDESUM[sc.name]() || "" : ""; } catch (e) {} sc.btn.querySelector(".shsum").textContent = t; }); }
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.19.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.20");
+const APPVER = () => (window.NL_APPVERSION || "1.20.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.21");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
@@ -2406,6 +2616,8 @@ document.addEventListener("click", e => {
   const a_ = e.target.closest("[data-act]"); if (a_ && !a_.disabled) { act(a_.dataset.act); return; }
   const gb = e.target.closest("[data-gnd]"); if (gb && CUR && CUR.gnd) { const [i, j] = gb.dataset.gnd.split(":").map(Number); CUR.gnd[i].mode = GMODES[CUR.gnd[i].kind][j][0]; save(); renderCard(CUR); return; }
   if (e.target.closest("#chkStart")) { startCheck(); return; }
+  const lvb = e.target.closest("[data-liv]"); if (lvb) { const s = livS(); s.skip = (s.skip || []).filter(r => r !== lvb.dataset.liv); save(); livQueue([lvb.dataset.liv], "manual"); return; }
+  const lvr = e.target.closest("[data-livrm]"); if (lvr) { const l = LIV.liveries.find(x => x.reg === lvr.dataset.livrm), s = livS(); lvr.disabled = true; livRemove(l).then(() => { s.skip = [...new Set([...(s.skip || []), l.reg])]; save(); toast(`${l.reg} removed. It won't be reinstalled automatically.`); }).catch(err => toast("Couldn't remove it: " + err.message)).then(livScan).then(renderLiveries); return; }
   if (e.target.id === "chkSenior") { const me = pilots().find(x => x.id === ST.pilot); if (me) { me.senior = e.target.checked; save(); setTimeout(renderCareer, 0); } return; }
   if (e.target.closest("#chkBypass")) { const me = pilots().find(x => x.id === ST.pilot); if (!me || !me.senior) return; const p = prof(); p.status = "bypassed"; p.due = Date.now() + 182 * 864e5; p.hist.push({t: Date.now(), scen: "bypass", pass: true, notes: [`Waived for senior staff member ${me.name}; current for 6 months`]}); save(); renderCareer(); if (CUR) renderCard(CUR); toast(`Check ride bypassed for ${me.name}: current until ${dLocal(new Date(p.due), "Europe/London")}.`); return; }
   const ctb = e.target.closest("[data-ctr]"); if (ctb) { contractTick(); ST.ctr.chosen = ctb.dataset.ctr; save(); renderContracts(); toast(`${contractOf(ST.ctr.chosen).name} chosen for ${ST.ctr.q}.`); return; }
@@ -2473,6 +2685,15 @@ $("csv").addEventListener("click", e => {
   $("optPager").addEventListener("change", e => { OPT().pager = e.target.checked; save(); $("pagerRow").hidden = !e.target.checked; if (e.target.checked) $("pagerTopic").textContent = ptopic(); });
   $("pagerCopy").addEventListener("click", e => copyText(ptopic(), e.target));
   $("pagerTest").addEventListener("click", async () => { const ok = await ntfyPost({topic: ptopic(), title: "Ember Medical pager test", priority: 4, tags: ["pager"], message: "Your pager is working. Call-outs will appear here."}); toast(ok ? "Test page sent." : "Couldn't reach ntfy.sh."); });
+  // liveries
+  $("livBrowse").addEventListener("click", livBrowse); $("livFind").addEventListener("click", livFind);
+  $("livPath").addEventListener("change", e => livSetPath(e.target.value.trim()));
+  $("livAuto").addEventListener("change", e => { livS().auto = e.target.checked; save(); if (e.target.checked) livAuto(); });
+  $("livNew").addEventListener("change", e => { livS().autoNew = e.target.checked; save(); if (e.target.checked) livAuto(); });
+  $("livCheck").addEventListener("click", async () => { $("livTxt").textContent = "Checking GitHub…"; await livFetch(); await livScan(); $("livTxt").textContent = ""; renderLiveries(); livAuto(); });
+  $("livAll").addEventListener("click", () => { const s = livS(); s.skip = []; save(); livQueue(LIV.liveries.filter(l => livState(l) !== "ok").map(l => l.reg), "manual"); });
+  setTimeout(() => livAuto(), 8000); setInterval(() => livAuto(), 3 * 3600e3);
+  sideCollapse();
   $("radarBtn").addEventListener("click", () => radar(!ST.sim.radar)); if (ST.sim.radar) radar(true); setInterval(() => { if (ST.sim.radar && Date.now() - radarAt > 600000) radar(true); }, 60000);
   $("shareRow").hidden = !OPT().share; $("shareCopy").addEventListener("click", e => copyText(trackURL(), e.target));
   $("compactBtn").addEventListener("click", () => compact(!ST.compact)); if (ST.compact) compact(true);

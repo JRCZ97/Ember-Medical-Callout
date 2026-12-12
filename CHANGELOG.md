@@ -3,6 +3,11 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.21 (12 Dec 2026)
+- New Liveries tab: a livery manager for the X-Plane 12 Falcon 8X that installs the Ember Group liveries straight from GitHub (liveries/ in the repo); choose the install folder with Browse or Find automatically; new and updated liveries install themselves at start-up and every 3 hours; downloads are checked against a SHA-256 checksum, and only folders the app installed are ever replaced or removed
+- 9 liveries in the feed: EC-NEM, EI-EMD, VH-EMQ, G-EMED (World Braille Day), and relief G-EMRL, G-EMRM, G-EMRN, VH-EMR, ZK-EMR
+- Sidebar sections can be collapsed (click a heading; Collapse all / Expand all); collapsed sections show a one-line summary and stay collapsed next time
+
 ## 0.20 (12 Dec 2026)
 - Check rides: pilot profiles can be marked as senior staff members, who get a "Bypass check (senior staff)" button; a bypass makes them current for 6 months, lifts any grounding and is recorded in their check-ride history
 
