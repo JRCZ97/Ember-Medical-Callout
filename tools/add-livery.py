@@ -49,7 +49,7 @@ def sha256(p):
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("folder"); a.add_argument("--reg", required=True); a.add_argument("--name", required=True)
-    a.add_argument("--kind", default="base", choices=["base", "relief", "special", "group"]); a.add_argument("--key", default="", help="unique id when one registration has several liveries, e.g. G-EMED-BRAILLE"); a.add_argument("--notes", default="")
+    a.add_argument("--kind", default="base", choices=["base", "relief", "special", "milestone", "group"]); a.add_argument("--key", default="", help="unique id when one registration has several liveries, e.g. G-EMED-BRAILLE"); a.add_argument("--notes", default="")
     o = a.parse_args()
     src = os.path.abspath(o.folder)
     if not os.path.isdir(os.path.join(src, "objects")):
@@ -80,7 +80,7 @@ def main():
         idx["liveries"][idx["liveries"].index(cur)] = entry
     else:
         idx["liveries"].append(entry)
-    idx["liveries"].sort(key=lambda x: ({"base": 0, "special": 1, "relief": 2, "group": 3}[x["kind"]], x["reg"], x.get("key", "")))
+    idx["liveries"].sort(key=lambda x: ({"base": 0, "special": 1, "milestone": 1.5, "relief": 2, "group": 3}.get(x["kind"], 9), x["reg"], x.get("key", "")))
     idx["updated"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     json.dump(idx, open(ip, "w"), indent=2); open(ip, "a").write("\n")
     print(f"{key}: v{entry['version']}, {n} files, {entry['size'] / 1e6:.1f} MB")
