@@ -3,6 +3,22 @@
   "sim": "X-Plane 12",
   "liveries": [
     {
+      "id": "Ember Group C-GEMT - Canada",
+      "key": "C-GEMT",
+      "reg": "C-GEMT",
+      "name": "Spirit of the Great Lakes",
+      "kind": "base",
+      "file": "liveries/packs/C-GEMT.zip",
+      "size": 20118398,
+      "sha256": "65dbd90dcbb6f4bc1045f77b09231e51e3602949a4dd761be239631fd856a75a",
+      "files": 25,
+      "preview": "liveries/previews/C-GEMT.jpg",
+      "added": "2026-12-12",
+      "updated": "2026-12-12",
+      "version": 1,
+      "notes": "New Canada base livery: red with a navy sweep, Toronto CYYZ"
+    },
+    {
       "id": "Ember Group EC-NEM - Spain",
       "key": "EC-NEM",
       "reg": "EC-NEM",
@@ -177,6 +193,22 @@
       "updated": "2026-12-12",
       "version": 1,
       "notes": "New USA base livery: Old Glory navy and red, Rochester KRST"
+    },
+    {
+      "id": "Ember Group N813EM - Caribbean",
+      "key": "N813EM",
+      "reg": "N813EM",
+      "name": "Spirit of the Islands",
+      "kind": "base",
+      "file": "liveries/packs/N813EM.zip",
+      "size": 20312679,
+      "sha256": "8c79d8b4fd7671e0cecbe1f6fdeda911a37127990ad94f9cbba9f9ca5d1ebdb3",
+      "files": 25,
+      "preview": "liveries/previews/N813EM.jpg",
+      "added": "2026-12-12",
+      "updated": "2026-12-12",
+      "version": 1,
+      "notes": "New Caribbean base livery: sea teal with a sunshine gold sweep, San Juan TJSJ"
     },
     {
       "id": "Ember Group VH-EMQ - Australia",
@@ -403,5 +435,5 @@
       "notes": "Outer winglet faces fixed: gold tip band on both sides"
     }
   ],
-  "updated": "2026-12-12T17:34:10Z"
+  "updated": "2026-12-12T18:05:08Z"
 }
