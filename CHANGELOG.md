@@ -3,6 +3,15 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.27 (12 Dec 2026)
+- Weather-driven work: fog, snow and storms come and go around each base (more in winter); snow brings more road-accident call-outs, storms more call-outs overall, fog brings patients from other operators' diverted flights and cancels planned transfers; the sidebar shows the current conditions
+- Major incidents: an occasional pile-up, ferry fire, coach crash, derailment or explosion needing 3-4 Ember aircraft; the other aircraft go to pilots online or Ember crews, with a debrief when it's over (also as a call-out type)
+- Hospital helipads: some receiving hospitals have their own landing site, so an air ambulance helicopter replaces the road leg, with lift and landing times (you can still pick a road transfer)
+- Aircraft defects in flight (pressurisation, generator, bleed leak, smoke) with a checklist, a required descent where needed, and a continue-or-divert decision; the result feeds the outcome and sends the aircraft to maintenance
+- Load sheet for every mission (payload, fuel, zero-fuel, take-off and landing weights against Falcon 8X and runway limits, with hot and wet runways), also in the briefing pack
+- News tab: an Ember Group newsroom with your big missions, major incidents, promotions, milestones, hires, investments, contract wins, weather and rival operators' news
+- Pilot logbook in the Career tab (date, places, UTC times, type and registration, total, night, IFR, PIC or co-pilot, landings day and night) with history brought forward, and a printable logbook PDF in paper-logbook style
+
 ## 0.26 (12 Dec 2026)
 - Ember Aviation's ICAO designator is now EMA (telephony EMBER AVIATION); Ember Defence stays EMD (EMBER DEFENCE) and Ember Medical EMV (EMBER MED)
 - Callsigns are now random alphanumerics on every leg, e.g. EMV45G, EMA7KR, EMD35G, never repeated on the same day; spoken calls use the phonetic alphabet ("Ember Med four five golf")
