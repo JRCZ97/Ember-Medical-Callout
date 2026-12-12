@@ -3,6 +3,21 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.49 (12 Dec 2026)
+- Offshore rescues: fly a medical team to a coastal airport to meet a coastguard helicopter bringing a patient ashore from an oil platform, ship, trawler, yacht or wind farm. The helicopter's landing time is on the card; arrive more than 15 minutes late and it has to leave for fuel
+- Major incident board (Ember HQ tab): when a major incident is declared, a red banner appears and the board lists the casualties, every Ember aircraft within range and its time on scene. Task them one by one and watch them go to the scene and on to hospital until the incident is stood down
+- Search team positioning: mountain rescue, urban search and rescue, flood and disaster teams with 900–1,600 kg of kit. The card checks zero-fuel and take-off weight; if you are over, leave kit behind or plan a fuel stop
+- VIP medical standby: position for a royal or head-of-state visit and sit on standby for 2–5 hours with a skippable timer. Now and then the call comes
+- Patient deterioration: in flight the medical team may call for a descent, direct routing or the nearest airport. You have two minutes; faster and better answers score higher. Diverting really diverts
+- Weight and balance on every card: choose where the stretcher, kit and family sit and watch the centre of gravity (limits 16–36% MAC). Leaving out of limits costs points
+- Cold-chain runs: blood, plasma, platelets, antivenom, stem cells and rare drugs to small towns, with a cool-box timer and temperature on the card
+- Ember Wrapped (Career tab): your year in missions, miles, hours, patients, busiest airport, countries, best landing and hardest mission
+- Pilot ID card (Career tab): a printable credit-card-size PDF with your photo, rank, base, hours and pilot ID
+- Ember Academy (Career tab): enrol cadets for a base; they go through ground school, the simulator and five line missions, then graduate as First Officers with a News story
+- Second aircraft at London (G-EMLB), Rochester (N819EM) and Sydney (VH-EMB): when a call-out comes in you can send the other aircraft instead
+- Customer accounts (Finances tab): travel insurers and health services with satisfaction scores. Good work brings more call-outs; poor outcomes, delays and missing paperwork bring fewer
+- Discord and WhatsApp alerts (Career tab): post new call-outs, acceptances, landings and completed missions to a Discord webhook or to WhatsApp via CallMeBot
+
 ## 0.48 (12 Dec 2026)
 - Callsigns: US and Canadian aircraft use numbers only, 3 or 4 digits (EMV123, EMV1234); everyone else uses EMV123, EMV1234 or EMV45G (no more EMV1, EMV11 or EMV24RT)
 - Numbered callsigns run on through a mission: the return or next leg is the next number (EMV828 out, EMV829 back; EMV2060, EMV2061, EMV2062), never reused on the same day

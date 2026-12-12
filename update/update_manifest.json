@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.47.0",
-  "displayVersion": "0.48",
+  "version": "1.48.0",
+  "displayVersion": "0.49",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.48",
+  "notes": "0.49: offshore rescues, major incident board, search teams, VIP standby, deterioration, weight and balance, cold chain, Wrapped, ID card, Academy, second aircraft, customer accounts, alerts",
   "released": "2026-12-12"
 }
