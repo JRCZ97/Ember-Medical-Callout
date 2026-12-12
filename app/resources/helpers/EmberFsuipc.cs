@@ -27,8 +27,8 @@ public class EmberFsuipc
     uint msg = 0;
 
     // offsets: latitude, longitude, altitude, true heading, ground speed, IAS, vertical speed, on ground, ATC id, G force, pitch, radio altitude, bank
-    static readonly int[] OFF = { 0x0560, 0x0568, 0x0570, 0x0580, 0x02B4, 0x02BC, 0x02C8, 0x0366, 0x313C, 0x11BA, 0x0578, 0x31E4, 0x057C };
-    static readonly int[] LEN = { 8, 8, 8, 4, 4, 4, 4, 2, 12, 2, 4, 4, 4 };
+    static readonly int[] OFF = { 0x0560, 0x0568, 0x0570, 0x0580, 0x02B4, 0x02BC, 0x02C8, 0x0366, 0x313C, 0x11BA, 0x0578, 0x31E4, 0x057C, 0x126C, 0x3D00 };
+    static readonly int[] LEN = { 8, 8, 8, 4, 4, 4, 4, 2, 12, 2, 4, 4, 4, 4, 256 };
 
     public bool Open()
     {
@@ -89,7 +89,12 @@ public class EmberFsuipc
         short gnd = Marshal.ReadInt16(view, at[7]);
         short gf = Marshal.ReadInt16(view, at[9]);
         int pit = Marshal.ReadInt32(view, at[10]);
-        int ra = Marshal.ReadInt32(view, at[11]), bank = Marshal.ReadInt32(view, at[12]);
+        int ra = Marshal.ReadInt32(view, at[11]), bank = Marshal.ReadInt32(view, at[12]), fuelLb = Marshal.ReadInt32(view, at[13]);
+        byte[] tb = new byte[256];
+        Marshal.Copy(new IntPtr(view.ToInt64() + at[14]), tb, 0, 256);
+        string title = Encoding.ASCII.GetString(tb); int tz = title.IndexOf('\0'); if (tz >= 0) title = title.Substring(0, tz);
+        StringBuilder tsb = new StringBuilder();
+        foreach (char ch in title) if (char.IsLetterOrDigit(ch) || ch == '-' || ch == ' ' || ch == '_') tsb.Append(ch);
         byte[] t = new byte[12];
         Marshal.Copy(new IntPtr(view.ToInt64() + at[8]), t, 0, 12);
         string tail = Encoding.ASCII.GetString(t);
@@ -99,7 +104,7 @@ public class EmberFsuipc
 
         const double F32 = 4294967296.0;
         return String.Format(CultureInfo.InvariantCulture,
-            "{{\"s\":\"ok\",\"lat\":{0:R},\"lon\":{1:R},\"alt\":{2:R},\"hdg\":{3:R},\"gs\":{4:R},\"ias\":{5:R},\"vs\":{6:R},\"gnd\":{7},\"tail\":\"{8}\",\"g\":{9:R},\"pitch\":{10:R},\"agl\":{11:R},\"roll\":{12:R}}}",
+            "{{\"s\":\"ok\",\"lat\":{0:R},\"lon\":{1:R},\"alt\":{2:R},\"hdg\":{3:R},\"gs\":{4:R},\"ias\":{5:R},\"vs\":{6:R},\"gnd\":{7},\"tail\":\"{8}\",\"g\":{9:R},\"pitch\":{10:R},\"agl\":{11:R},\"roll\":{12:R},\"fuel\":{13:R},\"title\":\"{14}\"}}",
             lat * 90.0 / (10001750.0 * F32),      // degrees
             lon * 360.0 / (F32 * F32),            // degrees
             alt / F32,                            // metres
@@ -111,6 +116,8 @@ public class EmberFsuipc
             gf / 625.0,                           // G (625 = 1 G)
             -pit * 360.0 / F32,                   // degrees, nose up positive (FSUIPC uses nose up negative)
             ra / 65536.0,                         // radio altitude, metres
-            -bank * 360.0 / F32);                 // degrees, right wing down positive (FSUIPC uses right negative)
+            -bank * 360.0 / F32,                  // degrees, right wing down positive (FSUIPC uses right negative)
+            fuelLb * 0.45359237,                  // total fuel, kg
+            tsb.ToString());                      // aircraft title (MSFS livery name)
     }
 }

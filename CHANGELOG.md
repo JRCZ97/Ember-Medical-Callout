@@ -3,6 +3,17 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.19 (12 Dec 2026)
+- Auto-detect aircraft: the registration loaded in the simulator (X-Plane livery or tail number, MSFS aircraft title) switches the app to that base, and a call-out warns if a different registration is loaded
+- Pager on your phone: call-outs are sent as high-priority ntfy notifications (free ntfy app, your own topic, test button in Settings)
+- Runway suitability: every airport has its real longest runway; under 1,800 m it is ruled out, or the nearest suitable airport is used with a road transfer; wet or hot runways are flagged in the weather check
+- Rain radar layer on the live map (RainViewer), refreshed every 10 minutes
+- Ride quality score per leg from G-load, bumps and bank angle; it feeds the patient outcome and the mission report
+- Fuel check: actual fuel used against plan, and the actual figure is used in the finances
+- Day and night now come from real sunrise and sunset at the base; the briefing pack lists runway lengths and sunrise/sunset
+- Check rides every 6 months (engine failure after take-off, autopilot-inoperative raw-data approaches, low-fuel diversion); a failed or overdue check grounds the pilot until it is passed
+- Monthly challenges with badges and a leaderboard between pilot profiles; new "Challenger" badge
+
 ## 0.18 (11 Dec 2026)
 - Fix: the flight-log history now goes to the pilot you are flying as (it was tied to "Pilot 1", so a career under any other pilot profile showed 0); the Career tab can move it to the selected pilot
 - The Career tab says if the history couldn't be loaded
