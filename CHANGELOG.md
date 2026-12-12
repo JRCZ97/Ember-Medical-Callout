@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.23 (12 Dec 2026)
+- Norway's aircraft is now LN-EMN (was LN-ENM), matching its livery; flight log, location, maintenance and usage records carry over automatically
+
 ## 0.22 (12 Dec 2026)
 - The livery feed now has all 22 Ember Group Falcon 8X liveries: the medical base fleet (G-EMED flagship, G-EMLN, G-EMNI, G-EMNW, G-EMSC, G-EMWL, ZK-EMZ, LN-EMN, F-HEMF, EC-NEM, EI-EMD, VH-EMQ), the World Braille Day special, the relief aircraft, and Ember Aviation (G-EAVI and G-EAVI special), Ember Commercial (G-ECOM) and Ember Defence (G-EDEF)
 - 8 earlier liveries updated to version 2 with the full set of cabin and detail textures

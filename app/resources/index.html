@@ -432,7 +432,7 @@ const AC = [
   reg_:["NZWR","NZKK","NZKT","NZGB","NZHN","NZTG","NZRO","NZAP","NZGS","NZNR","NZNP","NZWU","NZPM","NZWN","NZNS","NZWB","NZCH","NZKI","NZHK","NZWS","NZTU","NZOU","NZDN","NZQN","NZWF","NZMC","NZIV","NZCI"],spec:["NZWN","NZCH","NZHN","NZDN","YSSY","YMML","YBBN"],
   far:["KLAX","KSFO","WSSS","RJAA","VHHH","SCEL","WADD","RPLL","PGUM","SCIP","VTBS","VTSP","PKMJ","ANYN","NGFU","NLWW","YPDN","YBRM","YBAS"],
   cur:"NZD",payer:"Health New Zealand contract",names:{M:["Wiremu","Tane","Nikau","Mikaere","Hemi","Rawiri","Liam","Oliver","Jack","Noah","Lachlan","Hamish"],F:["Aroha","Mere","Kiri","Anahera","Ngaio","Hana","Olivia","Charlotte","Isla","Amelia","Ruby","Mia"],S:["Ngata","Parata","Tipene","Te Rangi","Walker","Wilson","Thompson","Campbell","Robinson","Anderson","Taylor","Brown","Clarke","Kereama"]}},
- {reg:"LN-ENM",name:"Norway",ab:"NO",base:"ENGM",tz:"Europe/Oslo",home:["Norway"],cs:[8101,8199],cs1:[801,849],pos:[850,899],sn:"621",selcal:"CK-DR",hex:"47A3C2",lead:["Mrs","Ingrid","Solberg"],
+ {reg:"LN-EMN",name:"Norway",ab:"NO",base:"ENGM",tz:"Europe/Oslo",home:["Norway"],cs:[8101,8199],cs1:[801,849],pos:[850,899],sn:"621",selcal:"CK-DR",hex:"47A3C2",lead:["Mrs","Ingrid","Solberg"],
   hosp:"Akershus University Hospital",trauma:"Oslo University Hospital, Ullevål",cardiac:"Oslo University Hospital, Rikshospitalet",child:"Oslo University Hospital children's clinic, Rikshospitalet",burns:"the national burns centre, Haukeland University Hospital, Bergen",neo:"the Akershus University Hospital neonatal unit",tx:"Oslo University Hospital, Rikshospitalet",
   reg_:["ENBR","ENVA","ENZV","ENTC","ENBO","ENKR","ENAT","ENEV","ENAL","ENKB","ENML","ENCN","ENTO","ENHD","ENFL","ENBN","ENSG","ENRY","ENSB"],spec:["ENBR","ENVA","ENTC","ESSA","EKCH","ESGG"],
   far:["VTBS","VTSP","KMCO","FACT","WSSS","GCLP","OMDB","HKJK","FIMP"],
@@ -462,7 +462,8 @@ const SPECU = ["specialist cardiac surgery","specialist neurosurgery","a burns u
 const ORGANS = ["heart","lungs","liver","kidneys","heart","liver","pancreas and kidney"];
 
 let AP = {}, ST = {ac:"G-EMSC", type:"any", time:"now", custom:"", log:[], auto:{on:true, freq:"normal", popup:true, sound:true, autoclear:true, next:0}, offer:null, active:null}, CUR = null;
-try { const s = JSON.parse(localStorage.getItem("emberMed.v1") || "null"); if (s) ST = Object.assign(ST, s); } catch (e) {}
+try { let raw = localStorage.getItem("emberMed.v1"); if (raw && raw.includes("LN-E" + "NM")) { raw = raw.split("LN-E" + "NM").join("LN-EMN"); localStorage.setItem("emberMed.v1", raw); }   // 0.23: Norway's registration is LN-EMN
+  const s = JSON.parse(raw || "null"); if (s) ST = Object.assign(ST, s); } catch (e) {}
 const save = () => { try { localStorage.setItem("emberMed.v1", JSON.stringify(ST)); } catch (e) {} if (DESK) Neutralino.storage.setData("emberMed", JSON.stringify(ST)).catch(() => {}); };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -516,7 +517,7 @@ const HOSP = {
  "G-EMSC": [["the Royal Infirmary of Edinburgh","GTCX",30],["the Royal Hospital for Children and Young People, Edinburgh","K",30],["the Simpson Centre neonatal unit, Edinburgh","N",30],["St John's Hospital burns unit, Livingston","BG",20],["the Western General Hospital, Edinburgh","G",25],["Forth Valley Royal Hospital, Larbert","G",35],["the Queen Elizabeth University Hospital, Glasgow","TX",50],["the Golden Jubilee National Hospital, Clydebank","C",55],["the Royal Hospital for Children, Glasgow","K",50]],
  "G-EMWL": [["the University Hospital of Wales, Cardiff","GTCXN",25],["the Noah's Ark Children's Hospital for Wales","K",25],["the Welsh Centre for Burns, Morriston Hospital","BC",45],["University Hospital Llandough","G",20],["the Princess of Wales Hospital, Bridgend","G",25],["the Grange University Hospital, Cwmbran","GN",35],["Southmead Hospital, Bristol","T",55],["the Bristol Heart Institute","C",55],["Bristol Royal Hospital for Children","K",55]],
  "ZK-EMZ": [["Auckland City Hospital","GTCX",25],["Starship Children's Hospital","K",25],["Middlemore Hospital","GTB",15],["the National Burn Centre, Middlemore Hospital","B",15],["the Auckland City Hospital neonatal unit","N",25],["the Middlemore Hospital neonatal unit","N",15],["Auckland City Hospital cardiothoracic unit","C",25],["North Shore Hospital","G",35],["Waitakere Hospital","G",35],["Waikato Hospital, Hamilton","TGN",90]],
- "LN-ENM": [["Akershus University Hospital","GN",25],["Oslo University Hospital, Ullevål","TG",40],["Oslo University Hospital, Rikshospitalet","CXK",40],["Oslo University Hospital children's clinic, Rikshospitalet","K",40],["the Akershus University Hospital neonatal unit","N",25],["the Ullevål neonatal unit","N",40],["Kongsvinger Hospital","G",40],["Lillehammer Hospital","G",60],["Haukeland University Hospital burns centre, Bergen (by air)","B",40]],
+ "LN-EMN": [["Akershus University Hospital","GN",25],["Oslo University Hospital, Ullevål","TG",40],["Oslo University Hospital, Rikshospitalet","CXK",40],["Oslo University Hospital children's clinic, Rikshospitalet","K",40],["the Akershus University Hospital neonatal unit","N",25],["the Ullevål neonatal unit","N",40],["Kongsvinger Hospital","G",40],["Lillehammer Hospital","G",60],["Haukeland University Hospital burns centre, Bergen (by air)","B",40]],
  "F-HEMF": [["Hôpital Avicenne, Bobigny","G",15],["Hôpital de la Pitié-Salpêtrière","TCX",40],["Hôpital Bichat-Claude-Bernard","CX",25],["Hôpital Beaujon, Clichy","X",30],["Hôpital Necker-Enfants Malades","K",45],["Hôpital Robert-Debré","KN",25],["Hôpital Robert-Debré neonatal unit","N",25],["the Percy military hospital burns centre, Clamart","B",55],["Hôpital Saint-Louis","G",25],["Hôpital Lariboisière","T",25]],
  "EI-EMD": [["the Mater Misericordiae University Hospital","GTC",25],["St James's Hospital","CXGB",35],["Beaumont Hospital","GX",15],["Children's Health Ireland at Crumlin","K",40],["the Rotunda Hospital neonatal unit","N",25],["Connolly Hospital, Blanchardstown","G",25]],
  "EC-NEM": [["Hospital Universitario La Paz","GTKB",20],["Hospital Universitario 12 de Octubre","TX",30],["Hospital General Universitario Gregorio Marañón","CXG",20],["Hospital Infantil Universitario Niño Jesús","K",20],["Hospital Universitario Ramón y Cajal","XG",15],["the La Paz neonatal unit","N",20]],
@@ -1335,8 +1336,8 @@ function showTab(k) {
 // clock, SimBrief automation, briefing pack, statements, career, outcomes
 // =====================================================================
 const RELIEF = [
-  {reg: "G-EMRL", name: "Relief (Europe)", spirit: "Spirit of Readiness", livery: "navy and gold", ab: "R1", base: "EGSC", tz: "Europe/London", sn: "623", selcal: "DG-KM", hex: "43C1D5", covers: ["G-EMLN", "G-EMNI", "G-EMNW", "G-EMSC", "G-EMWL", "G-EMED", "LN-ENM", "F-HEMF"]},
-  {reg: "G-EMRM", name: "Relief (Europe)", spirit: "Spirit of Resilience", livery: "navy and silver", ab: "R2", base: "EGCC", tz: "Europe/London", sn: "625", selcal: "EJ-MR", hex: "43C2E7", covers: ["G-EMLN", "G-EMNI", "G-EMNW", "G-EMSC", "G-EMWL", "G-EMED", "LN-ENM", "F-HEMF"]},
+  {reg: "G-EMRL", name: "Relief (Europe)", spirit: "Spirit of Readiness", livery: "navy and gold", ab: "R1", base: "EGSC", tz: "Europe/London", sn: "623", selcal: "DG-KM", hex: "43C1D5", covers: ["G-EMLN", "G-EMNI", "G-EMNW", "G-EMSC", "G-EMWL", "G-EMED", "LN-EMN", "F-HEMF"]},
+  {reg: "G-EMRM", name: "Relief (Europe)", spirit: "Spirit of Resilience", livery: "navy and silver", ab: "R2", base: "EGCC", tz: "Europe/London", sn: "625", selcal: "EJ-MR", hex: "43C2E7", covers: ["G-EMLN", "G-EMNI", "G-EMNW", "G-EMSC", "G-EMWL", "G-EMED", "LN-EMN", "F-HEMF"]},
   {reg: "ZK-EMR", name: "Relief (Pacific)", spirit: "Spirit of the Southern Cross", livery: "navy, teal and gold", ab: "RP", base: "NZAA", tz: "Pacific/Auckland", sn: "624", selcal: "BL-CQ", hex: "C81F3B", covers: ["ZK-EMZ"]}
 ];
 const A_CHECK = 600;   // flight hours between A-checks
@@ -2559,8 +2560,8 @@ function sideCollapse() {
 function sideSums() { (window.SIDESECS || []).forEach(sc => { if (!sc.body.hidden) return; let t = ""; try { t = SIDESUM[sc.name] ? SIDESUM[sc.name]() || "" : ""; } catch (e) {} sc.btn.querySelector(".shsum").textContent = t; }); }
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.21.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.22");
+const APPVER = () => (window.NL_APPVERSION || "1.22.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.23");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
@@ -2647,7 +2648,7 @@ $("csv").addEventListener("click", e => {
   copyText(rows.map(r => r.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(",")).join("\n"), e.target);
 });
 
-(DESK ? Neutralino.storage.getData("emberMed").then(t => { try { ST = Object.assign(ST, JSON.parse(t)); } catch (e) {} }).catch(() => {}) : Promise.resolve()).then(() => AIRPORTS).then(list => {
+(DESK ? Neutralino.storage.getData("emberMed").then(t => { try { const mig = t.includes("LN-E" + "NM"); if (mig) t = t.split("LN-E" + "NM").join("LN-EMN"); ST = Object.assign(ST, JSON.parse(t)); if (mig) setTimeout(save, 0); } catch (e) {} }).catch(() => {}) : Promise.resolve()).then(() => AIRPORTS).then(list => {
   list.forEach(([i, n, c, k, la, lo, tz, rw]) => AP[i] = {i, n, c, k, la, lo, tz, rw: rw || 0});
   applyOwned(); AC.forEach(a => { a.tz = a.tz || "Europe/London"; a.ab = a.ab || a.reg.slice(4); a.cur = a.cur || "GBP"; a.payer = a.payer || "NHS commissioning contract"; }); migrateLog(); fleetInit(); pilots(); histFleet(); save();
   if (ST.custom === "") { const d = new Date(Date.now() + 3600000), z = ac().tz; ST.custom = `${fmt(d, z, {year: "numeric"})}-${fmt(d, z, {month: "2-digit"})}-${fmt(d, z, {day: "2-digit"})}T22:30`; }
