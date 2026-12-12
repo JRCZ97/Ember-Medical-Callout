@@ -3074,10 +3074,10 @@ function renderCareerNet() {
 
 // ---------- ranks: First Officer to Captain ----------
 const RANKS = [
-  {name: "First Officer", h: 0, checks: 0, unlock: "UK, Ireland and Norway bases, short and medium-haul call-outs"},
-  {name: "Senior First Officer", h: 100, checks: 1, unlock: "European bases, long-distance repatriations and Ember Aviation charters"},
-  {name: "Captain", h: 300, checks: 2, unlock: "New Zealand and Australia bases, organ relays, Ember Defence"},
-  {name: "Training Captain", h: 1500, checks: 4, unlock: "Everything; your name goes on the training roster"}];
+  {name: "First Officer", h: 0, checks: 0, unlock: "every aircraft, base and division"},
+  {name: "Senior First Officer", h: 100, checks: 1, unlock: "the Senior First Officer title"},
+  {name: "Captain", h: 300, checks: 2, unlock: "command: you fly from the left seat"},
+  {name: "Training Captain", h: 1500, checks: 4, unlock: "your name on the training roster"}];
 let RANKC = null;
 function rankOf(pid) {
   pid = pid || ST.pilot; if (RANKC && RANKC.pid === pid && Date.now() - RANKC.t < 5000) return RANKC.r; const cur = ST.pilot; ST.pilot = pid; const s_ = careerStats(); ST.pilot = cur;
@@ -3086,6 +3086,7 @@ function rankOf(pid) {
   const r = {k, name: RANKS[k].name, hours: s_.hours, checks, next: RANKS[k + 1]}; if (HIST || HIST_ERR) RANKC = {pid, t: Date.now(), r}; return r;
 }
 function locked(reg, k) {
+  return null;   // 0.38: every aircraft is open to every rank (ranks are now a career title only)
   const A = AC.find(a => a.reg === reg); if (!A) return null; if (!HIST && !HIST_ERR && ST.histPilot === ST.pilot && !ST.histOff) return null;   // history still loading
   if (k == null) k = rankOf().k;
   if (A.div === "defence" && k < 2) return "Ember Defence unlocks at Captain";
@@ -3098,8 +3099,8 @@ function locked(reg, k) {
 function rankHTML() {
   const r = rankOf(), n = r.next;
   return `<div class="ctr">${fatHTML()}<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><b style="font-size:17px">${esc(r.name)}</b><span class="fst fs-ok">${fmtN(Math.round(r.hours))} block hours · ${r.checks} check ride${r.checks === 1 ? "" : "s"} passed</span></div>
-    <p class="why">Flying: ${esc(RANKS.slice(0, r.k + 1).map(x => x.unlock).join("; "))}.</p>
-    ${n ? `<p class="why">Next: <b>${n.name}</b> at ${n.h} block hours and ${n.checks} check rides passed. Unlocks ${esc(n.unlock)}.</p><div class="kpi"><span>Hours</span><div class="bprog"><i style="width:${Math.min(100, r.hours / n.h * 100)}%"></i></div><b>${fmtN(Math.round(r.hours))} / ${n.h}</b></div><div class="kpi"><span>Check rides</span><div class="bprog"><i style="width:${Math.min(100, r.checks / n.checks * 100)}%"></i></div><b>${r.checks} / ${n.checks}</b></div>` : `<p class="why">Top rank reached.</p>`}
+    <p class="why">Every aircraft, base and division is open at every rank.</p>
+    ${n ? `<p class="why">Next: <b>${n.name}</b> at ${n.h} block hours and ${n.checks} check rides passed. Brings ${esc(n.unlock)}.</p><div class="kpi"><span>Hours</span><div class="bprog"><i style="width:${Math.min(100, r.hours / n.h * 100)}%"></i></div><b>${fmtN(Math.round(r.hours))} / ${n.h}</b></div><div class="kpi"><span>Check rides</span><div class="bprog"><i style="width:${Math.min(100, r.checks / n.checks * 100)}%"></i></div><b>${r.checks} / ${n.checks}</b></div>` : `<p class="why">Top rank reached.</p>`}
     ${r.k === 0 ? `<p class="why">As a First Officer you fly with a company captain in the left seat.</p>` : ""}</div>`;
 }
 
@@ -3718,8 +3719,8 @@ function profilePub() {
 }
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.36.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.37");
+const APPVER = () => (window.NL_APPVERSION || "1.37.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.38");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

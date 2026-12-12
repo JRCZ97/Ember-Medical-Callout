@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.38 (12 Dec 2026)
+- All aircraft unlocked: every base (including the USA, New Zealand and Australia), Ember Aviation and Ember Defence can be flown at any rank. Ranks remain as career titles
+
 ## 0.37 (12 Dec 2026)
 - 170 more US public-use airports that only have FAA local codes (such as 0J0 Abbeville, 1K1 Benton, 5K2 Tribune), all with a 1,500 m hard runway; private strips left out. About 1,760 US airports in all
 
