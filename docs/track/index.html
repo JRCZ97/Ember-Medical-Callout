@@ -18,6 +18,9 @@
 .list:empty{display:none}
 .p{border:1px solid var(--rim);background:var(--glass);backdrop-filter:blur(16px);border-radius:14px;padding:8px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit;display:block;width:100%}
 .p.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}.p b{display:block}.p span{display:block;font-size:13px;color:var(--mute)}
+.lbbtn{position:fixed;left:12px;top:84px;z-index:501;border:1px solid var(--rim);background:var(--glass);backdrop-filter:blur(16px);border-radius:999px;padding:8px 14px;font:600 14px "Segoe UI",system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.lb{position:fixed;left:12px;top:130px;z-index:501;width:min(420px,calc(100% - 24px));max-height:60vh;overflow:auto;border-radius:18px;background:var(--glass);backdrop-filter:blur(16px);padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.lb table{width:100%;border-collapse:collapse;font-size:14px}.lb th,.lb td{padding:5px 6px;text-align:left;border-bottom:1px solid var(--rim)}.lb td.n,.lb th.n{text-align:right;font-variant-numeric:tabular-nums}.lb h2{font-size:16px;margin:0 0 6px}
 .note{position:fixed;left:12px;bottom:26px;z-index:500;font-size:12px;color:#fff;background:rgba(20,30,60,.7);padding:6px 10px;border-radius:10px;max-width:calc(100% - 24px)}
 .leaflet-tooltip{font:13px/1.35 "Segoe UI",system-ui,sans-serif}
 @media(max-width:700px){.list{top:auto;bottom:60px;max-height:30vh;left:12px;width:auto}}
@@ -34,6 +37,8 @@
   <span class="st" id="st">Offline</span>
 </div>
 <div class="list" id="list" aria-label="Aircraft online"></div>
+<button class="lbbtn" id="lbBtn" aria-expanded="false">Leaderboard</button>
+<div class="lb" id="lb" hidden></div>
 <p class="note" id="note">For flight simulation only. Positions come from each pilot's simulator and update every 5 seconds.</p>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
@@ -122,10 +127,22 @@ let bi = 0;
 async function connect() {
   for (let k = 0; k < BROKERS.length; k++) {
     const c = MiniMQTT(BROKERS[(bi + k) % BROKERS.length], {clientId: "emv-web-" + Math.random().toString(36).slice(2, 10)});
-    try { await c.connect(); bi = (bi + k) % BROKERS.length; conn = true; c.onmessage = msg; c.onstate = () => { conn = false; render(); setTimeout(connect, 5000); }; c.subscribe(`${ROOT}/+`); render(); return; } catch (e) {}
+    try { await c.connect(); bi = (bi + k) % BROKERS.length; conn = true; c.onmessage = (t, x) => t.startsWith("embergroup/emv/v1/board/") ? board(t, x) : msg(t, x); c.subscribe("embergroup/emv/v1/board/+"); c.onstate = () => { conn = false; render(); setTimeout(connect, 5000); }; c.subscribe(`${ROOT}/+`); render(); return; } catch (e) {}
   }
   conn = false; render(); setTimeout(connect, 20000);
 }
+const B = {}, MK = () => { const d = new Date(); return new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/London", year: "numeric"}).format(d) + "-" + new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/London", month: "2-digit"}).format(d); };
+function board(topic, txt) {
+  const id = topic.split("/").pop(); if (!/^[0-9a-f]{12}$/.test(id)) return;
+  if (!txt) delete B[id]; else { try { const o = JSON.parse(txt); if (o.month === MK()) B[id] = o; } catch (e) {} }
+  renderBoard();
+}
+function renderBoard() {
+  const rows = Object.values(B).sort((a, b) => (b.pts || 0) - (a.pts || 0)), mn = new Date().toLocaleDateString("en-GB", {month: "long", year: "numeric"});
+  $("lb").innerHTML = `<h2>Ember leaderboard · ${mn}</h2>` + (rows.length ? `<table><thead><tr><th>#</th><th>Pilot</th><th>Rank</th><th class="n">Points</th><th class="n">Challenges</th><th class="n">Missions</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(cut(r.pilot, 40))}</td><td>${esc(cut(r.rank, 30))}</td><td class="n">${+r.pts || 0}</td><td class="n">${+r.chal || 0} / 3</td><td class="n">${+r.missions || 0}</td></tr>`).join("")}</tbody></table>` : `<p>No scores shared yet this month.</p>`) + `<p style="font-size:12px;color:var(--mute);margin:8px 0 0">Points: 100 per monthly challenge, 10 per mission, 2 per smooth landing and 2 per approach scoring 85+.</p>`;
+}
+$("lbBtn").addEventListener("click", () => { const o = $("lb").hidden; $("lb").hidden = !o; $("lbBtn").setAttribute("aria-expanded", String(o)); renderBoard(); });
+if (Q.get("board") !== null) { $("lb").hidden = false; renderBoard(); }
 connect(); setInterval(render, 5000); render();
 </script>
 </body>

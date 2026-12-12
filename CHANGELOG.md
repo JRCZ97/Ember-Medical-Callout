@@ -3,6 +3,25 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.25 (12 Dec 2026)
+Flying with other pilots
+- Shared call-outs: your call-outs are also offered to other Ember pilots online; the first to take one gets it (Network call-outs list under the map)
+- Two-aircraft missions: organ relays (a second aircraft brings the organ to a handover airport) and twin transfers (two patients, two aircraft); the second aircraft goes to the network or an Ember crew
+- Ops chat: messages between pilots, shown on the map beside their aircraft, plus Ember Ops messages about your flight
+- Ember network leaderboard in the Career tab and on the live tracking page (Leaderboard button)
+
+More realistic medical flying
+- Patient condition in flight: heart rate and oxygen saturation react to turbulence, steep turns, cabin altitude, delays and hard landings, and feed the outcome
+- Cabin altitude limits for some patients (divers with the bends, collapsed lungs, eye surgery): lower cruise, more fuel, longer flights; going too high hurts the patient
+- Crew duty limit of 13 hours: night stops with hotel costs when a mission would run over
+- Night curfews (Priority 1 ambulance flights are exempt) and slot times at busy airports; missed slots are logged
+
+Career and business
+- Ranks: First Officer, Senior First Officer, Captain, Training Captain, by block hours and check rides; ranks unlock European and long-haul bases, long-distance repatriations, organ relays and the new divisions
+- Ember Aviation (G-EMBR at Manchester, G-EAVI at Farnborough: VIP charters and executive shuttles) and Ember Defence (G-EDEF at RAF Brize Norton: government flights and defence logistics) as a second career path, with client ratings
+- Contract tenders: bid against rival operators each quarter; your record and price decide who wins; lose them all and you fly at spot rates
+- Bases and crew (Fleet tab): hire crew, command upgrade and critical-care courses, and base upgrades (hangar, second standby crew, medical store)
+
 ## 0.24 (12 Dec 2026)
 - Ember live: pilots can see each other. With "Share my flight live" on, your position goes out every 5 seconds through a free public MQTT relay (HiveMQ, with EMQX and Mosquitto as fallbacks); with "Show other Ember pilots on my map" on, other pilots appear on the live map in gold, with an "Ember pilots online" list (click one to find it)
 - Live tracking moved off ntfy.sh (which stopped after about an hour a day because of its 250-message limit); the GitHub Pages tracking page now shows every Ember aircraft online, and a shared link (?id=) follows one aircraft; aircraft disappear automatically when a pilot signs off
