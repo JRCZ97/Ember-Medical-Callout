@@ -1351,46 +1351,46 @@
       "name": "Ember Defence \u00b7 camouflage",
       "kind": "group",
       "file": "liveries/packs/G-EDEF-CAMO.zip",
-      "size": 19873622,
-      "sha256": "389edfa7e4f45348c761c7e1d52d28355ad8aaa88b8cf8b247d9d93ce7c81aa3",
+      "size": 20007346,
+      "sha256": "dedbdee9b237bdc0fb4855ba4f10c712637a93f0e22a7c1878e7eb8eac4a5bcc",
       "files": 21,
       "preview": "liveries/previews/G-EDEF-CAMO.jpg",
       "added": "2026-12-12",
       "updated": "2026-12-12",
-      "version": 1,
-      "notes": "First release"
+      "version": 2,
+      "notes": "Engines now camouflaged too, no tartan lines"
     },
     {
       "id": "Ember Group G-EDEF - Defence Union",
       "key": "G-EDEF-UK",
       "reg": "G-EDEF",
-      "name": "Ember Defence \u00b7 Union colours with the Ember roundel",
+      "name": "Ember Defence \u00b7 Union flag with the Ember roundel",
       "kind": "group",
       "file": "liveries/packs/G-EDEF-UK.zip",
-      "size": 20052018,
-      "sha256": "afc0330351028a4cd824b27f3f31880177fd72d67e2d3484d91c2636ca561787",
+      "size": 19660053,
+      "sha256": "1d884f24b242c00f9c9c0ffd0575a2903abfcdb6a5e151e11241bbda6c8765a7",
       "files": 21,
       "preview": "liveries/previews/G-EDEF-UK.jpg",
       "added": "2026-12-12",
       "updated": "2026-12-12",
-      "version": 1,
-      "notes": "First release"
+      "version": 2,
+      "notes": "Redesigned as a Union flag across the tail, rear fuselage and engines; less white, no tartan"
     },
     {
       "id": "Ember Group G-EDEG - Defence Union",
       "key": "G-EDEG",
       "reg": "G-EDEG",
-      "name": "Ember Defence \u00b7 Union colours with the Ember roundel",
+      "name": "Ember Defence \u00b7 Union flag with the Ember roundel",
       "kind": "group",
       "file": "liveries/packs/G-EDEG.zip",
-      "size": 20049421,
-      "sha256": "c4711581108f7303ba3cf1e485e1786701d0b50c54e7ddf73386b31cad17ac18",
+      "size": 19661083,
+      "sha256": "7418ebd43e25406268d70a2bc355b752db3cd2d7300f11333a2aef28119749e1",
       "files": 21,
       "preview": "liveries/previews/G-EDEG.jpg",
       "added": "2026-12-12",
       "updated": "2026-12-12",
-      "version": 1,
-      "notes": "First release"
+      "version": 2,
+      "notes": "Redesigned as a Union flag across the tail, rear fuselage and engines; less white, no tartan"
     },
     {
       "id": "Ember Group G-EDEG - Defence Camo",
@@ -1399,14 +1399,14 @@
       "name": "Ember Defence \u00b7 camouflage",
       "kind": "group",
       "file": "liveries/packs/G-EDEG-CAMO.zip",
-      "size": 19894751,
-      "sha256": "4b632a0bcf3af166105f5e022802a8dc8f8819e11837ac2b186ad4394b2dd759",
+      "size": 19960513,
+      "sha256": "30a89480bff4584645de1f831a910a8c434cda1e32e2420189e7a6a081ff24d5",
       "files": 21,
       "preview": "liveries/previews/G-EDEG-CAMO.jpg",
       "added": "2026-12-12",
       "updated": "2026-12-12",
-      "version": 1,
-      "notes": "First release"
+      "version": 2,
+      "notes": "Engines now camouflaged too, no tartan lines"
     },
     {
       "id": "Ember Group G-EMBR - Ember Aviation",
@@ -1425,5 +1425,5 @@
       "notes": "Outer winglet faces fixed: gold tip band on both sides"
     }
   ],
-  "updated": "2026-12-12T22:30:43Z"
+  "updated": "2026-12-12T22:49:40Z"
 }
