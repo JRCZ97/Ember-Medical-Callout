@@ -3,6 +3,22 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.42 (12 Dec 2026)
+In the cockpit
+- New EFB tab (electronic flight bag): for the current leg, the departure, destination and alternates, each with a charts list and ChartFox (and SkyVector in the US) links, airport notes (runway and what the 8X needs, elevation, sunrise and sunset, weather, notices, curfews, slots, de-icing, busy hours, ground transfer), the fuel monitor, the flight plan with live ETAs and the load sheet
+- Fuel monitoring: X-Plane's fuel is compared with the plan as you fly; Ember Ops warns when you're more than 300 kg down, and if you'd land below final reserve suggests alternates you can reach, with a Divert button
+- Cabin intercom: on patient legs the medical team call the flight deck (intubating, delay the descent, lower the cabin, ETA for the ambulance, an anxious patient, time on the ground); answer with buttons within 90 seconds, and your answers count in the outcome
+- ATC delays: departure slots and ground holds at busy airports (Heathrow, Gatwick, Manchester, JFK, Newark, Chicago, Atlanta, Los Angeles, Toronto, Paris, Amsterdam, Frankfurt, Sydney and more) at peak hours; Request priority on the card is always granted for a Priority 1 MEDEVAC and rarely otherwise
+Operations
+- Duty shifts (Career tab): book day (07–19) or night (19–07) shifts at any base for the next week; with "only on shift" ticked, automatic call-outs come only during your shifts, and Ember Ops gives a handover at the start (aircraft status, MEL, weather, crew, notices, partner, your fatigue)
+- Multi-patient missions: one flight collects two or three patients from nearby airports in a planned order and takes each to their own hospital at base
+- Patient not ready: sometimes the hospital needs 30 minutes to 3 hours more when you land to collect; wait at the airport (parking charged) or, for long waits near base, reposition home and come back
+- Diversion planner: when a destination is closed or below minimums, the card lists the best three alternates with weather, runway, distance, fuel and road time to the hospital, and you pick one
+Ember Group
+- Spare parts: every base holds parts stock (Fleet tab); a defect takes the part from stores, or adds 14–26 hours while one ships from Le Bourget, Teterboro or Sydney, unless you fly a parts run yourself with another aircraft (2 hours once delivered); order spares from the Fleet tab
+- Ember HQ tab: a world map of every base, live aircraft (yours and online pilots), today's routes, weather alerts, notices and hurricane tracks, with a summary beside it
+- Annual awards night on New Year's Eve at 19:00 UK time: Base of the Year, Best Landing, Most Lives Flown and Medical Team of the Year, in the newsroom and on the News tab (with the race so far)
+
 ## 0.41 (12 Dec 2026)
 - Ground timers: a clock-face countdown appears when you land at a stop, with every turnaround step (chocks, refuel, patient off-loading, cabin cleaning, ambulance, loading, de-icing, doors closed) and the time left on each
 - Cabin cleaning after a patient is off-loaded (12 minutes), or full decontamination after an infectious-disease transfer (45 minutes), is part of the turnaround timer

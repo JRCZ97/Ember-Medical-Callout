@@ -21,6 +21,10 @@
    LAYOUT sidebar 320px (fleet, standby, aircraft, about); detail pane: large title with toolbar buttons, segmented controls, card, shift log; stacks under 900px */
 :root{color-scheme:light dark;--ink:light-dark(#141E3C,#F2F4FA);--mute:light-dark(#6B7390,#A3ACC8);--sep:light-dark(rgba(20,30,60,.1),rgba(255,255,255,.1));--glass:light-dark(rgba(255,255,255,.6),rgba(28,36,66,.55));--glass2:light-dark(rgba(255,255,255,.78),rgba(40,50,86,.6));--rim:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.14));--fill:light-dark(rgba(120,128,150,.14),rgba(255,255,255,.08));--tint:#17A398;--tintsoft:light-dark(rgba(23,163,152,.14),rgba(23,163,152,.24));--gold:#C8A058;--red:#E0393E;--redsoft:light-dark(rgba(224,57,62,.12),rgba(224,57,62,.22));--navy:#141E3C;--shadow:light-dark(0 10px 40px rgba(20,30,60,.12),0 10px 40px rgba(0,0,0,.35))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.efbh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.efbg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.efbc{background:var(--glass2);border:1px solid var(--rim);border-radius:16px;padding:12px 14px;margin-bottom:12px}.efbc h3{margin:0 0 6px;font-size:15px}.efbl{margin:4px 0 8px;padding-left:18px;font-size:13.5px}.efbt{width:100%;font-size:13px;border-collapse:collapse}.efbt th{text-align:left;color:var(--mute);font-weight:600;padding:3px 8px 3px 0;vertical-align:top;white-space:nowrap}.efbt td{padding:3px 0}
+.hqw{display:flex;gap:14px;flex-wrap:wrap}#hqmap{flex:3 1 520px;height:clamp(380px,62vh,720px);border-radius:16px;overflow:hidden}#hqSide{flex:1 1 260px;max-height:clamp(380px,62vh,720px);overflow:auto}
+.shg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:8px 0}.shd{display:flex;flex-direction:column;gap:6px;background:var(--fill);border-radius:12px;padding:8px}.shd button{min-height:36px;font-size:13px}
+#icom{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:70;width:min(520px,92vw);background:var(--glass2);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--rim);border-radius:20px;box-shadow:var(--shadow);padding:14px 16px}#icom[hidden]{display:none}#icom .ich{display:flex;gap:8px;align-items:center}#icom .icd{width:10px;height:10px;border-radius:50%;background:var(--red);animation:ring 1.2s infinite}#icom p{margin:8px 0 12px;font-size:15px}#icom .icb{display:flex;gap:8px;flex-wrap:wrap}#icom .icb button{flex:1 1 200px;min-height:42px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
 body{color:var(--ink);font:17px/1.45 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;background:light-dark(#EDF1F6,#0A1028);background-image:radial-gradient(60vw 50vw at 8% 0%,light-dark(rgba(23,163,152,.22),rgba(23,163,152,.28)),transparent 60%),radial-gradient(50vw 40vw at 100% 10%,light-dark(rgba(200,160,88,.22),rgba(200,160,88,.16)),transparent 60%),radial-gradient(70vw 60vw at 60% 110%,light-dark(rgba(20,30,60,.16),rgba(60,90,200,.25)),transparent 60%);background-attachment:fixed}
@@ -217,7 +221,7 @@ input[type=datetime-local]{min-height:40px;border:0;border-radius:10px;padding:6
     <div><h1>Call-out</h1><p id="subTitle">Ember Medical · 24/7 aeromedical response</p></div>
     <div class="acts2"><button class="pill glass" id="shift">24-hour shift</button><button class="go" id="go">Call out</button></div>
   </div>
-  <div class="tabs" role="tablist" aria-label="Views"><button role="tab" id="tab-call" aria-selected="true" aria-controls="pane-call" data-tab="call">Call-out</button><button role="tab" id="tab-fleet" aria-selected="false" aria-controls="pane-fleet" data-tab="fleet">Fleet</button><button role="tab" id="tab-log" aria-selected="false" aria-controls="pane-log" data-tab="log">Flight log</button><button role="tab" id="tab-fin" aria-selected="false" aria-controls="pane-fin" data-tab="fin">Finances</button><button role="tab" id="tab-car" aria-selected="false" aria-controls="pane-car" data-tab="car">Career</button><button role="tab" id="tab-liv" aria-selected="false" aria-controls="pane-liv" data-tab="liv">Liveries</button><button role="tab" id="tab-news" aria-selected="false" aria-controls="pane-news" data-tab="news">News</button></div>
+  <div class="tabs" role="tablist" aria-label="Views"><button role="tab" id="tab-call" aria-selected="true" aria-controls="pane-call" data-tab="call">Call-out</button><button role="tab" id="tab-fleet" aria-selected="false" aria-controls="pane-fleet" data-tab="fleet">Fleet</button><button role="tab" id="tab-log" aria-selected="false" aria-controls="pane-log" data-tab="log">Flight log</button><button role="tab" id="tab-fin" aria-selected="false" aria-controls="pane-fin" data-tab="fin">Finances</button><button role="tab" id="tab-car" aria-selected="false" aria-controls="pane-car" data-tab="car">Career</button><button role="tab" id="tab-liv" aria-selected="false" aria-controls="pane-liv" data-tab="liv">Liveries</button><button role="tab" id="tab-news" aria-selected="false" aria-controls="pane-news" data-tab="news">News</button><button role="tab" id="tab-efb" aria-selected="false" aria-controls="pane-efb" data-tab="efb">EFB</button><button role="tab" id="tab-hq" aria-selected="false" aria-controls="pane-hq" data-tab="hq">Ember HQ</button></div>
   <div class="pane" id="pane-call" role="tabpanel" aria-labelledby="tab-call">
   <div class="toolbar glass">
     <div class="tgrp"><span class="lbl" id="l-type">Mission</span><div class="seg" id="types" role="group" aria-labelledby="l-type"></div></div>
@@ -389,6 +393,7 @@ td .flown[aria-pressed=true]{background:var(--tint);color:#fff}
     <div class="logtop"><h2>Pilot career: <span id="carName"></span></h2><span class="why">Switch pilot in the sidebar. Fleet and finances are shared.</span></div>
     <div class="ldstats" id="carStats"></div>
     <h3 class="fsub">Rank</h3><div id="carRank"></div>
+    <h3 class="fsub">Duty shifts</h3><div id="shiftBox"></div>
     <h3 class="fsub">Proficiency</h3><div id="carProf"></div>
     <h3 class="fsub">Monthly challenges</h3><div id="carChal"></div>
     <h3 class="fsub">Ember network leaderboard</h3><div id="carNet"></div>
@@ -413,7 +418,23 @@ td .flown[aria-pressed=true]{background:var(--tint);color:#fff}
     <p class="foot" style="margin:14px 2px 0">Each livery is checked against its published checksum before it is unpacked. Only folders the app installed (marked with <i>ember-livery.json</i>) are ever updated or removed. X-Plane picks up new liveries the next time the Falcon 8X is loaded.</p>
   </section>
   </div>
+  <div class="pane" id="pane-efb" role="tabpanel" aria-labelledby="tab-efb" hidden>
+  <section class="log glass" aria-label="Electronic flight bag">
+    <div class="logtop"><h2>Electronic flight bag</h2><span class="why">Charts, airport notes, fuel, flight plan and load sheet for the current leg</span></div>
+    <div id="efbBox"></div>
+  </section>
+  </div>
+  <div class="pane" id="pane-hq" role="tabpanel" aria-labelledby="tab-hq" hidden>
+  <section class="log glass" aria-label="Ember HQ">
+    <div class="logtop"><h2>Ember HQ</h2><span class="why">Every base, live aircraft, today's missions and weather alerts</span></div>
+    <div class="hqw"><div id="hqmap" role="region" aria-label="Map of Ember Group operations"></div><div id="hqSide"></div></div>
+  </section>
+  </div>
   <div class="pane" id="pane-news" role="tabpanel" aria-labelledby="tab-news" hidden>
+  <section class="log glass" aria-label="Ember Group awards">
+    <div class="logtop"><h2>Ember Group Awards</h2></div>
+    <div id="awardsBox"></div>
+  </section>
   <section class="log glass" aria-label="Ember Group news">
     <div class="logtop"><h2>Ember Group newsroom</h2><div class="seg" id="newsFilt" role="group" aria-label="Filter news"></div></div>
     <div class="newsl" id="newsList"></div>
@@ -1447,8 +1468,8 @@ function renderLandings() {
   if (!LD.td) renderLanding(ST.landings[ST.landings.length - 1] || null, false);
 }
 function showTab(k) {
-  ["call", "fleet", "log", "fin", "car", "liv", "news"].forEach(t => { $("tab-" + t).setAttribute("aria-selected", String(t === k)); $("pane-" + t).hidden = t !== k; });
-  ST.tab = k; document.querySelector(".top h1").textContent = {log: "Flight log", fin: "Finances", call: "Call-out", fleet: "Fleet", car: "Career", liv: "Liveries", news: "News"}[k]; if (k === "news") renderNews(); if (k === "call" && MAP) setTimeout(() => MAP.invalidateSize(), 0);
+  ["call", "fleet", "log", "fin", "car", "liv", "news", "efb", "hq"].forEach(t => { $("tab-" + t).setAttribute("aria-selected", String(t === k)); $("pane-" + t).hidden = t !== k; });
+  ST.tab = k; document.querySelector(".top h1").textContent = {log: "Flight log", fin: "Finances", call: "Call-out", fleet: "Fleet", car: "Career", liv: "Liveries", news: "News", efb: "Electronic flight bag", hq: "Ember HQ"}[k]; if (k === "news") renderNews(); if (k === "call" && MAP) setTimeout(() => MAP.invalidateSize(), 0);
   if (k === "fleet") { renderFleet(); setTimeout(() => { if (FMAP) { FMAP.invalidateSize(); renderFleet(); } }, 50); }
   if (k === "liv") { renderLiveries(); livFetch().then(livScan).then(renderLiveries); }
   if (k === "car") renderCareer(); if (k === "fin") { renderFinance(); renderMonths(); renderYears(); renderContracts(); renderBoard(); renderRep(); renderSafety(); } if (k === "fleet") { renderExpand(); renderBases(); renderMarket(); }
@@ -4100,7 +4121,7 @@ function ofpHTML(m) {
 }
 let ofpLast = 0;
 function ofpLive(m, i, v) {
-  const now = Date.now(); if (now - ofpLast < 5000) return; ofpLast = now; const el = $("ofp"); if (!el) return; const L = m.legs[i], tz = AP[L.b] ? AP[L.b].tz : "UTC", gs = (v.gs || 0) * 1.943844; if (gs < 80) return;
+  const now = Date.now(); if (now - ofpLast < 5000) return; ofpLast = now; const el = $("ofp") || $("efbofp"); if (!el) return; const L = m.legs[i], tz = AP[L.b] ? AP[L.b].tz : "UTC", gs = (v.gs || 0) * 1.943844; if (gs < 80) return;
   el.querySelectorAll("[data-ofpeta]").forEach(td => { const d = dist(v.lat, v.lon, +td.dataset.la, +td.dataset.lo), eta = new Date(now + d / gs * 3600000), t = eta.toISOString().slice(11, 16); if (td.textContent !== t) td.textContent = t; const lc = el.querySelector(`[data-ofploc="${td.dataset.ofpeta}"]`); if (lc) { const l = tLocal(eta, tz); if (lc.textContent !== l) lc.textContent = l; } });
 }
 function repaintOFP(m) { if (CUR === m && $("ofp")) { const tmp = document.createElement("div"); tmp.innerHTML = ofpHTML(m); if (tmp.firstElementChild) $("ofp").replaceWith(tmp.firstElementChild); } }
@@ -4114,7 +4135,7 @@ function infectShape(m, A) {
   const dz = pick(INFECT), i = m.legs.findIndex(hasPatient); if (i < 0) return; m.infect = {dz}; const L = m.legs[i];
   L.why += ` (${dz}: isolation pod, full PPE, high-consequence infectious disease protocol)`;
   m.notes = (m.notes || []).concat([`Infectious-disease transfer (${dz}): patient carried in an isolation pod; crew in full PPE; cabin deep-cleaned afterwards and the aircraft out of service for decontamination.`]);
-  (m.gnd || []).forEach(G => { if (G.apt === A.base && G.dir === "to") G.hosp = `${G.hosp.replace(/^the /, "The ")} infectious diseases isolation unit`; });
+  (m.gnd || []).forEach(G => { if (G.apt === A.base && G.dir === "to") G.hosp = `The infectious diseases isolation unit at ${(A.hosp || G.hosp).replace(/^the /, "")}`; });
   if (m.legs[i + 1]) { shiftFrom(m, i + 1, 45); m.notes.push(`45 minutes for decontamination of the cabin at ${L.b} before ${m.legs[i + 1].cs}.`); }
 }
 
@@ -4256,9 +4277,297 @@ document.addEventListener("click", e => {
 });
 setTimeout(() => { try { gtBuild(); gtTick(); } catch (e) {} }, 2500);
 
+
+// ==================== 0.42: EFB, fuel monitoring, cabin intercom, ATC delays, shifts, multi-patient missions, patient not ready, diversion planner, spare parts, HQ map, awards ====================
+const curMission = () => (ST.active ? byId(ST.active) : null) || (ST.offer ? byId(ST.offer) : null) || CUR || null;
+const legNow = m => m ? Math.max(0, m.legs.findIndex((_, j) => !(m.flown && m.flown[j]))) : -1;
+
+// ---------- 1. electronic flight bag ----------
+function chartsFor(k) {
+  const a = AP[k]; if (!a) return []; const r = seedRand(k + "rwy"), h = Math.floor(r() * 36) * 10 || 360, n1 = String(Math.max(1, Math.round(h / 10))).padStart(2, "0"), n2 = String(((Math.round(h / 10) + 17) % 36) + 1).padStart(2, "0");
+  const big = a.rw >= 2400 || /International/.test(a.n), out = ["Airport diagram", "Ground movement and parking"];
+  if (big) out.push(`ILS or LOC RWY ${n1}`, `ILS or LOC RWY ${n2}`);
+  out.push(`RNAV (GNSS) RWY ${n1}`, `RNAV (GNSS) RWY ${n2}`); if (big) out.push("Standard departures (SID)", "Standard arrivals (STAR)"); if (!big) out.push("VOR or GPS circling approach");
+  return out;
+}
+function airportNotes(k, m) {
+  const a = AP[k]; if (!a) return ""; const t = m && m.legs[0] ? m.legs[0].dep : Date.now(), st = typeof sunTimes === "function" ? sunTimes(k, t) : null, n = noticeOf(k, t), w = m && m.wx && m.wx.apts && m.wx.apts[k], G = m ? (m.gnd || []).filter(g => g.apt === k) : [];
+  const rows = [["Airport", `${a.n}, ${a.c} (${a.k})`], ["Longest runway", a.rw ? `${fmtN(a.rw)} m (needs ${fmtN(rwMin(k))} m)` : "unknown"], ["Elevation", ELEV[k] ? `${fmtN(ELEV[k])} ft` : "below 4,000 ft"]];
+  if (st && st.rise) rows.push(["Sunrise / sunset", `${tLocal(new Date(st.rise), a.tz)} / ${tLocal(new Date(st.set), a.tz)} local`]);
+  if (w) rows.push(["Weather", `${w.cat || ""} ${w.raw ? w.raw.replace(/^(METAR|SPECI) /, "") : ""}${w.sim ? " (simulated)" : ""}`]);
+  if (n) rows.push(["Notice", n.txt]);
+  if (isMountain(k)) rows.push(["Mountain airport", mountainBrief(k)]);
+  if (CURFEW[k]) rows.push(["Night curfew", `${CURFEW[k][0]}:00 to ${CURFEW[k][1]}:00 local (exemption for Priority 1)`.replace(/\.5:00/g, ":30")]);
+  if (SLOTS.has(k)) rows.push(["Slots", "Slot-coordinated: arrive and depart within ±15 minutes"]);
+  if (DEICE[k]) rows.push(["Winter", "De-icing season November to March"]);
+  if (ATCB[k]) rows.push(["Traffic", `Busy at ${ATCB[k].map(([h0, h1]) => `${h0}:00–${h1}:00`).join(" and ")} local: expect holds`]);
+  G.forEach(g => rows.push(["Ground transfer", `${g.hosp}: ${g.mode} (about ${g.mins} min)`]));
+  return `<table class="efbt"><tbody>${rows.map(([x, y]) => `<tr><th>${esc(x)}</th><td>${esc(y)}</td></tr>`).join("")}</tbody></table>`;
+}
+function renderEFB() {
+  const el = $("efbBox"); if (!el) return; const m = curMission();
+  if (!m) { el.innerHTML = `<p class="why">No call-out yet. Your charts, airport notes, load sheet and flight plan appear here when one comes in.</p>`; return; }
+  const i = Math.min(m.legs.length - 1, legNow(m)), L = m.legs[i], alt = altFor(L.b), O = m.ocean && m.ocean[i];
+  const ap = [[L.a, "Departure"], [L.b, "Destination"], ...(alt ? [[alt, "Alternate"]] : []), ...(O && O.alt ? [[O.alt, "En-route alternate"]] : [])];
+  const chart = k => `<a href="https://chartfox.org/${k}" target="_blank" rel="noopener">ChartFox</a>${AP[k] && /United States|Puerto Rico/.test(AP[k].k) ? ` · <a href="https://skyvector.com/airport/${k}" target="_blank" rel="noopener">SkyVector</a>` : ""}`;
+  el.innerHTML = `<div class="efbh"><b>${esc(L.cs)}</b> · ${L.a} → ${L.b} · leg ${i + 1} of ${m.legs.length} · ${esc(m.ref || "")}<span class="why" style="margin-left:auto">${m.status === "offer" ? "Offered" : m.status === "active" ? "On task" : m.status}</span></div>
+    <div class="efbg">${ap.map(([k, role]) => `<section class="efbc"><h3>${role} · ${k}</h3><p class="why">Charts: ${chart(k)}</p><ul class="efbl">${chartsFor(k).map(c => `<li>${esc(c)}</li>`).join("")}</ul>${airportNotes(k, m)}</section>`).join("")}</div>
+    ${fuelMonHTML(m, i)}
+    ${ofpHTML(m).replace('id="ofp"', 'id="efbofp"')}
+    ${typeof loadHTML === "function" ? loadHTML(m) : ""}`;
+}
+
+// ---------- 2. fuel monitoring ----------
+const FM = {last: 0, warnAt: 0, divAt: 0};
+function fuelMon(m, i, v) {
+  const now = Date.now(); if (now - FM.last < 15000 || v.fuel == null || v.gnd) return; FM.last = now;
+  const L = m.legs[i], F = fuelFor(L), B = AP[L.b], A = AP[L.a]; if (!B || !A) return; const toGo = dist(v.lat, v.lon, B.la, B.lo), flown = Math.max(0, L.d - toGo), fr = Math.min(1, flown / Math.max(1, L.d));
+  const st = (m.fuel && m.fuel[i] && m.fuel[i].start) || F.block, planRem = st - F.taxi - F.trip * fr, act = v.fuel, dev = Math.round(act - planRem);
+  const burnNm = flown > 80 ? (st - F.taxi - act) / flown : F.trip / Math.max(1, L.d), land = Math.round(act - burnNm * toGo);
+  m.fm = m.fm || {}; m.fm[i] = {t: now, act: Math.round(act), plan: Math.round(planRem), dev, land, fin: F.fin, toGo: Math.round(toGo)};
+  if (flown > 80 && dev < -300 && now - FM.warnAt > 10 * 60000) { FM.warnAt = now; opsSay(`Ember Ops: ${L.cs}, fuel check: ${fmtN(Math.round(act))} kg on board against ${fmtN(Math.round(planRem))} kg planned (${fmtN(dev)} kg). Expected at ${L.b}: ${fmtN(land)} kg.`); }
+  if (flown > 80 && land < F.fin && now - FM.divAt > 10 * 60000) { FM.divAt = now; const alts = bestAlts(L.b, [], v.lat, v.lon, act, burnNm).filter(x => x.landFuel >= F.fin).slice(0, 2);
+    m.fuelDiv = {t: now, i, land, alts: alts.map(x => x.k)}; opsSay(`Ember Ops: ${L.cs}, you'll land at ${L.b} below final reserve (${fmtN(land)} kg against ${fmtN(F.fin)} kg). ${alts.length ? `Consider diverting to ${alts.map(x => `${x.k} (${fmtN(x.landFuel)} kg on landing)`).join(" or ")}.` : "Declare minimum fuel."}`); toast("Fuel: you'll land below final reserve."); if (OPT().voice) say("Fuel warning. Consider a diversion."); save(); }
+}
+function fuelMonHTML(m, i) {
+  const f = m.fm && m.fm[i]; if (!f) return `<section class="efbc"><h3>Fuel monitor</h3><p class="why">Compares the fuel in X-Plane with the plan once you're airborne.</p></section>`;
+  const col = f.land < f.fin ? "var(--red)" : f.dev < -300 ? "#C77700" : "#1E9E4A";
+  return `<section class="efbc"><h3>Fuel monitor</h3><div class="ldstats">${[["On board", `${fmtN(f.act)} kg`], ["Plan here", `${fmtN(f.plan)} kg`], ["Difference", `${f.dev > 0 ? "+" : ""}${fmtN(f.dev)} kg`], ["At destination", `${fmtN(f.land)} kg`]].map(([k, x]) => `<div class="tile"><small>${k}</small><b${k === "At destination" ? ` style="color:${col}"` : ""}>${x}</b></div>`).join("")}</div>
+    ${m.fuelDiv && m.fuelDiv.i === i && m.fuelDiv.alts.length ? `<p class="why">Below final reserve (${fmtN(f.fin)} kg) at ${m.legs[i].b}. Divert to: ${m.fuelDiv.alts.map(k => `<button class="ghost" data-fdiv="${k}">${k} ${esc(AP[k].c)}</button>`).join(" ")}</p>` : ""}</section>`;
+}
+
+// ---------- 9. diversion planner (and fuel diversions) ----------
+function bestAlts(k, avoid, la, lo, fuelNow, burnNm) {
+  const a = AP[k]; if (!a) return []; const out = [];
+  for (const x in AP) { const p = AP[x]; if (x === k || (avoid || []).includes(x) || !p.rw || !rwOK(x)) continue; const d = nm(k, x); if (d < 15 || d > 200) continue;
+    const w = wxSim(x, Date.now()); if (w.cat === "LIFR" || (w.vis != null && w.vis < 800)) continue; const n = noticeOf(x); if (n && n.kind === "rwy") continue;
+    const dFrom = la != null ? dist(la, lo, p.la, p.lo) : null, road = Math.round(d * 1.5 + 20);
+    const sc = d + road * .5 + (w.cat === "IFR" ? 30 : 0) + (p.k === a.k ? 0 : 80) + (p.rw < 2000 ? 20 : 0) + (n ? 40 : 0);
+    out.push({k: x, d: Math.round(d), road, w, rw: p.rw, sc, landFuel: fuelNow != null ? Math.round(fuelNow - burnNm * dFrom) : null}); }
+  return out.sort((x, y) => x.sc - y.sc).slice(0, 6);
+}
+function divPlanHTML(m) {
+  if (!m.wx || !m.wx.fog || !m.wx.fog.length || !["offer", "active"].includes(m.status)) return ""; const i = m.wx.fog[0], L = m.legs[i]; if (m.flown && m.flown[i]) return "";
+  if (!m.altPlan || m.altPlan.i !== i) { m.altPlan = {i, list: bestAlts(L.b, m.wx.fog.map(j => m.legs[j].b)).slice(0, 3).map(x => ({...x, fuel: fuelFor({a: L.a, b: x.k, blk: block(L.a, x.k), ppl: L.ppl}).block}))}; }
+  if (!m.altPlan.list.length) return "";
+  return `<div class="sub"><h3>Diversion planner · ${L.b} closed or below minimums</h3><div class="scroll"><table><thead><tr><th>Alternate</th><th>Weather</th><th class="n">Runway</th><th class="n">From ${L.b}</th><th class="n">Block fuel</th><th class="n">Road to hospital</th><th></th></tr></thead><tbody>
+    ${m.altPlan.list.map(x => `<tr><td><b>${x.k}</b> ${esc(AP[x.k].c)}</td><td>${x.w.cat}${x.w.vis != null ? ` · ${x.w.vis >= 9999 ? "10 km+" : fmtN(x.w.vis) + " m"}` : ""}${x.w.ceil != null ? ` · cloud ${fmtN(x.w.ceil)} ft` : ""}</td><td class="n num">${fmtN(x.rw)} m</td><td class="n num">${x.d} nm</td><td class="n num">${fmtN(x.fuel)} kg</td><td class="n num">${x.road} min</td><td><button class="btn accept" data-wxpick="${x.k}" style="min-height:34px;padding:4px 10px">Divert here</button></td></tr>`).join("")}</tbody></table></div><p class="why">Pick one, or use Delay or Cancel in the weather panel.</p></div>`;
+}
+let ALT_PICK = null;
+{ const _af = altFor; altFor = function (k, avoid) { return ALT_PICK || _af(k, avoid); }; }
+
+// ---------- 3. cabin intercom ----------
+const ICOM = [
+  {q: "Flight deck, medical team: we're about to intubate. Can you keep it as smooth as possible for the next 10 minutes?", a: [["Will do: holding level, avoiding the weather", 2], ["Unable, turbulence ahead: please wait 10 minutes", 1]], need: L => true},
+  {q: "Can we delay the top of descent by about 10 minutes? We need the patient stable before the pressure change.", a: [["Requesting delayed descent with ATC (+10 min)", 2, 10], ["Negative, we need to start down now", -1]], need: (L, m) => L.blk > 40},
+  {q: "The patient's oxygen saturation is dropping. Can you lower the cabin altitude?", a: [["Descending: cabin will come down to about 4,000 ft", 2], ["Stay at this level and increase their oxygen", 0]], need: () => true},
+  {q: "The receiving team want our landing time for the ambulance.", a: [["Pass the ETA to the hospital", 1], ["Busy now, later", -1]], need: () => true},
+  {q: "The patient is very anxious. Could you make a short announcement that we're about halfway?", a: [["Make the announcement", 1], ["Ask the nurse to reassure them", 1]], need: () => true},
+  {q: "We'd like 10 minutes on the ground at arrival before the ambulance crew board.", a: [["Tell the ambulance to wait 10 minutes", 1, 0, "hold"], ["Unable: the ambulance has another job", 0]], need: () => true}
+];
+const IC = {at: 0, q: null};
+function icomTick(m, i, v) {
+  const L = m.legs[i]; if (!hasPatient(L) || v.gnd || IC.q) return; const now = Date.now(); m.icom = m.icom || {}; const S = m.icom[i] = m.icom[i] || {n: 0, next: now + (6 + R(10)) * 60000};
+  if (S.n >= (L.blk > 70 ? 2 : 1) || now < S.next || (v.agl != null && v.agl * 3.28084 < 3000)) return;
+  const pool = ICOM.map((x, k) => [x, k]).filter(([x, k]) => x.need(L, m) && !(S.used || []).includes(k)); if (!pool.length) return; const [x, k] = pick(pool);
+  S.n++; (S.used = S.used || []).push(k); S.next = now + (8 + R(10)) * 60000; IC.q = {mid: m.id, i, k, t: now}; save(); icomShow(); if (OPT().voice) say("Cabin calling the flight deck.");
+}
+function icomShow() {
+  let el = $("icom"); if (!el) { el = document.createElement("div"); el.id = "icom"; el.setAttribute("role", "alertdialog"); el.setAttribute("aria-label", "Cabin intercom"); document.body.appendChild(el); }
+  if (!IC.q) { el.hidden = true; return; } const x = ICOM[IC.q.k]; el.hidden = false;
+  el.innerHTML = `<div class="ich"><span class="icd"></span><b>Cabin intercom</b><span class="why" data-icleft style="margin-left:auto"></span></div><p>${esc(x.q)}</p><div class="icb">${x.a.map((a, j) => `<button class="${j ? "ghost" : "btn accept"}" data-icom="${j}">${esc(a[0])}</button>`).join("")}</div>`;
+}
+function icomAnswer(j) {
+  const q = IC.q; if (!q) return; const m = byId(q.mid), x = ICOM[q.k], a = x.a[j]; IC.q = null; icomShow(); if (!m) return;
+  (m.icomLog = m.icomLog || []).push({q: x.q, a: a ? a[0] : "no answer", s: a ? a[1] : -2, t: Date.now()});
+  if (a && a[2]) { shiftFrom(m, q.i + 1 < m.legs.length ? q.i + 1 : q.i, 0); m.legs[q.i].arr += a[2] * 60000; if (m.legs[q.i + 1]) shiftFrom(m, q.i + 1, a[2]); }
+  chatSend(a ? a[0] : "No answer from the flight deck", true); save();
+}
+setInterval(() => { if (IC.q && Date.now() - IC.q.t > 90000) icomAnswer(-1); const s = document.querySelector("[data-icleft]"); if (s && IC.q) s.textContent = `${Math.max(0, 90 - Math.round((Date.now() - IC.q.t) / 1000))} s`; }, 1000);
+
+// ---------- 4. ATC delays ----------
+const ATCB = {EGLL: [[6, 10], [16, 20]], EGKK: [[6, 9], [17, 20]], EGSS: [[6, 9]], EGCC: [[6, 9], [16, 19]], KJFK: [[7, 10], [15, 20]], KEWR: [[7, 10], [16, 20]], KLGA: [[7, 10], [16, 20]], KORD: [[7, 10], [16, 20]], KATL: [[7, 10], [16, 20]], KLAX: [[7, 10], [16, 20]], KSFO: [[7, 10], [16, 20]], KBOS: [[7, 9], [16, 19]], KMIA: [[8, 11], [16, 20]], KDFW: [[7, 10], [16, 19]], KDEN: [[7, 10], [16, 19]], KTEB: [[7, 9], [16, 19]], KMSP: [[7, 9], [16, 18]], CYYZ: [[7, 10], [16, 19]], LFPG: [[7, 10], [17, 20]], EHAM: [[7, 10], [17, 20]], EDDF: [[7, 10], [17, 20]], LEMD: [[8, 11], [18, 21]], LIRF: [[8, 11], [18, 21]], YSSY: [[6, 9], [16, 19]], NZAA: [[6, 9], [16, 19]], EIDW: [[6, 9], [16, 19]], LSZH: [[7, 10], [17, 20]]};
+function atcShape(m) {
+  if (m.div === undefined && false) return; m.atc = {};
+  m.legs.forEach((L, i) => { const B = ATCB[L.a]; if (!B) return; const h = hourIn(new Date(L.dep), AP[L.a].tz); if (!B.some(([a, b]) => h >= a && h < b) || seedRand(L.cs + "atc")() > .7) return;
+    const d = 10 + R(6) * 5, why = pick(["departure slot (flow control)", "ground hold for arrival traffic", "runway capacity: one runway in use", "en-route flow restriction"]); m.atc[i] = {apt: L.a, d, why}; shiftFrom(m, i, d);
+    m.notes.push(`ATC delay at ${L.a}: ${why}, ${L.cs} off blocks ${d} min later.${m.pri === 1 ? " You can request priority for a Priority 1 ambulance flight." : ""}`); });
+}
+function expedite(i) {
+  const m = curMission(); if (!m || !m.atc || !m.atc[i] || m.atc[i].req) return; const X = m.atc[i], L = m.legs[i];
+  const ok = m.pri === 1 || Math.random() < .25; X.req = ok ? "granted" : "refused";
+  if (ok) { const back = X.d - R(2) * 5; shiftFrom(m, i, -back); X.d -= back; opsSay(`${L.a} Ground: ${L.cs}, ${m.pri === 1 ? "MEDEVAC priority approved" : "priority approved this time"}, delay now ${X.d} minutes.`); }
+  else opsSay(`${L.a} Ground: ${L.cs}, unable, priority is for life-critical flights only. Delay remains ${X.d} minutes.`);
+  save(); if (CUR === m) renderCard(m);
+}
+
+// ---------- 6. standby and shifts ----------
+const SHIFTS = {day: ["Day shift", 7, 19], night: ["Night shift", 19, 7]};
+const shifts = () => (ST.shifts = ST.shifts || []);
+function shiftTimes(reg, day, kind) { const A = AC.find(a => a.reg === reg); const [, h0, h1] = SHIFTS[kind]; const s = zoned(`${day}T${String(h0).padStart(2, "0")}:00`, A.tz).getTime(); return [s, s + ((h1 - h0 + 24) % 24 || 24) * 3600000]; }
+function shiftNow(t) { t = t || Date.now(); return shifts().find(s => s.s <= t && t < s.e) || null; }
+function shiftToggle(reg, day, kind) { const [s, e] = shiftTimes(reg, day, kind), k = shifts().findIndex(x => x.s === s && x.reg === reg); if (k >= 0) shifts().splice(k, 1); else { if (shifts().some(x => x.s < e && s < x.e)) { toast("That overlaps another shift."); return; } shifts().push({reg, s, e, kind}); } ST.shifts.sort((a, b) => a.s - b.s); save(); renderShifts(); if (ST.shiftMode) scheduleNext(Date.now()); }
+function renderShifts() {
+  const el = $("shiftBox"); if (!el) return; const reg = ST.shiftReg || ST.ac, A = AC.find(a => a.reg === reg) || ac(), days = Array.from({length: 7}, (_, k) => fmt(new Date(Date.now() + k * 864e5), A.tz, {year: "numeric"}) + "-" + fmt(new Date(Date.now() + k * 864e5), A.tz, {month: "2-digit"}) + "-" + fmt(new Date(Date.now() + k * 864e5), A.tz, {day: "2-digit"}));
+  const on = shiftNow(), up = shifts().filter(s => s.e > Date.now()).slice(0, 6);
+  el.innerHTML = `<label class="why" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="shiftMode" ${ST.shiftMode ? "checked" : ""}> Only send automatic call-outs while I'm on shift</label>
+    <p class="why">Base: <select id="shiftReg">${AC.map(a => `<option value="${a.reg}"${a.reg === A.reg ? " selected" : ""}>${a.reg} · ${esc(a.name)} (${a.base})</option>`).join("")}</select> · times are local at ${A.base}</p>
+    <div class="shg">${days.map(d => `<div class="shd"><b>${new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", {weekday: "short", day: "numeric", month: "short"})}</b>${Object.entries(SHIFTS).map(([k, [nm_, h0, h1]]) => { const [s] = shiftTimes(A.reg, d, k), bk = shifts().some(x => x.s === s && x.reg === A.reg); return `<button class="${bk ? "btn accept" : "ghost"}" data-shift="${A.reg}|${d}|${k}" aria-pressed="${bk}">${nm_.split(" ")[0]} ${String(h0).padStart(2, "0")}–${String(h1).padStart(2, "0")}</button>`; }).join("")}</div>`).join("")}</div>
+    <p class="why">${on ? `<b>On shift now</b>: ${on.reg}, until ${tLocal(new Date(on.e), (AC.find(a => a.reg === on.reg) || ac()).tz)}.` : "Off shift."} ${up.length ? `Next: ${up.filter(s => s !== on).slice(0, 3).map(s => `${s.reg} ${SHIFTS[s.kind][0].toLowerCase()} ${dLocal(new Date(s.s), (AC.find(a => a.reg === s.reg) || ac()).tz).replace(/ \d{4}$/, "")}`).join(", ") || "none"}` : "No shifts booked."}</p>`;
+}
+function shiftTick() {
+  const s = shiftNow(); if (!s || s.started) return; s.started = true; const A = AC.find(a => a.reg === s.reg); if (!A) return; ST.ac = A.reg; renderChips();
+  const f = ST.fl[A.reg] || {}, w = wxSim(A.base, Date.now()), ev = wxEvent(A, Date.now()), n = noticeOf(A.base), crew = (ST.crews[A.reg] || []).filter(c => crewFree(c)).length, p = activePartner(A.reg);
+  opsSay(`Ember Ops handover, ${SHIFTS[s.kind][0].toLowerCase()} at ${A.base}: ${A.reg} ${f.mx ? `in maintenance (${f.mx.reason}) until ${tLocal(new Date(f.mx.until), A.tz)}, relief ${f.coveredBy || "not assigned"}` : "serviceable"}${f.mel && f.mel.length ? `, MEL: ${f.mel.join("; ")}` : ""}. Weather ${ev ? ev.kind : w.cat}. ${crew} crew available. ${n ? `Notice: ${n.txt}. ` : ""}${p ? `Partner ${p.name}: answer within 5 or 10 minutes. ` : ""}Fatigue ${Math.round(fat())}/100. Have a good shift.`);
+  toast(`On shift: ${A.reg} at ${A.base}.`); save(); renderShifts(); if (ST.shiftMode) scheduleNext(Date.now());
+}
+{ const _sn = scheduleNext; scheduleNext = function (from) { const r = _sn(from);
+    if (ST.shiftMode && ST.auto && ST.auto.next) { const on = shiftNow(ST.auto.next); if (!on) { const nx = shifts().find(s => s.s > from); ST.auto.next = nx ? nx.s + (5 + R(40)) * 60000 : from + 6 * 3600000; save(); } }
+    return r; }; }
+
+// ---------- 7. multi-patient missions ----------
+function buildMulti(call, A) {
+  const P = pools(A), b = A.base, pool = (P.reg.length > 4 ? P.reg : P.dom).filter(k => AP[k] && rwOK(k)); if (pool.length < 3) return null;
+  const a1 = pick(pool), near = pool.filter(k => k !== a1 && nm(a1, k) < 220 && nm(a1, k) > 30).sort((x, y) => nm(a1, x) - nm(a1, y)); if (!near.length) return null;
+  const a2 = near[0], a3 = Math.random() < .35 ? near.find(k => k !== a2 && nm(a2, k) < 200) : null, picks = [a1, a2, a3].filter(Boolean); NAMES = A.names || null;
+  const doc = person(null, 30, 62), nurse = person(null, 26, 58), team = [{...doc, role: "Flight doctor"}, {...nurse, role: "Flight nurse"}, {...person(null, 26, 55), role: "Flight paramedic"}];
+  const pats = picks.map(() => ({...person(null, 20, 85), role: "Patient"})), conds = picks.map(() => pick(COND)), H = picks.map((_, k) => { const tags = {C: "C", K: "K", T: "T", B: "B"}[conds[k][1]] || "G"; return hospFor(A, tags); });
+  const steps = [[b, picks[0], team, `Medical team flown to ${where(picks[0])} for the first of ${picks.length} patients`, 35]]; const gnd = [];
+  picks.forEach((k, j) => { gnd.push({apt: k, dir: "from", hosp: `The hospital in ${where(k)}`, kind: "away", mode: gpick("away"), mins: 15 + 5 * R(5)});
+    const on = [...pats.slice(0, j + 1), ...team], nx = picks[j + 1]; if (nx) steps.push([k, nx, on, `Patient ${j + 1} (${conds[j][0]}) on board; on to ${where(nx)} for patient ${j + 2}`, 35]); });
+  steps.push([picks[picks.length - 1], b, [...pats, ...team], `${picks.length} patients flown home: ${pats.map((p_, j) => `${p_.t} ${p_.n} to ${H[j][0]}`).join("; ")}`, 0]);
+  pats.forEach((p_, j) => gnd.push({apt: b, dir: "to", hosp: H[j][0], kind: "p2", mode: gpick("p2"), mins: H[j][2]}));
+  let t = r5(new Date(call.getTime() + (30 + 5 * R(4)) * 60000)); const legs = [];
+  steps.forEach(([a, bb, ppl, why, ground]) => { const blk = block(a, bb), dep = t, arr = new Date(dep.getTime() + blk * 60000); legs.push({a, b: bb, dep: +dep, arr: +arr, blk, fl: cruise(a, bb), d: Math.round(nm(a, bb)), ppl, why}); t = new Date(arr.getTime() + ground * 60000); });
+  const day = dLocal(new Date(legs[0].dep), A.tz), used = new Set(ST.log.filter(x => x.day === day).flatMap(x => x.legs.map(L => L.cs))); legs.forEach(L => L.cs = randCS(A, used));
+  return {id: Date.now() + R(1000), ref: nextRef(A, call), ac: A.reg, type: "pt", multi: picks.length, pri: 2, night: isNight(b, +call), call: +call, day, legs, gnd, cs: legs.map(L => L.cs), notes: [`Multi-patient mission: ${picks.length} patients collected in order ${picks.join(" → ")}, each to their own hospital at ${A.base}.`]};
+}
+{ const _b = build; build = function (type, call, A_, retry) { const A = A_ || ac();
+    if (!A.div && (type === "any" || type === "pt") && Math.random() < .06) { try { const m = buildMulti(call, A); if (m) return post(m, A); } catch (e) { console.error(e); } }
+    return _b(type, call, A_, retry); }; }
+
+// ---------- 8. patient not ready ----------
+function notReadyCheck(m, i) {
+  const L = m.legs[i], N = m.legs[i + 1]; if (!N || hasPatient(L) || !hasPatient(N) || m.nr || m.div || Math.random() > .22) return;
+  const d = pick([30, 45, 60, 90, 120, 150, 180]), A = AC.find(a => a.reg === m.ac), back = A && N.a !== A.base && nm(N.a, A.base) < 260 && d >= 120;
+  m.nr = {i, d, apt: N.a, back, t: Date.now()}; opsSay(`Ember Ops: ${L.cs}, the hospital in ${where(N.a)} says the patient isn't ready: about ${d} minutes${d >= 90 ? " (waiting for a scan and the consultant's sign-off)" : " (still being stabilised)"}. ${back ? `Wait at the airport or reposition to ${A.base} and come back?` : "Wait at the airport, or set off as soon as they're ready?"}`);
+  toast(`Patient not ready at ${N.a}: about ${d} min.`); save(); if (CUR === m) renderCard(m);
+}
+function notReadyChoose(c) {
+  const m = curMission(); if (!m || !m.nr || m.nr.done) return; const X = m.nr, i = X.i, N = m.legs[i + 1], A = AC.find(a => a.reg === m.ac); X.done = c;
+  if (c === "wait") { const gap = Math.max(0, X.t + X.d * 60000 + 20 * 60000 - N.dep); if (gap > 0) shiftLegs(m, i + 1, gap); m.notes.push(`Waited ${X.d} min at ${X.apt} for the patient (parking and handling charged).`); (m.xcost = m.xcost || []).push({cat: "Airport", label: `Extended parking at ${X.apt} (patient not ready)`, gbp: 180 + X.d * 4}); }
+  else if (c === "back" && X.back) { const ready = X.t + X.d * 60000, b1 = block(X.apt, A.base), b2 = block(A.base, X.apt), dep1 = Date.now() + 15 * 60000, arr1 = dep1 + b1 * 60000, dep2 = Math.max(arr1 + 30 * 60000, ready - b2 * 60000 - 10 * 60000), arr2 = dep2 + b2 * 60000;
+    const ppl = m.legs[i].ppl.filter(p => !/patient|baby/i.test(p.role)), used = new Set(m.legs.map(x => x.cs));
+    const P1 = {a: X.apt, b: A.base, dep: dep1, arr: arr1, blk: b1, fl: cruise(X.apt, A.base), d: Math.round(nm(X.apt, A.base)), ppl, why: `Reposition to ${where(A.base)} while the patient at ${where(X.apt)} is made ready`, cs: randCS(A, used)};
+    const P2 = {a: A.base, b: X.apt, dep: dep2, arr: arr2, blk: b2, fl: cruise(A.base, X.apt), d: Math.round(nm(A.base, X.apt)), ppl, why: `Back to ${where(X.apt)} for the patient`, cs: randCS(A, used)};
+    m.legs.splice(i + 1, 0, P1, P2); if (m.flown) m.flown.splice(i + 1, 0, false, false); const gap = Math.max(0, arr2 + 25 * 60000 - m.legs[i + 3].dep); if (gap > 0) shiftLegs(m, i + 3, gap); m.cs = m.legs.map(x => x.cs); m.notes.push(`Repositioned to ${A.base} and back while the patient at ${X.apt} was made ready.`); }
+  save(); if (CUR === m) renderCard(m); renderLog();
+}
+{ const _tr = turnRealise; turnRealise = function (m, i) { const r = _tr(m, i); try { notReadyCheck(m, i); } catch (e) { console.error(e); } return r; }; }
+
+// ---------- 10. spare parts ----------
+const PARTS = {"Main wheel tyre": [/tyre/i, 2, 1800], "Brake unit": [/Brake/i, 2, 9500], "FMS computer": [/flight management/i, 1, 42000], "Windshield heat controller": [/Windshield/i, 1, 6500], "Hydraulic seals kit": [/Hydraulic/i, 2, 2600], "Pressurisation controller": [/pressuris/i, 1, 18000], "Oxygen regulator kit": [/oxygen/i, 2, 3200], "Stretcher loader parts": [/Stretcher/i, 2, 4200], "Bleed valve": [/Bleed/i, 1, 12000], "Engine inspection kit": [/borescope|Bird strike|Lightning/i, 1, 3500]};
+const HUBS = {eu: "LFPB", am: "KTEB", pac: "YSSY"};
+const stock = st => { ST.parts = ST.parts || {}; if (!ST.parts[st]) { ST.parts[st] = {}; Object.entries(PARTS).forEach(([p, [, q]]) => ST.parts[st][p] = q); } return ST.parts[st]; };
+const partFor = reason => Object.keys(PARTS).find(p => PARTS[p][0].test(reason || ""));
+{ const _mx = mxStart; mxStart = function (reg, kind, reason, hours) { const f = ST.fl[reg], had = f && f.mx; const r = _mx(reg, kind, reason, hours);
+    try { if (kind === "defect" && f && f.mx && !had) { const st = isRelief(reg) ? (f.cover || reg) : reg, part = partFor(reason); if (part) { const S = stock(st); f.mx.part = part;
+        if (S[part] > 0) { S[part]--; f.mx.partTxt = `${part} taken from stores at ${st}`; } else { const extra = 14 + R(4) * 4; f.mx.until += extra * 3600000; f.mx.partTxt = `${part} out of stock: shipping from ${HUBS[tzZone((AC.find(a => a.reg === st) || ac()).tz)]} (+${extra} h)`; f.mx.waitPart = true;
+          opsSay(`Ember Engineering: ${reg} needs a ${part.toLowerCase()} and ${st} has none in stores. Shipping adds ${extra} hours, or fly a parts run (Fleet tab).`); } save(); } } } catch (e) { console.error(e); }
+    return r; }; }
+function partsRun(reg) {
+  const f = ST.fl[reg]; if (!f || !f.mx || !f.mx.waitPart) return; const A = ac(); if (A.reg === reg || (ST.fl[A.reg] || {}).mx) { toast("Choose another serviceable aircraft first (top of the Call-out tab)."); return; }
+  if (ST.active || ST.offer) { toast("Finish the current call-out first."); return; } const st = isRelief(reg) ? (f.cover || reg) : reg, S = AC.find(a => a.reg === st) || A, dest = AP[S.base] ? S.base : A.base, hub = HUBS[tzZone(S.tz)];
+  const call = new Date(), legs = [], add = (a, b, why) => { const dep = legs.length ? legs[legs.length - 1].arr + 40 * 60000 : +r5(new Date(Date.now() + 30 * 60000)), blk = block(a, b); legs.push({a, b, dep, arr: dep + blk * 60000, blk, fl: cruise(a, b), d: Math.round(nm(a, b)), ppl: [], why}); };
+  if (A.base !== hub) add(A.base, hub, `Parts run: collect a ${f.mx.part.toLowerCase()} from the Falcon spares centre at ${where(hub)}`);
+  add(hub, dest, `Parts run: ${f.mx.part.toLowerCase()} delivered to ${reg} at ${where(dest)}`); if (dest !== A.base) add(dest, A.base, "Return to base after the parts run");
+  const used = new Set(); legs.forEach(L => L.cs = randCS(A, used));
+  const m = {id: Date.now(), ref: nextRef(A, call), ac: A.reg, type: "rep", parts: reg, pri: 2, night: false, call: +call, day: dLocal(call, A.tz), legs, gnd: [], cs: legs.map(L => L.cs), notes: [`Parts run for ${reg}: ${f.mx.part}. When you complete it, ${reg} is back in service within 2 hours.`]};
+  post(m, A); m.status = "offer"; m.offeredAt = Date.now(); m.expires = Date.now() + 30 * 60000; m.crew = crewFor(A.reg); ST.log.push(m); ST.offer = m.id; save(); showTab("call"); renderCard(m); renderLog(); toast(`Parts run offered to ${A.reg}.`);
+}
+{ const _af = afterFlight; afterFlight = function (m) { const r = _af(m); try { if (m.parts && m.status === "done") { const f = ST.fl[m.parts]; if (f && f.mx) { f.mx.until = Math.min(f.mx.until, Date.now() + 2 * 3600000); f.mx.waitPart = false; f.mx.partTxt = `${f.mx.part} delivered by ${m.ac}`; opsSay(`Ember Engineering: part received for ${m.parts}. Back in service within 2 hours.`); save(); } } } catch (e) {} return r; }; }
+function partsHTML(A) {
+  if (A.div === undefined) {} const S = stock(A.reg), f = ST.fl[A.reg] || {}, low = Object.entries(S).filter(([, q]) => q === 0).map(([p]) => p);
+  return `<details><summary>Spare parts${low.length ? ` · <span style="color:var(--red)">${low.length} out of stock</span>` : ""}</summary><table class="crewt"><tbody>${Object.entries(S).map(([p, q]) => `<tr><td>${esc(p)}</td><td class="crs">${q ? `${q} in stores` : `<b style="color:var(--red)">none</b>`} <button class="ghost" data-restock="${A.reg}|${p}" style="min-height:30px;padding:4px 8px;font-size:12.5px">Order ${money(PARTS[p][2], "GBP")}</button></td></tr>`).join("")}</tbody></table>
+    ${f.mx && f.mx.waitPart ? `<p class="why">${esc(f.mx.partTxt || "")}. <button class="btn accept" data-partsrun="${A.reg}">Fly a parts run with ${ac().reg}</button></p>` : f.mx && f.mx.partTxt ? `<p class="why">${esc(f.mx.partTxt)}</p>` : ""}</details>`;
+}
+function restock(st, p) { if (fund() < PARTS[p][2]) { toast(`Not enough in the fund: ${money(PARTS[p][2], "GBP")} needed.`); return; } stock(st)[p]++; addAdj(`Spare part for ${st}: ${p}`, -PARTS[p][2], "invest"); save(); renderBases(); toast(`${p} ordered for ${st}.`); }
+{ const _rb = renderBases; renderBases = function () { const r = _rb(); try { const el = $("baseBox"); if (el) [...el.querySelectorAll(".fcard")].forEach((c, k) => { const A = AC[k]; if (A && !c.querySelector("[data-partsbox]")) { const d = document.createElement("div"); d.dataset.partsbox = A.reg; d.innerHTML = partsHTML(A); c.appendChild(d); } }); } catch (e) { console.error(e); } return r; }; }
+
+// ---------- 11. Ember HQ map ----------
+let HQM = null, HQL = null;
+function renderHQ() {
+  const el = $("hqmap"); if (!el || typeof L === "undefined") return;
+  if (!HQM) { HQM = L.map("hqmap", {worldCopyJump: true}).setView([35, -30], 2); if (L.maplibreGL) try { L.maplibreGL({style: `https://tiles.openfreemap.org/styles/${matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "positron"}`}).addTo(HQM); } catch (e) {} HQL = L.layerGroup().addTo(HQM); }
+  setTimeout(() => HQM.invalidateSize(), 50); HQL.clearLayers(); const now = Date.now(), today = [], alerts = [];
+  AC.forEach(A => { const p = AP[A.base]; if (!p) return; const [k, t] = fleetStatus(A.reg), ev = wxEvent(A, now), n = noticeOf(A.base);
+    L.circleMarker([p.la, p.lo], {radius: 9, color: "#fff", weight: 2, fillColor: A.div ? "#C8A058" : "#17A398", fillOpacity: 1}).bindTooltip(`<b>${A.reg}</b> · ${esc(A.name)}<br>${A.base} · ${esc(t)}${ev ? `<br>Weather alert: ${ev.kind}` : ""}`, {direction: "top"}).addTo(HQL);
+    if (ev) { alerts.push(`${A.base}: ${ev.kind}`); L.circle([p.la, p.lo], {radius: 120000, color: ev.kind === "snow" ? "#2D7FF9" : ev.kind === "fog" ? "#8a93ad" : "#D7262E", weight: 1, fillOpacity: .12}).addTo(HQL); }
+    if (n) alerts.push(`${A.base}: ${n.txt}`);
+    const h = hurricaneNow(A, now); if (h) { const pts = h.apts.map(k => AP[k]).filter(Boolean); if (pts.length) { const la = pts.reduce((a, x) => a + x.la, 0) / pts.length, lo = pts.reduce((a, x) => a + x.lo, 0) / pts.length; L.circle([la, lo], {radius: 260000, color: "#B04FD8", weight: 2, fillOpacity: .15}).bindTooltip(`Hurricane ${h.name}, Category ${h.cat}`).addTo(HQL); alerts.push(`Hurricane ${h.name} (Category ${h.cat}) in the Caribbean`); } } });
+  ST.log.filter(m => now - m.call < 864e5 && m.legs.length).forEach(m => { today.push(m); const pts = [m.legs[0].a, ...m.legs.map(L_ => L_.b)].map(k => AP[k]).filter(Boolean).map(p => [p.la, p.lo]); L.polyline(pts, {color: m.status === "active" ? "#17A398" : m.status === "done" ? "#8a93ad" : "#D7262E", weight: m.status === "active" ? 3 : 1.5, dashArray: m.status === "done" ? "4 6" : null}).bindTooltip(`${m.legs.map(L_ => L_.cs).join("/")} · ${m.ac} · ${m.status}`).addTo(HQL); });
+  if (XP.ok && XP.v.lat != null) L.circleMarker([XP.v.lat, XP.v.lon], {radius: 7, color: "#fff", weight: 2, fillColor: "#2D7FF9", fillOpacity: 1}).bindTooltip("You").addTo(HQL);
+  Object.values(LV.peers || {}).forEach(p => L.circleMarker([p.lat, p.lon], {radius: 6, color: "#141E3C", weight: 1.5, fillColor: "#C8A058", fillOpacity: 1}).bindTooltip(`${esc(p.cs || p.reg)} · ${esc(p.pilot)}`).addTo(HQL));
+  $("hqSide").innerHTML = `<div class="ldstats">${[["Bases", AC.length], ["Missions today", today.length], ["On task", today.filter(m => m.status === "active").length], ["Pilots online", Object.keys(LV.peers || {}).length]].map(([k, x]) => `<div class="tile"><small>${k}</small><b>${x}</b></div>`).join("")}</div>
+    <h3 class="fsub">Alerts</h3>${alerts.length ? alerts.map(a => `<p class="opsn warn">${esc(a)}</p>`).join("") : `<p class="why">No weather alerts or notices at the bases.</p>`}
+    <h3 class="fsub">Today's missions</h3>${today.length ? today.slice(-12).reverse().map(m => `<p class="why"><b>${m.legs.map(L_ => L_.cs).join("/")}</b> · ${m.ac} · ${[m.legs[0].a, ...m.legs.map(L_ => L_.b)].join("–")} · ${m.status}</p>`).join("") : `<p class="why">None yet today.</p>`}`;
+}
+
+// ---------- 12. annual awards night ----------
+function awardsFor(year) {
+  const M = ST.log.filter(m => m.status === "done" && new Date(m.call).getUTCFullYear() === year && m.type !== "chk"); if (!M.length) return null;
+  const good = m => m.outcome && /good|excellent|outstanding/i.test(m.outcome.grade || ""), by = (arr, key) => { const c = {}; arr.forEach(m => { const k = key(m); if (k) c[k] = (c[k] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1])[0] || null; };
+  const base = by(M.filter(m => good(m) || !m.outcome), m => m.ac), lives = by(M.filter(m => m.legs.some(hasPatient)), m => m.pilot || "p1");
+  const L = (ST.landings || []).filter(x => new Date(x.t).getUTCFullYear() === year), best = L.length ? L.reduce((a, x) => Math.abs(x.fpm) < Math.abs(a.fpm) ? x : a) : null;
+  const med = by(M.filter(m => m.crew && m.crew.doc && m.crew.nurse && (good(m) || !m.outcome)), m => `${m.crew.doc}|${m.crew.nurse}`);
+  const pn = id => (pilots().find(p => p.id === id) || {}).name || "Ember pilot", An = reg => { const A = AC.find(a => a.reg === reg); return A ? `${A.name} (${A.base}, ${reg})` : reg; };
+  return [["Base of the Year", base ? `${An(base[0])} with ${base[1]} successful missions` : "–"], ["Best Landing", best ? `${best.fpm} fpm at ${best.apt || "?"} by ${best.cs || best.ac || "an Ember crew"}` : "–"], ["Most Lives Flown", lives ? `${pn(lives[0])}, ${lives[1]} patient missions` : "–"], ["Medical Team of the Year", med ? `${crewName(med[0].split("|")[0])} and ${crewName(med[0].split("|")[1])}, ${med[1]} missions together` : "–"], ["Missions flown", `${M.length}`]];
+}
+function awardsHTML(year, A) { return `<div class="ctr"><b>Ember Group Awards ${year}</b>${A.map(([k, x]) => `<p class="why"><b>${esc(k)}:</b> ${esc(x)}</p>`).join("")}</div>`; }
+function awardsTick() {
+  const d = new Date(), y = d.getUTCFullYear(), uk = +fmt(d, "Europe/London", {hour: "numeric", hourCycle: "h23"}), mo = d.getUTCMonth() + 1, day = d.getUTCDate();
+  const target = mo === 12 && day === 31 && uk >= 19 ? y : mo === 1 ? y - 1 : null; if (target == null || (ST.awards || {})[target]) return;
+  const A = awardsFor(target); if (!A) return; (ST.awards = ST.awards || {})[target] = A; addNews("group", `Ember Group Awards night ${target}`, A.map(([k, x]) => `${k}: ${x}.`).join(" ")); toast(`Ember Group Awards ${target}: see the News tab.`); save();
+}
+function renderAwards() {
+  const el = $("awardsBox"); if (!el) return; const y = new Date().getUTCFullYear(), past = Object.entries(ST.awards || {}).sort((a, b) => b[0] - a[0]);
+  const prev = awardsFor(y);
+  el.innerHTML = `<p class="why">The awards are held on New Year's Eve at 19:00 UK time and posted here and in the newsroom.</p>${prev ? `<details><summary>The race so far, ${y}</summary>${awardsHTML(y, prev)}</details>` : ""}${past.map(([yr, A]) => awardsHTML(yr, A)).join("")}`;
+}
+
+// ---------- hooks ----------
+{ const _post = post; post = function (m, A) { const r = _post(m, A); try { atcShape(m); } catch (e) { console.error(e); } return r; }; }
+{ const _rh = realismHTML; realismHTML = function (m) { let h = _rh(m);
+    const ex = [];
+    Object.entries(m.atc || {}).forEach(([i, X]) => ex.push(`<p class="opsn">ATC delay at ${X.apt}: ${esc(X.why)}, ${X.d} min${X.req ? ` · priority ${X.req}` : ["offer", "active"].includes(m.status) && !(m.flown && m.flown[i]) ? ` <button class="ghost" data-expedite="${i}" style="min-height:32px">Request priority${m.pri === 1 ? " (MEDEVAC)" : ""}</button>` : ""}</p>`));
+    if (m.nr && !m.nr.done && ["active", "offer"].includes(m.status)) ex.push(`<p class="opsn warn">Patient not ready at ${m.nr.apt}: about ${m.nr.d} minutes. <button class="btn accept" data-nready="wait" style="min-height:34px">Wait at the airport</button>${m.nr.back ? ` <button class="ghost" data-nready="back" style="min-height:34px">Reposition to base and come back</button>` : ""}</p>`);
+    (m.icomLog || []).forEach(x => ex.push(`<p class="opsn">Cabin: "${esc(x.q)}" · you: ${esc(x.a)}</p>`));
+    if (ex.length) h = `<div class="sub">${ex.join("")}</div>` + h;
+    return divPlanHTML(m) + h; }; }
+{ const _oe = outcomeExtra; outcomeExtra = function (m, o) { const r = _oe(m, o);
+    try { (m.icomLog || []).forEach(x => { o.score += x.s; }); if ((m.icomLog || []).length) o.notes.push(`${m.icomLog.length} cabin request${m.icomLog.length > 1 ? "s" : ""} answered${m.icomLog.some(x => x.s < 0) ? " (not all helpfully)" : ""}.`);
+      if (m.multi) o.notes.push(`${m.multi} patients collected and delivered on one mission.`); if (m.fuelDiv) { o.score -= 4; o.notes.push("Landed or planned to land below final reserve."); } } catch (e) {} return r; }; }
+{ const _bt = briefTick; briefTick = function () { const r = _bt(); try { const m = ST.active ? byId(ST.active) : null, v = XP.v; if (m && XP.ok && v.lat != null) { const i = legNow(m); if (i >= 0) { fuelMon(m, i, v); icomTick(m, i, v); } } } catch (e) { console.error(e); } return r; }; }
+document.addEventListener("click", e => {
+  const g = k => e.target.closest(`[${k}]`);
+  let b;
+  if ((b = g("data-icom"))) { icomAnswer(+b.dataset.icom); return; }
+  if ((b = g("data-expedite"))) { expedite(+b.dataset.expedite); return; }
+  if ((b = g("data-nready"))) { notReadyChoose(b.dataset.nready); return; }
+  if ((b = g("data-wxpick")) && CUR) { ALT_PICK = b.dataset.wxpick; try { wxAct(CUR, "divert"); } finally { ALT_PICK = null; } CUR.altPlan = null; return; }
+  if ((b = g("data-fdiv"))) { const m = ST.active ? byId(ST.active) : null; if (m) { const i = legNow(m); divertTo(m, i, b.dataset.fdiv, "fuel below final reserve"); m.fuelDiv = null; save(); renderCard(m); renderEFB(); } return; }
+  if ((b = g("data-shift"))) { const [r_, d, k] = b.dataset.shift.split("|"); shiftToggle(r_, d, k); return; }
+  if ((b = g("data-restock"))) { const [st, p] = b.dataset.restock.split("|"); restock(st, p); return; }
+  if ((b = g("data-partsrun"))) { partsRun(b.dataset.partsrun); return; }
+});
+document.addEventListener("change", e => { if (e.target.id === "shiftMode") { ST.shiftMode = e.target.checked; save(); scheduleNext(Date.now()); renderShifts(); } if (e.target.id === "shiftReg") { ST.shiftReg = e.target.value; save(); renderShifts(); } });
+{ const _st = showTab; showTab = function (k) { const r = _st(k); if (k === "efb") renderEFB(); if (k === "hq") renderHQ(); if (k === "car") renderShifts(); if (k === "news") renderAwards(); return r; }; }
+setInterval(() => { try { shiftTick(); awardsTick(); if (ST.tab === "efb" && !document.hidden && !(document.activeElement && /SELECT|INPUT/.test(document.activeElement.tagName))) { const el = $("efbBox"); if (el && !el.contains(document.activeElement)) { const m = curMission(); const sig = m ? `${m.id}|${m.status}|${legNow(m)}|${JSON.stringify((m.fm || {})[legNow(m)] || {}).length}|${(m.fuelDiv || {}).t || 0}` : ""; if (el._sig !== sig) { el._sig = sig; renderEFB(); } } } if (ST.tab === "hq") renderHQ(); } catch (e) {} }, 15000);
+setTimeout(() => { try { shiftTick(); awardsTick(); icomShow(); } catch (e) {} }, 4000);
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.40.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.41");
+const APPVER = () => (window.NL_APPVERSION || "1.41.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.42");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
