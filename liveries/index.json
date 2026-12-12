@@ -353,7 +353,23 @@
       "updated": "2026-12-12",
       "version": 1,
       "notes": "First release"
+    },
+    {
+      "id": "Ember Group G-EMBR - Ember Aviation",
+      "key": "G-EMBR",
+      "reg": "G-EMBR",
+      "name": "Ember Aviation \u00b7 white and navy with gold cheatline",
+      "kind": "group",
+      "file": "liveries/packs/G-EMBR.zip",
+      "size": 18391512,
+      "sha256": "797cf36f476fd7e33f316721c1b62557ed0dc3a4a958249fb914fce5c6c4d6de",
+      "files": 25,
+      "preview": "liveries/previews/G-EMBR.jpg",
+      "added": "2026-12-12",
+      "updated": "2026-12-12",
+      "version": 1,
+      "notes": "New Ember Aviation livery: white over navy with a gold cheatline"
     }
   ],
-  "updated": "2026-12-12T13:25:59Z"
+  "updated": "2026-12-12T13:58:40Z"
 }
