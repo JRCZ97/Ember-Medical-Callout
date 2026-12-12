@@ -1,4 +1,4 @@
-Ember Medical Call-out  -  version 0.25
+Ember Medical Call-out  -  version 0.26
 ==========================================
 
 A desktop app for flight-simulation aeromedical flying. It puts you on 24/7

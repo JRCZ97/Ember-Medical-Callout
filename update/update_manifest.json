@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.24.0",
-  "displayVersion": "0.25",
+  "version": "1.25.0",
+  "displayVersion": "0.26",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.25: shared call-outs, two-aircraft missions, ops chat, network leaderboard, patient condition, cabin altitude limits, night stops, curfews and slots, ranks, Ember Aviation and Defence jobs, contract tenders, hiring, training and base upgrades",
+  "notes": "0.26: Ember Aviation designator EMA; random alphanumeric callsigns (EMV45G, EMA7KR, EMD35G)",
   "released": "2026-12-12"
 }

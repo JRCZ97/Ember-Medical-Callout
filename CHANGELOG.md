@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.26 (12 Dec 2026)
+- Ember Aviation's ICAO designator is now EMA (telephony EMBER AVIATION); Ember Defence stays EMD (EMBER DEFENCE) and Ember Medical EMV (EMBER MED)
+- Callsigns are now random alphanumerics on every leg, e.g. EMV45G, EMA7KR, EMD35G, never repeated on the same day; spoken calls use the phonetic alphabet ("Ember Med four five golf")
+
 ## 0.25 (12 Dec 2026)
 Flying with other pilots
 - Shared call-outs: your call-outs are also offered to other Ember pilots online; the first to take one gets it (Network call-outs list under the map)

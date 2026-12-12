@@ -475,6 +475,17 @@ const AC = [
 AC.forEach(a => { a.tz = a.tz || "Europe/London"; a.ab = a.ab || a.reg.slice(4); a.cur = a.cur || "GBP"; a.payer = a.payer || "NHS commissioning contract"; });
 const tzOf = m => ((AC.find(a => a.reg === (m && m.ac || m)) || {}).tz) || "Europe/London";
 const ICAO = "EMV", TEL = "EMBER MED";
+// alphanumeric callsigns, random for every leg: designator + 1-2 digits + 1-2 letters (EMV45G, EMA7KR, EMD35G)
+const CSL = "ABCDEFGHJKLMNPRSTUVWXY";
+const desig = A => (A && A.icao) || ICAO;
+function randCS(A, used) {
+  for (let i = 0; i < 500; i++) {
+    const d = Math.random() < .7 ? String(10 + R(90)) : String(1 + R(9)), n = d.length === 1 || Math.random() < .75 ? 1 : 2;
+    const cs = desig(A) + d + Array.from({length: Math.min(n, 4 - d.length)}, () => CSL[R(CSL.length)]).join("");
+    if (!used || !used.has(cs)) { if (used) used.add(cs); return cs; }
+  }
+  return desig(A) + (100 + R(900));
+}
 const TYPES = [["any","Any call-out",1],["pt","Patient transfer",0],["rep","Repatriation",0],["long","Long-distance repatriation",0],["org","Organ transport",0],["neo","Neonatal transfer",0]];
 const TIMES = [["now","Now"],["rand","Random (24 h)"],["night","Night only"],["custom","Set a time"]];
 const UK = new Set(["United Kingdom","Jersey","Guernsey","Isle of Man"]);
@@ -664,13 +675,10 @@ function build0(type, call, A_, retry) {
   // times: crew airborne 30-45 minutes after the call
   let t = r5(new Date(call.getTime() + (30 + 5 * R(4)) * 60000)), legs = [];
   steps.forEach(([a, bb, ppl, why, ground]) => { const blk = block(a, bb), dep = t, arr = new Date(dep.getTime() + blk * 60000); legs.push({a, b: bb, dep: +dep, arr: +arr, blk, fl: cruise(a, bb), d: Math.round(nm(a, bb)), ppl, why}); t = new Date(arr.getTime() + ground * 60000); });
-  // callsigns: random within this aircraft's block, consecutive, not reused on the same day in the log
-  const day = dLocal(new Date(legs[0].dep), A.tz), used = new Set(ST.log.filter(x => x.ac === A.reg && x.day === day).flatMap(x => x.cs));
-  let n0 = 0;
-  const rg = pri === 1 ? A.cs1 : A.cs;
-  for (let i = 0; i < 200; i++) { n0 = rg[0] + R(rg[1] - rg[0] - legs.length + 2); if (legs.every((_, j) => !used.has(n0 + j))) break; }
-  legs.forEach((L, j) => L.cs = `${ICAO}${n0 + j}`);
-  return {id: Date.now() + R(1000), ref: nextRef(A, call), ac: A.reg, organ: ORGAN_LAST || undefined, type, pri, night, call: +call, day, legs, gnd, cs: legs.map((_, j) => n0 + j)};
+  // callsigns: random alphanumeric for every leg, never reused on the same day
+  const day = dLocal(new Date(legs[0].dep), A.tz), used = new Set(ST.log.filter(x => x.day === day).flatMap(x => x.legs.map(L => L.cs)));
+  legs.forEach(L => L.cs = randCS(A, used));
+  return {id: Date.now() + R(1000), ref: nextRef(A, call), ac: A.reg, organ: ORGAN_LAST || undefined, type, pri, night, call: +call, day, legs, gnd, cs: legs.map(L => L.cs)};
 }
 
 function build(type, call, A_, retry) {
@@ -963,7 +971,7 @@ function renderChips() {
   $("go").disabled = !!(ST.active || ST.offer); $("go").textContent = ST.active ? "On a job: complete it first" : ST.offer ? "Answer the waiting call-out" : "Call out";
   $("shift").disabled = !!(ST.active || ST.offer);
   const A = ac();
-  $("facts").innerHTML = [["Aircraft", `${A.reg} · Falcon 8X · s/n ${A.sn}`], ["Base", `${AP[A.base] ? esc(AP[A.base].n) : A.base} (${A.base}), 24 h`], ["Hospital", esc(A.hosp)], ["SELCAL", A.selcal], ["Mode S", A.hex], ["Telephony", `${TEL} (${ICAO})`], ["Priority 1", `${ICAO}${A.cs1[0]}–${A.cs1[1]}`], ["Priority 2–3", `${ICAO}${A.cs[0]}–${A.cs[1]}`], ["Positioning", `${ICAO}${A.pos[0]}–${A.pos[1]}`], ["Base lead", `${A.lead.join(" ")}`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+  $("facts").innerHTML = [["Aircraft", `${A.reg} · Falcon 8X · s/n ${A.sn}`], ["Base", `${AP[A.base] ? esc(AP[A.base].n) : A.base} (${A.base}), 24 h`], ["Hospital", esc(A.hosp)], ["SELCAL", A.selcal], ["Mode S", A.hex], ["Telephony", `${(TELS[desig(A)] || TEL).toUpperCase()} (${desig(A)})`], ["Callsigns", `Random each leg, e.g. ${desig(A)}${10 + (+A.sn % 89)}${CSL[+A.sn % CSL.length]}`], ["Base lead", `${A.lead.join(" ")}`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
 }
 
 function renderCard(m) {
@@ -1049,7 +1057,7 @@ function tickCountdown() {
 }
 function brief(m) {
   const A = AC.find(a => a.reg === m.ac);
-  const lines = [`EMBER MEDICAL TASKING · ${m.ac} (${A.name}) · ${ICAO} "${TEL}" · SELCAL ${A.selcal} · Mode S ${A.hex}`, `${LABEL[m.type]} · Priority ${m.pri}${m.night ? " · night" : ""} · call ${tLocal(new Date(m.call), A.tz)} ${dLocal(new Date(m.call), A.tz)}${A.tz !== "Europe/London" ? " (" + A.name + " time)" : ""}`];
+  const lines = [`${A.div ? (A.div === "defence" ? "EMBER DEFENCE" : "EMBER AVIATION") : "EMBER MEDICAL"} TASKING · ${m.ac} (${A.name}) · ${desig(A)} "${(TELS[desig(A)] || TEL).toUpperCase()}" · SELCAL ${A.selcal} · Mode S ${A.hex}`, `${LABEL[m.type]} · Priority ${m.pri}${m.night ? " · night" : ""} · call ${tLocal(new Date(m.call), A.tz)} ${dLocal(new Date(m.call), A.tz)}${A.tz !== "Europe/London" ? " (" + A.name + " time)" : ""}`];
   if (m.ref) lines.unshift(`REF ${m.ref}`);
   (m.gnd || []).forEach(G => lines.push(`GROUND ${G.apt} ${G.dir === "to" ? "->" : "<-"} ${G.hosp}: ${G.mode} (about ${G.mins} min)`));
   m.legs.forEach(L => lines.push(`${L.cs}  ${L.a}-${L.b}  dep ${tLocal(new Date(L.dep), AP[L.a].tz)}  arr ${tLocal(new Date(L.arr), AP[L.b].tz)}  block ${hm(L.blk)}  FL${String(L.fl).padStart(3, "0")}  ${L.d} nm  pax ${L.ppl.length}`, `   ${L.why}`));
@@ -1547,7 +1555,7 @@ function wxAct(m, what) {
     const A = AC.find(a => a.reg === m.ac), gap = m.legs[i + 1] ? m.legs[i + 1].dep - L.arr : 0, orig = L.b;
     L.b = alt; L.blk = block(L.a, alt); L.arr = L.dep + L.blk * 60000; L.fl = cruise(L.a, alt); L.d = Math.round(nm(L.a, alt)); L.why += ` (diverted to ${where(alt)}: fog at ${where(orig)})`;
     const ppl = L.ppl.filter(p => !/patient|baby/i.test(p.role));
-    const pos = {a: alt, b: orig, dep: L.arr + 120 * 60000, blk: block(alt, orig), fl: cruise(alt, orig), d: Math.round(nm(alt, orig)), ppl, why: `Reposition from ${where(alt)} once the fog at ${where(orig)} clears (patient taken on by road)`, cs: `${ICAO}${A.pos[0] + R(A.pos[1] - A.pos[0])}`};
+    const pos = {a: alt, b: orig, dep: L.arr + 120 * 60000, blk: block(alt, orig), fl: cruise(alt, orig), d: Math.round(nm(alt, orig)), ppl, why: `Reposition from ${where(alt)} once the fog at ${where(orig)} clears (patient taken on by road)`, cs: randCS(A)};
     pos.arr = pos.dep + pos.blk * 60000; m.legs.splice(i + 1, 0, pos); if (m.flown) m.flown.splice(i + 1, 0, false);
     if (m.legs[i + 2]) shiftFrom(m, i + 2, Math.max(0, (pos.arr + gap - m.legs[i + 2].dep) / 60000));
     if (L.ppl.some(p => /patient|baby/i.test(p.role))) m.gnd = (m.gnd || []).concat([{apt: alt, dir: "to", hosp: `Road transfer from ${where(alt)} to the receiving hospital`, kind: "p2", mode: "Critical-care ambulance", mins: Math.round(nm(alt, orig) * 1.5 + 20)}]);
@@ -1905,7 +1913,9 @@ function renderPilots() {
 
 // ---------- spoken calls ----------
 const DIG = {"0": "zero", "1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "niner"};
-const spokenCS = cs => `Ember Med ${cs.slice(3).split("").map(d => DIG[d] || d).join(" ")}`;
+const NATO = {A: "alpha", B: "bravo", C: "charlie", D: "delta", E: "echo", F: "foxtrot", G: "golf", H: "hotel", J: "juliett", K: "kilo", L: "lima", M: "mike", N: "november", P: "papa", R: "romeo", S: "sierra", T: "tango", U: "uniform", V: "victor", W: "whiskey", X: "x-ray", Y: "yankee"};
+const TELS = {EMV: "Ember Med", EMA: "Ember Aviation", EMD: "Ember Defence"};
+const spokenCS = cs => `${TELS[cs.slice(0, 3)] || "Ember"} ${cs.slice(3).split("").map(d => DIG[d] || NATO[d] || d).join(" ")}`;
 function say(txt) {
   if (!OPT().voice || !window.speechSynthesis) return;
   try { const u = new SpeechSynthesisUtterance(txt), v = speechSynthesis.getVoices().find(x => /en[-_]GB/i.test(x.lang)) || speechSynthesis.getVoices().find(x => /^en/i.test(x.lang)); if (v) u.voice = v; u.rate = 1; u.pitch = 1; speechSynthesis.speak(u); } catch (e) {}
@@ -2039,7 +2049,7 @@ function divertTo(m, i, alt, reason) {
   const L = m.legs[i], A = AC.find(a => a.reg === m.ac), orig = L.b, gap = m.legs[i + 1] ? m.legs[i + 1].dep - L.arr : 0;
   L.b = alt; L.blk = Math.max(20, block(L.a, alt)); L.arr = L.dep + L.blk * 60000; L.fl = cruise(L.a, alt); L.d = Math.round(nm(L.a, alt)); L.why += ` (diverted to ${where(alt)}: ${reason})`;
   const ppl = L.ppl.filter(p => !/patient|baby/i.test(p.role));
-  const pos = {a: alt, b: orig, dep: L.arr + 120 * 60000, blk: block(alt, orig), fl: cruise(alt, orig), d: Math.round(nm(alt, orig)), ppl, why: `Reposition from ${where(alt)} after the diversion (patient admitted locally)`, cs: `${ICAO}${A.pos[0] + R(A.pos[1] - A.pos[0])}`};
+  const pos = {a: alt, b: orig, dep: L.arr + 120 * 60000, blk: block(alt, orig), fl: cruise(alt, orig), d: Math.round(nm(alt, orig)), ppl, why: `Reposition from ${where(alt)} after the diversion (patient admitted locally)`, cs: randCS(A)};
   pos.arr = pos.dep + pos.blk * 60000; m.legs.splice(i + 1, 0, pos); if (m.flown) m.flown.splice(i + 1, 0, false);
   if (m.legs[i + 2]) shiftFrom(m, i + 2, Math.max(0, (pos.arr + gap - m.legs[i + 2].dep) / 60000));
   m.gnd = (m.gnd || []).concat([{apt: alt, dir: "to", hosp: `The nearest hospital to ${where(alt)}`, kind: "p1", mode: "Emergency ambulance, blue lights", mins: 20 + R(5) * 5}]);
@@ -2433,12 +2443,12 @@ function startCheck() {
   const A = ac(), b0 = A.base, near = Object.keys(AP).filter(k => k !== b0 && rwOK(k) && rwOf(k) && nm(b0, k) >= 40 && nm(b0, k) <= 160);
   const scen = pick(Object.keys(SCEN)), b = pick(near.length ? near : [b0]), c = altFor(b, [b0]) || b0, now = Date.now(), r5_ = t => Math.ceil(t / 300000) * 300000;
   const ex = {t: "Mr", n: `${pick(["Graham", "Ian", "Paul", "Fiona", "Helen", "Rachel"])} ${pick(["Hart", "Lowe", "Pryce", "Doyle", "Marsh"])}`, role: "Training captain (examiner)"}, me = {t: "", n: pilotName(ST.pilot), role: "Pilot under check"};
-  const mk = (a_, b_, dep, why, blkF) => { const blk = blkF || block(a_, b_); return {a: a_, b: b_, dep, arr: dep + blk * 60000, blk, fl: a_ === b_ ? 50 : cruise(a_, b_), d: a_ === b_ ? 20 : Math.round(nm(a_, b_)), ppl: [ex, me], why, cs: `${ICAO}${A.pos[0] + R(A.pos[1] - A.pos[0])}`}; };
+  const mk = (a_, b_, dep, why, blkF) => { const blk = blkF || block(a_, b_); return {a: a_, b: b_, dep, arr: dep + blk * 60000, blk, fl: a_ === b_ ? 50 : cruise(a_, b_), d: a_ === b_ ? 20 : Math.round(nm(a_, b_)), ppl: [ex, me], why, cs: randCS(A)}; };
   const t0 = r5_(now + 20 * 60000), txt = SCEN[scen][1].replace("{a}", b0).replace("{b}", b).replace("{c}", c), legs = [];
   if (scen === "eng") legs.push(mk(b0, b0, t0, txt, 30));
   if (scen === "inop") { legs.push(mk(b0, b, t0, txt)); legs.push(mk(b, b0, legs[0].arr + 30 * 60000, "Hand-flown return and approach")); }
   if (scen === "fuel") { legs.push(mk(b0, c, t0, txt, block(b0, b) + block(b, c))); legs.push(mk(c, b0, legs[0].arr + 45 * 60000, "Reposition to base after the check")); }
-  legs.forEach((L, i) => { if (i) L.cs = `${ICAO}${+legs[0].cs.slice(3) + i}`; });
+  { const u = new Set(); legs.forEach(L => L.cs = randCS(A, u)); }
   const m = {id: now, ref: nextRef(A, now), ac: A.reg, tail: (ST.fl[A.reg] && ST.fl[A.reg].mx && ST.fl[A.reg].coveredBy) || A.reg, type: "chk", pri: 0, night: isNight(b0, t0), call: now, day: dLocal(new Date(t0), A.tz), legs, gnd: [],
     chk: {scen, a: b0, b, c, pilot: ST.pilot}, status: "active", offeredAt: now, acceptedAt: now, flown: legs.map(() => false), pilot: ST.pilot};
   ST.log.push(m); ST.active = m.id; save(); showTab("call"); renderCard(m); renderLog(); renderChips();
@@ -2709,8 +2719,8 @@ function sideSums() { (window.SIDESECS || []).forEach(sc => { if (!sc.body.hidde
 
 // ---------- Ember Aviation and Ember Defence aircraft (second career path) ----------
 const DIV = [
-  {div: "aviation", reg: "G-EMBR", name: "Ember Aviation", ab: "EA", base: "EGCC", tz: "Europe/London", home: ["United Kingdom"], icao: "EMB", cs: [4701, 4799], cs1: [4701, 4799], pos: [4790, 4799], sn: "631", selcal: "AH-LP", hex: "43C2A9", lead: ["Mr", "Jamie", "Clarke"], hosp: "Ember Aviation FBO, Manchester", payer: "Ember Aviation charter clients", spirit: "Ember Aviation"},
-  {div: "aviation", reg: "G-EAVI", name: "Ember Aviation", ab: "AV", base: "EGLF", tz: "Europe/London", home: ["United Kingdom"], icao: "EMB", cs: [4801, 4899], cs1: [4801, 4899], pos: [4890, 4899], sn: "632", selcal: "BJ-ER", hex: "43C2B1", lead: ["Mr", "Kristoffer", "Eriksen"], hosp: "Ember Aviation FBO, Farnborough", payer: "Ember Aviation charter clients", spirit: "Ember Aviation"},
+  {div: "aviation", reg: "G-EMBR", name: "Ember Aviation", ab: "EA", base: "EGCC", tz: "Europe/London", home: ["United Kingdom"], icao: "EMA", cs: [4701, 4799], cs1: [4701, 4799], pos: [4790, 4799], sn: "631", selcal: "AH-LP", hex: "43C2A9", lead: ["Mr", "Jamie", "Clarke"], hosp: "Ember Aviation FBO, Manchester", payer: "Ember Aviation charter clients", spirit: "Ember Aviation"},
+  {div: "aviation", reg: "G-EAVI", name: "Ember Aviation", ab: "AV", base: "EGLF", tz: "Europe/London", home: ["United Kingdom"], icao: "EMA", cs: [4801, 4899], cs1: [4801, 4899], pos: [4890, 4899], sn: "632", selcal: "BJ-ER", hex: "43C2B1", lead: ["Mr", "Kristoffer", "Eriksen"], hosp: "Ember Aviation FBO, Farnborough", payer: "Ember Aviation charter clients", spirit: "Ember Aviation"},
   {div: "defence", reg: "G-EDEF", name: "Ember Defence", ab: "DF", base: "EGVN", tz: "Europe/London", home: ["United Kingdom"], icao: "EMD", cs: [5101, 5199], cs1: [5101, 5149], pos: [5190, 5199], sn: "633", selcal: "CK-FS", hex: "43C2C4", lead: ["Mr", "Ahmed", "Shah"], hosp: "Ember Defence, RAF Brize Norton", payer: "Ministry of Defence support contract", spirit: "Ember Defence"}
 ];
 DIV.forEach(d => { if (!AC.some(a => a.reg === d.reg)) AC.push(d); });
@@ -2727,11 +2737,9 @@ const GOVWHY = [["a defence minister's visit to", "Defence minister"], ["a NATO 
 function legsFrom(steps, call, A, pri, used0) {
   let t = r5(new Date(call.getTime() + (30 + 5 * R(4)) * 60000)), legs = [];
   steps.forEach(([a, bb, ppl, why, ground]) => { const blk = block(a, bb), dep = t, arr = new Date(dep.getTime() + blk * 60000); legs.push({a, b: bb, dep: +dep, arr: +arr, blk, fl: cruise(a, bb), d: Math.round(nm(a, bb)), ppl, why}); t = new Date(arr.getTime() + ground * 60000); });
-  const day = dLocal(new Date(legs[0].dep), A.tz), used = new Set(ST.log.filter(x => x.ac === A.reg && x.day === day).flatMap(x => x.cs).concat(used0 || []));
-  const rg = pri === 1 ? A.cs1 : A.cs; let n0 = rg[0];
-  for (let i = 0; i < 200; i++) { n0 = rg[0] + R(Math.max(1, rg[1] - rg[0] - legs.length + 2)); if (legs.every((_, j) => !used.has(n0 + j))) break; }
-  legs.forEach((L, j) => L.cs = `${A.icao || ICAO}${n0 + j}`);
-  return {legs, day, cs: legs.map((_, j) => n0 + j)};
+  const day = dLocal(new Date(legs[0].dep), A.tz), used = new Set(ST.log.filter(x => x.day === day).flatMap(x => x.legs.map(L => L.cs)).concat(used0 || []));
+  legs.forEach(L => L.cs = randCS(A, used));
+  return {legs, day, cs: legs.map(L => L.cs)};
 }
 function buildCharter(type, call, A) {
   const b = A.base, ok = k => AP[k] && k !== b && rwOK(k);
@@ -3110,8 +3118,8 @@ function netAccepted(m) {
 function netCompleted(m) { boardPub(); if (LV.c && LV.c.connected) chatSend(`completed ${m.legs.map(x => x.cs).join("/")}${m.outcome && m.outcome.stars ? ` · ${m.outcome.stars}/5` : m.outcome ? ` · ${m.outcome.grade} outcome` : ""}`, true); }
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.24.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.25");
+const APPVER = () => (window.NL_APPVERSION || "1.25.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.26");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
