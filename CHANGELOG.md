@@ -3,6 +3,24 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.39 (12 Dec 2026)
+The Americas
+- New base: C-GEMT "Spirit of the Great Lakes" at Toronto Pearson (CYYZ), with Sunnybrook, Toronto General, SickKids, Mount Sinai and St Michael's; call-outs across Ontario and Quebec and to the north
+- New base: N813EM "Spirit of the Islands" at San Juan, Puerto Rico (TJSJ), with Centro Médico, the Cardiovascular Center and the University Pediatric Hospital; island transfers across the Caribbean
+- Hurricane season (June to November): named storms threaten islands most weeks, and N813EM flies evacuations from them ahead of the storm
+- Relief aircraft N812EM covers every base in the Americas; 28 more Caribbean airports added
+US-style operations
+- US aircraft (N811EM, N812EM, N813EM) fly under FAA Part 135 limits: 14-hour duty, no more than 10 hours' flying, 10 hours' rest
+- County and state services on US soil: county EMS ambulances, critical-care transport, sheriff's and state patrol escorts, organ procurement couriers, the fire department ambulance at the FBO
+- Hospital helipads at Mayo Clinic Saint Marys, Sunnybrook and Centro Médico
+- Winter de-icing season (November to March) at Rochester, Toronto and Minneapolis: Type I and IV fluid, later departures and the cost on the mission
+Airports and fuel
+- Airport notices: some airports each day have a closed main runway, runway lighting out of service at night or no fuel; call-outs reposition to the nearest suitable airport with a road (or boat) transfer, or tanker fuel in
+- Fuel stops: with a patient and the medical fit on board the Falcon 8X plans sectors of no more than 3,000 nm (less westbound in winter), so long repatriations stop for fuel (for example at Goose Bay); the stop's weather and turnaround are on the card
+Ember Group
+- Hospital partnerships (Finances tab): Mayo Clinic, Cleveland Clinic, Great Ormond Street, Oslo University Hospital, AP-HP Paris, Te Whatu Ora Auckland, Sydney Local Health District, UHN and SickKids Toronto, Puerto Rico Medical Center. Monthly retainer, a bonus for meeting response targets, a penalty for each miss; partner hospitals receive more of that base's patients
+- Medical crew specialties: neonatal, ECMO and cardiac support, paediatric, burns and major trauma. Missions say which specialist they need; the best-qualified free clinician is rostered; a missing specialist costs outcome points. Clinicians earn a specialty after 5 such missions, or train for one (£6,000, 4 days); specialist doctors and nurses can be hired from the Fleet tab
+
 ## 0.38 (12 Dec 2026)
 - All aircraft unlocked: every base (including the USA, New Zealand and Australia), Ember Aviation and Ember Defence can be flown at any rank. Ranks remain as career titles
 
