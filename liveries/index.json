@@ -163,6 +163,22 @@
       "notes": "First release"
     },
     {
+      "id": "Ember Group N811EM - USA",
+      "key": "N811EM",
+      "reg": "N811EM",
+      "name": "Spirit of the Heartland",
+      "kind": "base",
+      "file": "liveries/packs/N811EM.zip",
+      "size": 20229968,
+      "sha256": "ad8b6296928216ac36faa0fab09a9e882bdc3a18ca2bf0efb91aa6a84962eb33",
+      "files": 25,
+      "preview": "liveries/previews/N811EM.jpg",
+      "added": "2026-12-12",
+      "updated": "2026-12-12",
+      "version": 1,
+      "notes": "New USA base livery: Old Glory navy and red, Rochester KRST"
+    },
+    {
       "id": "Ember Group VH-EMQ - Australia",
       "key": "VH-EMQ",
       "reg": "VH-EMQ",
@@ -257,6 +273,22 @@
       "updated": "2026-12-12",
       "version": 2,
       "notes": "Now includes the full set of cabin and detail textures"
+    },
+    {
+      "id": "Ember Group N812EM - Relief USA",
+      "key": "N812EM",
+      "reg": "N812EM",
+      "name": "Spirit of Liberty",
+      "kind": "relief",
+      "file": "liveries/packs/N812EM.zip",
+      "size": 19926586,
+      "sha256": "f2e9d7493c598b2fa8f261a82acf1057bc18b5b99ecde2748a4adf908dd932bd",
+      "files": 25,
+      "preview": "liveries/previews/N812EM.jpg",
+      "added": "2026-12-12",
+      "updated": "2026-12-12",
+      "version": 1,
+      "notes": "New USA relief livery: navy and crimson"
     },
     {
       "id": "Ember Group VH-EMR - Relief Australia",
@@ -371,5 +403,5 @@
       "notes": "Outer winglet faces fixed: gold tip band on both sides"
     }
   ],
-  "updated": "2026-12-12T14:49:23Z"
+  "updated": "2026-12-12T17:34:10Z"
 }
