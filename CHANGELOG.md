@@ -3,6 +3,12 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.47 (12 Dec 2026)
+- Live winds: when a call-out comes in, the app fetches the forecast winds at each leg's cruise level (200–500 hPa) from Open-Meteo for three points along the route and works out the head or tailwind; block times and fuel change with it (a winter westbound Atlantic leg really is longer). Without internet it uses a modelled jet stream instead. Shown on the card
+- Patient handover reports: after every patient mission the flight doctor files a report in the new Patient records section (Flight log tab): patient, condition, equipment, observations, in-flight events (turbulence, go-arounds, defects, cabin limits, the medical director's call, cabin requests) and who received the patient. All patients are fictional
+- Documents for international repatriations: passport, insurer's guarantee of payment, the receiving hospital's acceptance letter, a fit-to-fly certificate and sometimes a landing permit. Anything missing holds the departure until it arrives; Chase it can bring it forward, or depart without it and expect a hold on arrival
+- Medical director's second opinion: on complex patients Ember's medical director may call mid-flight with new findings, asking you to take the patient to a different hospital or to keep the cabin low (FL250 or below); accept or keep the plan, and it counts in the outcome
+
 ## 0.46 (12 Dec 2026)
 - The milestone and award aircraft now live at airports near their parent base rather than at the base itself, for example G-EMFC First Call-Out at London Stansted, G-EMOW Night Owl at Liverpool, N816EM Specialist Care at Minneapolis, C-GEMM Mountain Qualified at Hamilton (Ontario), N814EM Hurricane Hunter at Ceiba (Puerto Rico); road times to the base hospitals allow for the drive
 - Milestone liveries rebuilt with title-case names (Organ Courier, Night Owl, First Call-Out) and their own airport on the livery picture

@@ -24,6 +24,7 @@
 .efbh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.efbg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.efbc{background:var(--glass2);border:1px solid var(--rim);border-radius:16px;padding:12px 14px;margin-bottom:12px}.efbc h3{margin:0 0 6px;font-size:15px}.efbl{margin:4px 0 8px;padding-left:18px;font-size:13.5px}.efbt{width:100%;font-size:13px;border-collapse:collapse}.efbt th{text-align:left;color:var(--mute);font-weight:600;padding:3px 8px 3px 0;vertical-align:top;white-space:nowrap}.efbt td{padding:3px 0}
 .hqw{display:flex;gap:14px;flex-wrap:wrap}#hqmap{flex:3 1 520px;height:clamp(380px,62vh,720px);border-radius:16px;overflow:hidden}#hqSide{flex:1 1 260px;max-height:clamp(380px,62vh,720px);overflow:auto}
 .shg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:8px 0}.shd{display:flex;flex-direction:column;gap:6px;background:var(--fill);border-radius:12px;padding:8px}.shd button{min-height:36px;font-size:13px}
+#mdcall{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:71;width:min(560px,92vw);background:var(--glass2);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--rim);border-radius:20px;box-shadow:var(--shadow);padding:14px 16px}#mdcall[hidden]{display:none}#mdcall .ich{display:flex;gap:8px;align-items:center}#mdcall .icd{width:10px;height:10px;border-radius:50%;background:var(--tint);animation:ring 1.2s infinite}#mdcall p{margin:8px 0 12px;font-size:15px}#mdcall .icb{display:flex;gap:8px;flex-wrap:wrap}#mdcall .icb button{flex:1 1 200px;min-height:42px}.rec{border-bottom:1px solid var(--sep);padding:8px 2px}.rec summary{cursor:pointer}.rec p{margin:6px 0;font-size:14px}
 #icom{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:70;width:min(520px,92vw);background:var(--glass2);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--rim);border-radius:20px;box-shadow:var(--shadow);padding:14px 16px}#icom[hidden]{display:none}#icom .ich{display:flex;gap:8px;align-items:center}#icom .icd{width:10px;height:10px;border-radius:50%;background:var(--red);animation:ring 1.2s infinite}#icom p{margin:8px 0 12px;font-size:15px}#icom .icb{display:flex;gap:8px;flex-wrap:wrap}#icom .icb button{flex:1 1 200px;min-height:42px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
@@ -382,6 +383,10 @@ td .flown[aria-pressed=true]{background:var(--tint);color:#fff}
   <section class="log glass" aria-label="PDF records">
     <div class="logtop"><h2>PDF records</h2></div>
     <div class="scroll"><table><thead><tr><th>Made</th><th>Document</th><th>Reference</th><th class="regc">Aircraft</th><th>Callsigns</th><th>Saved to</th><th></th></tr></thead><tbody id="docbody"></tbody></table></div>
+  </section>
+  <section class="log glass" aria-label="Patient records">
+    <div class="logtop"><h2>Patient records</h2><span class="why">Handover reports from the medical team (fictional patients)</span></div>
+    <div id="recBox"></div>
   </section>
   </div>
   <div class="pane" id="pane-car" role="tabpanel" aria-labelledby="tab-car" hidden>
@@ -4644,9 +4649,145 @@ const titleCase = t => String(t).split(" ").map((w, i) => i && TC_SMALL.has(w) ?
 BADGES.forEach(b => { b[0] = titleCase(b[0]); });
 SPECIALAC.forEach(s => { s.title = titleCase(s.title); });
 
+
+// ==================== 0.47: live winds, patient handover reports, documents for repatriations, medical director calls ====================
+
+// ---------- live winds at cruise (Open-Meteo, no key), with a modelled jet stream when offline ----------
+const TAS8X = 460;   // kt, Falcon 8X at long-range cruise
+const plev = fl => fl >= 370 ? 200 : fl >= 300 ? 250 : fl >= 220 ? 300 : 500;
+function bearing(la1, lo1, la2, lo2) { const r = Math.PI / 180, y = Math.sin((lo2 - lo1) * r) * Math.cos(la2 * r), x = Math.cos(la1 * r) * Math.sin(la2 * r) - Math.sin(la1 * r) * Math.cos(la2 * r) * Math.cos((lo2 - lo1) * r); return (Math.atan2(y, x) / r + 360) % 360; }
+function windModel(la, lo, t) {   // westerly jet: strongest at 30–55° in winter
+  const a = Math.abs(la), mo = new Date(t).getUTCMonth() + 1, winter = la >= 0 ? (mo >= 11 || mo <= 3) : (mo >= 5 && mo <= 9), peak = winter ? 120 : 70, band = Math.exp(-((a - (winter ? 40 : 47)) ** 2) / 120);
+  const spd = 20 + peak * band * (0.75 + 0.5 * seedRand(`${Math.round(la / 5)}${Math.round(lo / 10)}${new Date(t).toISOString().slice(0, 10)}`)()); return {dir: 270 + (seedRand(lo + "wd")() - .5) * 40, spd};
+}
+async function windFetch(points, t) {
+  if (!DESK) return null;
+  const lats = points.map(p => p[0].toFixed(2)).join(","), lons = points.map(p => p[1].toFixed(2)).join(","), levs = [200, 250, 300, 500];
+  const vars = levs.flatMap(l => [`wind_speed_${l}hPa`, `wind_direction_${l}hPa`]).join(",");
+  try { const j = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&hourly=${vars}&wind_speed_unit=kn&forecast_days=3&timezone=GMT`); return Array.isArray(j) ? j : [j]; } catch (e) { return null; }
+}
+async function windCheck(m) {
+  if (!m || m.winds || m.div === "x") return; m.winds = {pending: true}; const samples = [];
+  m.legs.forEach((L, i) => { const A = AP[L.a], B = AP[L.b]; if (!A || !B || L.d < 120) return; [.25, .5, .75].forEach(f => samples.push({i, f, p: gcPoint(A.la, A.lo, B.la, B.lo, f)})); });
+  if (!samples.length) { m.winds = {src: "none"}; return; }
+  const live = await windFetch(samples.map(s => s.p), m.legs[0].dep), out = {}, src = live && live.length === samples.length ? "live" : "model";
+  samples.forEach((s, k) => { const L = m.legs[s.i], lv = plev(L.fl), mid = L.dep + L.blk * 60000 * s.f; let w;
+    if (src === "live") { const H = live[k].hourly; if (H && H.time) { const want = new Date(mid).toISOString().slice(0, 13); let idx = H.time.findIndex(x => x.slice(0, 13) === want); if (idx < 0) idx = 0; w = {dir: H[`wind_direction_${lv}hPa`][idx], spd: H[`wind_speed_${lv}hPa`][idx]}; } }
+    if (!w || w.spd == null) w = windModel(s.p[0], s.p[1], mid);
+    const A = AP[L.a], B = AP[L.b], trk = bearing(A.la, A.lo, B.la, B.lo), comp = -w.spd * Math.cos((w.dir - trk) * Math.PI / 180);   // + tailwind
+    (out[s.i] = out[s.i] || []).push(comp); });
+  m.winds = {src, at: Date.now(), legs: {}};
+  m.legs.forEach((L, i) => { const c = out[i]; if (!c) return; const comp = Math.max(-200, Math.min(200, c.reduce((a, b) => a + b, 0) / c.length)), cruiseH = Math.max(.2, (L.blk - 25) / 60), dist_ = cruiseH * TAS8X;
+    const newH = dist_ / Math.max(250, TAS8X + comp), d = Math.round((newH - cruiseH) * 60); m.winds.legs[i] = {comp: Math.round(comp), gs: Math.round(TAS8X + comp), d, fl: L.fl};
+    if (["offer", "plan"].includes(m.status) && !(m.flown && m.flown[i]) && d) { L.blk += d; L.arr += d * 60000; shiftLegs(m, i + 1, d * 60000); } });
+  save(); if (CUR === m) renderCard(m);
+}
+function windHTML(m) {
+  if (!m.winds || !m.winds.legs || !Object.keys(m.winds.legs).length) return m.winds && m.winds.pending ? `<p class="opsn">Checking the winds at cruise…</p>` : "";
+  return `<p class="opsn">Winds at cruise (${m.winds.src === "live" ? "live forecast, Open-Meteo" : "modelled jet stream"}): ${Object.entries(m.winds.legs).map(([i, w]) => `${m.legs[i].cs} ${w.comp >= 0 ? "tailwind" : "headwind"} ${Math.abs(w.comp)} kt at FL${w.fl}, ground speed ${w.gs} kt${w.d ? ` (${w.d > 0 ? "+" : "−"}${Math.abs(w.d)} min)` : ""}`).join(" · ")}.</p>`;
+}
+
+// ---------- documents for international repatriations ----------
+const DOCS = [["Patient's passport", .25, [30, 120]], ["Insurer's guarantee of payment", .35, [30, 180]], ["Receiving hospital's acceptance letter", .3, [20, 90]], ["Fit-to-fly certificate from the treating doctor", .25, [20, 60]], ["Landing permit for the ambulance flight", .15, [30, 120]]];
+function docsShape(m) {
+  if (m.div || !["rep", "long"].includes(m.type)) return; const A = AC.find(a => a.reg === m.ac), home = new Set(A && A.home ? A.home : [...UK, "Ireland"]);
+  const ab = m.legs.find(L => !home.has(AP[L.b] ? AP[L.b].k : "")); if (!ab) return; const now = Date.now();
+  m.docs = DOCS.filter((d, k) => k < 4 || AP[ab.b].k !== "United States").map(([n, p, [lo, hi]]) => { const miss = Math.random() < p; return {n, ok: !miss, eta: miss ? now + (lo + R(hi - lo)) * 60000 : now}; });
+  const last = Math.max(...m.docs.map(d => d.eta)), need = last + 20 * 60000 - m.legs[0].dep;
+  if (need > 0) { shiftLegs(m, 0, need); m.docHold = Math.round(need / 60000); m.notes.push(`Paperwork for the repatriation from ${where(ab.b)} isn't complete: departure held ${m.docHold} min (see Documents).`); }
+}
+function docsTick() {
+  const m = curMission(); if (!m || !m.docs) return; let ch = false; m.docs.forEach(d => { if (!d.ok && Date.now() >= d.eta) { d.ok = true; ch = true; toast(`${d.n}: received.`); } });
+  if (ch && m.docs.every(d => d.ok) && m.docHold && !(m.flown && m.flown[0]) && m.legs[0].dep > Date.now() + 25 * 60000) { shiftLegs(m, 0, Date.now() + 20 * 60000 - m.legs[0].dep); m.notes.push(`All paperwork in: ${m.legs[0].cs} now departs ${tLocal(new Date(m.legs[0].dep), AP[m.legs[0].a].tz)}.`); }
+  if (ch) { save(); if (CUR === m) renderCard(m); }
+}
+function docsChase(k) {
+  const m = curMission(); if (!m || !m.docs || !m.docs[k] || m.docs[k].ok || m.docs[k].chased) return; const d = m.docs[k]; d.chased = true; const left = d.eta - Date.now();
+  if (Math.random() < .6) { d.eta = Date.now() + left * .4; opsSay(`Ember Ops: chased the ${d.n.toLowerCase()}, now expected ${tLocal(new Date(d.eta), ac().tz)}.`); } else opsSay(`Ember Ops: chased the ${d.n.toLowerCase()}, no sooner than ${tLocal(new Date(d.eta), ac().tz)}.`);
+  save(); if (CUR === m) renderCard(m);
+}
+function docsGo() {   // depart without everything: the crew may be held on arrival
+  const m = curMission(); if (!m || !m.docs || m.docsWaived) return; m.docsWaived = Date.now(); const missing = m.docs.filter(d => !d.ok).map(d => d.n.toLowerCase());
+  if (m.docHold && m.legs[0].dep > Date.now() + 20 * 60000) shiftLegs(m, 0, Date.now() + 20 * 60000 - m.legs[0].dep);
+  m.notes.push(`Departed without: ${missing.join(", ")}. Expect a hold on arrival while it's sorted out.`); save(); if (CUR === m) renderCard(m);
+}
+function docsHTML(m) {
+  if (!m.docs) return ""; const open = ["offer", "active"].includes(m.status), all = m.docs.every(d => d.ok);
+  return `<div class="sub"><h3>Documents${all ? " · all received" : ""}</h3>${m.docs.map((d, k) => `<p class="opsn${d.ok ? "" : " warn"}">${d.ok ? "✓" : "…"} ${esc(d.n)}${d.ok ? "" : ` · expected ${tLocal(new Date(d.eta), ac().tz)}${open && !d.chased ? ` <button class="ghost" data-docchase="${k}" style="min-height:32px">Chase it</button>` : d.chased ? " (chased)" : ""}`}</p>`).join("")}
+    ${!all && open && !m.docsWaived ? `<p class="why">Departure waits for the paperwork. <button class="ghost" data-docgo="1" style="min-height:34px">Depart without it</button></p>` : m.docsWaived ? `<p class="why">Departed without all the paperwork.</p>` : ""}</div>`;
+}
+
+// ---------- medical director's second opinion ----------
+const MDN = [["Dr", "Helen Ashworth"], ["Dr", "Rajiv Menon"], ["Dr", "Catherine Doyle"], ["Dr", "Tomás Ferreira"]];
+function mdPlan(m) {
+  if (m.div || !m.legs.some(hasPatient) || m.md) return; const kit = kitNeeds(m), text = m.legs.map(L => L.why).join(" ").toLowerCase();
+  const complex = m.pri === 1 || kit.some(k => ["ecmo", "iabp", "vent"].includes(k)) || /head|stroke|cardiac|heart|spinal|burn/.test(text); if (!complex || Math.random() > .45) return;
+  const A = AC.find(a => a.reg === m.ac), i = m.legs.findIndex(hasPatient), H = (HOSP[A.reg] || []), G = (m.gnd || []).find(g => g.apt === m.legs[m.legs.length - 1].b && g.dir === "to");
+  const alt = G ? H.find(h => h[0] !== G.hosp && /T|C|X|B/.test(h[1])) : null, kind = alt && Math.random() < .6 ? "hospital" : "cabin";
+  const reason = kind === "hospital" ? pick(["the CT scan sent ahead shows a bleed that needs neurosurgery", "the ECG has changed: they need a cardiac catheter lab on arrival", "the burns are deeper than reported", "the trauma team at the other hospital has a theatre ready now"]) : pick(["there's air in the chest on the latest X-ray", "the patient has had recent eye surgery with a gas bubble", "oxygen saturation keeps falling at this cabin altitude", "a suspected bowel obstruction is getting worse with altitude"]);
+  m.md = {i, kind, reason, alt: alt ? alt[0] : null, doc: pick(MDN), at: 0.25 + Math.random() * .35};
+}
+const MD = {q: null};
+function mdTick() {
+  const m = ST.active ? byId(ST.active) : null; if (!m || !m.md || m.md.done || MD.q) return; const L = m.legs[m.md.i]; if (!L) return; const now = Date.now();
+  const airborneish = XP.ok && XP.v.lat != null ? !XP.v.gnd && legNow(m) === m.md.i : now > L.dep + L.blk * 60000 * m.md.at && now < L.arr && legNow(m) === m.md.i;
+  if (!airborneish || now < L.dep + L.blk * 60000 * m.md.at) return; MD.q = m.id; mdShow(m); if (OPT().voice) say("Medical director on the line.");
+}
+function mdShow(m) {
+  let el = $("mdcall"); if (!el) { el = document.createElement("div"); el.id = "mdcall"; el.setAttribute("role", "alertdialog"); el.setAttribute("aria-label", "Medical director"); document.body.appendChild(el); }
+  if (!MD.q || !m) { el.hidden = true; return; } const X = m.md, L = m.legs[X.i]; el.hidden = false;
+  const ask = X.kind === "hospital" ? `I'd like the patient taken to ${X.alt} instead of the planned hospital.` : `Please keep the cabin at sea level or close to it: cruise no higher than FL250 for the rest of the flight.`;
+  el.innerHTML = `<div class="ich"><span class="icd"></span><b>${esc(X.doc[0] + " " + X.doc[1])}, Ember medical director</b></div><p>"${esc(L.cs)}, a second opinion on your patient: ${esc(X.reason)}. ${esc(ask)}"</p><div class="icb"><button class="btn accept" data-md="yes">Accept the advice</button><button class="ghost" data-md="no">Keep the plan</button></div>`;
+}
+function mdAnswer(yes) {
+  const m = byId(MD.q); MD.q = null; mdShow(null); if (!m || !m.md) return; const X = m.md, L = m.legs[X.i]; X.done = yes ? "accepted" : "declined";
+  if (yes && X.kind === "hospital") { const G = (m.gnd || []).find(g => g.apt === m.legs[m.legs.length - 1].b && g.dir === "to"); if (G) { G.hosp = X.alt; m.notes.push(`Medical director: patient redirected to ${X.alt} (${X.reason}).`); } }
+  if (yes && X.kind === "cabin") { m.legs.forEach((Lg, j) => { if (j < X.i || !hasPatient(Lg) || Lg.fl <= 250) return; Lg.fl = 250; Lg.cab = 1000; const ext = Math.round(Lg.blk * .06); Lg.arr += ext * 60000; Lg.blk += ext; shiftLegs(m, j + 1, ext * 60000); }); m.cabin = m.cabin || {who: "the patient (medical director's advice)", limit: 1000, maxFL: 250}; m.notes.push(`Medical director: cabin kept low, cruise no higher than FL250 (${X.reason}).`); opsSay(`Ember Ops: ${L.cs}, descend to FL250 or below and keep the cabin low.`); }
+  if (!yes) m.notes.push(`Medical director's advice declined (${X.reason}).`);
+  chatSend(yes ? "Copy, following the medical director's advice." : "Copy, keeping the original plan.", true); save(); if (CUR === m) renderCard(m);
+}
+
+// ---------- patient handover reports ----------
+function handover(m) {
+  if (m.hoRec || m.div || m.type === "chk" || m.status !== "done") return; const P = m.legs.flatMap(L => L.ppl).filter(p => /patient|baby/i.test(p.role)); if (!P.length) return; m.hoRec = true;
+  const A = AC.find(a => a.reg === m.ac) || ac(), Lp = m.legs.filter(hasPatient), first = Lp[0], last = Lp[Lp.length - 1], G = (m.gnd || []).find(g => g.apt === last.b && g.dir === "to"), o = (() => { try { return outcomeFor(m); } catch (e) { return null; } })();
+  const team = m.crew ? [crewName(m.crew.doc), crewName(m.crew.nurse)].filter(x => x && x !== "–") : [], kit = (m.kit && m.kit.loaded || []).map(k => KIT[k] ? KIT[k][0] : k);
+  const ev = []; if (m.vit && m.vit.n) ev.push(`Heart rate peaked at ${Math.round(m.vit.maxH)} bpm; lowest oxygen saturation ${Math.round(m.vit.minS)}%.`);
+  if (m.cabBreach) ev.push("Cabin altitude limit exceeded in flight."); if (m.cabin) ev.push(`Cabin kept low for ${m.cabin.who}.`);
+  Object.values(m.turb || {}).forEach(T => ev.push(`${T.lvl[0].toUpperCase() + T.lvl.slice(1)} turbulence forecast on the route.`)); (m.ga || []).forEach(g => ev.push(`Go-around at ${g.apt} (${g.reason}).`));
+  if (m.defect) ev.push("In-flight technical defect handled by the crew."); if (m.diverted) ev.push("Diverted for weather."); if (m.md && m.md.done) ev.push(`Medical director's second opinion ${m.md.done} (${m.md.reason}).`);
+  (m.icomLog || []).forEach(x => ev.push(`Cabin request: ${x.q.split(".")[0].replace(/^Flight deck, medical team: /, "")} — ${x.a.toLowerCase()}.`)); if (m.infect) ev.push(`Isolation transfer (${m.infect.dz}).`);
+  const R_ = {id: m.id, t: m.doneAt || Date.now(), ref: m.ref, ac: m.tail || m.ac, cs: m.legs.map(L => L.cs).join("/"), pts: P.map(p => `${p.t ? p.t + " " : ""}${p.n}${p.age ? `, ${p.age}` : ""}`),
+    cond: first.why.replace(/\s*\(.*$/, ""), from: first.a, to: last.b, hosp: G ? G.hosp : (A.hosp || "the receiving hospital"), team, kit, ev, grade: o ? o.grade : "", by: team[0] || "Ember flight doctor"};
+  (ST.records = ST.records || []).push(R_); ST.records = ST.records.slice(-300); save();
+}
+function renderRecords() {
+  const el = $("recBox"); if (!el) return; const R_ = (ST.records || []).slice().reverse();
+  el.innerHTML = !R_.length ? `<p class="why">Handover reports from the medical team appear here after each patient mission. All patients are fictional.</p>` : R_.slice(0, 60).map(r => `<details class="rec"><summary><b>${esc(r.pts.join("; "))}</b> · ${esc(r.from)} → ${esc(r.to)} · ${dLocal(new Date(r.t), "Europe/London").replace(/ \d{4}$/, "")} · ${esc(r.cs)}</summary>
+    <p class="why"><b>Reference</b> ${esc(r.ref || "")} · ${esc(r.ac)} · <b>Handed over to</b> ${esc(r.hosp)}${r.grade ? ` · outcome ${esc(r.grade)}` : ""}</p>
+    <p><b>Patient and transfer:</b> ${esc(r.cond)}.</p>${r.kit.length ? `<p><b>Equipment:</b> ${esc(r.kit.join(", "))}.</p>` : ""}
+    <p><b>In flight:</b> ${r.ev.length ? esc(r.ev.join(" ")) : "Uneventful transfer; observations stable throughout."}</p><p class="why">Report by ${esc(r.by)}${r.team.length > 1 ? `, with ${esc(r.team.slice(1).join(", "))}` : ""}.</p></details>`).join("");
+}
+
+// ---------- hooks ----------
+{ const _post = post; post = function (m, A) { const r = _post(m, A); try { docsShape(m); mdPlan(m); } catch (e) { console.error(e); } return r; }; }
+{ const _of = offer; offer = function (m) { const r = _of(m); setTimeout(() => windCheck(m).catch(() => {}), 600); return r; }; }
+{ const _rh = realismHTML; realismHTML = function (m) { const h = _rh(m), w = windHTML(m), md = m.md && m.md.done ? `<p class="opsn">Medical director (${esc(m.md.doc[0] + " " + m.md.doc[1])}): ${esc(m.md.reason)}, advice ${m.md.done}.</p>` : "";
+    return docsHTML(m) + (w || md ? `<div class="sub">${w}${md}</div>` : "") + h; }; }
+{ const _oe = outcomeExtra; outcomeExtra = function (m, o) { const r = _oe(m, o);
+    try { if (m.md && m.md.done === "accepted") { o.score += 3; o.notes.push("Medical director's advice followed."); } else if (m.md && m.md.done === "declined") { o.score -= 4; o.notes.push("Medical director's advice declined."); }
+      if (m.docsWaived && m.docs && m.docs.some(d => !d.ok)) { o.score -= 4; o.notes.push("Departed without all the paperwork: held on arrival."); } } catch (e) {} return r; }; }
+{ const _af = afterFlight; afterFlight = function (m) { const r = _af(m); try { handover(m); } catch (e) { console.error(e); } return r; }; }
+{ const _st = showTab; showTab = function (k) { const r = _st(k); if (k === "log") renderRecords(); return r; }; }
+document.addEventListener("click", e => { let b;
+  if ((b = e.target.closest("[data-docchase]"))) { docsChase(+b.dataset.docchase); return; }
+  if (e.target.closest("[data-docgo]")) { docsGo(); return; }
+  if ((b = e.target.closest("[data-md]"))) { mdAnswer(b.dataset.md === "yes"); return; } });
+setInterval(() => { try { docsTick(); mdTick(); } catch (e) {} }, 5000);
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.45.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.46");
+const APPVER = () => (window.NL_APPVERSION || "1.46.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.47");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
