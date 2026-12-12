@@ -361,15 +361,15 @@
       "name": "Ember Aviation \u00b7 white and navy with gold cheatline",
       "kind": "group",
       "file": "liveries/packs/G-EMBR.zip",
-      "size": 18437618,
-      "sha256": "6c3ea6a3888f04787ef65b4496634d641807cb07a21ba17cc32861b297244d09",
+      "size": 18457940,
+      "sha256": "7ccea35de9c01372435f88dec6bb8cbd19eb333439fff60c06d27c4f8e69cbe2",
       "files": 25,
       "preview": "liveries/previews/G-EMBR.jpg",
       "added": "2026-12-12",
       "updated": "2026-12-12",
-      "version": 2,
-      "notes": "Mockup logo, gold cheatline carried onto the tail, titles behind the door on both sides, gold-tipped winglets, Ember Aviation colours"
+      "version": 3,
+      "notes": "Tail cheatline lined up with the fuselage, winglets match inside and out, titles next to the door"
     }
   ],
-  "updated": "2026-12-12T14:17:00Z"
+  "updated": "2026-12-12T14:45:54Z"
 }
