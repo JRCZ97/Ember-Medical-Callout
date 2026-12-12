@@ -1367,14 +1367,14 @@
       "name": "Ember Defence \u00b7 Union flag tail",
       "kind": "group",
       "file": "liveries/packs/G-EDEF-UK.zip",
-      "size": 17981115,
-      "sha256": "f4934eb227bd5131f0925f75dad13b4d589ce65363a7f25e1040fcbff6951bd9",
+      "size": 17961446,
+      "sha256": "a94e2e382642d38470e3d9da829153650c48a198a391b8d0cb22067ebe82c256",
       "files": 21,
       "preview": "liveries/previews/G-EDEF-UK.jpg",
       "added": "2026-12-12",
       "updated": "2026-12-12",
-      "version": 5,
-      "notes": "Red stripe meets cleanly over the top of the fuselage; winglet flags moved up"
+      "version": 6,
+      "notes": "Outer winglet flag now moved towards the tip as well; no ghost of the old tail lettering"
     },
     {
       "id": "Ember Group G-EDEG - Defence Union",
@@ -1383,14 +1383,14 @@
       "name": "Ember Defence \u00b7 Union flag tail",
       "kind": "group",
       "file": "liveries/packs/G-EDEG.zip",
-      "size": 17981234,
-      "sha256": "41e6d2cc15e78a96cda3186fcb0b13a014c2cd2f729d7eedbfcf0785c1eca21d",
+      "size": 17961450,
+      "sha256": "6376f86ed0e0381abb6b25296cf54f537f27c2b8202c9d12b9dc96409a0fa987",
       "files": 21,
       "preview": "liveries/previews/G-EDEG.jpg",
       "added": "2026-12-12",
       "updated": "2026-12-12",
-      "version": 5,
-      "notes": "Red stripe meets cleanly over the top of the fuselage; winglet flags moved up"
+      "version": 6,
+      "notes": "Outer winglet flag now moved towards the tip as well; no ghost of the old tail lettering"
     },
     {
       "id": "Ember Group G-EDEG - Defence Camo",
@@ -1423,7 +1423,23 @@
       "updated": "2026-12-12",
       "version": 4,
       "notes": "Outer winglet faces fixed: gold tip band on both sides"
+    },
+    {
+      "id": "Ember Group LN-EDN - Defence Norway",
+      "key": "LN-EDN",
+      "reg": "LN-EDN",
+      "name": "Ember Defence Norway \u00b7 Norwegian flag tail",
+      "kind": "group",
+      "file": "liveries/packs/LN-EDN.zip",
+      "size": 18068680,
+      "sha256": "566afdc134ef4b3e47ec5d67a85f46812d5c68ee53876ba9a1a909b9c1747958",
+      "files": 21,
+      "preview": "liveries/previews/LN-EDN.jpg",
+      "added": "2026-12-12",
+      "updated": "2026-12-12",
+      "version": 1,
+      "notes": "First release"
     }
   ],
-  "updated": "2026-12-12T23:41:34Z"
+  "updated": "2026-12-12T23:49:06Z"
 }

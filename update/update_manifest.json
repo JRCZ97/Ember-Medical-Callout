@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.51.0",
-  "displayVersion": "0.52",
+  "version": "1.52.0",
+  "displayVersion": "0.53",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.52: Ember Defence flights go anywhere",
+  "notes": "0.53: Ember Defence Norway (LN-EDN) at Rygge",
   "released": "2026-12-12"
 }
