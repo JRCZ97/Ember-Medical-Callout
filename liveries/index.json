@@ -1364,33 +1364,33 @@
       "id": "Ember Group G-EDEF - Defence Union",
       "key": "G-EDEF-UK",
       "reg": "G-EDEF",
-      "name": "Ember Defence \u00b7 Union flag with the Ember roundel",
+      "name": "Ember Defence \u00b7 Union flag tail",
       "kind": "group",
       "file": "liveries/packs/G-EDEF-UK.zip",
-      "size": 19660053,
-      "sha256": "1d884f24b242c00f9c9c0ffd0575a2903abfcdb6a5e151e11241bbda6c8765a7",
+      "size": 18037204,
+      "sha256": "be4262b6ca05cbe642a2906b31e7e89af8853946523310d53b4d14ffce0b69b8",
       "files": 21,
       "preview": "liveries/previews/G-EDEF-UK.jpg",
       "added": "2026-12-12",
       "updated": "2026-12-12",
-      "version": 2,
-      "notes": "Redesigned as a Union flag across the tail, rear fuselage and engines; less white, no tartan"
+      "version": 3,
+      "notes": "Modern redesign: a proper Union flag rippling across the fin with a navy edge, navy tail cone and rear fuselage with a red and white sweep, navy engines, no stray white"
     },
     {
       "id": "Ember Group G-EDEG - Defence Union",
       "key": "G-EDEG",
       "reg": "G-EDEG",
-      "name": "Ember Defence \u00b7 Union flag with the Ember roundel",
+      "name": "Ember Defence \u00b7 Union flag tail",
       "kind": "group",
       "file": "liveries/packs/G-EDEG.zip",
-      "size": 19661083,
-      "sha256": "7418ebd43e25406268d70a2bc355b752db3cd2d7300f11333a2aef28119749e1",
+      "size": 18037230,
+      "sha256": "8bbe5ce4ab49303526740fdbf0dde0ed787900cd06d358f9bb48785dbb8b7a04",
       "files": 21,
       "preview": "liveries/previews/G-EDEG.jpg",
       "added": "2026-12-12",
       "updated": "2026-12-12",
-      "version": 2,
-      "notes": "Redesigned as a Union flag across the tail, rear fuselage and engines; less white, no tartan"
+      "version": 3,
+      "notes": "Modern redesign: a proper Union flag rippling across the fin with a navy edge, navy tail cone and rear fuselage with a red and white sweep, navy engines, no stray white"
     },
     {
       "id": "Ember Group G-EDEG - Defence Camo",
@@ -1425,5 +1425,5 @@
       "notes": "Outer winglet faces fixed: gold tip band on both sides"
     }
   ],
-  "updated": "2026-12-12T22:49:40Z"
+  "updated": "2026-12-12T23:04:00Z"
 }
