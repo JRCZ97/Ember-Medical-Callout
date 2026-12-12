@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.46 (12 Dec 2026)
+- The milestone and award aircraft now live at airports near their parent base rather than at the base itself, for example G-EMFC First Call-Out at London Stansted, G-EMOW Night Owl at Liverpool, N816EM Specialist Care at Minneapolis, C-GEMM Mountain Qualified at Hamilton (Ontario), N814EM Hurricane Hunter at Ceiba (Puerto Rico); road times to the base hospitals allow for the drive
+- Milestone liveries rebuilt with title-case names (Organ Courier, Night Owl, First Call-Out) and their own airport on the livery picture
+
 ## 0.45 (12 Dec 2026)
 - Milestone names in title case everywhere: Organ Courier, Night Owl, First Call-Out, Against the Clock, Partner of Choice (badges, special aircraft, liveries)
 
