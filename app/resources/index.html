@@ -1014,7 +1014,7 @@ function renderChips() {
 }
 
 function renderCard(m) {
-  CUR = m; setTimeout(() => { if (typeof drawRoute === "function") drawRoute(); }, 0); const A = AC.find(a => a.reg === m.ac), tz = A.tz, total = m.legs.reduce((s, L) => s + L.blk, 0);
+  const same_ = CUR === m && $("card").dataset.mid === String(m.id); CUR = m; $("card").dataset.mid = String(m.id); setTimeout(() => { if (typeof drawRoute === "function") drawRoute(); }, 0); const A = AC.find(a => a.reg === m.ac), tz = A.tz, total = m.legs.reduce((s, L) => s + L.blk, 0);
   const stops = [m.legs[0].a, ...m.legs.map(L => L.b)];
   const route = stops.map((s, i) => {
     const stop = `<div class="stop"><span class="code">${s}</span><small>${esc(AP[s].c)}</small></div>`;
@@ -1030,8 +1030,7 @@ function renderCard(m) {
   const people = [...seen.values()].map(p => `<div class="person"><b>${esc(p.t ? `${p.t} ${p.n}` : p.n)}${p.age != null ? `, ${p.age}` : ""}</b><small>${esc(p.role)}</small></div>`).join("");
   const sb = m.legs.map((L, i) => `<a href="${esc(sbLink(m, i))}" target="_blank" rel="noopener">SimBrief ${L.cs} ${L.a}–${L.b}</a>`).join("") + (["active", "done", "abandoned"].includes(m.status) ? `<button class="ghost" data-act="brief">Briefing pack (PDF)</button>` : "");
   const priTxt = m.pri === 1 ? "Priority 1 · time critical" : m.pri === 2 ? "Priority 2 · urgent" : "Priority 3 · planned";
-  $("card").className = "card glass fresh";
-  $("card").innerHTML = statusBar(m) + `<div class="pri p${m.pri}"><span class="badge">${priTxt}</span><span class="what">${LABEL[m.type]}${m.night ? " · night call-out" : ""}</span><span class="when num">Call received ${tLocal(new Date(m.call), tz)} · ${dLocal(new Date(m.call), tz)}</span></div>
+  const html_ = statusBar(m) + `<div class="pri p${m.pri}"><span class="badge">${priTxt}</span><span class="what">${LABEL[m.type]}${m.night ? " · night call-out" : ""}</span><span class="when num">Call received ${tLocal(new Date(m.call), tz)} · ${dLocal(new Date(m.call), tz)}</span></div>
     <div class="head"><h1>${m.legs.map(L => L.cs).join(" / ")}</h1><p>${m.ref ? `<b class="refb">${m.ref}</b> · ` : ""}${m.ac} · ${esc(A.name)} · ${hm(total)} block · airborne ${tLocal(new Date(m.legs[0].dep), tz)}${tz !== "Europe/London" ? ` ${esc(A.name)} time` : ""}</p></div>
     <div class="route">${route}</div>
     ${defectHTML(m)}${kitHTML(m)}${briefHTML(m)}${opsHTML(m)}${incidentHTML(m)}${linkHTML(m)}${realismHTML(m)}${wxHTML(m)}${organHTML(m)}
@@ -1043,6 +1042,9 @@ function renderCard(m) {
     <div class="sub"><h3>On board</h3><div class="people">${people}</div></div>
     <div class="acts"><button class="ghost" id="copy">Copy tasking brief</button>${sb}</div>
     <p class="note">Times are local at each airport. Block = chocks-off to chocks-on. FL by the semicircular rule. SimBrief links open SimBrief in your web browser with the route filled in.</p>`;
+  { const cd = $("card"); if (same_ && cd._h === html_) return; const y = scrollY, sx = [...cd.querySelectorAll(".scroll")].map(e => e.scrollLeft);   // 0.33: re-renders of the same mission are silent (no fade, no jump)
+    cd.className = same_ ? "card glass" : "card glass fresh"; cd._h = html_; cd.innerHTML = html_;
+    if (same_) { cd.querySelectorAll(".scroll").forEach((e, k) => { if (sx[k]) e.scrollLeft = sx[k]; }); if (scrollY !== y) scrollTo(0, y); } }
   setTimeout(() => $("card").classList.remove("fresh"), 400);
   $("copy").onclick = e => copyText(brief(m), e.target);
   tickCountdown();
@@ -2925,7 +2927,7 @@ function vitTick() {
   const now = Date.now(); if (now - vitLast < 2000) return; vitLast = now;
   const m = ST.active ? byId(ST.active) : null, el = $("vitals");
   const i = m ? m.legs.findIndex((_, j) => !(m.flown && m.flown[j])) : -1, L = i >= 0 ? m.legs[i] : null, b = m ? vitBase(m) : null;
-  if (!m || !L || !b || !hasPatient(L) || m.div) { if (el) el.innerHTML = ""; return; }
+  if (!m || !L || !b || !hasPatient(L) || m.div) { if (el && el._h !== "") { el._h = ""; el.innerHTML = ""; } return; }
   const V = (m.vit = m.vit || {hr: b[0], s: b[1], minS: b[1], maxH: b[0], n: 0}), v = XP.v, air = XP.ok && v.lat != null && !v.gnd;
   let hrT = b[0], sT = b[1];
   if (air) {
@@ -2939,7 +2941,8 @@ function vitTick() {
   }
   V.hr += (hrT - V.hr) * .06 + (Math.random() - .5) * 1.2; V.s += (sT - V.s) * .08 + (Math.random() - .5) * .3; V.s = Math.min(100, V.s);
   V.minS = Math.min(V.minS, V.s); V.maxH = Math.max(V.maxH, V.hr); V.n++;
-  if (el) el.innerHTML = `<div class="vit"><b>Patient</b><span class="vh ${V.hr > 130 ? "bad" : V.hr > 115 ? "warn" : ""}">♥ ${Math.round(V.hr)} bpm</span><span class="vs ${V.s < 90 ? "bad" : V.s < 93 ? "warn" : ""}">SpO₂ ${Math.round(V.s)}%</span>${L.cab != null ? `<span class="why">Cabin limit: FL${m.cabin.maxFL} max</span>` : ""}<span class="why">${esc(L.cs)} ${L.a}→${L.b}</span></div>`;
+  const vh_ = `<div class="vit"><b>Patient</b><span class="vh ${V.hr > 130 ? "bad" : V.hr > 115 ? "warn" : ""}">♥ ${Math.round(V.hr)} bpm</span><span class="vs ${V.s < 90 ? "bad" : V.s < 93 ? "warn" : ""}">SpO₂ ${Math.round(V.s)}%</span>${L.cab != null ? `<span class="why">Cabin limit: FL${m.cabin.maxFL} max</span>` : ""}<span class="why">${esc(L.cs)} ${L.a}→${L.b}</span></div>`;
+  if (el && el._h !== vh_) { el._h = vh_; el.innerHTML = vh_; }
 }
 function vitLanded(m, i) {
   turnRealise(m, i);
@@ -3694,8 +3697,8 @@ function profilePub() {
 }
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.31.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.32");
+const APPVER = () => (window.NL_APPVERSION || "1.32.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.33");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

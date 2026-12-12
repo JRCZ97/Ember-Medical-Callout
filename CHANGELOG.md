@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.33 (12 Dec 2026)
+- Fixed the call-out card (On task) flickering: updates to the same mission no longer replay the fade-in or jump the page, and patient vitals update without redrawing
+
 ## 0.32 (12 Dec 2026)
 - Fixed the screen flickering while the simulator is connected: flight tiles, status pill and map aircraft now update in place instead of being redrawn several times a second
 
