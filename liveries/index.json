@@ -1367,14 +1367,14 @@
       "name": "Ember Defence \u00b7 Union flag tail",
       "kind": "group",
       "file": "liveries/packs/G-EDEF-UK.zip",
-      "size": 18037204,
-      "sha256": "be4262b6ca05cbe642a2906b31e7e89af8853946523310d53b4d14ffce0b69b8",
+      "size": 17979172,
+      "sha256": "0f5865defe337a575f8fa547bab10132470135a3a6a2ef34da00b506092d2e6d",
       "files": 21,
       "preview": "liveries/previews/G-EDEF-UK.jpg",
       "added": "2026-12-12",
       "updated": "2026-12-12",
-      "version": 3,
-      "notes": "Modern redesign: a proper Union flag rippling across the fin with a navy edge, navy tail cone and rear fuselage with a red and white sweep, navy engines, no stray white"
+      "version": 4,
+      "notes": "Flag fills the fin, swept with the leading edge and centred so it fits both sides; Union flag on the winglets; logo in red, white and blue; no blue ahead of the red line; thicker, wavy red line"
     },
     {
       "id": "Ember Group G-EDEG - Defence Union",
@@ -1383,14 +1383,14 @@
       "name": "Ember Defence \u00b7 Union flag tail",
       "kind": "group",
       "file": "liveries/packs/G-EDEG.zip",
-      "size": 18037230,
-      "sha256": "8bbe5ce4ab49303526740fdbf0dde0ed787900cd06d358f9bb48785dbb8b7a04",
+      "size": 17979358,
+      "sha256": "0aac92b6f7e28ec09d2a7989e17f4c86f3576f0e084841732440643505067e0a",
       "files": 21,
       "preview": "liveries/previews/G-EDEG.jpg",
       "added": "2026-12-12",
       "updated": "2026-12-12",
-      "version": 3,
-      "notes": "Modern redesign: a proper Union flag rippling across the fin with a navy edge, navy tail cone and rear fuselage with a red and white sweep, navy engines, no stray white"
+      "version": 4,
+      "notes": "Flag fills the fin, swept with the leading edge and centred so it fits both sides; Union flag on the winglets; logo in red, white and blue; no blue ahead of the red line; thicker, wavy red line"
     },
     {
       "id": "Ember Group G-EDEG - Defence Camo",
@@ -1425,5 +1425,5 @@
       "notes": "Outer winglet faces fixed: gold tip band on both sides"
     }
   ],
-  "updated": "2026-12-12T23:04:00Z"
+  "updated": "2026-12-12T23:23:15Z"
 }
