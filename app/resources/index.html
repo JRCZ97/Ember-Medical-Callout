@@ -3546,7 +3546,7 @@ function fatAdd(m) {
 const fatMult = () => { const f = fat(); return f > 80 ? .88 : f > 60 ? .94 : 1; };
 function fatHTML() {
   const f = Math.round(fat()), lvl = f > 80 ? ["Very tired", "var(--red)"] : f > 60 ? ["Tired", "#C77700"] : f > 35 ? ["Some fatigue", "var(--gold)"] : ["Rested", "#1E9E4A"];
-  return `<div class="kpi"><span>Fatigue: <b style="color:${lvl[1]}">${lvl[0]}</b></span><div class="bprog"><i style="width:${f}%;background:${lvl[1]}"></i></div><b>${f} / 100</b></div><p class="why">Builds with block hours, night flying, long duty days and short rests; falls with time off. Above 60, defects are more likely and landing and check-ride scores suffer.</p>`;
+  return `<div class="kpi"><span>Fatigue: <b style="color:${lvl[1]}">${lvl[0]}</b></span><div class="bprog"><i style="width:${f}%;background:${lvl[1]}"></i></div><b>${f} / 100</b></div><p class="why">Builds with block hours, night flying, long duty days and short rests; falls with time off. Above 60, defects are more likely and landing and check-ride scores suffer.</p><p><button class="ghost" id="fatReset"${f === 0 ? " disabled" : ""}>Reset fatigue</button></p>`;
 }
 
 // ---------- real-world events ----------
@@ -3691,8 +3691,8 @@ function profilePub() {
 }
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.29.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.30");
+const APPVER = () => (window.NL_APPVERSION || "1.30.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.31");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
@@ -3740,6 +3740,7 @@ function shift() {
 }
 
 document.addEventListener("click", e => {
+  if (e.target.closest("#fatReset")) { ST.fat = ST.fat || {}; ST.fat[ST.pilot] = {s: 0, t: Date.now()}; save(); if ($("carRank")) $("carRank").innerHTML = rankHTML(); toast("Fatigue reset: you're fully rested."); return; }
   const ext = e.target.closest("a[target=_blank]");
   if (ext && DESK) { e.preventDefault(); Neutralino.os.open(ext.href); return; }
   const c = e.target.closest("[data-ac]"), ty = e.target.closest("[data-type]"), ti = e.target.closest("[data-time]"), row = e.target.closest("#logbody tr[data-id]");

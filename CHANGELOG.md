@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.31 (12 Dec 2026)
+- Reset fatigue button on the fatigue bar (Career tab)
+
 ## 0.30 (12 Dec 2026)
 - Norway (LN-EMN, Oslo) is unlocked for every rank, from First Officer up
 
