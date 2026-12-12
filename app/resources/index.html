@@ -2878,13 +2878,19 @@ const AVDEST = ["LFMN", "LSGG", "LEIB", "LIML", "EDDM", "LFPB", "EHAM", "LSZH", 
 const GOVDEST = ["EGXC", "EGUN", "ETAR", "LIPA", "LERT", "EGQL", "EGDM", "ETNG", "LFPV", "EBBR", "LOWW", "EPWA", "EKCH", "LGAV", "LTFM", "LMML", "EDDB", "EHEH", "LPPT", "ESSA"];
 const EXECS = [["Mr", "Jamie Clarke", "Founder and CEO"], ["Mr", "Kristoffer Eriksen", "Vice CEO"], ["Mr", "Luke Fourtanet", "Executive"], ["Mr", "Josh Temple-Cox", "Executive"], ["Mr", "Ahmed Shah", "Executive"], ["Mr", "James Field", "Executive"], ["Mr", "Aurelien Etienne", "Executive"]];
 const AVWHY = ["a client's weekend at", "a private client's business meeting in", "a family holiday to", "a film crew's shoot in", "a sports team's away fixture in", "a corporate client's board meeting in", "a gala dinner in"];
-const GOVWHY = [["a defence minister's visit to", "Defence minister"], ["a NATO planning conference at", "Senior officer"], ["a military medical team positioning to", "Military medical officer"], ["a diplomatic delegation to", "Diplomat"], ["an air-show support team to", "Engineering officer"]];
+const GOVWHY = [["a defence minister's visit to", "Defence minister"], ["a NATO planning conference at", "Senior officer"], ["a military medical team positioning to", "Military medical officer"], ["a diplomatic delegation to", "Diplomat"], ["an air-show support team to", "Engineering officer"], ["a disaster-relief coordination team to", "Liaison officer"], ["a defence attaché's visit to", "Defence attaché"], ["an exercise support team to", "Exercise planner"], ["a search-and-rescue liaison team to", "Liaison officer"], ["a survey team to", "Survey officer"], ["a security assessment team to", "Security adviser"]];
 function legsFrom(steps, call, A, pri, used0) {
   let t = r5(new Date(call.getTime() + (30 + 5 * R(4)) * 60000)), legs = [];
   steps.forEach(([a, bb, ppl, why, ground]) => { const blk = block(a, bb), dep = t, arr = new Date(dep.getTime() + blk * 60000); legs.push({a, b: bb, dep: +dep, arr: +arr, blk, fl: cruise(a, bb), d: Math.round(nm(a, bb)), ppl, why}); t = new Date(arr.getTime() + ground * 60000); });
   const day = dLocal(new Date(legs[0].dep), A.tz), used = new Set(ST.log.filter(x => x.day === day).flatMap(x => x.legs.map(L => L.cs)).concat(used0 || []));
   legs.forEach(L => L.cs = randCS(A, used));
   return {legs, day, cs: legs.map(L => L.cs)};
+}
+function defDest(b, ok) {   // Ember Defence goes anywhere the aircraft can land: towns, islands, regional fields, airbases and capitals
+  const r = Math.random(); if (r < .15) { const g = GOVDEST.filter(ok); if (g.length) return pick(g); }
+  const band = r < .5 ? [60, 650] : r < .82 ? [650, 1800] : [1800, 3600];
+  const L = Object.keys(AP).filter(k => ok(k) && AP[k].la != null && (d => d >= band[0] && d <= band[1])(nm(b, k)));
+  return L.length ? pick(L) : pick(GOVDEST.filter(ok));
 }
 function buildCharter(type, call, A) {
   const b = A.base, ok = k => AP[k] && k !== b && rwOK(k);
@@ -2900,7 +2906,7 @@ function buildCharter(type, call, A) {
     client = "Ember Group executives";
     steps = [[b, a, [...ex, crewc], `Ember Group executive shuttle to ${where(a)}: ${ex.map(x => x.n).join(", ")}`, 240 + 60 * R(5)], [a, b, [...ex, crewc], `Executives return from ${where(a)} after the meetings`, 0]];
   } else {
-    const a = pick(GOVDEST.filter(ok)), [why, role] = pick(GOVWHY), lead = person(null, 40, 62), pax = [{...lead, role}, ...Array.from({length: 2 + R(5)}, () => ({...person(null, 25, 55), role: type === "mil" ? "Service personnel" : "Official"}))];
+    const a = FORCE_DEST || defDest(b, ok), [why, role] = pick(GOVWHY), lead = person(null, 40, 62), pax = [{...lead, role}, ...Array.from({length: 2 + R(5)}, () => ({...person(null, 25, 55), role: type === "mil" ? "Service personnel" : "Official"}))];
     pri = Math.random() < .25 ? 2 : 3; client = A.payer;
     steps = type === "mil" ? [[b, a, pax, `Defence logistics: ${pax.length} personnel and priority freight to ${where(a)}`, 60 + 15 * R(3)], [a, b, [], `Return to ${where(b)}`, 0]]
       : [[b, a, [...pax, crewc], `${why[0].toUpperCase() + why.slice(1)} ${where(a)}`, 180 + 30 * R(6)], [a, b, [...pax, crewc], `Delegation returns from ${where(a)}`, 0]];
@@ -3653,6 +3659,7 @@ function eventsNow(t) {
 }
 let FORCE_DEST = null;
 function eventShape(type, call, A) {
+  if (A.div === "defence") return null;   // leisure events are for charter and medical, not defence tasking
   if (A.div && !DTYPES[A.div].some(t => t[0] === type)) type = "any";
   const E = eventsNow(+call).filter(e => e.apts.some(k => k !== A.base && nm(A.base, k) < (A.div ? 1400 : 1100))); if (!E.length || !["any", "rep", "vip", "exec"].includes(type)) return null;
   const e = pick(E), k = pick(e.apts.filter(x => x !== A.base)); if (!k || Math.random() > (A.div ? .5 : .3)) return null;
@@ -5234,7 +5241,7 @@ if (!DTYPES.defence.some(t => t[0] === "evac")) DTYPES.defence.push(["evac", "Ev
 // ---------- hooks ----------
 { const _b = build; build = function (type, call, A_, retry) { const A = A_ || ac(); let m = null;
     try {
-      if (A.div === "defence" && (type === "evac" || (type === "any" && Math.random() < .15))) m = buildEvac(call, A, false);
+      if (A.div === "defence" && (type === "evac" || (type === "any" && Math.random() < .08))) m = buildEvac(call, A, false);
       else if (!A.div && ["any", "pt", "rep"].includes(type)) { const r = Math.random(), d = xday(+call);
         if (d >= 24 && d <= 26 && r < .3) m = buildXmas(call, A);
         else if (r < .05 && type !== "pt") m = buildSeasonal(call, A);
@@ -5264,8 +5271,8 @@ setTimeout(() => { try { applyApp(); renderChips(); } catch (e) {} }, 1500);
 { const _fi = fleetInit; fleetInit = function () { const r = _fi.apply(this, arguments); setTimeout(() => { try { if (ST.reset051) return; ST.reset051 = 1; ST.statsFrom = Date.now(); ST.histOff = true; ST.awards = {}; ST.rankSeen = {}; ST.hoursSeen = {}; ST.fat = {}; ST.prof = {};
   addNews("ember", "Pilot records reset", "Every pilot's hours, missions, landings, rank and awards start again from zero. Past missions stay in the flight log but no longer count towards your career."); save(); renderCareer(); } catch (e) { console.error(e); } }, 1500); return r; }; }
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.50.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.51");
+const APPVER = () => (window.NL_APPVERSION || "1.51.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.52");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.50.0",
-  "displayVersion": "0.51",
+  "version": "1.51.0",
+  "displayVersion": "0.52",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.51: Ember Aviation and Ember Defence logos; pilot stats reset; assigned approaches removed; new Ember Defence liveries",
+  "notes": "0.52: Ember Defence flights go anywhere",
   "released": "2026-12-12"
 }

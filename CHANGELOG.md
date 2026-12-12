@@ -3,6 +3,12 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.52 (12 Dec 2026)
+- Ember Defence flights now go anywhere the Falcon 8X can land: regional and small-town airports, islands, capitals and airbases across Europe, Africa, the Middle East and North America, from short hops to 3,600 nm. Airbases and the old list of main airports now make up only a small share
+- New Ember Defence tasks: disaster-relief coordination, defence attaché visits, exercise support, search-and-rescue liaison, survey teams and security assessments
+- Seasonal leisure events (such as Christmas markets) no longer steer Ember Defence destinations
+- Evacuations are a little rarer in Ember Defence's "Any tasking"
+
 ## 0.51 (12 Dec 2026)
 - Ember Aviation and Ember Defence now use their own logos in the sidebar, in light and dark mode
 - Every pilot's stats reset to zero: hours, missions, landings, rank, awards, fatigue and proficiency checks start again. Past missions stay in the flight log but no longer count, and the imported flight-log history is switched off (you can switch it back on in the Career tab)
