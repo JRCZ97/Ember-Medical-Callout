@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.26.0",
-  "displayVersion": "0.27",
+  "version": "1.27.0",
+  "displayVersion": "0.28",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.27: weather-driven work, major incidents, hospital helipads, in-flight defects, load sheets, newsroom, pilot logbook",
+  "notes": "0.28: tracking page with smooth motion between updates and full routes on click (the app shares its route)",
   "released": "2026-12-12"
 }

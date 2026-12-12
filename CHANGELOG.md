@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.28 (12 Dec 2026)
+- Live tracking page: aircraft now glide smoothly between the 5-second updates (moved on along their track at their ground speed, then eased onto each new fix), with smooth turning
+- Live tracking page: click an aircraft to see its full route: every leg of the mission (flown legs greyed), airport labels and the SimBrief route with waypoints; the app now shares the route along with the position
+
 ## 0.27 (12 Dec 2026)
 - Weather-driven work: fog, snow and storms come and go around each base (more in winter); snow brings more road-accident call-outs, storms more call-outs overall, fog brings patients from other operators' diverted flights and cancels planned transfers; the sidebar shows the current conditions
 - Major incidents: an occasional pile-up, ferry fire, coach crash, derailment or explosion needing 3-4 Ember aircraft; the other aircraft go to pilots online or Ember crews, with a debrief when it's over (also as a call-out type)

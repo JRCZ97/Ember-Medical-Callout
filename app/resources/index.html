@@ -2124,7 +2124,7 @@ const LV = {c: null, bi: 0, peers: {}, mk: {}, retry: null, busy: false, last: 0
 const liveId = () => { const o = OPT(); if (!o.liveId) { o.liveId = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, "0")).join(""); save(); } return o.liveId; };
 const trackURL = () => `${TRACK_PAGE}?id=${liveId()}`;
 const liveSee = () => OPT().see !== false;
-function liveClose() { clearTimeout(LV.retry); if (LV.c) { if (LV.pub) LV.c.publish(`${LIVE_ROOT}/${liveId()}`, "", true); const c = LV.c; LV.c = null; c.onstate = null; setTimeout(() => c.close(), 300); } LV.pub = false; }
+function liveClose() { clearTimeout(LV.retry); if (LV.c) { if (LV.pub) { LV.c.publish(`${LIVE_ROOT}/${liveId()}`, "", true); LV.c.publish(`${ROUTE_ROOT}/${liveId()}`, "", true); } LV.routeSent = undefined; const c = LV.c; LV.c = null; c.onstate = null; setTimeout(() => c.close(), 300); } LV.pub = false; }
 async function liveConnect() {
   clearTimeout(LV.retry); const o = OPT();
   if (!o.share && !liveSee() && !poolOn() && !chatOn()) { liveClose(); liveStatus(); renderPeers(); return; }
@@ -2159,12 +2159,22 @@ function liveMsg(topic, txt) {
 function livePub() {
   const o = OPT(), now = Date.now(); if (now - LV.last < 5000) return; LV.last = now;
   const on = o.share && LV.c && LV.c.connected && XP.ok && XP.v.lat != null;
-  if (!on) { if (LV.pub && LV.c && LV.c.connected) { LV.c.publish(`${LIVE_ROOT}/${liveId()}`, "", true); } LV.pub = false; return; }
+  if (!on) { if (LV.pub && LV.c && LV.c.connected) { LV.c.publish(`${LIVE_ROOT}/${liveId()}`, "", true); routePub(false); } LV.pub = false; return; }
   const v = XP.v, m = ST.active ? byId(ST.active) : null, L = m ? m.legs.find((_, j) => !(m.flown && m.flown[j])) : null;
   LV.c.publish(`${LIVE_ROOT}/${liveId()}`, JSON.stringify({v: 2, t: now, pilot: pilotName(ST.pilot), reg: m ? (m.tail || m.ac) : (v.tail || ac().reg), cs: L ? L.cs : "", from: L ? L.a : "", to: L ? L.b : (SB ? SB.dest : ""), mission: m ? LABEL[m.type] : "", lat: +v.lat.toFixed(4), lon: +v.lon.toFixed(4), alt: Math.round((v.alt || 0) * 3.28084), gs: Math.round((v.gs || 0) * 1.943844), hdg: Math.round(v.hdg || 0), gnd: v.gnd ? 1 : 0, app: DISPVER()}), true);
-  LV.pub = true;
+  LV.pub = true; routePub(true);
 }
 function trackTick() { livePub(); }
+// the full route for the tracking page: every leg of the mission, plus the SimBrief route for the current leg
+const ROUTE_ROOT = "embergroup/emv/v1/route";
+function routePub(on) {
+  if (!LV.c || !LV.c.connected) return; let body = "";
+  if (on) { const m = ST.active ? byId(ST.active) : null, cur = m ? m.legs.findIndex((_, j) => !(m.flown && m.flown[j])) : -1;
+    const legs = m ? m.legs.filter(L => AP[L.a] && AP[L.b]).map((L, i) => ({cs: L.cs, a: L.a, b: L.b, la1: +AP[L.a].la.toFixed(3), lo1: +AP[L.a].lo.toFixed(3), la2: +AP[L.b].la.toFixed(3), lo2: +AP[L.b].lo.toFixed(3), flown: !!(m.flown && m.flown[i]), cur: i === cur})) : [];
+    const sb = SB && SB.fix ? SB.fix.slice(0, 400).map(f => [String(f.id || "").slice(0, 8), +(+f.la).toFixed(3), +(+f.lo).toFixed(3), f.apt ? 1 : 0]) : null;
+    if (legs.length || sb) body = JSON.stringify({v: 1, legs, sb, sbFrom: SB ? SB.orig : "", sbTo: SB ? SB.dest : ""}); }
+  if (body === LV.routeSent) return; LV.routeSent = body; LV.c.publish(`${ROUTE_ROOT}/${liveId()}`, body, true);
+}
 function liveStatus() {
   const el = $("liveSt"); if (!el) return; const o = OPT();
   el.textContent = !o.share && !liveSee() ? "Off" : LV.c && LV.c.connected ? `Connected${o.share ? (LV.pub ? " · sharing your flight" : " · you'll appear once the simulator is connected") : ""}` : "Connecting…";
@@ -3393,8 +3403,8 @@ async function logbookPDF(open) {
 }
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.26.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.27");
+const APPVER = () => (window.NL_APPVERSION || "1.27.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.28");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
