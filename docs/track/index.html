@@ -7,57 +7,126 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css">
 <style>
-:root{color-scheme:light dark;--ink:light-dark(#141E3C,#F2F4FA);--mute:light-dark(#6B7390,#A3ACC8);--glass:light-dark(rgba(255,255,255,.82),rgba(20,30,60,.82));--tint:#17A398;--gold:#C8A058}
+:root{color-scheme:light dark;--ink:light-dark(#141E3C,#F2F4FA);--mute:light-dark(#6B7390,#A3ACC8);--glass:light-dark(rgba(255,255,255,.86),rgba(20,30,60,.86));--tint:#17A398;--gold:#C8A058;--rim:light-dark(rgba(20,30,60,.1),rgba(255,255,255,.14))}
 *{box-sizing:border-box}html,body{margin:0;height:100%;font:15px/1.4 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:#141E3C}
 #map{position:fixed;inset:0}
 .bar{position:fixed;left:12px;right:12px;top:12px;z-index:500;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 16px;border-radius:18px;background:var(--glass);backdrop-filter:blur(16px);box-shadow:0 8px 30px rgba(0,0,0,.25)}
 .bar img{height:30px;background:#141E3C;border-radius:8px;padding:4px 8px}
 .bar b{font-size:18px}.bar .k{color:var(--mute);font-size:13px}.bar .v{font-weight:700;font-variant-numeric:tabular-nums}
-.st{margin-left:auto;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;background:#8a93ad;color:#fff}.st.live{background:#34C759}
+.st{margin-left:auto;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;background:#8a93ad;color:#fff;white-space:nowrap}.st.live{background:#34C759}
+.list{position:fixed;right:12px;top:84px;bottom:60px;z-index:500;width:min(300px,calc(100% - 24px));overflow:auto;display:flex;flex-direction:column;gap:8px}
+.list:empty{display:none}
+.p{border:1px solid var(--rim);background:var(--glass);backdrop-filter:blur(16px);border-radius:14px;padding:8px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit;display:block;width:100%}
+.p.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}.p b{display:block}.p span{display:block;font-size:13px;color:var(--mute)}
 .note{position:fixed;left:12px;bottom:26px;z-index:500;font-size:12px;color:#fff;background:rgba(20,30,60,.7);padding:6px 10px;border-radius:10px;max-width:calc(100% - 24px)}
+.leaflet-tooltip{font:13px/1.35 "Segoe UI",system-ui,sans-serif}
+@media(max-width:700px){.list{top:auto;bottom:60px;max-height:30vh;left:12px;width:auto}}
 </style>
 </head>
 <body>
-<div id="map" role="region" aria-label="Map showing the aircraft"></div>
+<div id="map" role="region" aria-label="Map of Ember aircraft"></div>
 <div class="bar" role="status">
   <img src="ember-group.png" alt="Ember Group">
-  <div><b id="cs">Waiting for the aircraft…</b><div class="k" id="sub">Ember Medical live tracking</div></div>
-  <div><div class="k">Altitude</div><div class="v" id="alt">–</div></div>
-  <div><div class="k">Ground speed</div><div class="v" id="gs">–</div></div>
-  <div><div class="k">Heading</div><div class="v" id="hdg">–</div></div>
+  <div><b id="cs">Connecting…</b><div class="k" id="sub">Ember Group live tracking</div></div>
+  <div id="kv" hidden><div class="k">Altitude</div><div class="v" id="alt">–</div></div>
+  <div id="kv2" hidden><div class="k">Ground speed</div><div class="v" id="gs">–</div></div>
+  <div id="kv3" hidden><div class="k">Heading</div><div class="v" id="hdg">–</div></div>
   <span class="st" id="st">Offline</span>
 </div>
-<p class="note" id="note">For flight simulation only. Positions come from the pilot's simulator and update every 15 seconds.</p>
+<div class="list" id="list" aria-label="Aircraft online"></div>
+<p class="note" id="note">For flight simulation only. Positions come from each pilot's simulator and update every 5 seconds.</p>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1/leaflet-maplibre-gl.js"></script>
 <script>
-const topic = (new URLSearchParams(location.search).get("t") || "").replace(/[^a-z0-9-]/gi, "");
-const $ = id => document.getElementById(id);
-const map = L.map("map", {zoomControl: false}).setView([52, 0], 5);
+// ---------- tiny MQTT 3.1.1 client over WebSocket (QoS 0, retained messages, last will) ----------
+function MiniMQTT(url, opt) {
+  const enc = new TextEncoder(), dec = new TextDecoder(), me = {connected: false, onmessage: null, onstate: null};
+  let ws = null, ping = null, rx = new Uint8Array(0), pid = 1;
+  const varint = n => { const o = []; do { let b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 128; o.push(b); } while (n > 0); return o; };
+  const str = s => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
+  const pkt = (h, body) => { const a = new Uint8Array(1 + varint(body.length).length + body.length); const v = varint(body.length); a[0] = h; a.set(v, 1); a.set(body, 1 + v.length); return a; };
+  const send = a => { if (ws && ws.readyState === 1) ws.send(a); };
+  me.publish = (topic, payload, retain) => { const p = typeof payload === "string" ? enc.encode(payload) : payload; send(pkt(0x30 | (retain ? 1 : 0), [...str(topic), ...p])); };
+  me.subscribe = topic => { const id = pid++ & 0xffff || 1; send(pkt(0x82, [id >> 8, id & 255, ...str(topic), 0])); };
+  me.close = () => { clearInterval(ping); if (ws) { try { send(new Uint8Array([0xe0, 0])); ws.close(); } catch (e) {} } ws = null; me.connected = false; };
+  me.connect = () => new Promise((res, rej) => {
+    try { ws = new WebSocket(url, ["mqtt"]); } catch (e) { rej(e); return; }
+    ws.binaryType = "arraybuffer"; const to = setTimeout(() => { rej(new Error("timeout")); me.close(); }, 10000);
+    ws.onopen = () => {
+      let flags = 0x02, body = [...str("MQTT"), 4, 0, 0, 60, ...str(opt.clientId)];   // clean session, keep-alive 60 s
+      if (opt.will) { flags |= 0x04 | (opt.will.retain ? 0x20 : 0); body.push(...str(opt.will.topic), ...str(opt.will.payload)); }
+      body[7] = flags; ws.send(pkt(0x10, body));
+    };
+    ws.onmessage = e => {
+      const d = new Uint8Array(e.data), n = new Uint8Array(rx.length + d.length); n.set(rx); n.set(d, rx.length); rx = n;
+      for (;;) {
+        if (rx.length < 2) break; let len = 0, mul = 1, i = 1, b;
+        do { if (i >= rx.length) return; b = rx[i++]; len += (b & 127) * mul; mul *= 128; } while (b & 128);
+        if (rx.length < i + len) break;
+        const hdr = rx[0], type = hdr >> 4, body = rx.slice(i, i + len); rx = rx.slice(i + len);
+        if (type === 2) { clearTimeout(to); if (body[1] === 0) { me.connected = true; ping = setInterval(() => send(new Uint8Array([0xc0, 0])), 30000); res(me); } else { rej(new Error("refused " + body[1])); me.close(); } }
+        else if (type === 3) { const tl = (body[0] << 8) | body[1], topic = dec.decode(body.slice(2, 2 + tl)); let o = 2 + tl; if ((hdr >> 1 & 3) > 0) o += 2; if (me.onmessage) me.onmessage(topic, dec.decode(body.slice(o))); }
+      }
+    };
+    ws.onclose = () => { clearTimeout(to); clearInterval(ping); const was = me.connected; me.connected = false; ws = null; if (me.onstate && was) me.onstate("closed"); rej(new Error("closed")); };
+    ws.onerror = () => {};
+  });
+  return me;
+}
+
+const Q = new URLSearchParams(location.search), FOLLOW = (Q.get("id") || "").toLowerCase().replace(/[^0-9a-f]/g, "");
+const BROKERS = Q.get("broker") ? [Q.get("broker")] : ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
+const ROOT = "embergroup/emv/v1/pos";
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
+const map = L.map("map", {zoomControl: false}).setView([52, 0], 4);
 const dark = matchMedia("(prefers-color-scheme: dark)").matches;
 try { L.maplibreGL({style: `https://tiles.openfreemap.org/styles/${dark ? "dark" : "positron"}`}).addTo(map); } catch (e) { L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 18}).addTo(map); }
 map.attributionControl.addAttribution('<a href="https://openfreemap.org">OpenFreeMap</a> © OpenMapTiles Data from OpenStreetMap');
-const trail = L.polyline([], {color: "#C8A058", weight: 3}).addTo(map); let plane = null, last = 0, first = true;
-const icon = h => L.divIcon({className: "", iconSize: [34, 34], iconAnchor: [17, 17], html: `<svg width="34" height="34" viewBox="-17 -17 34 34" style="transform:rotate(${h}deg)"><path d="M0-15 2.2-5 14 2v3L2.2 1.5 1.5 10 5.5 13v2.4L0 14l-5.5 1.4V13l4-3-.7-8.5L-14 5V2L-2.2-5Z" fill="#17A398" stroke="#fff" stroke-width="1.4"/></svg>`});
-function show(p) {
-  if (!p || p.lat == null || p.t <= last) return; last = p.t;
-  const ll = [p.lat, p.lon]; trail.addLatLng(ll);
-  if (!plane) plane = L.marker(ll, {icon: icon(p.hdg)}).addTo(map); else { plane.setLatLng(ll); plane.setIcon(icon(p.hdg)); }
-  if (first) { map.setView(ll, 7); first = false; } else map.panTo(ll);
-  $("cs").textContent = `${p.cs || p.reg}${p.from ? ` · ${p.from} → ${p.to}` : ""}`;
-  $("sub").textContent = `${p.reg}${p.mission ? " · " + p.mission : ""}`;
-  $("alt").textContent = p.gnd ? "On the ground" : `${p.alt.toLocaleString("en-GB")} ft`; $("gs").textContent = `${p.gs} kt`; $("hdg").textContent = `${String(p.hdg).padStart(3, "0")}°`;
+const icon = (h, c) => L.divIcon({className: "", iconSize: [34, 34], iconAnchor: [17, 17], html: `<svg width="34" height="34" viewBox="-17 -17 34 34" style="transform:rotate(${h}deg)"><path d="M0-15 2.2-5 14 2v3L2.2 1.5 1.5 10 5.5 13v2.4L0 14l-5.5 1.4V13l4-3-.7-8.5L-14 5V2L-2.2-5Z" fill="${c}" stroke="#fff" stroke-width="1.4"/></svg>`});
+const P = {}; let sel = FOLLOW || null, first = true, conn = false;
+const cut = (x, n) => String(x == null ? "" : x).slice(0, n), fmt = n => Number(n).toLocaleString("en-GB");
+function msg(topic, txt) {
+  const id = topic.split("/").pop(); if (!/^[0-9a-f]{12}$/.test(id)) return;
+  if (!txt) { if (P[id]) P[id].off = Date.now(); render(); return; }
+  let p; try { p = JSON.parse(txt); } catch (e) { return; }
+  if (!p || !isFinite(p.lat) || !isFinite(p.lon) || Date.now() - (+p.t || 0) > 10 * 60000) return;
+  const o = P[id] || (P[id] = {id, trail: L.polyline([], {color: "#C8A058", weight: 3, opacity: .8})});
+  Object.assign(o, {rx: Date.now(), off: 0, t: +p.t, lat: +p.lat, lon: +p.lon, alt: Math.round(+p.alt || 0), gs: Math.round(+p.gs || 0), hdg: Math.round(+p.hdg || 0), gnd: !!p.gnd, reg: cut(p.reg, 10), cs: cut(p.cs, 10), from: cut(p.from, 4), to: cut(p.to, 4), mission: cut(p.mission, 40), pilot: cut(p.pilot, 40)});
+  o.trail.addLatLng([o.lat, o.lon]);
+  const tip = `<b>${o.cs ? esc(o.cs) + " · " : ""}${esc(o.reg)}</b><br>${esc(o.pilot)}${o.from ? `<br>${esc(o.from)} → ${esc(o.to)}` : ""}${o.mission ? `<br>${esc(o.mission)}` : ""}<br>${o.gnd ? "On the ground" : `${fmt(o.alt)} ft · ${o.gs} kt`}`;
+  if (!o.mk) { o.mk = L.marker([o.lat, o.lon], {icon: icon(o.hdg, id === sel ? "#17A398" : "#C8A058")}).bindTooltip(tip, {direction: "top", offset: [0, -14]}).addTo(map); o.mk.on("click", () => pick(id)); o.trail.addTo(map); }
+  else { o.mk.setLatLng([o.lat, o.lon]); o.mk.setIcon(icon(o.hdg, id === sel ? "#17A398" : "#C8A058")); o.mk.setTooltipContent(tip); }
+  if (id === sel) map.panTo([o.lat, o.lon]);
+  render();
 }
-async function poll(since) {
-  if (!topic) { $("cs").textContent = "No tracking code in the link"; return; }
-  try {
-    const r = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=${since}`); const txt = await r.text();
-    txt.split("\n").filter(Boolean).forEach(l => { try { const e = JSON.parse(l); if (e.event === "message") show(JSON.parse(e.message)); } catch (e) {} });
-    const live = Date.now() - last < 60000; $("st").textContent = live ? "Live" : last ? "Last seen " + new Date(last).toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"}) : "Offline"; $("st").className = "st" + (live ? " live" : "");
-  } catch (e) {}
+function pick(id) { sel = sel === id ? null : id; Object.values(P).forEach(o => o.mk && o.mk.setIcon(icon(o.hdg, o.id === sel ? "#17A398" : "#C8A058"))); if (sel && P[sel]) map.setView([P[sel].lat, P[sel].lon], Math.max(map.getZoom(), 7)); render(); }
+function render() {
+  const now = Date.now();
+  Object.values(P).forEach(o => { if ((o.off && now - o.off > 60000) || now - o.rx > 3 * 60000) { if (o.mk) map.removeLayer(o.mk); map.removeLayer(o.trail); delete P[o.id]; } });
+  const A = Object.values(P).filter(o => !o.off).sort((a, b) => a.pilot.localeCompare(b.pilot)), s = sel && P[sel];
+  if (first && A.length && !FOLLOW) { first = false; map.fitBounds(L.latLngBounds(A.map(o => [o.lat, o.lon])).pad(.4), {maxZoom: 7}); }
+  if (first && s) { first = false; map.setView([s.lat, s.lon], 7); }
+  ["kv", "kv2", "kv3"].forEach(k => $(k).hidden = !s);
+  if (s) {
+    $("cs").textContent = `${s.cs || s.reg}${s.from ? ` · ${s.from} → ${s.to}` : ""}`; $("sub").textContent = `${s.reg} · ${s.pilot}${s.mission ? " · " + s.mission : ""}`;
+    $("alt").textContent = s.gnd ? "On the ground" : `${fmt(s.alt)} ft`; $("gs").textContent = `${s.gs} kt`; $("hdg").textContent = `${String(s.hdg).padStart(3, "0")}°`;
+  } else if (FOLLOW && sel) { $("cs").textContent = "Waiting for the aircraft…"; $("sub").textContent = "It appears here as soon as the pilot's simulator is connected"; }
+  else { $("cs").textContent = A.length ? `${A.length} Ember aircraft online` : "No Ember aircraft online"; $("sub").textContent = "Ember Group live tracking · click an aircraft to follow it"; }
+  const live = conn && (!sel || (s && !s.off && now - s.rx < 60000));
+  $("st").textContent = !conn ? "Connecting…" : live ? "Live" : s && s.off ? "Signed off" : "Waiting"; $("st").className = "st" + (live ? " live" : "");
+  $("list").innerHTML = A.map(o => `<button class="p${o.id === sel ? " sel" : ""}" data-id="${o.id}"><b>${o.cs ? esc(o.cs) + " · " : ""}${esc(o.reg)}</b><span>${esc(o.pilot)}${o.mission ? " · " + esc(o.mission) : ""}</span><span>${o.from ? `${esc(o.from)} → ${esc(o.to)} · ` : ""}${o.gnd ? "on the ground" : `${fmt(o.alt)} ft, ${o.gs} kt`}</span></button>`).join("");
 }
-poll("6h"); setInterval(() => poll("2m"), 15000);
+$("list").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (b) pick(b.dataset.id); });
+let bi = 0;
+async function connect() {
+  for (let k = 0; k < BROKERS.length; k++) {
+    const c = MiniMQTT(BROKERS[(bi + k) % BROKERS.length], {clientId: "emv-web-" + Math.random().toString(36).slice(2, 10)});
+    try { await c.connect(); bi = (bi + k) % BROKERS.length; conn = true; c.onmessage = msg; c.onstate = () => { conn = false; render(); setTimeout(connect, 5000); }; c.subscribe(`${ROOT}/+`); render(); return; } catch (e) {}
+  }
+  conn = false; render(); setTimeout(connect, 20000);
+}
+connect(); setInterval(render, 5000); render();
 </script>
 </body>
 </html>

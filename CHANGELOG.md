@@ -3,6 +3,12 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.24 (12 Dec 2026)
+- Ember live: pilots can see each other. With "Share my flight live" on, your position goes out every 5 seconds through a free public MQTT relay (HiveMQ, with EMQX and Mosquitto as fallbacks); with "Show other Ember pilots on my map" on, other pilots appear on the live map in gold, with an "Ember pilots online" list (click one to find it)
+- Live tracking moved off ntfy.sh (which stopped after about an hour a day because of its 250-message limit); the GitHub Pages tracking page now shows every Ember aircraft online, and a shared link (?id=) follows one aircraft; aircraft disappear automatically when a pilot signs off
+- Delete pilot (in "Add or rename a pilot"), with a confirm step; their past missions stay in the flight log
+- Fix: the crew list on the Fleet tab no longer runs outside its card
+
 ## 0.23 (12 Dec 2026)
 - Norway's aircraft is now LN-EMN (was LN-ENM), matching its livery; flight log, location, maintenance and usage records carry over automatically
 
