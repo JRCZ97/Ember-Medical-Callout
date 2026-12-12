@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.37 (12 Dec 2026)
+- 170 more US public-use airports that only have FAA local codes (such as 0J0 Abbeville, 1K1 Benton, 5K2 Tribune), all with a 1,500 m hard runway; private strips left out. About 1,760 US airports in all
+
 ## 0.36 (12 Dec 2026)
 - 576 more US airports, mostly small-town municipal and county fields: US airports now need a 1,500 m hard runway (the Falcon 8X at light medevac weights) instead of 1,800 m, about 1,590 US airports in all
 - The runway check uses 1,500 m for US airports (more when wet or hot); everywhere else stays at 1,800 m
