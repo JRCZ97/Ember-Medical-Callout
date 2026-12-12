@@ -361,15 +361,15 @@
       "name": "Ember Aviation \u00b7 white and navy with gold cheatline",
       "kind": "group",
       "file": "liveries/packs/G-EMBR.zip",
-      "size": 18457940,
-      "sha256": "7ccea35de9c01372435f88dec6bb8cbd19eb333439fff60c06d27c4f8e69cbe2",
+      "size": 18458387,
+      "sha256": "96702a8574bc49726fa15caaa6c328c49ef9970de6440af12e7ff1045fa2c4f2",
       "files": 25,
       "preview": "liveries/previews/G-EMBR.jpg",
       "added": "2026-12-12",
       "updated": "2026-12-12",
-      "version": 3,
-      "notes": "Tail cheatline lined up with the fuselage, winglets match inside and out, titles next to the door"
+      "version": 4,
+      "notes": "Outer winglet faces fixed: gold tip band on both sides"
     }
   ],
-  "updated": "2026-12-12T14:45:54Z"
+  "updated": "2026-12-12T14:49:23Z"
 }
