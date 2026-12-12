@@ -49,26 +49,26 @@ def sha256(p):
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("folder"); a.add_argument("--reg", required=True); a.add_argument("--name", required=True)
-    a.add_argument("--kind", default="base", choices=["base", "relief", "special"]); a.add_argument("--notes", default="")
+    a.add_argument("--kind", default="base", choices=["base", "relief", "special", "group"]); a.add_argument("--key", default="", help="unique id when one registration has several liveries, e.g. G-EMED-BRAILLE"); a.add_argument("--notes", default="")
     o = a.parse_args()
     src = os.path.abspath(o.folder)
     if not os.path.isdir(os.path.join(src, "objects")):
         sys.exit("That doesn't look like an X-Plane livery folder (no objects/ folder).")
     os.makedirs(os.path.join(LIV, "packs"), exist_ok=True); os.makedirs(os.path.join(LIV, "previews"), exist_ok=True)
-    reg = o.reg.upper()
-    zp = os.path.join(LIV, "packs", reg + ".zip")
+    reg = o.reg.upper(); key = (o.key or reg).upper()
+    zp = os.path.join(LIV, "packs", key + ".zip")
     n = pack(src, zp)
     icon = next((os.path.join(src, f) for f in sorted(os.listdir(src)) if f.lower().endswith("_icon11.png")), None)
     prev = None
     if icon:
-        im = Image.open(icon).convert("RGB"); im.thumbnail((640, 360)); prev = f"liveries/previews/{reg}.jpg"
+        im = Image.open(icon).convert("RGB"); im.thumbnail((640, 360)); prev = f"liveries/previews/{key}.jpg"
         im.save(os.path.join(ROOT, prev), quality=84)
     ip = os.path.join(LIV, "index.json")
     idx = json.load(open(ip)) if os.path.exists(ip) else {"aircraft": "Dassault Falcon 8X", "sim": "X-Plane 12", "liveries": []}
     sha = sha256(zp); now = datetime.date.today().isoformat()
-    cur = next((x for x in idx["liveries"] if x["reg"] == reg), None)
-    entry = {"id": os.path.basename(src), "reg": reg, "name": o.name, "kind": o.kind,
-             "file": f"liveries/packs/{reg}.zip", "size": os.path.getsize(zp), "sha256": sha, "files": n,
+    cur = next((x for x in idx["liveries"] if x.get("key", x["reg"]) == key), None)
+    entry = {"id": os.path.basename(src), "key": key, "reg": reg, "name": o.name, "kind": o.kind,
+             "file": f"liveries/packs/{key}.zip", "size": os.path.getsize(zp), "sha256": sha, "files": n,
              "preview": prev, "added": now, "updated": now, "version": 1, "notes": o.notes or "First release"}
     if cur:
         entry["added"] = cur.get("added", now)
@@ -80,10 +80,10 @@ def main():
         idx["liveries"][idx["liveries"].index(cur)] = entry
     else:
         idx["liveries"].append(entry)
-    idx["liveries"].sort(key=lambda x: ({"base": 0, "special": 1, "relief": 2}[x["kind"]], x["reg"]))
+    idx["liveries"].sort(key=lambda x: ({"base": 0, "special": 1, "relief": 2, "group": 3}[x["kind"]], x["reg"], x.get("key", "")))
     idx["updated"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     json.dump(idx, open(ip, "w"), indent=2); open(ip, "a").write("\n")
-    print(f"{reg}: v{entry['version']}, {n} files, {entry['size'] / 1e6:.1f} MB")
+    print(f"{key}: v{entry['version']}, {n} files, {entry['size'] / 1e6:.1f} MB")
 
 
 if __name__ == "__main__":
