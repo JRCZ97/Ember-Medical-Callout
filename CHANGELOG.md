@@ -3,6 +3,12 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.34 (12 Dec 2026)
+- New USA base: N811EM "Spirit of the Heartland" at Rochester, Minnesota (KRST), beside Mayo Clinic; call-outs across the Upper Midwest, specialist transfers to Chicago, Boston, Cleveland, Baltimore, Jacksonville and New York, and long-range repatriations
+- New relief aircraft N812EM "Spirit of Liberty" (Relief, USA), also at KRST, covering the US base
+- Relief aircraft now only cover bases in their own part of the world (Europe, Americas, Pacific)
+- US airports now count as US for fuel prices and navigation charges; US missions are costed in US dollars
+
 ## 0.33 (12 Dec 2026)
 - Fixed the call-out card (On task) flickering: updates to the same mission no longer replay the fade-in or jump the page, and patient vitals update without redrawing
 

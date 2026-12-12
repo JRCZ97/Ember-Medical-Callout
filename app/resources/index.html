@@ -590,6 +590,7 @@ const HOSP = {
  "F-HEMF": [["Hôpital Avicenne, Bobigny","G",15],["Hôpital de la Pitié-Salpêtrière","TCX",40],["Hôpital Bichat-Claude-Bernard","CX",25],["Hôpital Beaujon, Clichy","X",30],["Hôpital Necker-Enfants Malades","K",45],["Hôpital Robert-Debré","KN",25],["Hôpital Robert-Debré neonatal unit","N",25],["the Percy military hospital burns centre, Clamart","B",55],["Hôpital Saint-Louis","G",25],["Hôpital Lariboisière","T",25]],
  "EI-EMD": [["the Mater Misericordiae University Hospital","GTC",25],["St James's Hospital","CXGB",35],["Beaumont Hospital","GX",15],["Children's Health Ireland at Crumlin","K",40],["the Rotunda Hospital neonatal unit","N",25],["Connolly Hospital, Blanchardstown","G",25]],
  "EC-NEM": [["Hospital Universitario La Paz","GTKB",20],["Hospital Universitario 12 de Octubre","TX",30],["Hospital General Universitario Gregorio Marañón","CXG",20],["Hospital Infantil Universitario Niño Jesús","K",20],["Hospital Universitario Ramón y Cajal","XG",15],["the La Paz neonatal unit","N",20]],
+ "N811EM": [["Mayo Clinic Hospital, Saint Marys Campus","GTCXB",20],["Mayo Clinic Hospital, Methodist Campus","GX",20],["Mayo Clinic Children's Center, Saint Marys Campus","K",20],["the Saint Marys neonatal intensive care unit","N",20],["Olmsted Medical Center","G",15]],
  "VH-EMQ": [["Royal Prince Alfred Hospital","GTX",20],["St Vincent's Hospital, Sydney","CX",20],["Westmead Hospital","TG",40],["Sydney Children's Hospital, Randwick","K",20],["the Concord Hospital burns unit","B",25],["the Royal Hospital for Women neonatal unit","N",20],["Liverpool Hospital","T",30]],
  "G-EMED": [["Addenbrooke's Hospital, Cambridge","GTX",15],["Royal Papworth Hospital","CX",15],["the Rosie Hospital neonatal unit, Cambridge","N",15],["Addenbrooke's Hospital children's services","K",15],["Hinchingbrooke Hospital, Huntingdon","G",25],["West Suffolk Hospital, Bury St Edmunds","G",35],["Peterborough City Hospital","GN",40],["the St Andrew's Centre for burns, Broomfield Hospital","B",60],["Norfolk and Norwich University Hospital","G",75]]
 };
@@ -904,11 +905,11 @@ async function missionPDF(m, open) {
 
 
 // ---------- costs and revenue (indicative figures for simulation) ----------
-const FX = {GBP: 1, EUR: .85, NOK: .072, NZD: .45, AUD: .52};          // pounds per unit of each currency
+const FX = {GBP: 1, EUR: .85, NOK: .072, NZD: .45, AUD: .52, USD: .76};          // pounds per unit of each currency
 const money = (v, cur) => new Intl.NumberFormat("en-GB", {style: "currency", currency: cur, maximumFractionDigits: 0}).format(Math.round(v));
 const moneyPDF = (v, cur) => `${cur} ${Math.round(v).toLocaleString("en-GB")}`;
 const EU = new Set("France Germany Belgium Netherlands Luxembourg Switzerland Austria Italy Spain Portugal Ireland Denmark Sweden Finland Poland Czechia Czech Republic Greece Croatia Slovenia Hungary Iceland Malta Cyprus Estonia Latvia Lithuania Slovakia Romania Bulgaria Monaco".split(" "));
-const region = k => { const c = AP[k] ? AP[k].k : ""; if (UK.has(c)) return "uk"; if (c === "Norway") return "no"; if (EU.has(c)) return "eu"; if (c === "New Zealand") return "nz"; if (c === "Australia") return "au"; if (/Fiji|Samoa|Tonga|Cook|Niue|Vanuatu|Caledonia|Polynesia|Solomon|Papua|Kiribati|Tuvalu|Wallis|Nauru|Marshall|Norfolk|Guam/.test(c)) return "pac"; if (c === "United States") return "us"; return "row"; };
+const region = k => { const c = AP[k] ? AP[k].k : ""; if (UK.has(c)) return "uk"; if (c === "Norway") return "no"; if (EU.has(c)) return "eu"; if (c === "New Zealand") return "nz"; if (c === "Australia") return "au"; if (/Fiji|Samoa|Tonga|Cook|Niue|Vanuatu|Caledonia|Polynesia|Solomon|Papua|Kiribati|Tuvalu|Wallis|Nauru|Marshall|Norfolk|Guam/.test(c)) return "pac"; if (c === "United States" || c === "USA") return "us"; return "row"; };
 const FUELKG = {uk: .92, no: 1.02, eu: .95, nz: 1.08, au: .98, pac: 1.45, us: .85, row: 1.10};      // £ per kg of Jet A-1
 const NAVNM = {uk: 1.10, no: 1.05, eu: 1.05, nz: .55, au: .55, pac: .45, us: .40, row: .70};      // £ per nm, en-route charges
 const GCOST = {"Emergency ambulance, blue lights": 420, "Emergency ambulance": 380, "Critical-care ambulance": 850, "Ambulance with police escort": 520, "Air ambulance helicopter": 3600, "Patient transport ambulance": 260, "Neonatal transport ambulance": 950, "Neonatal ambulance with police escort": 1050, "Police car escort, blue lights": 0, "Police motorcycle escort": 0, "Police escort relay between forces": 0, "Transplant team car, no escort": 180, "Local ambulance meets the aircraft airside": 650, "Local ambulance at the terminal": 520, "Local police escort to the donor hospital": 0, "Hospital courier car": 220};
@@ -1031,7 +1032,7 @@ function renderCard(m) {
   const sb = m.legs.map((L, i) => `<a href="${esc(sbLink(m, i))}" target="_blank" rel="noopener">SimBrief ${L.cs} ${L.a}–${L.b}</a>`).join("") + (["active", "done", "abandoned"].includes(m.status) ? `<button class="ghost" data-act="brief">Briefing pack (PDF)</button>` : "");
   const priTxt = m.pri === 1 ? "Priority 1 · time critical" : m.pri === 2 ? "Priority 2 · urgent" : "Priority 3 · planned";
   const html_ = statusBar(m) + `<div class="pri p${m.pri}"><span class="badge">${priTxt}</span><span class="what">${LABEL[m.type]}${m.night ? " · night call-out" : ""}</span><span class="when num">Call received ${tLocal(new Date(m.call), tz)} · ${dLocal(new Date(m.call), tz)}</span></div>
-    <div class="head"><h1>${m.legs.map(L => L.cs).join(" / ")}</h1><p>${m.ref ? `<b class="refb">${m.ref}</b> · ` : ""}${m.ac} · ${esc(A.name)} · ${hm(total)} block · airborne ${tLocal(new Date(m.legs[0].dep), tz)}${tz !== "Europe/London" ? ` ${esc(A.name)} time` : ""}</p></div>
+    <div class="head"><h1>${m.legs.map(L => L.cs).join(" / ")}</h1><p>${m.ref ? `<b class="refb">${m.ref}</b> · ` : ""}${m.ac} · ${esc(A.name)} · ${hm(total)} block · airborne ${tLocal(new Date(m.legs[0].dep), tz)}${tz !== "Europe/London" ? ` ${esc(A.tzName || A.name)} time` : ""}</p></div>
     <div class="route">${route}</div>
     ${defectHTML(m)}${kitHTML(m)}${briefHTML(m)}${opsHTML(m)}${incidentHTML(m)}${linkHTML(m)}${realismHTML(m)}${wxHTML(m)}${organHTML(m)}
     <div class="sub"><h3>Legs</h3><div class="scroll"><table><thead><tr><th>Callsign</th><th>From</th><th>To</th><th class="n">Dep (local)</th><th class="n">Arr (local)</th><th class="n">Block</th><th class="n">FL</th><th class="n">On board</th></tr></thead><tbody>${rows}</tbody></table></div></div>
@@ -1447,7 +1448,8 @@ const A_CHECK = 600;   // flight hours between A-checks
 const DEFECTS = [["Bird strike inspection, left engine", 6, 18], ["Hydraulic leak, No. 2 system", 8, 30], ["Main wheel tyre change", 3, 6], ["Brake wear limit reached", 4, 10], ["Flight management computer replacement", 5, 14],
   ["Windshield heat fault", 6, 20], ["Engine borescope inspection", 10, 36], ["Cabin pressurisation fault", 8, 24], ["Medical oxygen system leak check", 3, 8], ["Stretcher loading system repair", 4, 12], ["Lightning strike inspection", 12, 30], ["Bleed air leak warning", 6, 16]];
 const MELS = ["APU inoperative: ground power and air start needed at outstations", "Weather radar intermittent: avoid known convective weather", "Galley oven inoperative", "Cabin PA inoperative", "One cabin reading light inoperative", "Right landing light inoperative"];
-const reliefCovers = (r, st) => { const A = AC.find(a => a.reg === st); if (!A) return false; return /^Europe\//.test(r.tz) === /^Europe\//.test(A.tz); };
+const tzZone = tz => /^Europe\//.test(tz) ? "eu" : /^America\//.test(tz) ? "am" : "pac";
+const reliefCovers = (r, st) => { const A = AC.find(a => a.reg === st); if (!A) return false; return tzZone(r.tz) === tzZone(A.tz); };   // 0.34: Americas relief stays in the Americas
 const allTails = () => AC.map(a => a.reg).concat(RELIEF.map(r => r.reg));
 const isRelief = reg => RELIEF.some(r => r.reg === reg);
 const reliefBy = reg => RELIEF.find(r => r.reg === reg);
@@ -2293,8 +2295,12 @@ const CATALOG = [
   {kind: "base", std: true, reg: "VH-EMQ", name: "Australia", spirit: "Spirit of the Harbour", ab: "AU", base: "YSSY", tz: "Australia/Sydney", home: ["Australia"], cs: [3250, 3289], cs1: [3201, 3249], pos: [3290, 3299], sn: "628", selcal: "CJ-EM", hex: "7C6D2A", lead: ["Ms", "Kylie", "Fraser"], cur: "AUD", payer: "NSW Health contract",
    hosp: "Royal Prince Alfred Hospital", reg_: ["YBBN", "YMML", "YSCB", "YBCG", "YSCH", "YWLM", "YSDU", "YBRK", "YBMK", "YBTL", "YBCS", "YMLT", "YMHB", "YPAD", "YBAS", "YSNF"], spec: ["YMML", "YBBN", "NZAA"], far: ["WSSS", "WADD", "VTBS", "RJAA", "VHHH", "PHNL", "NFFN"], setup: 300000, lease: 190000,
    names: {M: ["Jack", "Lachlan", "Mitchell", "Cooper", "Riley", "Brodie", "Hamish", "Tom"], F: ["Chloe", "Kylie", "Jessica", "Tahlia", "Matilda", "Sophie", "Isabella", "Grace"], S: ["Smith", "Jones", "Williams", "Brown", "Wilson", "Taylor", "Kelly", "Fraser", "Nguyen", "Mitchell"]}},
+  {kind: "base", std: true, reg: "N811EM", name: "USA", spirit: "Spirit of the Heartland", ab: "US", base: "KRST", tz: "America/Chicago", tzName: "Central", home: ["USA"], cs: [4250, 4289], cs1: [4201, 4249], pos: [4290, 4299], sn: "640", selcal: "EL-HS", hex: "AB31C5", lead: ["Ms", "Rachel", "Lindgren"], cur: "USD", payer: "Upper Midwest hospital network contract",
+   hosp: "Mayo Clinic Hospital, Saint Marys Campus", reg_: ["KMSP", "KDLH", "KFAR", "KFSD", "KDSM", "KMKE", "KMSN", "KLSE", "KEAU", "KGRB", "KSUX", "KBIS", "KOMA", "KMLI", "KALO", "KDBQ", "KBJI", "KINL", "KSTC", "KMKT", "KABR", "KGFK", "KMOT", "KDIK", "KCWA", "KRHI", "KMCW"], spec: ["KORD", "KBOS", "KBKL", "KBWI", "KJAX", "KTEB"], far: ["PHNL", "KLAX", "TJSJ", "MYNN", "MDPC", "EGLL", "LFPB", "EIDW"], setup: 300000, lease: 195000,
+   names: {M: ["Michael", "Erik", "Tyler", "Brandon", "Jacob", "Nathan", "Lars", "Kyle"], F: ["Rachel", "Megan", "Ashley", "Emily", "Kristin", "Hannah", "Lauren", "Jenna"], S: ["Johnson", "Anderson", "Nelson", "Olson", "Peterson", "Larson", "Lindgren", "Schmidt", "Miller", "Hanson"]}},
   {kind: "relief", std: true, reg: "G-EMRN", name: "Relief (Europe)", spirit: "Spirit of Endeavour", livery: "navy and copper", ab: "R3", base: "EGNX", tz: "Europe/London", sn: "629", selcal: "BK-GR", hex: "43C3F1", region: "Europe", setup: 200000, lease: 150000},
-  {kind: "relief", std: true, reg: "VH-EMR", name: "Relief (Australia)", spirit: "Spirit of the Outback", livery: "navy and ochre", ab: "RA", base: "YSSY", tz: "Australia/Sydney", sn: "630", selcal: "DH-LQ", hex: "7C6D3B", region: "Pacific", setup: 200000, lease: 150000}
+  {kind: "relief", std: true, reg: "VH-EMR", name: "Relief (Australia)", spirit: "Spirit of the Outback", livery: "navy and ochre", ab: "RA", base: "YSSY", tz: "Australia/Sydney", sn: "630", selcal: "DH-LQ", hex: "7C6D3B", region: "Pacific", setup: 200000, lease: 150000},
+  {kind: "relief", std: true, reg: "N812EM", name: "Relief (USA)", spirit: "Spirit of Liberty", livery: "navy and crimson", ab: "RU", base: "KRST", tz: "America/Chicago", sn: "641", selcal: "FM-JS", hex: "AB35E3", region: "Americas", setup: 200000, lease: 150000}
 ];
 const owned = () => (ST.owned = ST.owned || []);
 function applyOwned() {
@@ -3697,8 +3703,8 @@ function profilePub() {
 }
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.32.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.33");
+const APPVER = () => (window.NL_APPVERSION || "1.33.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.34");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
