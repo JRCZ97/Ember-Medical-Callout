@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.18.0",
-  "displayVersion": "0.19",
+  "version": "1.19.0",
+  "displayVersion": "0.20",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.19: auto-detect aircraft, phone pager, runway suitability, rain radar, ride quality, fuel check, real day/night, check rides, monthly challenges",
+  "notes": "0.20: senior staff bypass for check rides",
   "released": "2026-12-12"
 }

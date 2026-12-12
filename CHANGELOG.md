@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.20 (12 Dec 2026)
+- Check rides: pilot profiles can be marked as senior staff members, who get a "Bypass check (senior staff)" button; a bypass makes them current for 6 months, lifts any grounding and is recorded in their check-ride history
+
 ## 0.19 (12 Dec 2026)
 - Auto-detect aircraft: the registration loaded in the simulator (X-Plane livery or tail number, MSFS aircraft title) switches the app to that base, and a call-out warns if a different registration is loaded
 - Pager on your phone: call-outs are sent as high-priority ntfy notifications (free ntfy app, your own topic, test button in Settings)

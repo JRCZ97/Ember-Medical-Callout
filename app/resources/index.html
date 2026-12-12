@@ -2305,11 +2305,11 @@ function finishCheck(m) {
   notify("Ember Medical · check ride", `${pilotName(c.pilot)}: ${pass ? "PASS" : "FAIL"} (${SCEN[c.scen][0]}). ${notes.join("; ")}`); say(pass ? "Check ride passed." : "Check ride not passed. Please fly it again.");
 }
 function profHTML() {
-  const p = prof(), due = new Date(p.due), over = Date.now() > p.due, act = ST.active || ST.offer;
+  const p = prof(), due = new Date(p.due), over = Date.now() > p.due, act = ST.active || ST.offer, me = pilots().find(x => x.id === ST.pilot) || {};
   const st = p.status === "failed" ? `<span class="fst fs-offer">Failed: grounded until a retake</span>` : over ? `<span class="fst fs-offer">Overdue: grounded</span>` : p.due - Date.now() < 21 * 864e5 ? `<span class="fst fs-mx">Due ${dLocal(due, "Europe/London")}</span>` : `<span class="fst fs-ok">Current until ${dLocal(due, "Europe/London")}</span>`;
-  return `<div class="ctr"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><b>Proficiency check</b>${st}<button class="ghost" id="chkStart"${act ? " disabled" : ""}>${act ? "Finish the current job first" : "Fly a check ride now"}</button></div>
+  return `<div class="ctr"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><b>Proficiency check</b>${st}<button class="ghost" id="chkStart"${act ? " disabled" : ""}>${act ? "Finish the current job first" : "Fly a check ride now"}</button>${me.senior ? `<button class="ghost" id="chkBypass"${act && ST.active && (byId(ST.active) || {}).type === "chk" ? " disabled" : ""}>Bypass check (senior staff)</button>` : ""}<label class="why" style="display:inline-flex;gap:6px;align-items:center;margin:0;cursor:pointer"><input type="checkbox" id="chkSenior"${me.senior ? " checked" : ""}> Senior staff member</label></div>
     <p class="why">Every six months. A random scenario from base: engine failure after take-off, hand-flown approaches, or a low-fuel diversion. Pass with touchdowns of 400 fpm or less and approach scores of 60+ (70+ for hand-flown). If it's overdue or failed, you can't accept call-outs.</p>
-    ${p.hist.length ? p.hist.slice().reverse().slice(0, 6).map(h => `<p class="why">${dLocal(new Date(h.t), "Europe/London")} · ${SCEN[h.scen][0]}: <b style="color:${h.pass ? "#1E9E4A" : "var(--red)"}">${h.pass ? "pass" : "fail"}</b> · ${esc(h.notes.join("; "))}</p>`).join("") : ""}</div>`;
+    ${p.hist.length ? p.hist.slice().reverse().slice(0, 6).map(h => `<p class="why">${dLocal(new Date(h.t), "Europe/London")} · ${h.scen === "bypass" ? "Senior staff bypass" : SCEN[h.scen][0]}: <b style="color:${h.scen === "bypass" ? "var(--tint)" : h.pass ? "#1E9E4A" : "var(--red)"}">${h.scen === "bypass" ? "bypassed" : h.pass ? "pass" : "fail"}</b> · ${esc(h.notes.join("; "))}</p>`).join("") : ""}</div>`;
 }
 
 // ---------- monthly challenges ----------
@@ -2348,8 +2348,8 @@ function chalHTML() {
 }
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.18.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.19");
+const APPVER = () => (window.NL_APPVERSION || "1.19.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.20");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
@@ -2406,6 +2406,8 @@ document.addEventListener("click", e => {
   const a_ = e.target.closest("[data-act]"); if (a_ && !a_.disabled) { act(a_.dataset.act); return; }
   const gb = e.target.closest("[data-gnd]"); if (gb && CUR && CUR.gnd) { const [i, j] = gb.dataset.gnd.split(":").map(Number); CUR.gnd[i].mode = GMODES[CUR.gnd[i].kind][j][0]; save(); renderCard(CUR); return; }
   if (e.target.closest("#chkStart")) { startCheck(); return; }
+  if (e.target.id === "chkSenior") { const me = pilots().find(x => x.id === ST.pilot); if (me) { me.senior = e.target.checked; save(); setTimeout(renderCareer, 0); } return; }
+  if (e.target.closest("#chkBypass")) { const me = pilots().find(x => x.id === ST.pilot); if (!me || !me.senior) return; const p = prof(); p.status = "bypassed"; p.due = Date.now() + 182 * 864e5; p.hist.push({t: Date.now(), scen: "bypass", pass: true, notes: [`Waived for senior staff member ${me.name}; current for 6 months`]}); save(); renderCareer(); if (CUR) renderCard(CUR); toast(`Check ride bypassed for ${me.name}: current until ${dLocal(new Date(p.due), "Europe/London")}.`); return; }
   const ctb = e.target.closest("[data-ctr]"); if (ctb) { contractTick(); ST.ctr.chosen = ctb.dataset.ctr; save(); renderContracts(); toast(`${contractOf(ST.ctr.chosen).name} chosen for ${ST.ctr.q}.`); return; }
   const byb = e.target.closest("[data-buy]"); if (byb) { buy(byb.dataset.buy); return; }
   const rpb = e.target.closest("[data-replace]"); if (rpb) { replaceAirframe(rpb.dataset.replace); return; }
