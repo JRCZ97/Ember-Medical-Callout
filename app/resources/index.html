@@ -90,6 +90,7 @@ button,select,input{font:inherit;color:inherit}
     <label class="opt"><span>Clear finished call-outs automatically</span><input type="checkbox" id="autoclear"></label>
   </div>
   <p class="foot" id="standbyTxt"></p>
+  <p class="foot" id="gevTxt"></p>
   <div class="sh">Simulator</div>
   <div class="list">
     <label class="opt"><span>Connect to simulator</span><input type="checkbox" id="xpAuto"></label>
@@ -186,6 +187,8 @@ body.compact .livetop h2{font-size:17px}body.compact .tiles{grid-template-column
 td.bad{color:var(--red);font-weight:700}
 .newsl{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-top:12px}.news{background:var(--glass2);border:1px solid var(--rim);border-radius:16px;padding:12px 14px}.news h3{margin:6px 0 4px;font-size:16.5px;line-height:1.25}.news p{margin:0 0 6px;font-size:14px}.news small{color:var(--mute)}
 .nk{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--fill)}.nk-ember{background:var(--tint);color:#fff}.nk-group{background:var(--gold);color:#141E3C}.nk-staff{background:#3C8DDC;color:#fff}.nk-weather{background:#8a93ad;color:#fff}
+.turn{margin:8px 0 12px}.turn .tt{margin-bottom:4px}.tr{display:grid;grid-template-columns:minmax(10em,16em) 1fr 6.5em;gap:8px;align-items:center;font-size:13px;margin:2px 0}
+.tbar{position:relative;height:10px;border-radius:5px;background:var(--fill)}.tbar i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--tint)}.tbar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--red)}
 .ldstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
 .upd{display:none;align-items:center;gap:12px 18px;flex-wrap:wrap;border-radius:18px;padding:12px 16px;font-weight:600;font-size:15px}
 .upd.show{display:flex}
@@ -347,6 +350,10 @@ td .flown[aria-pressed=true]{background:var(--tint);color:#fff}
     <div class="mapwrap" style="height:clamp(260px,38vh,460px)"><div id="fleetmap" role="region" aria-label="Map of the fleet"></div></div>
     <div class="fcards" id="fleetCards"></div>
   </section>
+  <section class="log glass" aria-label="Aircraft market">
+    <div class="logtop"><h2>Aircraft market</h2><span class="why">Buy a new or used Falcon 8X to replace an airframe; the old one is traded in.</span></div>
+    <div class="fcards" id="mktBox"></div>
+  </section>
   <section class="log glass" aria-label="Bases and crew">
     <div class="logtop"><h2>Bases and crew</h2><span class="why">Hire and train crew, and upgrade bases. Costs come out of the Ember Group fund; hired crew are paid monthly.</span></div>
     <div class="fcards" id="baseBox"></div>
@@ -422,6 +429,18 @@ td .flown[aria-pressed=true]{background:var(--tint);color:#fff}
   <section class="log glass" aria-label="Contracts">
     <div class="logtop"><h2>Contracts</h2><span class="why" id="fuelIdx"></span></div>
     <div id="ctrBox"></div>
+  </section>
+  <section class="log glass" aria-label="Board">
+    <div class="logtop"><h2>Board meeting</h2><span class="why">Each quarter the board sets targets; you choose the priority.</span></div>
+    <div id="brdBox"></div>
+  </section>
+  <section class="log glass" aria-label="Reputation">
+    <div class="logtop"><h2>Reviews and reputation</h2></div>
+    <div id="repBox"></div>
+  </section>
+  <section class="log glass" aria-label="Safety">
+    <div class="logtop"><h2>Safety management</h2></div>
+    <div id="safeBox"></div>
   </section>
   <section class="log glass" aria-label="Annual report">
     <div class="logtop"><h2>Ember Group annual report</h2><select id="annYear" class="fld" style="width:auto;text-align:left" aria-label="Year"></select><button class="ghost" id="annMake">Make annual report (PDF)</button></div>
@@ -638,9 +657,9 @@ function build0(type, call, A_, retry) {
     }
   } else if (type === "rep" || type === "long") {
     const far = type === "long" && A.far && Math.random() < .5 ? A.far.filter(k => AP[k]) : [];
-    const sp = far.length ? null : seasonalPick(A, call, type);
+    const sp = FORCE_DEST || far.length ? null : seasonalPick(A, call, type);
     if (sp) { cond = sp[1]; HH = hospFor(A, {C: "C", K: "K", T: "T", B: "B"}[cond[1]] || "G"); H = HH[0]; }
-    const a = sp ? sp[0] : pick(far.length ? far : type === "long" ? P.long : P.abr);
+    const a = FORCE_DEST || (sp ? sp[0] : pick(far.length ? far : type === "long" ? P.long : P.abr));
     pt = cond[0].includes("child") ? {...person(null, 3, 14), role: "Child patient"} : {...person(null, 18, 86), role: "Patient"};
     if (pt.role === "Child patient") pt.t = pt.t === "Mr" ? "Master" : "Miss";
     const rel = /with a (parent|relative)/.test(cond[0]) || Math.random() < .3 ? [{...person(null, 25, 70), role: cond[0].includes("parent") ? "Parent" : "Relative"}] : [];
@@ -696,14 +715,14 @@ function build0(type, call, A_, retry) {
 
 function build(type, call, A_, retry) {
   const A = A_ || ac();
-  if (A.div) return post(buildCharter(type, call, A), A);
+  if (A.div) return post(eventShape(type, call, A) || buildCharter(type, call, A), A);
   const rk = rankOf().k;
   if (type === "any" && Math.random() < .07) type = rk >= 2 && Math.random() < .5 ? "relay" : "twin";
   if (type === "relay" && rk < 2) type = "org";
   if (type === "long" && rk < 1) type = "rep";
   if (type === "any" && rk >= 1 && Math.random() < .03) type = "mi";
   if (type === "mi" && rk < 1) type = "pt";
-  let m = type === "mi" ? buildIncident(call, A) : type === "relay" || type === "twin" ? buildLinked(type, call, A) : (wxShape(type, call, A) || build0(type, call, A, retry));
+  let m = type === "mi" ? buildIncident(call, A) : type === "relay" || type === "twin" ? buildLinked(type, call, A) : (eventShape(type, call, A) || wxShape(type, call, A) || build0(type, call, A, retry));
   if (m.type === "long" && rk < 1) m = build0("rep", call, A);
   return post(m, A);
 }
@@ -913,6 +932,7 @@ function finance(m) {
   const gcost = (m.status === "abandoned" ? [] : m.gnd || []).reduce((a, G) => a + (GCOST[G.mode] || 400), 0);
   (m.status === "abandoned" ? [] : m.gnd || []).forEach(G => add("Ground", `${G.mode} at ${G.apt}`, GCOST[G.mode] || 400));
   if (m.type !== "chk" && !m.div) add("Medical", m.type === "org" ? "Organ preservation and perfusion consumables" : m.type === "neo" ? "Neonatal consumables and incubator gases" : "Medical consumables and oxygen", (L.length ? (m.type === "org" ? 1100 : m.type === "neo" ? 650 : 450) : 0) * (upg(A.reg).store ? .75 : 1));
+  if (ST.board && ST.board.pri === "cut" && m.doneAt && qKey(m.doneAt) === ST.board.q) lines.forEach(x => x.v *= .95);
   const cost = lines.reduce((a, x) => a + x.v, 0);
   // revenue: health-service contract for transfers, organs and babies; travel insurer for repatriations
   const rev = [], addR = (label, gbp) => { if (gbp) rev.push({label, v: loc(gbp)}); };
@@ -986,6 +1006,7 @@ function renderChips() {
   $("autoclear").checked = !!ST.auto.autoclear; $("popup").checked = !!ST.auto.popup; $("sound").checked = !!ST.auto.sound;
   $("standbyTxt").textContent = ST.active ? "On task: random call-outs are held until you complete the current mission." : ST.offer ? "A call-out is waiting for your answer." : ST.auto.on ? "Standing by. The next call-out will come at a random time. Closing the window keeps the app running in the system tray." : "Random call-outs are off.";
   { const ev_ = wxEvent(ac()); if (ev_) $("standbyTxt").textContent = wxEvText(ac(), ev_) + " " + $("standbyTxt").textContent; }
+  { const E = eventsNow(); $("gevTxt").innerHTML = gevHTML() + (E.length ? ` Busy now: ${E.map(e => esc(e.n)).join(", ")}.` : ""); }
   $("go").disabled = !!(ST.active || ST.offer); $("go").textContent = ST.active ? "On a job: complete it first" : ST.offer ? "Answer the waiting call-out" : "Call out";
   $("shift").disabled = !!(ST.active || ST.offer);
   const A = ac();
@@ -1013,10 +1034,11 @@ function renderCard(m) {
   $("card").innerHTML = statusBar(m) + `<div class="pri p${m.pri}"><span class="badge">${priTxt}</span><span class="what">${LABEL[m.type]}${m.night ? " · night call-out" : ""}</span><span class="when num">Call received ${tLocal(new Date(m.call), tz)} · ${dLocal(new Date(m.call), tz)}</span></div>
     <div class="head"><h1>${m.legs.map(L => L.cs).join(" / ")}</h1><p>${m.ref ? `<b class="refb">${m.ref}</b> · ` : ""}${m.ac} · ${esc(A.name)} · ${hm(total)} block · airborne ${tLocal(new Date(m.legs[0].dep), tz)}${tz !== "Europe/London" ? ` ${esc(A.name)} time` : ""}</p></div>
     <div class="route">${route}</div>
-    ${defectHTML(m)}${opsHTML(m)}${incidentHTML(m)}${linkHTML(m)}${realismHTML(m)}${wxHTML(m)}${organHTML(m)}
+    ${defectHTML(m)}${kitHTML(m)}${briefHTML(m)}${opsHTML(m)}${incidentHTML(m)}${linkHTML(m)}${realismHTML(m)}${wxHTML(m)}${organHTML(m)}
     <div class="sub"><h3>Legs</h3><div class="scroll"><table><thead><tr><th>Callsign</th><th>From</th><th>To</th><th class="n">Dep (local)</th><th class="n">Arr (local)</th><th class="n">Block</th><th class="n">FL</th><th class="n">On board</th></tr></thead><tbody>${rows}</tbody></table></div></div>
     ${groundHTML(m)}
     ${loadHTML(m)}
+    ${turnHTML(m)}
     ${m.status !== "plan" ? financeHTML(m) : ""}
     <div class="sub"><h3>On board</h3><div class="people">${people}</div></div>
     <div class="acts"><button class="ghost" id="copy">Copy tasking brief</button>${sb}</div>
@@ -1043,6 +1065,9 @@ function opsHTML(m) {
   if (m.status === "plan") return "";
   const tail = m.tail || m.ac, out = [];
   if (m.tailWarn && (m.status === "offer" || m.status === "active")) out.push(`<p class="opsn warn">The simulator has ${m.tailWarn} loaded, but this call-out is for ${tail}. Load the ${tail} livery.</p>`);
+  if (m.status === "offer" && fat() > 70) out.push(`<p class="opsn warn">${esc(pilotName(ST.pilot))} is ${fat() > 80 ? "very tired" : "tired"} (fatigue ${Math.round(fat())}/100). Accepting will be logged as a safety occurrence above 80; consider declining.</p>`);
+  if (m.rwEvent) out.push(`<p class="opsn">Busy period: ${esc(m.rwEvent)}.</p>`);
+  if (m.grpEvent) out.push(`<p class="opsn" style="color:var(--gold)">Group event: ${esc(m.grpEvent)}.</p>`);
   if (m.status === "offer" && grounded()) out.push(`<p class="opsn warn">${esc(pilotName(ST.pilot))} is grounded until a proficiency check is passed (Career tab).</p>`);
   if (m.type === "chk") out.push(`<div class="outc oc-fair"><b>Check ride: ${SCEN[m.chk.scen][0]}</b><p>${esc(m.legs[0].why)}</p>${m.chk.pass != null ? `<p><b style="color:${m.chk.pass ? "#1E9E4A" : "var(--red)"}">${m.chk.pass ? "PASS" : "FAIL"}</b> · ${esc(m.chk.notes.join("; "))}</p>` : ""}</div>`);
   Object.entries(m.ride || {}).forEach(([i, r]) => out.push(`<p class="opsn">Ride quality ${m.legs[i] ? m.legs[i].cs : ""}: <b>${r.score}</b> ${r.grade}${r.notes.length ? ` · ${esc(r.notes.join(", "))}` : ""}</p>`));
@@ -1106,6 +1131,8 @@ function scheduleNext(from) {
   const [, lo, hi] = FREQ[ST.auto.freq] || FREQ.normal; let mins = lo + Math.random() * (hi - lo);
   const h = hourIn(new Date(from + mins * 60000), ac().tz); if (ST.auto.freq !== "demo" && (h < 6 || h >= 23)) mins *= 1.5;
   { const ev = wxEvent(ac(), from); if (ev && ev.kind !== "fog") mins *= .55; }
+  if (ac().div) { const rp = reputation(); mins *= rp >= 80 ? .8 : rp < 60 ? 1.25 : 1; }
+  if (gevNow(from)) mins *= .5;
   ST.auto.next = from + Math.round(mins * 60000); save();
 }
 // choose the station (or a neighbour, or the relief aircraft) and offer the call-out
@@ -1123,7 +1150,7 @@ function offer(m) {
   setTimeout(() => wxCheck(m), 200);
   m.status = "offer"; m.expires = Date.now() + OFFER_MIN * 60000; ST.offer = m.id; use(m, "offered");
   if (typeof showTab === "function") showTab("call");
-  add(m); tone(); bringToFront(); sayOffer(m); pagerSend(m); if (!m.fromNet && !m.link) shareJob(m);
+  kitInit(m); add(m); tone(); bringToFront(); sayOffer(m); pagerSend(m); if (!m.fromNet && !m.link) shareJob(m);
   const A = AC.find(a => a.reg === m.ac);
   notify(`Ember Medical · ${m.pri === 1 ? "Priority 1" : m.pri === 2 ? "Priority 2" : "Priority 3"} call-out`, `${m.legs.map(L => L.cs).join("/")} ${LABEL[m.type]} ${m.legs[0].a}–${m.legs[0].b} for ${m.ac} (${A.name}). Respond within ${OFFER_MIN} minutes.`);
   renderChips();
@@ -1135,9 +1162,9 @@ function act(kind) {
   if (kind === "brief") { briefingPDF(m, true); return; }
   if (kind === "accept" && m.status === "offer" && grounded()) { toast(`${pilotName(ST.pilot)} is grounded: the proficiency check is ${prof().status === "failed" ? "failed" : "overdue"}. Fly a check ride from the Career tab.`); return; }
   if (kind === "complete" && m.type === "chk" && m.status === "active") { m.status = "done"; m.doneAt = Date.now(); ST.active = null; ST.loc = ST.loc || {}; ST.loc[m.ac] = m.legs[m.legs.length - 1].b; afterFlight(m); finishCheck(m); save(); renderLog(); renderChips(); renderCard(m); renderCareer(); return; }
-  if (kind === "accept" && m.status === "offer") { m.status = "active"; m.acceptedAt = Date.now(); m.flown = m.legs.map(() => false); ST.offer = null; ST.active = m.id; use(m, "accepted"); crewOn(m); m.pilot = ST.pilot; contractTick(); m.contract = ST.ctr.chosen || "std"; setTimeout(() => { briefingPDF(m, false); sbPlanLeg(m, 0, true); }, 300); netAccepted(m); incidentAccepted(m); }
+  if (kind === "accept" && m.status === "offer") { m.status = "active"; m.acceptedAt = Date.now(); m.flown = m.legs.map(() => false); ST.offer = null; ST.active = m.id; use(m, "accepted"); crewOn(m); m.pilot = ST.pilot; contractTick(); m.contract = ST.ctr.chosen || "std"; setTimeout(() => { briefingPDF(m, false); sbPlanLeg(m, 0, true); }, 300); netAccepted(m); incidentAccepted(m); if (fat() > 80) occ("fatigue", `fatigue ${Math.round(fat())}/100 at acceptance`, m.ref); { const ge = gevNow(); if (ge) m.grpEvent = ge.n; } if (kitMissing(m).length) toast(`Not loaded yet: ${kitMissing(m).map(k => KIT[k][0]).join(", ")}.`); }
   else if (kind === "decline" && m.status === "offer") { m.status = "declined"; ST.offer = null; use(m, "declined"); scheduleNext(Date.now()); save(); renderLog(); renderChips(); emptyCard(`${m.legs.map(L => L.cs).join(" / ")} declined and passed to another crew.`); return; }
-  else if (kind === "complete" && m.status === "active") { m.status = "done"; m.doneAt = Date.now(); ST.active = null; use(m, "completed"); ST.loc = ST.loc || {}; ST.loc[m.ac] = m.legs[m.legs.length - 1].b; crewOff(m, true); afterFlight(m); incidentDebrief(m); m.outcome = outcomeFor(m); newsAfter(m); netCompleted(m); notify("Ember Medical · outcome", m.outcome.text); setTimeout(() => missionPDF(m, true), 50); scheduleNext(Date.now()); notify("Ember Medical", `${m.legs.map(L => L.cs).join("/")} complete. Back on standby.`); if (ST.auto.autoclear) { save(); renderLog(); renderChips(); emptyCard(`${m.legs.map(L => L.cs).join(" / ")} completed.`); return; } }
+  else if (kind === "complete" && m.status === "active") { m.status = "done"; m.doneAt = Date.now(); ST.active = null; use(m, "completed"); ST.loc = ST.loc || {}; ST.loc[m.ac] = m.legs[m.legs.length - 1].b; crewOff(m, true); afterFlight(m); incidentDebrief(m); m.outcome = outcomeFor(m); newsAfter(m); review(m); occAfter(m); fatAdd(m); setTimeout(profilePub, 500); netCompleted(m); notify("Ember Medical · outcome", m.outcome.text); setTimeout(() => missionPDF(m, true), 50); scheduleNext(Date.now()); notify("Ember Medical", `${m.legs.map(L => L.cs).join("/")} complete. Back on standby.`); if (ST.auto.autoclear) { save(); renderLog(); renderChips(); emptyCard(`${m.legs.map(L => L.cs).join(" / ")} completed.`); return; } }
   else if (kind === "abandon" && m.status === "active") { if (!m.confirmAbandon) { m.confirmAbandon = true; renderCard(m); setTimeout(() => { if (m.confirmAbandon) { m.confirmAbandon = false; if (CUR === m) renderCard(m); } }, 4000); return; } m.confirmAbandon = false; m.status = "abandoned"; m.doneAt = Date.now(); ST.active = null; locFrom(m); use(m, "abandoned"); crewOff(m, m.flown && m.flown.some(Boolean)); afterFlight(m); { const at = ST.loc[m.ac], A_ = AC.find(a => a.reg === m.ac); if (at && at !== A_.base) toast(`${m.ac} stays at ${at}. Its next call-out starts there and ends back at ${A_.base}.`); } scheduleNext(Date.now()); if (ST.auto.autoclear) { save(); renderLog(); renderChips(); emptyCard(`${m.legs.map(L => L.cs).join(" / ")} stood down.`); return; } }
   save(); renderCard(m); renderLog(); renderChips();
 }
@@ -1146,7 +1173,7 @@ function tick() {
   if (ST.offer) { const m = byId(ST.offer); if (!m) ST.offer = null; else if (now > m.expires) { m.status = "missed"; ST.offer = null; use(m, "missed"); scheduleNext(now); save(); notify("Ember Medical", `Call-out ${m.legs.map(L => L.cs).join("/")} missed and reassigned to another crew.`); if (CUR === m) { if (ST.auto.autoclear) emptyCard(`${m.legs.map(L => L.cs).join(" / ")} was not answered in time and went to another crew.`); else renderCard(m); } renderLog(); renderChips(); } }
   if (ST.active && !byId(ST.active)) ST.active = null;
   if (!ST.offer && !ST.active && ST.auto.on) { if (!ST.auto.next) scheduleNext(now); else if (now >= ST.auto.next) dispatch(r5(new Date(now - 300000))); }
-  fleetTick(); sbPoll(); vitTick(); if (now % 60000 < 1000) { staffTick(); renderNet(); wxCancelTick(); }
+  fleetTick(); sbPoll(); vitTick(); if (now % 60000 < 1000) { staffTick(); renderNet(); wxCancelTick(); boardTick(); gevTick(); }
   if (CUR && CUR.type === "org" && CUR.status === "active" && CUR.clamp && !CUR.delivered && $("orgLeft") && now % 15000 < 1000) renderCard(CUR);
   tickCountdown();
 }
@@ -1265,7 +1292,7 @@ function xpTick() {
     if (now - XP.last > 2000) { XP.last = now; XP.trail.push(p); if (XP.trail.length > 4000) XP.trail.shift(); L_.trail.setLatLngs(XP.trail); }
     if (ST.sim.follow !== false) MAP.panTo(p, {animate: false});
   }
-  sample(); rideTick(); renderTiles(); xpStatus(); landingCheck(); landingMonitor(); eventTick(); trackTick(); tailTick(); chkTick(); defectTick();
+  sample(); rideTick(); renderTiles(); xpStatus(); landingCheck(); landingMonitor(); eventTick(); trackTick(); tailTick(); chkTick(); defectTick(); briefTick();
 }
 // mark the next leg flown once the aircraft has flown and stopped at that leg's destination
 function landingCheck() {
@@ -1400,7 +1427,7 @@ function showTab(k) {
   ST.tab = k; document.querySelector(".top h1").textContent = {log: "Flight log", fin: "Finances", call: "Call-out", fleet: "Fleet", car: "Career", liv: "Liveries", news: "News"}[k]; if (k === "news") renderNews(); if (k === "call" && MAP) setTimeout(() => MAP.invalidateSize(), 0);
   if (k === "fleet") { renderFleet(); setTimeout(() => { if (FMAP) { FMAP.invalidateSize(); renderFleet(); } }, 50); }
   if (k === "liv") { renderLiveries(); livFetch().then(livScan).then(renderLiveries); }
-  if (k === "car") renderCareer(); if (k === "fin") { renderFinance(); renderMonths(); renderYears(); renderContracts(); } if (k === "fleet") { renderExpand(); renderBases(); }
+  if (k === "car") renderCareer(); if (k === "fin") { renderFinance(); renderMonths(); renderYears(); renderContracts(); renderBoard(); renderRep(); renderSafety(); } if (k === "fleet") { renderExpand(); renderBases(); renderMarket(); }
 }
 
 // =====================================================================
@@ -1469,7 +1496,7 @@ function pickStation(pref) {
 function mxStart(reg, kind, reason, hours) {
   const f = ST.fl[reg]; if (!f || f.mx) return;
   hours *= (typeof upg === "function" && upg(isRelief(reg) ? (f.cover || reg) : reg).hangar) ? .75 : 1;
-  f.mx = {kind, reason, start: Date.now(), until: Date.now() + hours * 3600000}; (ST.mxlog = ST.mxlog || []).push({t: Date.now(), reg, kind, reason}); ST.mxlog = ST.mxlog.slice(-1000);
+  f.mx = {kind, reason, start: Date.now(), until: Date.now() + hours * 3600000}; if (kind === "defect") f.defects = (f.defects || 0) + 1; (ST.mxlog = ST.mxlog || []).push({t: Date.now(), reg, kind, reason}); ST.mxlog = ST.mxlog.slice(-1000);
   if (isRelief(reg)) { if (f.cover) { const st = f.cover; f.cover = null; ST.fl[st].coveredBy = null; assignRelief(st); } }
   else assignRelief(reg);
   const by = !isRelief(reg) && f.coveredBy ? ` Relief aircraft ${f.coveredBy} (${reliefBy(f.coveredBy).spirit}) covers ${reg}.` : !isRelief(reg) ? " No relief aircraft sent; neighbouring bases will cover." : "";
@@ -1509,7 +1536,7 @@ function afterFlight(m) {
   const hard = (ST.landings || []).some(x => m.acceptedAt && x.t >= m.acceptedAt && rateOf(x.fpm)[2] >= 4);
   if (hard) mxStart(reg, "defect", "Hard landing inspection", 8 + Math.random() * 8);
   else if (f.sinceA >= A_CHECK) { f.sinceA = 0; mxStart(reg, "check", `Scheduled A-check (${A_CHECK} h)`, 20 + Math.random() * 8); }
-  else if (Math.random() < (upg(reg).hangar ? .035 : .07)) { const d = pick(DEFECTS); mxStart(reg, "defect", d[0], d[1] + Math.random() * (d[2] - d[1])); }
+  else if (Math.random() < (upg(reg).hangar ? .035 : .07) * (1 + (f.defects || 0) * .05 + f.hours / 20000)) { const d = pick(DEFECTS); mxStart(reg, "defect", d[0], d[1] + Math.random() * (d[2] - d[1])); }
 }
 
 // ---------- weather ----------
@@ -1821,6 +1848,7 @@ const BADGES = [
   ["Butter master", "100 landings under 60 fpm", s_ => [s_.butter, 100]],
   ["Stabilised", "10 approaches scoring 85 or more", s_ => [s_.stable, 10]],
   ["Challenger", "Complete 3 monthly challenges", s_ => [s_.chal || 0, 3]],
+  ["Community flyer", "Complete a mission during an Ember group event", s_ => [s_.grp || 0, 1]],
   ["Pacific crossing", "Fly a sector across the 180° line", s_ => [s_.dateline, 1]],
   ["Technical stop", "Complete a mission with a fuel stop", s_ => [s_.fuelstop, 1]],
   ["Long haul", "Complete a mission of 10+ block hours", s_ => [s_.long10, 1]],
@@ -1843,7 +1871,7 @@ function careerStats() {
   s_.stations = new Set(D.map(m => m.ac).concat(H ? [...H.regs] : [])).size; s_.relief = D.some(m => m.tail && isRelief(m.tail)) ? 1 : 0;
   s_.nm = D.reduce((a, m) => a + m.legs.reduce((b, x) => b + x.d, 0), 0) + (H ? H.nm : 0);
   s_.best = L.slice().sort((a, b) => Math.abs(a.fpm) - Math.abs(b.fpm)).slice(0, 5);
-  s_.good = D.filter(m => m.outcome && m.outcome.grade === "good").length; s_.doneLive = D.length;
+  s_.grp = D.filter(m => m.grpEvent).length; s_.good = D.filter(m => m.outcome && m.outcome.grade === "good").length; s_.doneLive = D.length;
   return s_;
 }
 function renderCareer() {
@@ -1996,7 +2024,7 @@ function approachScore(tdAt, fpm) {
   if (vlow.length > 3) { const hd = vlow.map(s => s.hdg), unw = hd.map(x => ((x - hd[0] + 540) % 360) - 180), m_ = unw.reduce((a, b) => a + b, 0) / unw.length, sdh = Math.sqrt(unw.reduce((a, b) => a + (b - m_) ** 2, 0) / unw.length);
     if (sdh > 3) { sc -= 12; notes.push(`heading wandered ±${sdh.toFixed(1)}° in the last 300 ft (centreline)`); } }
   if (Math.abs(fpm) > 600) { sc -= 20; notes.push("very firm touchdown"); } else if (Math.abs(fpm) > 300) { sc -= 8; notes.push("firm touchdown"); }
-  sc = Math.max(0, Math.min(100, Math.round(sc)));
+  sc = Math.max(0, Math.min(100, Math.round(sc * (typeof fatMult === "function" ? fatMult() : 1))));
   return {score: sc, grade: sc >= 85 ? "Stable" : sc >= 65 ? "Acceptable" : "Unstable", notes};
 }
 function replayOf(tdAt) {
@@ -2782,11 +2810,11 @@ function buildCharter(type, call, A) {
   const crewc = {...person(null, 24, 45), role: "Cabin host"};
   let steps, pri = 3, client = "";
   if (type === "vip") {
-    const a = pick(AVDEST.filter(ok)), why = pick(AVWHY), lead = person(null, 35, 70), pax = [{...lead, role: "Charter client"}, ...Array.from({length: R(4)}, () => ({...person(null, 20, 70), role: "Guest"}))];
+    const a = FORCE_DEST || pick(AVDEST.filter(ok)), why = pick(AVWHY), lead = person(null, 35, 70), pax = [{...lead, role: "Charter client"}, ...Array.from({length: R(4)}, () => ({...person(null, 20, 70), role: "Guest"}))];
     client = `${lead.t} ${lead.n}`;
     steps = [[b, a, [...pax, crewc], `${client} and party flown to ${where(a)} for ${why.replace(/ (at|in|to)$/, "")} (${pax.length} passengers)`, 45 + 15 * R(3)], [a, b, [crewc], `Empty return to ${where(b)}`, 0]];
   } else if (type === "exec") {
-    const a = pick(AVDEST.filter(k => ok(k) && nm(b, k) < 1100)), n = 2 + R(3), ex = EXECS.slice(0, 2).concat(EXECS.slice(2).sort(() => Math.random() - .5)).slice(0, n).map(([t, nn, role]) => ({t, n: nn, role}));
+    const a = FORCE_DEST || pick(AVDEST.filter(k => ok(k) && nm(b, k) < 1100)), n = 2 + R(3), ex = EXECS.slice(0, 2).concat(EXECS.slice(2).sort(() => Math.random() - .5)).slice(0, n).map(([t, nn, role]) => ({t, n: nn, role}));
     client = "Ember Group executives";
     steps = [[b, a, [...ex, crewc], `Ember Group executive shuttle to ${where(a)}: ${ex.map(x => x.n).join(", ")}`, 240 + 60 * R(5)], [a, b, [...ex, crewc], `Executives return from ${where(a)} after the meetings`, 0]];
   } else {
@@ -2898,6 +2926,7 @@ function vitTick() {
   const V = (m.vit = m.vit || {hr: b[0], s: b[1], minS: b[1], maxH: b[0], n: 0}), v = XP.v, air = XP.ok && v.lat != null && !v.gnd;
   let hrT = b[0], sT = b[1];
   if (air) {
+    kitAirborne(m, i);
     const g = Math.abs((v.g || 1) - 1), ft = (v.alt || 0) * 3.28084, cab = ft <= 23000 ? 0 : Math.min(8000, (ft - 23000) * .28);
     if (g > .25) { V.hr += 5 + g * 10; V.s -= .4; }
     if (Math.abs(v.roll || 0) > 30) V.hr += 1.5;
@@ -2910,6 +2939,7 @@ function vitTick() {
   if (el) el.innerHTML = `<div class="vit"><b>Patient</b><span class="vh ${V.hr > 130 ? "bad" : V.hr > 115 ? "warn" : ""}">♥ ${Math.round(V.hr)} bpm</span><span class="vs ${V.s < 90 ? "bad" : V.s < 93 ? "warn" : ""}">SpO₂ ${Math.round(V.s)}%</span>${L.cab != null ? `<span class="why">Cabin limit: FL${m.cabin.maxFL} max</span>` : ""}<span class="why">${esc(L.cs)} ${L.a}→${L.b}</span></div>`;
 }
 function vitLanded(m, i) {
+  turnRealise(m, i);
   if (m.vit) { const last = (ST.landings || []).slice(-1)[0]; if (last && Date.now() - last.t < 120000 && Math.abs(last.fpm) > 300) { m.vit.hr += 14; m.vit.s -= 2; m.vit.maxH = Math.max(m.vit.maxH, m.vit.hr); m.vit.minS = Math.min(m.vit.minS, m.vit.s); } }
   (m.flownAt = m.flownAt || {})[i] = Date.now();
   const L = m.legs[i];
@@ -3007,7 +3037,7 @@ function boardEntry() {
   const mk = monthKey(Date.now()), D = ST.log.filter(m => m.status === "done" && mine(m) && m.doneAt && monthKey(m.doneAt) === mk), Lz = (ST.landings || []).filter(x => mine(x) && monthKey(x.t) === mk);
   return {pilot: pilotName(ST.pilot), month: mk, pts: chalPoints(mk, ST.pilot), chal: chalProgress(mk, ST.pilot).filter(c => c.done).length, missions: D.length, landings: Lz.length, butter: Lz.filter(x => Math.abs(x.fpm) < 100).length, rank: rankOf().name, t: Date.now()};
 }
-function boardPub() { if (OPT().board === false) return; netPub(`board/${liveId()}`, boardEntry(), true); }
+function boardPub() { if (OPT().board === false) return; netPub(`board/${liveId()}`, boardEntry(), true); profilePub(); }
 function renderCareerNet() {
   const el = $("carNet"); if (!el) return;
   const me = {...boardEntry(), id: liveId(), me: true}, rows = Object.values(NET.board).filter(b => b.id !== liveId()).concat([me]).sort((a, b) => b.pts - a.pts);
@@ -3029,7 +3059,8 @@ function rankOf(pid) {
   const r = {k, name: RANKS[k].name, hours: s_.hours, checks, next: RANKS[k + 1]}; if (HIST || HIST_ERR) RANKC = {pid, t: Date.now(), r}; return r;
 }
 function locked(reg, k) {
-  const A = AC.find(a => a.reg === reg); if (!A) return null; if (k == null) k = rankOf().k;
+  const A = AC.find(a => a.reg === reg); if (!A) return null; if (!HIST && !HIST_ERR && ST.histPilot === ST.pilot && !ST.histOff) return null;   // history still loading
+  if (k == null) k = rankOf().k;
   if (A.div === "defence" && k < 2) return "Ember Defence unlocks at Captain";
   if (A.div === "aviation" && k < 1) return "Ember Aviation unlocks at Senior First Officer";
   const uk = /Europe\/(London|Dublin)/.test(A.tz), eu = /^Europe\//.test(A.tz);
@@ -3039,7 +3070,7 @@ function locked(reg, k) {
 }
 function rankHTML() {
   const r = rankOf(), n = r.next;
-  return `<div class="ctr"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><b style="font-size:17px">${esc(r.name)}</b><span class="fst fs-ok">${fmtN(Math.round(r.hours))} block hours · ${r.checks} check ride${r.checks === 1 ? "" : "s"} passed</span></div>
+  return `<div class="ctr">${fatHTML()}<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><b style="font-size:17px">${esc(r.name)}</b><span class="fst fs-ok">${fmtN(Math.round(r.hours))} block hours · ${r.checks} check ride${r.checks === 1 ? "" : "s"} passed</span></div>
     <p class="why">Flying: ${esc(RANKS.slice(0, r.k + 1).map(x => x.unlock).join("; "))}.</p>
     ${n ? `<p class="why">Next: <b>${n.name}</b> at ${n.h} block hours and ${n.checks} check rides passed. Unlocks ${esc(n.unlock)}.</p><div class="kpi"><span>Hours</span><div class="bprog"><i style="width:${Math.min(100, r.hours / n.h * 100)}%"></i></div><b>${fmtN(Math.round(r.hours))} / ${n.h}</b></div><div class="kpi"><span>Check rides</span><div class="bprog"><i style="width:${Math.min(100, r.checks / n.checks * 100)}%"></i></div><b>${r.checks} / ${n.checks}</b></div>` : `<p class="why">Top rank reached.</p>`}
     ${r.k === 0 ? `<p class="why">As a First Officer you fly with a company captain in the left seat.</p>` : ""}</div>`;
@@ -3059,7 +3090,7 @@ function record() {   // how good your service has been over the last 90 days (0
   const since = Date.now() - 90 * 864e5, M = ST.log.filter(m => m.acceptedAt && m.acceptedAt > since && !m.div), D = M.filter(m => m.status === "done");
   const P1 = ST.log.filter(m => m.offeredAt > since && m.pri === 1 && !m.div), fast = P1.length ? P1.filter(m => m.acceptedAt && (m.acceptedAt - m.offeredAt) < 600000).length / P1.length : .7;
   const good = D.length ? D.filter(m => m.outcome && m.outcome.grade === "good").length / D.length : .6, done = M.length ? D.length / M.length : .8;
-  return {score: .4 * good + .3 * done + .3 * fast, good, done, fast, n: M.length};
+  return {score: .4 * good + .3 * done + .3 * fast + .3 * (reputation() / 100 - .7), good, done, fast, n: M.length};
 }
 const BIDS = {keen: ["Keen price (−6%)", .94, .18], market: ["Market price", 1, 0], high: ["Premium price (+6%)", 1.06, -.2]};
 function bid(tid, k) {
@@ -3085,22 +3116,22 @@ const UPG = {hangar: ["Hangar", 250000, "Maintenance 25% quicker, fewer defects,
 const upg = reg => ((ST.up = ST.up || {})[reg] = ST.up[reg] || {});
 function hire(st, role, free) {
   const A = AC.find(a => a.reg === st), L = ST.crews[st]; if (!A || !L) return;
-  if (!free && fund() < HIRE[role]) { toast(`Not enough in the fund: ${money(HIRE[role], "GBP")} needed.`); return; }
+  const hc = HIRE[role] * (ST.board && ST.board.pri === "train" ? .5 : 1); if (!free && fund() < hc) { toast(`Not enough in the fund: ${money(hc, "GBP")} needed.`); return; }
   const N = A.names || {M, F, S}, fem = Math.random() < .45, n = L.filter(c => c.role === role).length + 1;
   const c = {id: `${A.ab}-${role.split(" ").map(w => w[0]).join("")}${n}h${Date.now() % 10000}`, role, t: fem ? pick(["Mrs", "Ms", "Miss"]) : "Mr", n: `${pick(fem ? N.F : N.M)} ${pick(N.S)}`, hired: Date.now(), trainUntil: Date.now() + 2 * 864e5};
-  L.push(c); if (!free) addAdj(`Recruitment and type training: ${role} ${c.t} ${c.n} (${st})`, -HIRE[role], "staff");
+  L.push(c); if (!free) addAdj(`Recruitment and type training: ${role} ${c.t} ${c.n} (${st})`, -hc, "staff");
   if (!free) addNews("staff", `Ember welcomes a new ${role.toLowerCase()} at ${AP[A.base].c}`, `${c.t} ${c.n} joins the ${A.name} team at ${A.base} and starts type training on the Falcon 8X.`);
   save(); renderBases(); toast(`${c.t} ${c.n} hired as ${role} at ${A.base}. On type training for 2 days.`);
 }
 function train(id) {
-  const c = crewById(id); if (!c) return; const fo = c.role === "First Officer", cost = fo ? 14000 : 4000;
+  const c = crewById(id); if (!c) return; const fo = c.role === "First Officer", cost = (fo ? 14000 : 4000) * (ST.board && ST.board.pri === "train" ? .5 : 1);
   if (fund() < cost) { toast(`Not enough in the fund: ${money(cost, "GBP")} needed.`); return; }
   addAdj(`${fo ? "Command upgrade course" : "Critical-care course"}: ${c.t} ${c.n}`, -cost, "staff");
   c.trainUntil = Date.now() + (fo ? 5 : 3) * 864e5; if (fo) c.upgrade = true; else c.cc = true;
   save(); renderBases(); toast(`${c.t} ${c.n} is on ${fo ? "the command upgrade course (5 days)" : "a critical-care course (3 days)"}.`);
 }
 function buyUpg(st, k) {
-  const u = upg(st); if (u[k]) return; const [nm_, cost] = UPG[k];
+  const u = upg(st); if (u[k]) return; const [nm_, cost0] = UPG[k], cost = Math.round(cost0 * (ST.board && ST.board.pri === "expand" ? .8 : 1));
   if (fund() < cost) { toast(`Not enough in the fund: ${money(cost, "GBP")} needed.`); return; }
   u[k] = Date.now(); addAdj(`Base upgrade at ${st}: ${nm_}`, -cost, "invest");
   if (k === "crew2") ["Captain", "First Officer", "Flight doctor", "Flight nurse"].forEach(r => hire(st, r, true));
@@ -3127,6 +3158,9 @@ function renderBases() {
 // ---------- outcome additions: vitals, cabin limit, slots, charter satisfaction, linked missions ----------
 function outcomeExtra(m, o) {   // adjusts o.score and adds to o.notes before the grade is decided
   if (m.defect) { const X = DEFX[m.defect.k]; if (m.defect.ok) { o.score += 2; o.notes.push(`The ${X.name.toLowerCase()} was handled by the book.`); } else if (m.defect.closed) { o.score -= 10; o.notes.push(`The ${X.name.toLowerCase()} could have been handled better.`); } else { o.score -= 6; o.notes.push(`The ${X.name.toLowerCase()} checklist was never completed.`); } }
+  if (ST.board && ST.board.pri === "train") o.score += 2; else if (ST.board && ST.board.pri === "cut") o.score -= 2;
+  if (m.kit && kitMissing(m).length) { o.score -= m.kit.divert ? 18 : 8; o.notes.push(`Equipment missing: ${kitMissing(m).map(k => KIT[k][0].toLowerCase()).join(", ")}.`); }
+  if (m.turn) { const sl = Object.values(m.turn).reduce((a, t) => a + (t.slip || 0), 0); if (sl) o.notes.push(`Turnarounds ran ${sl} min over.`); }
   if (m.divertFrom) o.notes.push(`Patient taken over from ${m.divertFrom}'s diverted flight.`);
   if (m.vit && m.vit.n) { if (m.vit.minS < 88) { o.score -= 15; o.notes.push(`Oxygen saturation fell to ${Math.round(m.vit.minS)}% in flight.`); } else if (m.vit.minS < 92) { o.score -= 6; o.notes.push(`Oxygen saturation dipped to ${Math.round(m.vit.minS)}%.`); }
     if (m.vit.maxH > 140) { o.score -= 8; o.notes.push(`Heart rate peaked at ${Math.round(m.vit.maxH)} bpm.`); } else if (m.vit.maxH > 125) o.score -= 3; }
@@ -3268,7 +3302,7 @@ function defectTick() {
     if (X.below && !D.levelOK && now - D.t > X.mins * 60000 && !D.slow) { D.slow = true; opsSay(`Ember Ops: ${m.legs[i].cs}, you're still above FL${X.below}. Descend now.`); renderCard(m); }
     return;
   }
-  if (D || ft < 15000 || Math.random() > 30000 / (8 * 3600000)) return;
+  { const ff = ST.fl[m.tail || m.ac] || {}; if (D || ft < 15000 || Math.random() > 30000 / (8 * 3600000) * (fat() > 60 ? 1.6 : 1) * (1 + (ff.defects || 0) * .05 + (ff.hours || 0) / 20000)) return; }
   const k = wpick(Object.keys(DEFX), Object.values(DEFX).map(x => x.w));
   m.defect = {k, t: now, leg: i, done: [], dec: null}; save();
   const X = DEFX[k]; toast(`${X.name}! Work through the checklist on the call-out card.`); opsSay(`Ember Ops: ${m.legs[i].cs} reports ${X.name.toLowerCase()}.`);
@@ -3298,7 +3332,7 @@ function defectHTML(m) {
 const WT = {BOW: 16800, MZFW: 19958, MTOW: 33113, MLW: 28304, MAXF: 15375};
 function legLoad(m, L, i) {
   const pax = L.ppl.length, f = fuelFor(L, m.wx && m.wx.fog && m.wx.fog.includes(i) ? 400 : 0);
-  const kit = (hasPatient(L) ? 150 : 0) + (L.ppl.some(p => /baby/i.test(p.n + p.role)) ? 180 : 0) + (m.type === "org" && L.ppl.some(p => /surgeon|retrieval|preservation/i.test(p.role)) ? 70 : 0) + (m.div ? pax * 12 : 60);
+  const kit = (hasPatient(L) ? 150 : 0) + (L.ppl.some(p => /baby/i.test(p.n + p.role)) ? 180 : 0) + (m.type === "org" && L.ppl.some(p => /surgeon|retrieval|preservation/i.test(p.role)) ? 70 : 0) + (m.div ? pax * 12 : 60) + kitWeight(m);
   const payload = pax * 100 + kit, zfw = WT.BOW + payload, fuel = f.block, tow = zfw + fuel - f.taxi, lw = tow - f.trip;
   const rwA = rwOf(L.a) || 2500, rwB = rwOf(L.b) || 2500, wxr = ((m.wx && m.wx.rwy) || []), hotA = wxr.some(r => r.b === L.a && r.hot), wetB = wxr.some(r => r.b === L.b && r.wet);
   const towLim = Math.min(WT.MTOW, Math.round((rwA >= 2000 ? WT.MTOW : WT.MTOW - (2000 - rwA) * 9) * (hotA ? .92 : 1)));
@@ -3402,9 +3436,263 @@ async function logbookPDF(open) {
   await savePDF(doc, `Ember pilot logbook ${name}.pdf`, {id: Date.now(), t: Date.now(), kind: "Pilot logbook", folder: "Logbooks", ref: name, ac: "FA8X", cs: `${E.length} legs`}, open);
 }
 
+// =====================================================================================================
+// 0.29: approach briefings, turnarounds, medical kit, fatigue, real-world events, aircraft market,
+//       reviews and reputation, board meetings, safety management, group events, pilot profiles
+// =====================================================================================================
+
+// ---------- approach briefings ----------
+function windOf(raw) { const w = /\b(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT\b/.exec(raw || ""); return w ? {dir: w[1] === "VRB" ? null : +w[1], kt: +w[2], g: w[3] ? +w[3] : 0} : null; }
+function approachBrief(m, i) {
+  const L = m.legs[i], k = L.b, A = AP[k], w = m.wx && m.wx.apts && m.wx.apts[k], wind = w ? windOf(w.raw) : null, r = seedRand(k + "rwy");
+  const rh = wind && wind.dir != null ? wind.dir : Math.floor(r() * 36) * 10, rwy = String(Math.max(1, Math.round(rh / 10)) || 36).padStart(2, "0");
+  const low = w && /IFR|LIFR/.test(w.cat), app = low || Math.random() < .6 ? "ILS" : "RNAV (GNSS)", da = app === "ILS" ? (A.rw > 2500 ? 200 : 250) + (low && w.cat === "LIFR" ? 0 : 0) : 360;
+  const tw = ["A", "B", "C", "D", "E", "F", "G", "H", "J", "K", "L", "M", "N", "P", "S", "T", "V", "W", "Y"], tx = [tw[Math.floor(r() * tw.length)], tw[Math.floor(r() * tw.length)]].filter((x, j, a) => a.indexOf(x) === j);
+  const stand = hasPatient(L) || m.type === "org" ? `the ambulance stand ${["M", "A", "R", "E"][Math.floor(r() * 4)]}${1 + Math.floor(r() * 9)}` : m.div ? `the business aviation apron, stand ${1 + Math.floor(r() * 30)}` : "the general aviation apron";
+  const wxTxt = w ? `${w.cat}${wind ? `, wind ${wind.dir != null ? String(wind.dir).padStart(3, "0") : "variable"} at ${wind.kt}${wind.g ? ` gusting ${wind.g}` : ""} knots` : ""}${w.vis != null ? `, visibility ${w.vis >= 9999 ? "10 km or more" : fmtN(w.vis) + " m"}` : ""}${w.ceil ? `, cloud base ${fmtN(w.ceil)} ft` : ""}${w.temp != null ? `, ${w.temp}°C` : ""}` : "no report: check ATIS";
+  const b = {i, t: Date.now(), k, rwy, app, da, txt: `${L.cs}, ${A.n}. Expect ${app} runway ${rwy}${A.rw ? ` (${fmtN(A.rw)} m)` : ""}. Weather ${wxTxt}. Minimums ${app === "ILS" ? `DA ${da} ft, RVR 550 m` : `DA ${da} ft, visibility 1,500 m`}. After landing vacate ${["left", "right"][Math.floor(r() * 2)]}, taxi via ${tx.join(" and ")} to ${stand}${hasPatient(L) || m.type === "org" ? ", where the ambulance is waiting" : ""}.`};
+  (m.briefs = m.briefs || {})[i] = b; save();
+  opsSay(`Ember Ops approach briefing: ${b.txt}`); if (OPT().voice) say(`Approach briefing. ${b.txt.replace(/(\d)(?=\d)/g, "$1 ")}`);
+  if (CUR === m) renderCard(m); return b;
+}
+let abLast = 0;
+function briefTick() {
+  const now = Date.now(); if (now - abLast < 10000) return; abLast = now;
+  const m = ST.active ? byId(ST.active) : null, v = XP.v; if (!m || !XP.ok || v.gnd || v.lat == null) return;
+  const i = m.legs.findIndex((_, j) => !(m.flown && m.flown[j])); if (i < 0 || (m.briefs && m.briefs[i])) return;
+  const B = AP[m.legs[i].b]; if (B && dist(v.lat, v.lon, B.la, B.lo) < 70) approachBrief(m, i);
+}
+function briefHTML(m) {
+  if (m.status !== "active") return Object.keys(m.briefs || {}).length ? `<div class="sub"><h3>Approach briefings</h3>${Object.values(m.briefs).map(b => `<p class="opsn">${esc(b.txt)}</p>`).join("")}</div>` : "";
+  const i = m.legs.findIndex((_, j) => !(m.flown && m.flown[j])); if (i < 0) return "";
+  const b = m.briefs && m.briefs[i];
+  return `<div class="sub"><h3>Approach briefing · ${m.legs[i].cs} into ${m.legs[i].b}</h3>${b ? `<p class="opsn">${esc(b.txt)}</p>` : `<p class="why">Ember Ops briefs you automatically about 70 nm out with the simulator connected.</p>`}<button class="ghost" data-brief="${i}" style="min-height:36px">${b ? "Repeat the briefing" : "Get the approach briefing now"}</button></div>`;
+}
+
+// ---------- medical equipment ----------
+const KIT = {vent: ["Transport ventilator", 18, 10], incu: ["Transport incubator", 180, 20], iabp: ["Intra-aortic balloon pump", 40, 25], perf: ["Organ perfusion machine", 60, 15], vac: ["Spinal vacuum mattress", 12, 5], burn: ["Burns dressing and warming kit", 15, 5], bari: ["Bariatric stretcher", 55, 15], ecmo: ["Portable ECMO unit", 95, 35]};
+function kitNeeds(m) {
+  if (m.div || m.type === "chk") return [];
+  const text = m.legs.map(L => L.why).join(" ").toLowerCase(), N = new Set();
+  if (m.type === "neo" || m.legs.some(L => L.ppl.some(p => /baby/i.test(p.n + p.role)))) N.add("incu");
+  if (m.type === "org") N.add("perf");
+  if (/heart|cardiac/.test(text) && m.type !== "org") { N.add("iabp"); N.add("vent"); }
+  if (/spinal|spine|fracture|road|crash|collision|fall/.test(text)) N.add("vac");
+  if (/burn/.test(text)) N.add("burn");
+  if (m.pri === 1 && m.type !== "org" && m.type !== "neo") N.add("vent");
+  if (/stroke|intensive care|neurosurg|head injur|unconscious/.test(text)) N.add("vent");
+  if (/heart surgery|cardiac surgery/.test(text)) N.add("iabp");
+  if (/sepsis|lung|respiratory|pneumonia/.test(text)) { N.add("vent"); if (Math.random() < .3) N.add("ecmo"); }
+  return [...N];
+}
+function kitInit(m) { if (m.kit) return; m.kit = {need: kitNeeds(m), loaded: []}; }
+const kitMissing = m => m.kit ? m.kit.need.filter(k => !m.kit.loaded.includes(k)) : [];
+const kitWeight = m => m.kit ? m.kit.loaded.reduce((a, k) => a + KIT[k][1], 0) : 0;
+const kitSetup = m => m.kit ? m.kit.loaded.reduce((a, k) => a + KIT[k][2], 0) : 0;
+function kitHTML(m) {
+  if (!m.kit || m.div || !["offer", "active"].includes(m.status) && !m.kit.loaded.length) return "";
+  const open = (m.status === "offer" || (m.status === "active" && !(m.flown || []).some(Boolean)));
+  return `<div class="sub"><h3>Medical equipment${kitMissing(m).length ? ' <span style="color:var(--red)">· not all loaded</span>' : m.kit.need.length ? " · ready" : ""}</h3>
+    <p class="why">${m.kit.need.length ? `This patient needs: <b>${m.kit.need.map(k => KIT[k][0]).join(", ")}</b>.` : "No special equipment needed."} Load before the first departure. Kit adds weight and set-up time.</p>
+    <div class="dsteps" style="flex-direction:row;flex-wrap:wrap">${Object.entries(KIT).map(([k, [n, kg, min]]) => `<button class="dstep" data-kit="${k}" aria-pressed="${m.kit.loaded.includes(k)}"${open ? "" : " disabled"}>${m.kit.loaded.includes(k) ? "✓ " : ""}${n}${m.kit.need.includes(k) ? " ★" : ""}<small class="why" style="display:block">${kg} kg · ${min} min set-up</small></button>`).join("")}</div>
+    ${m.kit.divert ? `<p class="opsn warn">${esc(m.kit.divert)}</p>` : ""}</div>`;
+}
+function kitAirborne(m, i) {   // the medical team find out in the air when kit is missing on a patient leg
+  const L = m.legs[i]; if (!m.kit || m.kit.checked || !hasPatient(L)) return; m.kit.checked = true;
+  const miss = kitMissing(m); if (!miss.length) return;
+  const crit = miss.filter(k => ["incu", "iabp", "perf", "ecmo", "vent"].includes(k));
+  if (crit.length && XP.ok && XP.v.lat != null) { const alt = nearestDivert(XP.v.lat, XP.v.lon, L.b); if (alt) { divertTo(m, i, alt, `no ${KIT[crit[0]][0].toLowerCase()} on board`); m.kit.divert = `No ${crit.map(k => KIT[k][0].toLowerCase()).join(" or ")} on board: the medical team asked for a diversion to ${alt}.`; opsSay(`Ember Ops: ${L.cs}, the medical team say the ${KIT[crit[0]][0].toLowerCase()} isn't on board. Divert to ${alt}.`); } }
+  else m.kit.divert = `Missing on the patient leg: ${miss.map(k => KIT[k][0].toLowerCase()).join(", ")}.`;
+  save(); if (CUR === m) renderCard(m);
+}
+
+// ---------- turnarounds: refuel, catering, ambulance, loading, doors closed ----------
+function turnPlan(m, i) {   // the stop after leg i (before leg i+1)
+  const L = m.legs[i], N = m.legs[i + 1]; if (!N) return null; const gap = (N.dep - L.arr) / 60000; if (gap > 8 * 60) return null;
+  const fuel = fuelFor(N).block, pt = hasPatient(N) && !hasPatient(L), off = hasPatient(L) && !hasPatient(N), G = (m.gnd || []).find(g => g.apt === L.b);
+  const T = [["Chocks on, engines off", 0, 3], ["Refuel " + fmtN(fuel) + " kg", 5, 5 + Math.ceil(fuel / 1200) * 5]];
+  if (off) T.push(["Patient off-loaded to the " + (G ? G.mode.toLowerCase() : "ambulance"), 4, 18]);
+  if (m.div || pt) T.push([m.div ? "Catering and cabin" : "Cabin set-up for the patient", 6, m.div ? 20 : 15]);
+  if (pt) { const amb = Math.max(10, Math.round(gap - 35)); T.push(["Ambulance arrives with the patient", amb, amb + 2], ["Patient loaded and secured", amb + 2, amb + 20]); }
+  if (i === 0 && kitSetup(m)) T.push(["Medical kit set up", 6, 6 + kitSetup(m)]);
+  const done = Math.max(...T.map(t => t[2])); T.push(["Doors closed", done + 2, done + 5]);
+  return {at: L.b, gap: Math.round(gap), T};
+}
+function turnRealise(m, i) {   // when the aircraft lands: ground crew and ambulance can run late
+  const P = turnPlan(m, i); if (!P) return; m.turn = m.turn || {}; if (m.turn[i]) return;
+  const late = []; P.T.forEach(t => { const p = /Ambulance arrives/.test(t[0]) ? .25 : /Refuel/.test(t[0]) ? .15 : 0; if (p && Math.random() < p) { const d = 5 + R(5) * 5; t[1] += d; t[2] += d; late.push(`${t[0].split(" ")[0].toLowerCase() === "ambulance" ? "ambulance" : "fuel bowser"} ${d} min late`); } });
+  P.T.forEach(t => { if (t[0] === "Patient loaded and secured") { const a = P.T.find(x => /Ambulance arrives/.test(x[0])); if (a) { t[1] = a[2]; t[2] = a[2] + 18; } } });
+  const doors = P.T.find(t => t[0] === "Doors closed"), ready = Math.max(...P.T.filter(t => t !== doors).map(t => t[2])); doors[1] = ready + 2; doors[2] = ready + 5;
+  const slip = Math.max(0, doors[2] - P.gap); P.late = late; P.slip = slip; m.turn[i] = P;
+  if (slip > 0) { shiftLegs(m, i + 1, slip * 60000); m.delays = (m.delays || 0) + slip; opsSay(`Ember Ops: at ${P.at}, ${late.join(" and ") || "the turnaround ran long"}. ${m.legs[i + 1].cs} now departs ${tLocal(new Date(m.legs[i + 1].dep), AP[P.at].tz)} (+${slip} min).`); }
+  else if (late.length) opsSay(`Ember Ops: at ${P.at}, ${late.join(" and ")}, but the turnaround still finished on time.`);
+  save();
+}
+function turnHTML(m) {
+  if (m.status === "plan") return ""; const rows = m.legs.slice(0, -1).map((_, i) => [i, (m.turn && m.turn[i]) || turnPlan(m, i)]).filter(x => x[1]); if (!rows.length) return "";
+  return `<div class="sub"><h3>Turnarounds</h3>${rows.map(([i, P]) => { const span = Math.max(P.gap, ...P.T.map(t => t[2])) || 1;
+    return `<div class="turn"><div class="tt"><b>${P.at}</b> · ${P.gap} min planned${P.slip != null ? (P.slip ? ` · <span style="color:var(--red)">+${P.slip} min (${esc(P.late.join(", ") || "long turnaround")})</span>` : " · on time") : ""}</div>${P.T.map(t => `<div class="tr"><span>${esc(t[0])}</span><div class="tbar"><i style="left:${t[1] / span * 100}%;width:${Math.max(1.5, (t[2] - t[1]) / span * 100)}%"></i><em style="left:${P.gap / span * 100}%"></em></div><span class="why">${t[1]}–${t[2]} min</span></div>`).join("")}</div>`; }).join("")}</div>`;
+}
+
+// ---------- fatigue ----------
+const fat = pid => { ST.fat = ST.fat || {}; const f = (ST.fat[pid || ST.pilot] = ST.fat[pid || ST.pilot] || {s: 10, t: Date.now()}); const h = (Date.now() - f.t) / 3600000; return Math.max(0, f.s - h * 3.5); };
+function fatAdd(m) {
+  const pid = m.pilot || ST.pilot, now = Date.now(), cur = fat(pid), prevEnd = (ST.fat[pid] || {}).last || 0;
+  const blk = m.legs.reduce((a, L) => a + L.blk, 0) / 60, night = m.legs.reduce((a, L) => a + nightMin(L), 0) / 60, duty = (m.legs[m.legs.length - 1].arr - m.legs[0].dep) / 3600000 + 1.25;
+  let add = blk * 5 + night * 4 + (duty > 10 ? 15 : 0) + (prevEnd && now - prevEnd < 10 * 3600000 ? 12 : 0);
+  if (ST.board && ST.board.pri === "cut") add *= 1.15;
+  ST.fat[pid] = {s: Math.min(100, cur + add), t: now, last: now};
+}
+const fatMult = () => { const f = fat(); return f > 80 ? .88 : f > 60 ? .94 : 1; };
+function fatHTML() {
+  const f = Math.round(fat()), lvl = f > 80 ? ["Very tired", "var(--red)"] : f > 60 ? ["Tired", "#C77700"] : f > 35 ? ["Some fatigue", "var(--gold)"] : ["Rested", "#1E9E4A"];
+  return `<div class="kpi"><span>Fatigue: <b style="color:${lvl[1]}">${lvl[0]}</b></span><div class="bprog"><i style="width:${f}%;background:${lvl[1]}"></i></div><b>${f} / 100</b></div><p class="why">Builds with block hours, night flying, long duty days and short rests; falls with time off. Above 60, defects are more likely and landing and check-ride scores suffer.</p>`;
+}
+
+// ---------- real-world events ----------
+const RWE = [
+  {n: "Six Nations rugby", from: "02-01", to: "03-21", apts: ["EGFF", "EGPH", "EIDW", "LFPG", "LIRF", "EGLL"], why: "after the Six Nations match", c: [["a rugby supporter with a head injury", "T"], ["a supporter after a heart attack at the stadium", "C"]]},
+  {n: "Cheltenham Festival", from: "03-10", to: "03-14", apts: ["EGBJ", "EGGD", "EGBB"], why: "for the Cheltenham Festival", c: [["a racegoer after a heart attack", "C"], ["a jockey with a spinal injury", "T"]]},
+  {n: "ski season", from: "12-15", to: "04-10", apts: ["LSGS", "LFLB", "LOWI", "LSZS", "LSGG", "LIPB", "LSZH"], why: "for the ski season", c: [["a skier with a serious leg fracture", "T"], ["a snowboarder with a spinal injury", "T"]]},
+  {n: "Champions League final", from: "05-27", to: "06-01", apts: ["LEMD"], why: "for the Champions League final", c: [["a football fan crushed in the crowd", "T"], ["a fan after a heart attack", "C"]]},
+  {n: "Monaco Grand Prix", from: "05-21", to: "05-25", apts: ["LFMN", "LFMD"], why: "for the Monaco Grand Prix", c: [["a spectator injured in a fall", "T"]]},
+  {n: "Glastonbury", from: "06-23", to: "06-29", apts: ["EGGD", "EGHH"], why: "for Glastonbury", c: [["a festival-goer with a serious injury", "T"]]},
+  {n: "Wimbledon", from: "06-28", to: "07-12", apts: ["EGLL", "EGLC", "EGKB"], why: "for Wimbledon", c: [["a spectator after a heart attack", "C"]]},
+  {n: "Royal International Air Tattoo", from: "07-16", to: "07-20", apts: ["EGVA", "EGVN", "EGGD"], why: "for the Royal International Air Tattoo", c: [["a spectator injured at the air show", "T"]]},
+  {n: "Oktoberfest", from: "09-19", to: "10-05", apts: ["EDDM"], why: "for Oktoberfest", c: [["a visitor with a serious head injury", "T"]]},
+  {n: "Christmas markets", from: "11-28", to: "12-23", apts: ["EDDF", "LOWW", "LKPR", "EDDM", "LSZH"], why: "for the Christmas markets", c: [["a visitor after a fall on ice", "T"]]},
+  {n: "Hogmanay in Edinburgh", from: "12-29", to: "01-02", apts: ["EGPH"], why: "for Hogmanay", c: [["a reveller with a serious injury", "T"]]}];
+function eventsNow(t) {
+  const d = new Date(t || Date.now()), md = `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return RWE.filter(e => e.from <= e.to ? md >= e.from && md <= e.to : md >= e.from || md <= e.to).map(e => ({...e, apts: e.apts.filter(k => AP[k] && rwOK(k))})).filter(e => e.apts.length);
+}
+let FORCE_DEST = null;
+function eventShape(type, call, A) {
+  if (A.div && !DTYPES[A.div].some(t => t[0] === type)) type = "any";
+  const E = eventsNow(+call).filter(e => e.apts.some(k => k !== A.base && nm(A.base, k) < (A.div ? 1400 : 1100))); if (!E.length || !["any", "rep", "vip", "exec"].includes(type)) return null;
+  const e = pick(E), k = pick(e.apts.filter(x => x !== A.base)); if (!k || Math.random() > (A.div ? .5 : .3)) return null;
+  FORCE_DEST = k; let m;
+  if (A.div) { m = buildCharter(type === "any" ? "vip" : type, call, A); m.legs[0].why = m.legs[0].why.replace(/for .*?\(/, `${e.why} (`); }
+  else { FORCE_COND = pick(e.c); m = build0("rep", call, A); FORCE_COND = null; }
+  FORCE_DEST = null; m.rwEvent = e.n; m.notes = (m.notes || []).concat([`Busy period: ${e.n}.`]); return m;
+}
+
+// ---------- aircraft market ----------
+const SELLERS = ["a Swiss corporate operator", "a Middle East charter company", "an American fractional owner", "a German air ambulance", "a leasing company", "a Scandinavian business jet operator"];
+function market() {
+  const wk = Math.floor(Date.now() / 6048e5), r = seedRand("mkt" + wk), n = 4 + Math.floor(r() * 3), sn = 640 + (wk % 50) * 7;
+  return Array.from({length: n}, (_, i) => { const nw = i === 0, hrs = nw ? 0 : Math.round(800 + r() * 9000), dh = nw ? 0 : Math.floor(r() * (hrs / 1500)), mel = nw ? 0 : Math.floor(r() * 3);
+    let price = nw ? 300000 : Math.round((260000 - hrs * 14 - dh * 6000 - mel * 4000) / 1000) * 1000; price = Math.max(90000, price);
+    if (ST.board && ST.board.pri === "expand") price = Math.round(price * .9);
+    return {id: `MK${wk}-${i}`, sn: String(sn + i), hrs, dh, mel, price, nw, seller: nw ? "Dassault Aviation (new build)" : SELLERS[Math.floor(r() * SELLERS.length)]}; });
+}
+const tradeIn = reg => { const f = ST.fl[reg] || {}; return Math.max(40000, Math.round((200000 - (f.hours || 0) * 13 - (f.defects || 0) * 5000) / 1000) * 1000); };
+function buyAirframe(id, reg) {
+  const L = market().find(x => x.id === id), f = ST.fl[reg]; if (!L || !f) return; ST.mktBought = ST.mktBought || [];
+  if (ST.mktBought.includes(id)) { toast("That aircraft has already been sold."); return; }
+  const net = L.price - tradeIn(reg); if (fund() < net) { toast(`Not enough in the fund: ${money(net, "GBP")} needed after trade-in.`); return; }
+  addAdj(`Airframe s/n ${L.sn} for ${reg} (${money(L.price, "GBP")}, less ${money(tradeIn(reg), "GBP")} trade-in)`, -net, "invest");
+  f.hours = L.hrs; f.sinceA = L.nw ? 0 : Math.round(Math.random() * 300); f.mel = L.nw ? [] : MELS.slice(0, L.mel); f.defects = L.dh; f.sn = L.sn; ST.mktBought.push(id);
+  addNews("group", `${reg} gets a ${L.nw ? "brand-new" : "replacement"} Falcon 8X`, `Ember Group bought Falcon 8X s/n ${L.sn} (${fmtN(L.hrs)} hours) from ${L.seller} to fly as ${reg}. The old airframe was traded in.`);
+  save(); renderFleet(); renderMarket(); toast(`${reg} is now Falcon 8X s/n ${L.sn}.`);
+}
+function renderMarket() {
+  const el = $("mktBox"); if (!el) return; const M = market(), regs = allTails(), bought = ST.mktBought || [];
+  el.innerHTML = M.map(L => `<div class="fcard"><div class="fhead"><div><b>Falcon 8X s/n ${L.sn}</b><small>${esc(L.seller)}</small></div><span class="fst ${L.nw ? "fs-ok" : ""}">${bought.includes(L.id) ? "Sold" : money(L.price, "GBP")}</span></div>
+    <div class="fkv"><span>Hours <b>${fmtN(L.hrs)}</b></span><span>Past defects <b>${L.dh}</b></span><span>MEL items <b>${L.mel}</b></span></div>
+    ${bought.includes(L.id) ? "" : `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><select class="fld" style="width:auto;text-align:left" id="mk-${L.id}">${regs.map(r => `<option value="${r}">Replace ${r} (${fmtN((ST.fl[r] || {}).hours || 0)} h, trade-in ${money(tradeIn(r), "GBP")})</option>`).join("")}</select><button class="ghost" data-mkt="${L.id}" style="min-height:36px">Buy</button></div>`}</div>`).join("") + `<p class="why" style="grid-column:1/-1">New listings every week. Older airframes and ones with a defect history are cheaper but break more often.</p>`;
+}
+
+// ---------- reviews and reputation ----------
+function review(m) {
+  if (!m.outcome) return; const g = m.outcome.grade, st = m.outcome.stars || (g === "good" ? 4 + (Math.random() < .5 ? 1 : 0) : g === "fair" ? 3 : 1 + R(2)) - (m.delays > 30 ? 1 : 0);
+  const stars = Math.max(1, Math.min(5, st)), G = (m.gnd || []).slice(-1)[0], who = m.div ? m.client : pick([G ? G.hosp : "The receiving hospital", "The patient's family", G ? G.hosp : "The ward team"]);
+  const good = ["Fast, calm and professional from start to finish.", "Couldn't have asked for more. Thank you to the whole crew.", "Smooth flight and a perfect handover.", "On time to the minute."], mid = ["Good care, but there were delays at the airport.", "Fine overall; communication could have been better.", "The ride was a bit bumpy but the team were great."], bad = ["We waited a long time and nobody kept us updated.", "The transfer did not go to plan.", "Disappointed with the delays."];
+  const text = stars >= 4 ? pick(good) : stars === 3 ? pick(mid) : pick(bad);
+  ST.reviews = ST.reviews || []; ST.reviews.push({t: Date.now(), ref: m.ref, ac: m.ac, who, stars, text, div: !!m.div}); ST.reviews = ST.reviews.slice(-200);
+  if (stars <= 2 || (stars === 5 && Math.random() < .2)) addNews(m.div ? "group" : "ember", stars === 5 ? `"${text}" — ${who} on ${m.legs[0].cs}` : `Complaint after ${m.legs.map(L => L.cs).join("/")}`, `${who} rated ${m.ac}'s ${LABEL[m.type].toLowerCase()} ${stars} out of 5: "${text}"`);
+}
+function reputation() { const R_ = (ST.reviews || []).slice(-30); return R_.length ? Math.round(R_.reduce((a, r) => a + r.stars, 0) / R_.length * 20) : 70; }
+function renderRep() {
+  const el = $("repBox"); if (!el) return; const R_ = (ST.reviews || []).slice().reverse(), rep = reputation();
+  el.innerHTML = `<div class="kpi"><span>Reputation</span><div class="bprog"><i style="width:${rep}%;background:${rep >= 80 ? "#34C759" : rep >= 60 ? "var(--gold)" : "var(--red)"}"></i></div><b>${rep} / 100</b></div><p class="why">From the last 30 reviews. A strong reputation wins tenders more often and brings more charter work.</p>
+    ${R_.slice(0, 12).map(r => `<div class="ctr" style="margin-top:8px"><b style="color:var(--gold)">${"★".repeat(r.stars)}<span style="color:var(--fill)">${"★".repeat(5 - r.stars)}</span></b> <b>${esc(r.who)}</b> <span class="why">· ${esc(r.ac)} · ${dLocal(new Date(r.t), "Europe/London")}</span><p style="margin:4px 0 0">“${esc(r.text)}”</p></div>`).join("") || `<p class="why">Reviews arrive after each completed mission.</p>`}`;
+}
+
+// ---------- safety management ----------
+const OCCK = {hard: "Hard landing", defect: "Technical defect", divert: "Diversion", cabin: "Cabin altitude exceedance", unstable: "Unstable approach", fatigue: "Flight accepted while fatigued", kit: "Missing medical equipment"};
+function occ(kind, text, ref) { ST.occ = ST.occ || []; ST.occ.push({t: Date.now(), kind, text, ref, q: qKey(Date.now())}); ST.occ = ST.occ.slice(-500); save(); }
+function occAfter(m) {
+  const lands = (ST.landings || []).filter(x => m.acceptedAt && x.t >= m.acceptedAt);
+  lands.forEach(x => { if (Math.abs(x.fpm) > 600) occ("hard", `${Math.round(Math.abs(x.fpm))} fpm at ${x.apt || "?"}`, m.ref); if (x.app && x.app.score < 50) occ("unstable", `approach scored ${x.app.score} at ${x.apt || "?"}`, m.ref); });
+  if (m.defect) occ("defect", DEFX[m.defect.k].name, m.ref);
+  if (m.diverted) occ("divert", `${m.diverted} diversion${m.diverted > 1 ? "s" : ""}`, m.ref);
+  if (m.cabBreach) occ("cabin", "cabin altitude limit exceeded with a patient on board", m.ref);
+  if (m.kit && kitMissing(m).length) occ("kit", kitMissing(m).map(k => KIT[k][0]).join(", "), m.ref);
+  const q = qKey(Date.now()), n = (ST.occ || []).filter(o => o.q === q).length; ST.audits = ST.audits || {};
+  if (n >= 7 && !ST.audits[q]) { ST.audits[q] = Date.now(); addAdj(`Safety audit ${q}`, -25000, "safety"); const p = prof(); p.due = Math.min(p.due, Date.now() + 7 * 864e5);
+    addNews("group", "Regulator audits Ember Medical after a run of incidents", `${n} safety occurrences in ${q} triggered an audit. Pilots must complete a check ride within 7 days.`); notify("Ember Medical · safety", `Safety audit: ${n} occurrences this quarter. Check ride due within 7 days.`); toast(`Safety audit triggered: ${n} occurrences this quarter.`); }
+}
+function renderSafety() {
+  const el = $("safeBox"); if (!el) return; const O = ST.occ || [], qs = [...new Set(O.map(o => o.q).concat([qKey(Date.now())]))].sort().slice(-6), max = Math.max(7, ...qs.map(q => O.filter(o => o.q === q).length));
+  el.innerHTML = `<div class="ctrs">${qs.map(q => { const n = O.filter(o => o.q === q).length; return `<div class="ctr"><b>${q}</b>${ST.audits && ST.audits[q] ? ' <span class="fst fs-offer">Audit</span>' : ""}<div class="bprog" style="height:10px"><i style="width:${n / max * 100}%;background:${n >= 7 ? "var(--red)" : n >= 4 ? "var(--gold)" : "#34C759"}"></i></div><small class="why">${n} occurrence${n === 1 ? "" : "s"} · ${Object.entries(OCCK).map(([k, l]) => [l, O.filter(o => o.q === q && o.kind === k).length]).filter(x => x[1]).map(x => `${x[1]} ${x[0].toLowerCase()}`).join(", ") || "none"}</small></div>`; }).join("")}</div>
+    <p class="why">Raised automatically after hard landings, unstable approaches, defects, diversions, cabin exceedances, missing kit and fatigued acceptances. Seven in a quarter triggers an audit (£25,000 and an early check ride).</p>
+    <div class="scroll"><table><thead><tr><th>Date</th><th>Type</th><th>Detail</th><th>Mission</th></tr></thead><tbody>${O.slice().reverse().slice(0, 15).map(o => `<tr><td class="num">${dLocal(new Date(o.t), "Europe/London").replace(/ \d{4}$/, "")}</td><td>${OCCK[o.kind]}</td><td>${esc(o.text)}</td><td class="num">${esc(o.ref || "")}</td></tr>`).join("") || `<tr><td colspan="4" class="empty">No occurrences. Fly safe.</td></tr>`}</tbody></table></div>`;
+}
+
+// ---------- board meetings ----------
+const PRIO = {expand: ["Expand", "Aircraft 10% cheaper on the market and base upgrades 20% cheaper"], cut: ["Cut costs", "Running costs 5% lower, but crews tire faster and outcomes dip slightly"], train: ["Invest in training", "Training and recruitment half price, and slightly better patient outcomes"]};
+function boardTargets(q) {
+  const M = ST.log.filter(m => m.doneAt && qKey(m.doneAt) === q && ["done", "abandoned"].includes(m.status)), F = M.reduce((a, m) => a + finance(m).gbp.margin, 0), k = kpis(q), occN = (ST.occ || []).filter(o => o.q === q).length;
+  return [["Margin", F, 150000, v => money(v, "GBP")], ["Priority 1 accepted within 10 min", k.resp(10), .85, v => Math.round(v * 100) + "%"], ["Good outcomes", k.good, .7, v => Math.round(v * 100) + "%"], ["Safety occurrences (max)", occN, 4, v => v, true], ["Reputation", reputation(), 75, v => v]];
+}
+function boardTick() {
+  const q = qKey(Date.now()); ST.board = ST.board || {q, pri: null, hist: []};
+  if (ST.board.q !== q) { const T = boardTargets(ST.board.q), met = T.filter(t => t[4] ? t[1] <= t[2] : t[1] >= t[2]).length;
+    ST.board.hist.push({q: ST.board.q, pri: ST.board.pri, met, n: T.length, rows: T.map(t => [t[0], t[3](t[1]), t[3](t[2]), t[4] ? t[1] <= t[2] : t[1] >= t[2]])});
+    addNews("group", `Ember Group board: ${met} of ${T.length} targets met in ${ST.board.q}`, `The board reviewed ${ST.board.q}${ST.board.pri ? ` (priority: ${PRIO[ST.board.pri][0].toLowerCase()})` : ""}. ${T.map(t => `${t[0]}: ${t[3](t[1])}`).join("; ")}.`);
+    if (met >= 4) addAdj(`Board bonus ${ST.board.q}`, 40000, "board");
+    ST.board.q = q; ST.board.pri = null; save(); }
+}
+function renderBoard() {
+  const el = $("brdBox"); if (!el) return; boardTick(); const B = ST.board, T = boardTargets(B.q), last = B.hist.slice(-1)[0];
+  el.innerHTML = `${B.pri ? `<div class="ctr chosen"><b>${B.q} priority: ${PRIO[B.pri][0]}</b><p class="why">${PRIO[B.pri][1]}.</p></div>` : `<p class="why">Set the priority for ${B.q}:</p><div class="ctrs">${Object.entries(PRIO).map(([k, [n, d]]) => `<div class="ctr"><b>${n}</b><p class="why">${d}.</p><button class="ghost" data-prio="${k}">Choose</button></div>`).join("")}</div>`}
+    <h3 class="fsub">Targets this quarter</h3>${T.map(t => { const ok = t[4] ? t[1] <= t[2] : t[1] >= t[2]; return `<div class="kpi"><span>${t[0]}</span><div class="bprog"><i style="width:${t[4] ? Math.max(5, 100 - t[1] / Math.max(1, t[2] * 2) * 100) : Math.min(100, Math.max(0, t[1] / t[2] * 100))}%;background:${ok ? "#34C759" : "var(--gold)"}"></i></div><b>${t[3](t[1])} / ${t[3](t[2])}</b></div>`; }).join("")}
+    <p class="why">Meet four of the five and the board adds a £40,000 bonus to the fund at the end of the quarter.</p>
+    ${last ? `<h3 class="fsub">Last board report: ${last.q}</h3><p class="why">${last.met} of ${last.n} targets met${last.pri ? ` · priority ${PRIO[last.pri][0].toLowerCase()}` : ""}: ${last.rows.map(r => `${r[0]} ${r[1]} ${r[3] ? "✓" : "✗"}`).join(" · ")}</p>` : ""}`;
+}
+
+// ---------- group events ----------
+const GEV = [{n: "Ember Night Ops", dow: 5, h: 20, len: 2, type: "any", text: "night call-outs across every base"}, {n: "Organ Relay Wednesday", dow: 3, h: 19, len: 2, type: "relay", text: "organ relays with two aircraft"}, {n: "Sunday Long-Haul", dow: 0, h: 14, len: 3, type: "long", text: "long-distance repatriations"}];
+function ukParts(t) { const f = new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).formatToParts(new Date(t)), g = k => (f.find(x => x.type === k) || {}).value; return {dow: "SunMonTueWedThuFriSat".indexOf(g("weekday")) / 3, h: +g("hour") + +g("minute") / 60}; }
+function gevNow(t) { const u = ukParts(t || Date.now()); return GEV.find(e => e.dow === u.dow && u.h >= e.h && u.h < e.h + e.len) || null; }
+function gevNext() {
+  for (let k = 0; k < 8 * 24; k++) { const t = Date.now() + k * 3600000, e = gevNow(t); if (e) { const start = t - ((ukParts(t).h - e.h) * 3600000); return {...e, start: Math.max(Date.now(), start)}; } } return null;
+}
+let gevHosted = {};
+function gevTick() {
+  const e = gevNow(); if (!e) return; const key = e.n + new Date().toDateString();
+  if (!gevHosted[key] && LV.c && LV.c.connected && poolOn()) {   // the online pilot with the lowest id deals the shared wave
+    const ids = Object.values(NET.board).filter(b => Date.now() - (+b.t || 0) < 12 * 60000).map(b => b.id).concat([liveId()]).sort();
+    if (ids[0] === liveId()) { gevHosted[key] = true; const st = AC.filter(a => !a.div && !locked(a.reg)).sort(() => Math.random() - .5).slice(0, 4);
+      st.forEach((A, i) => setTimeout(() => { const m = build(e.type === "any" ? "any" : e.type, r5(new Date()), A); m.grpEvent = e.n; shareJob(m); }, i * 1500));
+      opsSay(`Ember Ops: ${e.n} is on. ${st.length} call-outs shared with every pilot online.`); }
+    else gevHosted[key] = true;
+  }
+}
+function gevHTML() { const e = gevNow(), n = gevNext(); return e ? `<b style="color:var(--gold)">${e.n} is on now</b>: ${e.text}. Shared call-outs go to everyone online; completing one earns the Community flyer badge.` : n ? `Next group event: <b>${n.n}</b>, ${new Date(n.start).toLocaleDateString("en-GB", {weekday: "long", timeZone: "Europe/London"})} ${String(n.h).padStart(2, "0")}:00 UK time (${n.text}).` : ""; }
+
+// ---------- pilot profile for the tracking page ----------
+function profilePub() {
+  if (OPT().board === false || !LV.c || !LV.c.connected) return; const s_ = careerStats(), r = rankOf();
+  const got = BADGES.filter(([, , f]) => { const [v, t] = f(s_); return v >= t; }).map(b => b[0]);
+  const recent = ST.log.filter(m => m.status === "done" && mine(m) && m.type !== "chk").slice(-6).reverse().map(m => ({cs: m.legs.map(L => L.cs).join("/"), a: m.legs[0].a, b: m.legs[0].b, t: m.doneAt, type: LABEL[m.type] || m.type, ac: m.tail || m.ac, g: m.outcome ? (m.outcome.stars ? m.outcome.stars + "/5" : m.outcome.grade) : ""}));
+  netPub(`profile/${liveId()}`, {pilot: pilotName(ST.pilot), rank: r.name, hours: Math.round(r.hours), missions: s_.done, landings: s_.landings, avg: s_.avg, badges: got, recent, rep: reputation(), t: Date.now()}, true);
+}
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.27.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.28");
+const APPVER = () => (window.NL_APPVERSION || "1.28.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.29");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
@@ -3461,6 +3749,10 @@ document.addEventListener("click", e => {
   const a_ = e.target.closest("[data-act]"); if (a_ && !a_.disabled) { act(a_.dataset.act); return; }
   const gb = e.target.closest("[data-gnd]"); if (gb && CUR && CUR.gnd) { const [i, j] = gb.dataset.gnd.split(":").map(Number); { const G = CUR.gnd[i]; G.mode = gmodes(G)[j][0]; if (G.heli) G.mins = G.mode === HELI ? G.heli + 12 : G.road; } save(); renderCard(CUR); return; }
   if (e.target.closest("#chkStart")) { startCheck(); return; }
+  const kb = e.target.closest("[data-kit]"); if (kb && !kb.disabled && CUR && CUR.kit) { const k = kb.dataset.kit, L_ = CUR.kit.loaded; CUR.kit.loaded = L_.includes(k) ? L_.filter(x => x !== k) : L_.concat([k]); save(); renderCard(CUR); return; }
+  const br = e.target.closest("[data-brief]"); if (br && CUR) { approachBrief(CUR, +br.dataset.brief); return; }
+  const mk_ = e.target.closest("[data-mkt]"); if (mk_) { const sel_ = $("mk-" + mk_.dataset.mkt); buyAirframe(mk_.dataset.mkt, sel_ ? sel_.value : ""); return; }
+  const pr = e.target.closest("[data-prio]"); if (pr) { boardTick(); ST.board.pri = pr.dataset.prio; save(); renderBoard(); toast(`Board priority for ${ST.board.q}: ${PRIO[pr.dataset.prio][0]}.`); return; }
   const ds = e.target.closest("[data-defstep]"); if (ds && !ds.disabled) { defectStep(+ds.dataset.defstep); return; }
   const dd = e.target.closest("[data-defdec]"); if (dd) { defectDecide(dd.dataset.defdec); return; }
   const nf = e.target.closest("[data-newsf]"); if (nf) { ST.newsFilter = nf.dataset.newsf; save(); renderNews(); return; }

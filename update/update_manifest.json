@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.27.0",
-  "displayVersion": "0.28",
+  "version": "1.28.0",
+  "displayVersion": "0.29",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.28: tracking page with smooth motion between updates and full routes on click (the app shares its route)",
+  "notes": "0.29: approach briefings, turnarounds, medical kit, fatigue, real-world events, aircraft market, reviews, board meetings, safety management, group events, pilot profiles",
   "released": "2026-12-12"
 }

@@ -3,6 +3,22 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.29 (12 Dec 2026)
+Flying and realism
+- Approach briefings from Ember Ops about 70 nm out (or on demand): runway from the wind, ILS or RNAV, weather, minimums and the taxi route to the ambulance stand; spoken and on the card
+- Turnaround timeline at every stop (refuel, patient off-load, cabin set-up, ambulance arrival, loading, doors closed); late ambulances or fuel bowsers slip the next departure and count against the outcome
+- Medical equipment: each patient needs kit (ventilator, incubator, balloon pump, perfusion machine, vacuum mattress, ECMO and more); load it before departure; it adds weight and set-up time, and missing critical kit forces a diversion
+- Fatigue per pilot from block hours, night flying, long duty days and short rests; high fatigue makes defects likelier, lowers landing and approach scores and is logged as a safety occurrence
+- Real-world events: Six Nations, Cheltenham, ski season, Champions League final, Monaco, Glastonbury, Wimbledon, RIAT, Oktoberfest, Christmas markets and Hogmanay bring extra repatriations and charters to those places
+Ember Group business
+- Aircraft market (Fleet tab): new and used Falcon 8X airframes each week with hours, defect history and MEL items; buy one to replace an airframe and trade in the old one; older airframes break more often
+- Reviews and reputation (Finances tab): hospitals, families and clients review each mission; reputation helps win tenders and brings more charter work
+- Board meetings (Finances tab): quarterly targets for margin, response, outcomes, safety and reputation; choose Expand, Cut costs or Invest in training; meet four targets for a £40,000 bonus
+- Safety management (Finances tab): occurrences raised automatically for hard landings, unstable approaches, defects, diversions, cabin exceedances, missing kit and fatigue; quarterly trends; seven in a quarter triggers an audit
+Online and community
+- Group events: Ember Night Ops (Fridays 20:00), Organ Relay Wednesday (19:00) and Sunday Long-Haul (14:00), all UK time; call-outs come faster and a wave is shared with everyone online; new Community flyer badge
+- Pilot profiles on the live tracking page: click an aircraft or a leaderboard row to see rank, hours, missions, reputation, badges and recent flights
+
 ## 0.28 (12 Dec 2026)
 - Live tracking page: aircraft now glide smoothly between the 5-second updates (moved on along their track at their ground speed, then eased onto each new fix), with smooth turning
 - Live tracking page: click an aircraft to see its full route: every leg of the mission (flown legs greyed), airport labels and the SimBrief route with waypoints; the app now shares the route along with the position

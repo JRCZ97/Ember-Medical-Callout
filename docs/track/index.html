@@ -21,6 +21,10 @@
 .lbbtn{position:fixed;left:12px;top:84px;z-index:501;border:1px solid var(--rim);background:var(--glass);backdrop-filter:blur(16px);border-radius:999px;padding:8px 14px;font:600 14px "Segoe UI",system-ui,sans-serif;color:var(--ink);cursor:pointer}
 .lb{position:fixed;left:12px;top:130px;z-index:501;width:min(420px,calc(100% - 24px));max-height:60vh;overflow:auto;border-radius:18px;background:var(--glass);backdrop-filter:blur(16px);padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 .lb table{width:100%;border-collapse:collapse;font-size:14px}.lb th,.lb td{padding:5px 6px;text-align:left;border-bottom:1px solid var(--rim)}.lb td.n,.lb th.n{text-align:right;font-variant-numeric:tabular-nums}.lb h2{font-size:16px;margin:0 0 6px}
+.pf{position:fixed;left:12px;bottom:64px;z-index:502;width:min(360px,calc(100% - 24px));max-height:52vh;overflow:auto;border-radius:18px;background:var(--glass);backdrop-filter:blur(16px);padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);font-size:14px}
+.pf h2{margin:0;font-size:17px}.pf .r{color:var(--gold);font-weight:700;font-size:13px}.pf .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.pf .kv div{background:rgba(127,127,127,.12);border-radius:10px;padding:6px 8px}.pf .kv small{display:block;color:var(--mute);font-size:11.5px}
+.pf .bd{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.pf .bd span{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--gold);color:#141E3C}.pf .rc{font-size:13px;border-top:1px solid var(--rim);padding:4px 0}.pf .x{float:right;border:0;background:none;font-size:18px;cursor:pointer;color:var(--mute)}
+.lb tr[data-pid]{cursor:pointer}
 .note{position:fixed;left:12px;bottom:26px;z-index:500;font-size:12px;color:#fff;background:rgba(20,30,60,.7);padding:6px 10px;border-radius:10px;max-width:calc(100% - 24px)}
 .leaflet-tooltip{font:13px/1.35 "Segoe UI",system-ui,sans-serif}.aptlbl{font-weight:700;padding:1px 5px}
 @media(max-width:700px){.list{top:auto;bottom:60px;max-height:30vh;left:12px;width:auto}}
@@ -39,6 +43,7 @@
 <div class="list" id="list" aria-label="Aircraft online"></div>
 <button class="lbbtn" id="lbBtn" aria-expanded="false">Leaderboard</button>
 <div class="lb" id="lb" hidden></div>
+<div class="pf" id="pf" hidden></div>
 <p class="note" id="note">For flight simulation only. Positions come from each pilot's simulator every 5 seconds, smoothed in between. Click an aircraft for its route.</p>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
@@ -159,7 +164,19 @@ function drawRoute() {
     r.sb.filter(f => !f[3]).slice(0, 400).forEach((f, i) => { if (i % 3 === 0) L.circleMarker([+f[1], wrap(+f[2], pts[0][1])], {radius: 2.5, color: "#17A398", weight: 1, fillColor: "#fff", fillOpacity: 1}).bindTooltip(esc(cut(f[0], 8))).addTo(routeLayer); });
   }
 }
-function pick(id) { sel = sel === id ? null : id; showSel(); }
+function pick(id) { sel = sel === id ? null : id; psel = sel; showSel(); showProfile(); }
+// pilot profiles (rank, hours, badges, recent flights)
+const PF = {}; let psel = null;
+function profile(topic, txt) { const id = topic.split("/").pop(); if (!/^[0-9a-f]{12}$/.test(id)) return; if (!txt) delete PF[id]; else { try { PF[id] = JSON.parse(txt); } catch (e) { return; } } if (id === psel) showProfile(); }
+function showProfile() {
+  const el = $("pf"), p = psel && PF[psel]; if (!p) { el.hidden = true; return; } el.hidden = false;
+  const rec = Array.isArray(p.recent) ? p.recent.slice(0, 6) : [], bd = Array.isArray(p.badges) ? p.badges.slice(0, 24) : [];
+  el.innerHTML = `<button class="x" id="pfX" aria-label="Close">×</button><h2>${esc(cut(p.pilot, 40))}</h2><div class="r">${esc(cut(p.rank, 30))}</div>
+    <div class="kv"><div><small>Block hours</small><b>${fmt(+p.hours || 0)}</b></div><div><small>Missions</small><b>${fmt(+p.missions || 0)}</b></div><div><small>Reputation</small><b>${+p.rep || "–"}</b></div><div><small>Landings</small><b>${fmt(+p.landings || 0)}</b></div><div><small>Avg rate</small><b>${p.avg != null ? Math.round(+p.avg) + " fpm" : "–"}</b></div><div><small>Badges</small><b>${bd.length}</b></div></div>
+    ${bd.length ? `<div class="bd">${bd.map(b => `<span>★ ${esc(cut(b, 30))}</span>`).join("")}</div>` : ""}
+    <div style="margin-top:6px;font-weight:700">Recent flights</div>${rec.map(r => `<div class="rc"><b>${esc(cut(r.cs, 24))}</b> · ${esc(cut(r.ac, 10))} · ${esc(cut(r.a, 4))}→${esc(cut(r.b, 4))} · ${esc(cut(r.type, 30))}${r.g ? ` · ${esc(cut(r.g, 8))}` : ""}<br><small style="color:var(--mute)">${r.t ? new Date(+r.t).toLocaleDateString("en-GB", {day: "numeric", month: "short"}) : ""}</small></div>`).join("") || '<div class="rc">No flights shared yet.</div>'}`;
+  $("pfX").onclick = () => { psel = null; showProfile(); };
+}
 function showSel() {
   Object.values(P).forEach(o => o.mk && o.mk.setIcon(icon(o.dh || o.hdg, col(o.id))));
   drawRoute();
@@ -189,20 +206,26 @@ let bi = 0;
 async function connect() {
   for (let k = 0; k < BROKERS.length; k++) {
     const c = MiniMQTT(BROKERS[(bi + k) % BROKERS.length], {clientId: "emv-web-" + Math.random().toString(36).slice(2, 10)});
-    try { await c.connect(); bi = (bi + k) % BROKERS.length; conn = true; c.onmessage = (t, x) => t.startsWith("embergroup/emv/v1/board/") ? board(t, x) : t.startsWith("embergroup/emv/v1/route/") ? route(t, x) : msg(t, x); c.subscribe("embergroup/emv/v1/board/+"); c.subscribe("embergroup/emv/v1/route/+"); c.onstate = () => { conn = false; render(); setTimeout(connect, 5000); }; c.subscribe(`${ROOT}/+`); render(); return; } catch (e) {}
+    try { await c.connect(); bi = (bi + k) % BROKERS.length; conn = true; c.onmessage = (t, x) => t.startsWith("embergroup/emv/v1/board/") ? board(t, x) : t.startsWith("embergroup/emv/v1/route/") ? route(t, x) : t.startsWith("embergroup/emv/v1/profile/") ? profile(t, x) : msg(t, x); c.subscribe("embergroup/emv/v1/board/+"); c.subscribe("embergroup/emv/v1/route/+"); c.subscribe("embergroup/emv/v1/profile/+"); c.onstate = () => { conn = false; render(); setTimeout(connect, 5000); }; c.subscribe(`${ROOT}/+`); render(); return; } catch (e) {}
   }
   conn = false; render(); setTimeout(connect, 20000);
 }
 const B = {}, MK = () => { const d = new Date(); return new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/London", year: "numeric"}).format(d) + "-" + new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/London", month: "2-digit"}).format(d); };
 function board(topic, txt) {
   const id = topic.split("/").pop(); if (!/^[0-9a-f]{12}$/.test(id)) return;
-  if (!txt) delete B[id]; else { try { const o = JSON.parse(txt); if (o.month === MK()) B[id] = o; } catch (e) {} }
+  if (!txt) delete B[id]; else { try { const o = JSON.parse(txt); if (o.month === MK()) B[id] = {...o, _id: id}; } catch (e) {} }
   renderBoard();
 }
 function renderBoard() {
   const rows = Object.values(B).sort((a, b) => (b.pts || 0) - (a.pts || 0)), mn = new Date().toLocaleDateString("en-GB", {month: "long", year: "numeric"});
-  $("lb").innerHTML = `<h2>Ember leaderboard · ${mn}</h2>` + (rows.length ? `<table><thead><tr><th>#</th><th>Pilot</th><th>Rank</th><th class="n">Points</th><th class="n">Challenges</th><th class="n">Missions</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(cut(r.pilot, 40))}</td><td>${esc(cut(r.rank, 30))}</td><td class="n">${+r.pts || 0}</td><td class="n">${+r.chal || 0} / 3</td><td class="n">${+r.missions || 0}</td></tr>`).join("")}</tbody></table>` : `<p>No scores shared yet this month.</p>`) + `<p style="font-size:12px;color:var(--mute);margin:8px 0 0">Points: 100 per monthly challenge, 10 per mission, 2 per smooth landing and 2 per approach scoring 85+.</p>`;
+  $("lb").innerHTML = `<h2>Ember leaderboard · ${mn}</h2>` + (rows.length ? `<table><thead><tr><th>#</th><th>Pilot</th><th>Rank</th><th class="n">Points</th><th class="n">Challenges</th><th class="n">Missions</th></tr></thead><tbody>${rows.map((r, i) => `<tr data-pid="${esc(r._id || "")}"><td>${i + 1}</td><td>${esc(cut(r.pilot, 40))}</td><td>${esc(cut(r.rank, 30))}</td><td class="n">${+r.pts || 0}</td><td class="n">${+r.chal || 0} / 3</td><td class="n">${+r.missions || 0}</td></tr>`).join("")}</tbody></table>` : `<p>No scores shared yet this month.</p>`) + `<p style="font-size:12px;color:var(--mute);margin:8px 0 0">Points: 100 per monthly challenge, 10 per mission, 2 per smooth landing and 2 per approach scoring 85+.</p>`;
 }
+$("lb").addEventListener("click", e => { const r = e.target.closest("tr[data-pid]"); if (r && r.dataset.pid) { psel = r.dataset.pid; showProfile(); } });
+// next Ember group event (same schedule as the app)
+const GEV = [{n: "Ember Night Ops", dow: 5, h: 20, len: 2}, {n: "Organ Relay Wednesday", dow: 3, h: 19, len: 2}, {n: "Sunday Long-Haul", dow: 0, h: 14, len: 3}];
+function ukParts(t) { const f = new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).formatToParts(new Date(t)), g = k => (f.find(x => x.type === k) || {}).value; return {dow: "SunMonTueWedThuFriSat".indexOf(g("weekday")) / 3, h: +g("hour") + +g("minute") / 60}; }
+function gevLine() { for (let k = 0; k < 8 * 24; k++) { const t = Date.now() + k * 3600000, u = ukParts(t), e = GEV.find(x => x.dow === u.dow && u.h >= x.h && u.h < x.h + x.len); if (e) return k === 0 ? `${e.n} is on now.` : `Next group event: ${e.n}, ${new Date(t).toLocaleDateString("en-GB", {weekday: "long", timeZone: "Europe/London"})} ${String(e.h).padStart(2, "0")}:00 UK.`; } return ""; }
+{ const base = $("note").textContent; const upd = () => { $("note").textContent = `${base} ${gevLine()}`; }; upd(); setInterval(upd, 60000); }
 $("lbBtn").addEventListener("click", () => { const o = $("lb").hidden; $("lb").hidden = !o; $("lbBtn").setAttribute("aria-expanded", String(o)); renderBoard(); });
 if (Q.get("board") !== null) { $("lb").hidden = false; renderBoard(); }
 connect(); setInterval(render, 5000); render();
