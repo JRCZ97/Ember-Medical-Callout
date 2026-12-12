@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.46.0",
-  "displayVersion": "0.47",
+  "version": "1.47.0",
+  "displayVersion": "0.48",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.47",
+  "notes": "0.48",
   "released": "2026-12-12"
 }

@@ -3,6 +3,11 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.48 (12 Dec 2026)
+- Callsigns: US and Canadian aircraft use numbers only, 3 or 4 digits (EMV123, EMV1234); everyone else uses EMV123, EMV1234 or EMV45G (no more EMV1, EMV11 or EMV24RT)
+- Numbered callsigns run on through a mission: the return or next leg is the next number (EMV828 out, EMV829 back; EMV2060, EMV2061, EMV2062), never reused on the same day
+- Notes on the card always quote the mission's final callsigns
+
 ## 0.47 (12 Dec 2026)
 - Live winds: when a call-out comes in, the app fetches the forecast winds at each leg's cruise level (200–500 hPa) from Open-Meteo for three points along the route and works out the head or tailwind; block times and fuel change with it (a winter westbound Atlantic leg really is longer). Without internet it uses a modelled jet stream instead. Shown on the card
 - Patient handover reports: after every patient mission the flight doctor files a report in the new Patient records section (Flight log tab): patient, condition, equipment, observations, in-flight events (turbulence, go-arounds, defects, cabin limits, the medical director's call, cabin requests) and who received the patient. All patients are fictional
