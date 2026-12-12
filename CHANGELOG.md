@@ -3,6 +3,11 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.22 (12 Dec 2026)
+- The livery feed now has all 22 Ember Group Falcon 8X liveries: the medical base fleet (G-EMED flagship, G-EMLN, G-EMNI, G-EMNW, G-EMSC, G-EMWL, ZK-EMZ, LN-EMN, F-HEMF, EC-NEM, EI-EMD, VH-EMQ), the World Braille Day special, the relief aircraft, and Ember Aviation (G-EAVI and G-EAVI special), Ember Commercial (G-ECOM) and Ember Defence (G-EDEF)
+- 8 earlier liveries updated to version 2 with the full set of cabin and detail textures
+- The livery manager handles more than one livery per registration and groups the Ember Group division aircraft separately
+
 ## 0.21 (12 Dec 2026)
 - New Liveries tab: a livery manager for the X-Plane 12 Falcon 8X that installs the Ember Group liveries straight from GitHub (liveries/ in the repo); choose the install folder with Browse or Find automatically; new and updated liveries install themselves at start-up and every 3 hours; downloads are checked against a SHA-256 checksum, and only folders the app installed are ever replaced or removed
 - 9 liveries in the feed: EC-NEM, EI-EMD, VH-EMQ, G-EMED (World Braille Day), and relief G-EMRL, G-EMRM, G-EMRN, VH-EMR, ZK-EMR

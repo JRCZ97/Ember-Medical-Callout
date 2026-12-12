@@ -2380,7 +2380,8 @@ const psq = x => "'" + String(x).replace(/'/g, "''") + "'";
 const shq = x => "'" + String(x).replace(/'/g, "'\\''") + "'";
 const sep = () => ISWIN() ? "\\" : "/";
 const joinP = (a, b) => a.replace(/[\\/]+$/, "") + sep() + b;
-const KINDL = {base: "Base aircraft", relief: "Relief aircraft", special: "Special livery"};
+const KINDL = {base: "Ember Medical base aircraft", special: "Special liveries", relief: "Relief aircraft", group: "Ember Group: Aviation, Commercial and Defence"};
+const lk = l => l.key || l.reg;
 async function runScript(ps, sh) {
   const tmp = (await Neutralino.os.getPath("temp")).replace(/\\/g, "/"), enc = new TextEncoder();
   if (ISWIN()) { const f = `${tmp}/EmberMedical-livery.ps1`; await Neutralino.filesystem.writeBinaryFile(f, enc.encode("﻿" + ps).buffer); return Neutralino.os.execCommand(`powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${f}"`); }
@@ -2490,9 +2491,9 @@ function livQueue(regs, why) {
 async function livRun(why) {
   let done = [], failed = [];
   while (LIVQ.length) {
-    const reg = LIVQ.shift(), l = LIV && LIV.liveries.find(x => x.reg === reg); if (!l) continue;
+    const reg = LIVQ.shift(), l = LIV && LIV.liveries.find(x => lk(x) === reg); if (!l) continue;
     LIVBUSY = reg; renderLiveries();
-    try { await livInstall(l); done.push(l.reg); } catch (e) { failed.push(`${l.reg}: ${e.message}`); }
+    try { await livInstall(l); done.push(lk(l)); } catch (e) { failed.push(`${lk(l)}: ${e.message}`); }
     await livScan();
   }
   LIVBUSY = null; renderLiveries();
@@ -2502,7 +2503,7 @@ async function livRun(why) {
 async function livAuto(force) {
   const s = livS(); if (!DESK || !s.path || (!s.auto && !force)) return;
   await livFetch(); await livScan(); renderLiveries(); if (!LIV || !s.auto) return;
-  const todo = LIV.liveries.filter(l => { const st = livState(l); return st === "update" || (st === "none" && s.autoNew && !(s.skip || []).includes(l.reg)); }).map(l => l.reg);
+  const todo = LIV.liveries.filter(l => { const st = livState(l); return st === "update" || (st === "none" && s.autoNew && !(s.skip || []).includes(lk(l))); }).map(lk);
   if (todo.length) livQueue(todo, "auto");
 }
 function renderLiveries() {
@@ -2512,12 +2513,12 @@ function renderLiveries() {
   const L = LIV ? LIV.liveries : [], need = L.filter(l => ["none", "update", "manual"].includes(livState(l)));
   $("livAll").disabled = !s.path || !L.length || !!LIVBUSY; $("livAll").textContent = need.length ? `Install and update all (${need.length})` : "All up to date";
   if (!LIVBUSY && !/didn't install|Looking|Found|Couldn't find/.test($("livTxt").textContent)) $("livTxt").textContent = LIVERR || (!s.path ? "Choose where X-Plane's Falcon 8X is installed to start." : LIV ? `${L.length} liveries available · last checked ${tLocal(new Date(), "Europe/London")}` : "");
-  if (LIVBUSY) $("livTxt").textContent = `Installing ${LIVBUSY}… (about 20 MB)${LIVQ.length ? ` · ${LIVQ.length} more queued` : ""}`;
-  const groups = ["base", "special", "relief"].map(k => [k, L.filter(l => l.kind === k)]).filter(g => g[1].length);
+  if (LIVBUSY) $("livTxt").textContent = `Installing ${LIVBUSY}… (about 20 MB each)${LIVQ.length ? ` · ${LIVQ.length} more queued` : ""}`;
+  const groups = ["base", "special", "relief", "group"].map(k => [k, L.filter(l => l.kind === k)]).filter(g => g[1].length);
   $("livCards").innerHTML = !L.length ? `<p class="why">${LIVERR || "Checking GitHub for liveries…"}</p>` : groups.map(([k, ls]) => `<h3 class="fsub">${KINDL[k]}</h3>` + ls.map(l => {
-    const st = LIVBUSY === l.reg ? "busy" : LIVQ.includes(l.reg) ? "queued" : livState(l), i = LIVI[l.id] || {};
+    const st = LIVBUSY === lk(l) ? "busy" : LIVQ.includes(lk(l)) ? "queued" : livState(l), i = LIVI[l.id] || {};
     const chip = {busy: `<span class="fst fs-task">Installing…</span>`, queued: `<span class="fst">Queued</span>`, none: `<span class="fst">Not installed</span>`, manual: `<span class="fst fs-mx">Installed by hand</span>`, update: `<span class="fst fs-offer">Update: v${i.version} → v${l.version}</span>`, ok: `<span class="fst fs-ok">Up to date · v${l.version}</span>`}[st];
-    const btn = st === "busy" || st === "queued" ? "" : `<button class="ghost" data-liv="${esc(l.reg)}" ${!s.path ? "disabled" : ""}>${{none: "Install", manual: "Replace with tracked copy", update: "Update", ok: "Reinstall"}[st]}</button>${st === "ok" || st === "update" ? `<button class="ghost" data-livrm="${esc(l.reg)}">Remove</button>` : ""}`;
+    const btn = st === "busy" || st === "queued" ? "" : `<button class="ghost" data-liv="${esc(lk(l))}" ${!s.path ? "disabled" : ""}>${{none: "Install", manual: "Replace with tracked copy", update: "Update", ok: "Reinstall"}[st]}</button>${st === "ok" || st === "update" ? `<button class="ghost" data-livrm="${esc(lk(l))}">Remove</button>` : ""}`;
     return `<div class="fcard livc">${l.preview ? `<img class="livimg" loading="lazy" alt="${esc(l.reg)} livery" src="${LIV_RAW + l.preview}">` : ""}
       <div class="fhead"><div><b>${esc(l.reg)}</b><small>${esc(l.name)}</small></div>${chip}</div>
       <div class="fkv"><span>Version <b>${l.version}</b></span><span>Updated <b>${esc(l.updated)}</b></span><span><b>${(l.size / 1e6).toFixed(0)} MB</b></span></div>
@@ -2558,8 +2559,8 @@ function sideCollapse() {
 function sideSums() { (window.SIDESECS || []).forEach(sc => { if (!sc.body.hidden) return; let t = ""; try { t = SIDESUM[sc.name] ? SIDESUM[sc.name]() || "" : ""; } catch (e) {} sc.btn.querySelector(".shsum").textContent = t; }); }
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.20.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.21");
+const APPVER = () => (window.NL_APPVERSION || "1.21.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.22");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
@@ -2617,7 +2618,7 @@ document.addEventListener("click", e => {
   const gb = e.target.closest("[data-gnd]"); if (gb && CUR && CUR.gnd) { const [i, j] = gb.dataset.gnd.split(":").map(Number); CUR.gnd[i].mode = GMODES[CUR.gnd[i].kind][j][0]; save(); renderCard(CUR); return; }
   if (e.target.closest("#chkStart")) { startCheck(); return; }
   const lvb = e.target.closest("[data-liv]"); if (lvb) { const s = livS(); s.skip = (s.skip || []).filter(r => r !== lvb.dataset.liv); save(); livQueue([lvb.dataset.liv], "manual"); return; }
-  const lvr = e.target.closest("[data-livrm]"); if (lvr) { const l = LIV.liveries.find(x => x.reg === lvr.dataset.livrm), s = livS(); lvr.disabled = true; livRemove(l).then(() => { s.skip = [...new Set([...(s.skip || []), l.reg])]; save(); toast(`${l.reg} removed. It won't be reinstalled automatically.`); }).catch(err => toast("Couldn't remove it: " + err.message)).then(livScan).then(renderLiveries); return; }
+  const lvr = e.target.closest("[data-livrm]"); if (lvr) { const l = LIV.liveries.find(x => lk(x) === lvr.dataset.livrm), s = livS(); lvr.disabled = true; livRemove(l).then(() => { s.skip = [...new Set([...(s.skip || []), lk(l)])]; save(); toast(`${l.reg} (${l.name}) removed. It won't be reinstalled automatically.`); }).catch(err => toast("Couldn't remove it: " + err.message)).then(livScan).then(renderLiveries); return; }
   if (e.target.id === "chkSenior") { const me = pilots().find(x => x.id === ST.pilot); if (me) { me.senior = e.target.checked; save(); setTimeout(renderCareer, 0); } return; }
   if (e.target.closest("#chkBypass")) { const me = pilots().find(x => x.id === ST.pilot); if (!me || !me.senior) return; const p = prof(); p.status = "bypassed"; p.due = Date.now() + 182 * 864e5; p.hist.push({t: Date.now(), scen: "bypass", pass: true, notes: [`Waived for senior staff member ${me.name}; current for 6 months`]}); save(); renderCareer(); if (CUR) renderCard(CUR); toast(`Check ride bypassed for ${me.name}: current until ${dLocal(new Date(p.due), "Europe/London")}.`); return; }
   const ctb = e.target.closest("[data-ctr]"); if (ctb) { contractTick(); ST.ctr.chosen = ctb.dataset.ctr; save(); renderContracts(); toast(`${contractOf(ST.ctr.chosen).name} chosen for ${ST.ctr.q}.`); return; }
@@ -2691,7 +2692,7 @@ $("csv").addEventListener("click", e => {
   $("livAuto").addEventListener("change", e => { livS().auto = e.target.checked; save(); if (e.target.checked) livAuto(); });
   $("livNew").addEventListener("change", e => { livS().autoNew = e.target.checked; save(); if (e.target.checked) livAuto(); });
   $("livCheck").addEventListener("click", async () => { $("livTxt").textContent = "Checking GitHub…"; await livFetch(); await livScan(); $("livTxt").textContent = ""; renderLiveries(); livAuto(); });
-  $("livAll").addEventListener("click", () => { const s = livS(); s.skip = []; save(); livQueue(LIV.liveries.filter(l => livState(l) !== "ok").map(l => l.reg), "manual"); });
+  $("livAll").addEventListener("click", () => { const s = livS(); s.skip = []; save(); livQueue(LIV.liveries.filter(l => livState(l) !== "ok").map(lk), "manual"); });
   setTimeout(() => livAuto(), 8000); setInterval(() => livAuto(), 3 * 3600e3);
   sideCollapse();
   $("radarBtn").addEventListener("click", () => radar(!ST.sim.radar)); if (ST.sim.radar) radar(true); setInterval(() => { if (ST.sim.radar && Date.now() - radarAt > 600000) radar(true); }, 60000);
