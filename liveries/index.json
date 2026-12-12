@@ -261,7 +261,8 @@
         "type": "badge",
         "name": "Across the Americas"
       },
-      "home": "C-GEMT"
+      "home": "C-GEMT",
+      "base": "CYKF"
     },
     {
       "id": "Ember Group C-GEMM - Mountain qualified",
@@ -280,9 +281,10 @@
       "notes": "Milestone livery: 5 mountain landings. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Mountain qualified"
+        "name": "Mountain Qualified"
       },
-      "home": "C-GEMT"
+      "home": "C-GEMT",
+      "base": "CYHM"
     },
     {
       "id": "Ember Group EC-NEG - Good call",
@@ -301,9 +303,10 @@
       "notes": "Milestone livery: A go-around that was the right call. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Good call"
+        "name": "Good Call"
       },
-      "home": "EC-NEM"
+      "home": "EC-NEM",
+      "base": "LESA"
     },
     {
       "id": "Ember Group EC-NES - Smoothest Landings",
@@ -324,7 +327,8 @@
         "type": "award",
         "name": "Smoothest Landings"
       },
-      "home": "EC-NEM"
+      "home": "EC-NEM",
+      "base": "LEVD"
     },
     {
       "id": "Ember Group EI-EMO - Oceanic navigator",
@@ -343,9 +347,10 @@
       "notes": "Milestone livery: 5 ocean crossings, every report made. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Oceanic navigator"
+        "name": "Oceanic Navigator"
       },
-      "home": "EI-EMD"
+      "home": "EI-EMD",
+      "base": "EINN"
     },
     {
       "id": "Ember Group EI-EMR - Rookie of the Year",
@@ -366,7 +371,8 @@
         "type": "award",
         "name": "Rookie of the Year"
       },
-      "home": "EI-EMD"
+      "home": "EI-EMD",
+      "base": "EICK"
     },
     {
       "id": "Ember Group EI-EMW - Weather wise",
@@ -385,9 +391,10 @@
       "notes": "Milestone livery: Beat the weather. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Weather wise"
+        "name": "Weather Wise"
       },
-      "home": "EI-EMD"
+      "home": "EI-EMD",
+      "base": "EIKN"
     },
     {
       "id": "Ember Group F-HEMK - 1000 hours",
@@ -406,9 +413,10 @@
       "notes": "Milestone livery: 1,000 block hours. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "1,000 hours"
+        "name": "1,000 Hours"
       },
-      "home": "F-HEMF"
+      "home": "F-HEMF",
+      "base": "LFPO"
     },
     {
       "id": "Ember Group F-HEMP - Parts runner",
@@ -427,9 +435,10 @@
       "notes": "Milestone livery: A parts run flown. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Parts runner"
+        "name": "Parts Runner"
       },
-      "home": "F-HEMF"
+      "home": "F-HEMF",
+      "base": "LFOB"
     },
     {
       "id": "Ember Group G-EMAC - Against the clock",
@@ -448,9 +457,10 @@
       "notes": "Milestone livery: 5 organs delivered in time. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Against the clock"
+        "name": "Against the Clock"
       },
-      "home": "G-EMED"
+      "home": "G-EMED",
+      "base": "EGMC"
     },
     {
       "id": "Ember Group G-EMBL - Best Landing",
@@ -471,7 +481,8 @@
         "type": "award",
         "name": "Best Landing"
       },
-      "home": "G-EMWL"
+      "home": "G-EMWL",
+      "base": "EGHQ"
     },
     {
       "id": "Ember Group G-EMBM - Butter master",
@@ -490,9 +501,10 @@
       "notes": "Milestone livery: 100 landings under 60 fpm. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Butter master"
+        "name": "Butter Master"
       },
-      "home": "G-EMWL"
+      "home": "G-EMWL",
+      "base": "EGTE"
     },
     {
       "id": "Ember Group G-EMBU - Butter",
@@ -513,7 +525,8 @@
         "type": "badge",
         "name": "Butter"
       },
-      "home": "G-EMWL"
+      "home": "G-EMWL",
+      "base": "EGGD"
     },
     {
       "id": "Ember Group G-EMBY - Base of the Year",
@@ -534,7 +547,8 @@
         "type": "award",
         "name": "Base of the Year"
       },
-      "home": "G-EMLN"
+      "home": "G-EMLN",
+      "base": "EGHI"
     },
     {
       "id": "Ember Group G-EMCF - Community flyer",
@@ -553,9 +567,10 @@
       "notes": "Milestone livery: A group event mission. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Community flyer"
+        "name": "Community Flyer"
       },
-      "home": "G-EMLN"
+      "home": "G-EMLN",
+      "base": "EGKB"
     },
     {
       "id": "Ember Group G-EMCH - Challenger",
@@ -576,7 +591,8 @@
         "type": "badge",
         "name": "Challenger"
       },
-      "home": "G-EMSC"
+      "home": "G-EMSC",
+      "base": "EGPF"
     },
     {
       "id": "Ember Group G-EMCN - Centurion",
@@ -597,7 +613,8 @@
         "type": "badge",
         "name": "Centurion"
       },
-      "home": "G-EMLN"
+      "home": "G-EMLN",
+      "base": "EGHH"
     },
     {
       "id": "Ember Group G-EMED - World Braille Day",
@@ -632,9 +649,10 @@
       "notes": "Milestone livery: Your first mission. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "First call-out"
+        "name": "First Call-Out"
       },
-      "home": "G-EMLN"
+      "home": "G-EMLN",
+      "base": "EGSS"
     },
     {
       "id": "Ember Group G-EMFH - Five hundred",
@@ -653,9 +671,10 @@
       "notes": "Milestone livery: 500 missions. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Five hundred"
+        "name": "Five Hundred"
       },
-      "home": "G-EMED"
+      "home": "G-EMED",
+      "base": "EGNJ"
     },
     {
       "id": "Ember Group G-EMGT - Globetrotter",
@@ -676,7 +695,8 @@
         "type": "badge",
         "name": "Globetrotter"
       },
-      "home": "G-EMED"
+      "home": "G-EMED",
+      "base": "EGBB"
     },
     {
       "id": "Ember Group G-EMIT - Isolation team",
@@ -695,9 +715,10 @@
       "notes": "Milestone livery: An infectious-disease transfer. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Isolation team"
+        "name": "Isolation Team"
       },
-      "home": "G-EMLN"
+      "home": "G-EMLN",
+      "base": "EGBP"
     },
     {
       "id": "Ember Group G-EMML - Most Lives Flown",
@@ -718,7 +739,8 @@
         "type": "award",
         "name": "Most Lives Flown"
       },
-      "home": "G-EMED"
+      "home": "G-EMED",
+      "base": "EGNV"
     },
     {
       "id": "Ember Group G-EMMT - Medical Team of the Year",
@@ -739,7 +761,8 @@
         "type": "award",
         "name": "Medical Team of the Year"
       },
-      "home": "G-EMSC"
+      "home": "G-EMSC",
+      "base": "EGPK"
     },
     {
       "id": "Ember Group G-EMOC - Organ courier",
@@ -758,9 +781,10 @@
       "notes": "Milestone livery: An organ delivered in time. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Organ courier"
+        "name": "Organ Courier"
       },
-      "home": "G-EMED"
+      "home": "G-EMED",
+      "base": "EGKK"
     },
     {
       "id": "Ember Group G-EMOW - Night owl",
@@ -779,9 +803,10 @@
       "notes": "Milestone livery: 10 night call-outs. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Night owl"
+        "name": "Night Owl"
       },
-      "home": "G-EMNW"
+      "home": "G-EMNW",
+      "base": "EGGP"
     },
     {
       "id": "Ember Group G-EMPO - Priority 1",
@@ -802,7 +827,8 @@
         "type": "badge",
         "name": "Priority 1"
       },
-      "home": "G-EMLN"
+      "home": "G-EMLN",
+      "base": "EGLL"
     },
     {
       "id": "Ember Group G-EMRP - Relief pilot",
@@ -821,9 +847,10 @@
       "notes": "Milestone livery: Flew a relief aircraft. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Relief pilot"
+        "name": "Relief Pilot"
       },
-      "home": "G-EMED"
+      "home": "G-EMED",
+      "base": "EGSH"
     },
     {
       "id": "Ember Group G-EMST - Stabilised",
@@ -844,7 +871,8 @@
         "type": "badge",
         "name": "Stabilised"
       },
-      "home": "G-EMNI"
+      "home": "G-EMNI",
+      "base": "EGAC"
     },
     {
       "id": "Ember Group G-EMSW - Shift worker",
@@ -863,9 +891,10 @@
       "notes": "Milestone livery: 10 duty shifts. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Shift worker"
+        "name": "Shift Worker"
       },
-      "home": "G-EMNW"
+      "home": "G-EMNW",
+      "base": "EGNM"
     },
     {
       "id": "Ember Group LN-EMI - Ice breaker",
@@ -884,9 +913,10 @@
       "notes": "Milestone livery: A de-iced departure. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Ice breaker"
+        "name": "Ice Breaker"
       },
-      "home": "LN-EMN"
+      "home": "LN-EMN",
+      "base": "ENRY"
     },
     {
       "id": "Ember Group LN-EMS - Safety Award",
@@ -907,7 +937,8 @@
         "type": "award",
         "name": "Safety Award"
       },
-      "home": "LN-EMN"
+      "home": "LN-EMN",
+      "base": "ENTO"
     },
     {
       "id": "Ember Group N814EM - Hurricane hunter",
@@ -926,9 +957,10 @@
       "notes": "Milestone livery: 3 hurricane evacuations. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Hurricane hunter"
+        "name": "Hurricane Hunter"
       },
-      "home": "N813EM"
+      "home": "N813EM",
+      "base": "TJRV"
     },
     {
       "id": "Ember Group N815EM - Full house",
@@ -947,9 +979,10 @@
       "notes": "Milestone livery: A multi-patient mission. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Full house"
+        "name": "Full House"
       },
-      "home": "N811EM"
+      "home": "N811EM",
+      "base": "KLSE"
     },
     {
       "id": "Ember Group N816EM - Specialist care",
@@ -968,9 +1001,10 @@
       "notes": "Milestone livery: 10 missions with the right specialist. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Specialist care"
+        "name": "Specialist Care"
       },
-      "home": "N811EM"
+      "home": "N811EM",
+      "base": "KMSP"
     },
     {
       "id": "Ember Group N817EM - Partner of choice",
@@ -989,9 +1023,10 @@
       "notes": "Milestone livery: 20 partner call-outs on target. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Partner of choice"
+        "name": "Partner of Choice"
       },
-      "home": "N811EM"
+      "home": "N811EM",
+      "base": "KEAU"
     },
     {
       "id": "Ember Group N818EM - Partner Hospital of the Year",
@@ -1012,7 +1047,8 @@
         "type": "award",
         "name": "Partner Hospital of the Year"
       },
-      "home": "N811EM"
+      "home": "N811EM",
+      "base": "KALO"
     },
     {
       "id": "Ember Group VH-EML - Long haul",
@@ -1031,9 +1067,10 @@
       "notes": "Milestone livery: 10 block hours in one mission. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Long haul"
+        "name": "Long Haul"
       },
-      "home": "VH-EMQ"
+      "home": "VH-EMQ",
+      "base": "YSCB"
     },
     {
       "id": "Ember Group VH-EMO - Organ Courier of the Year",
@@ -1054,7 +1091,8 @@
         "type": "award",
         "name": "Organ Courier of the Year"
       },
-      "home": "VH-EMQ"
+      "home": "VH-EMQ",
+      "base": "YWLM"
     },
     {
       "id": "Ember Group VH-EMT - Technical stop",
@@ -1073,9 +1111,10 @@
       "notes": "Milestone livery: A mission with a fuel stop. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Technical stop"
+        "name": "Technical Stop"
       },
-      "home": "VH-EMQ"
+      "home": "VH-EMQ",
+      "base": "YWLM"
     },
     {
       "id": "Ember Group ZK-EMN - Night Operations Award",
@@ -1096,7 +1135,8 @@
         "type": "award",
         "name": "Night Operations Award"
       },
-      "home": "ZK-EMZ"
+      "home": "ZK-EMZ",
+      "base": "NZTG"
     },
     {
       "id": "Ember Group ZK-EMP - Pacific crossing",
@@ -1115,9 +1155,10 @@
       "notes": "Milestone livery: Across the 180° line. Unlocks with the aircraft when you earn it.",
       "unlock": {
         "type": "badge",
-        "name": "Pacific crossing"
+        "name": "Pacific Crossing"
       },
-      "home": "ZK-EMZ"
+      "home": "ZK-EMZ",
+      "base": "NZHN"
     },
     {
       "id": "Ember Group G-EMRL - Relief Europe",
