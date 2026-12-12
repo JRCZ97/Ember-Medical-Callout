@@ -9,14 +9,14 @@
       "name": "Spirit of the Great Lakes",
       "kind": "base",
       "file": "liveries/packs/C-GEMT.zip",
-      "size": 20118398,
-      "sha256": "65dbd90dcbb6f4bc1045f77b09231e51e3602949a4dd761be239631fd856a75a",
+      "size": 20616206,
+      "sha256": "6f2896a02986342f811251d7e66fab4b164b2da64b5aaf292e1dd6dbbdd50997",
       "files": 25,
       "preview": "liveries/previews/C-GEMT.jpg",
       "added": "2026-12-12",
       "updated": "2026-12-12",
-      "version": 1,
-      "notes": "New Canada base livery: red with a navy sweep, Toronto CYYZ"
+      "version": 2,
+      "notes": "Star of Life in place of the medical cross, in the livery's own colours"
     },
     {
       "id": "Ember Group EC-NEM - Spain",
@@ -185,14 +185,14 @@
       "name": "Spirit of the Heartland",
       "kind": "base",
       "file": "liveries/packs/N811EM.zip",
-      "size": 20229968,
-      "sha256": "ad8b6296928216ac36faa0fab09a9e882bdc3a18ca2bf0efb91aa6a84962eb33",
+      "size": 20727560,
+      "sha256": "0e65674904f81ace7ae44e53d8585141efdfacd0a51dfeb33ae3a6e9fcad48e7",
       "files": 25,
       "preview": "liveries/previews/N811EM.jpg",
       "added": "2026-12-12",
       "updated": "2026-12-12",
-      "version": 1,
-      "notes": "New USA base livery: Old Glory navy and red, Rochester KRST"
+      "version": 2,
+      "notes": "Star of Life in place of the medical cross, in the livery's own colours"
     },
     {
       "id": "Ember Group N813EM - Caribbean",
@@ -201,14 +201,14 @@
       "name": "Spirit of the Islands",
       "kind": "base",
       "file": "liveries/packs/N813EM.zip",
-      "size": 20312679,
-      "sha256": "8c79d8b4fd7671e0cecbe1f6fdeda911a37127990ad94f9cbba9f9ca5d1ebdb3",
+      "size": 20796635,
+      "sha256": "f6df13fb26467ce013af086ba0bcca995f95598ca86932f04d8bcb115b80abb1",
       "files": 25,
       "preview": "liveries/previews/N813EM.jpg",
       "added": "2026-12-12",
       "updated": "2026-12-12",
-      "version": 1,
-      "notes": "New Caribbean base livery: sea teal with a sunshine gold sweep, San Juan TJSJ"
+      "version": 2,
+      "notes": "Star of Life in place of the medical cross, in the livery's own colours"
     },
     {
       "id": "Ember Group VH-EMQ - Australia",
@@ -313,14 +313,14 @@
       "name": "Spirit of Liberty",
       "kind": "relief",
       "file": "liveries/packs/N812EM.zip",
-      "size": 19926586,
-      "sha256": "f2e9d7493c598b2fa8f261a82acf1057bc18b5b99ecde2748a4adf908dd932bd",
+      "size": 20397793,
+      "sha256": "7e661ef5927f070e65141a1c41e790703558ba5ac61c318d3a807e5947f2e2f4",
       "files": 25,
       "preview": "liveries/previews/N812EM.jpg",
       "added": "2026-12-12",
       "updated": "2026-12-12",
-      "version": 1,
-      "notes": "New USA relief livery: navy and crimson"
+      "version": 2,
+      "notes": "Star of Life in place of the medical cross, in the livery's own colours"
     },
     {
       "id": "Ember Group VH-EMR - Relief Australia",
@@ -435,5 +435,5 @@
       "notes": "Outer winglet faces fixed: gold tip band on both sides"
     }
   ],
-  "updated": "2026-12-12T18:05:08Z"
+  "updated": "2026-12-12T19:07:48Z"
 }

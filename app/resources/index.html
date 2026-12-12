@@ -362,10 +362,6 @@ td .flown[aria-pressed=true]{background:var(--tint);color:#fff}
     <div class="logtop"><h2>Bases and crew</h2><span class="why">Hire and train crew, and upgrade bases. Costs come out of the Ember Group fund; hired crew are paid monthly.</span></div>
     <div class="fcards" id="baseBox"></div>
   </section>
-  <section class="log glass" aria-label="Expand the fleet">
-    <div class="logtop"><h2>Expand the fleet</h2><span class="why">Ember Group fund <b id="expFund" style="color:var(--ink)"></b> (start-up capital plus margins, contracts, leases and investment)</span></div>
-    <div class="fcards" id="expBox"></div>
-  </section>
   </div>
   <div class="pane" id="pane-log" role="tabpanel" aria-labelledby="tab-log" hidden>
   <section class="log glass" aria-label="Fleet usage">
@@ -537,8 +533,10 @@ const CSL = "ABCDEFGHJKLMNPRSTUVWXY";
 const desig = A => (A && A.icao) || ICAO;
 function randCS(A, used) {
   for (let i = 0; i < 500; i++) {
-    const d = Math.random() < .7 ? String(10 + R(90)) : String(1 + R(9)), n = d.length === 1 || Math.random() < .75 ? 1 : 2;
-    const cs = desig(A) + d + Array.from({length: Math.min(n, 4 - d.length)}, () => CSL[R(CSL.length)]).join("");
+    let cs;
+    if (Math.random() < .45) cs = desig(A) + String(wpick([1 + R(9), 10 + R(90), 100 + R(900), 1000 + R(9000)], [1, 3, 4, 3]));   // 0.44: all-number callsigns too (EMV7, EMV42, EMV123, EMV1213)
+    else { const d = Math.random() < .7 ? String(10 + R(90)) : String(1 + R(9)), n = d.length === 1 || Math.random() < .75 ? 1 : 2;
+      cs = desig(A) + d + Array.from({length: Math.min(n, 4 - d.length)}, () => CSL[R(CSL.length)]).join(""); }
     if (!used || !used.has(cs)) { if (used) used.add(cs); return cs; }
   }
   return desig(A) + (100 + R(900));
@@ -2785,7 +2783,7 @@ function renderLiveries() {
   $("livAll").disabled = !s.path || !L.length || !!LIVBUSY; $("livAll").textContent = need.length ? `Install and update all (${need.length})` : "All up to date";
   if (!LIVBUSY && !/didn't install|Looking|Found|Couldn't find/.test($("livTxt").textContent)) $("livTxt").textContent = LIVERR || (!s.path ? "Choose where X-Plane's Falcon 8X is installed to start." : LIV ? `${L.length} liveries available · last checked ${tLocal(new Date(), "Europe/London")}` : "");
   if (LIVBUSY) $("livTxt").textContent = `Installing ${LIVBUSY}… (about 20 MB each)${LIVQ.length ? ` · ${LIVQ.length} more queued` : ""}`;
-  const groups = ["base", "special", "relief", "group"].map(k => [k, L.filter(l => l.kind === k)]).filter(g => g[1].length);
+  const groups = ["base", "special", "milestone", "relief", "group"].map(k => [k, L.filter(l => l.kind === k)]).filter(g => g[1].length);
   $("livCards").innerHTML = !L.length ? `<p class="why">${LIVERR || "Checking GitHub for liveries…"}</p>` : groups.map(([k, ls]) => `<h3 class="fsub">${KINDL[k]}</h3>` + ls.map(l => {
     const st = LIVBUSY === lk(l) ? "busy" : LIVQ.includes(lk(l)) ? "queued" : livState(l), i = LIVI[l.id] || {};
     const chip = {busy: `<span class="fst fs-task">Installing…</span>`, queued: `<span class="fst">Queued</span>`, none: `<span class="fst">Not installed</span>`, manual: `<span class="fst fs-mx">Installed by hand</span>`, update: `<span class="fst fs-offer">Update: v${i.version} → v${l.version}</span>`, ok: `<span class="fst fs-ok">Up to date · v${l.version}</span>`}[st];
@@ -4567,9 +4565,80 @@ document.addEventListener("change", e => { if (e.target.id === "shiftMode") { ST
 setInterval(() => { try { shiftTick(); awardsTick(); if (ST.tab === "efb" && !document.hidden && !(document.activeElement && /SELECT|INPUT/.test(document.activeElement.tagName))) { const el = $("efbBox"); if (el && !el.contains(document.activeElement)) { const m = curMission(); const sig = m ? `${m.id}|${m.status}|${legNow(m)}|${JSON.stringify((m.fm || {})[legNow(m)] || {}).length}|${(m.fuelDiv || {}).t || 0}` : ""; if (el._sig !== sig) { el._sig = sig; renderEFB(); } } } if (ST.tab === "hq") renderHQ(); } catch (e) {} }, 15000);
 setTimeout(() => { try { shiftTick(); awardsTick(); icomShow(); } catch (e) {} }, 4000);
 
+
+// ==================== 0.44: more milestones and awards, each with its own special livery unlocked when earned ====================
+const myDone = () => ST.log.filter(m => m.status === "done" && (m.pilot || "p1") === ST.pilot);
+BADGES.push(
+  ["Oceanic navigator", "5 ocean crossings with every position report made", () => [myDone().filter(m => { const O = Object.values(m.ocean || {}); return O.length && O.every(o => { const st = Object.values(o.st || {}); return st.some(x => x.ok) && !st.some(x => x.miss); }); }).length, 5]],
+  ["Hurricane hunter", "Fly 3 hurricane evacuations", () => [myDone().filter(m => m.hurr).length, 3]],
+  ["Isolation team", "Complete an infectious-disease transfer", () => [myDone().filter(m => m.infect).length, 1]],
+  ["Full house", "Complete a multi-patient mission", () => [myDone().filter(m => m.multi).length, 1]],
+  ["Good call", "Go around for weather or an occupied runway, then finish the job", () => [myDone().filter(m => (m.ga || []).some(g => /occupied|weather/.test(g.reason))).length, 1]],
+  ["Specialist care", "10 missions with every specialist the patient needed", () => [myDone().filter(m => (m.needs || []).length && m.needs.every(s => specMet(m, s))).length, 10]],
+  ["Partner of choice", "20 partner call-outs answered on target", () => [Object.values(ST.partners || {}).reduce((a, P) => a + (P.met || 0) + (P.hist || []).reduce((b, h) => b + (h.met || 0), 0), 0), 20]],
+  ["Parts runner", "Fly a parts run for a grounded aircraft", () => [myDone().filter(m => m.parts).length, 1]],
+  ["Shift worker", "Work 10 booked duty shifts", () => [(ST.shifts || []).filter(s => s.started && s.e < Date.now()).length, 10]],
+  ["Across the Americas", "Fly for Toronto, Rochester and San Juan", () => [["C-GEMT", "N811EM", "N813EM"].filter(r => myDone().some(m => m.ac === r)).length, 3]],
+  ["Five hundred", "Complete 500 missions", s_ => [s_.done, 500]]);
+
+// more awards on the night
+{ const _aw = awardsFor; awardsFor = function (year) {
+    const base = _aw(year); if (!base) return null; const M = ST.log.filter(m => m.status === "done" && new Date(m.call).getUTCFullYear() === year && m.type !== "chk");
+    const good = m => !m.outcome || /good|excellent|outstanding/i.test(m.outcome.grade || ""), An = reg => { const A = AC.find(a => a.reg === reg); return A ? `${A.name} (${A.base}, ${reg})` : reg; }, pn = id => (pilots().find(p => p.id === id) || {}).name || "Ember pilot";
+    const cnt = (arr, key) => { const c = {}; arr.forEach(m => { const k = key(m); if (k) c[k] = (c[k] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
+    const first = {}; ST.log.filter(m => m.status === "done").forEach(m => { const p = m.pilot || "p1"; first[p] = Math.min(first[p] || 9e15, m.call); });
+    const rook = cnt(M.filter(m => new Date(first[m.pilot || "p1"]).getUTCFullYear() === year), m => m.pilot || "p1")[0];
+    const safe = Object.entries(M.reduce((a, m) => { (a[m.ac] = a[m.ac] || [0, 0])[0]++; if (good(m)) a[m.ac][1]++; return a; }, {})).filter(([, v]) => v[0] >= 5).sort((a, b) => b[1][1] / b[1][0] - a[1][1] / a[1][0])[0];
+    const night = cnt(M.filter(m => m.night), m => m.ac)[0], org = cnt(M.filter(m => m.delivered && m.delivered.ok), m => m.pilot || "p1")[0];
+    const L = (ST.landings || []).filter(x => new Date(x.t).getUTCFullYear() === year), byAc = {}; L.forEach(x => { (byAc[x.ac] = byAc[x.ac] || []).push(Math.abs(x.fpm)); });
+    const smooth = Object.entries(byAc).filter(([, v]) => v.length >= 5).map(([k, v]) => [k, v.reduce((a, b) => a + b, 0) / v.length]).sort((a, b) => a[1] - b[1])[0];
+    const part = PARTNERS.map(p => { const P = (ST.partners || {})[p.id]; if (!P) return null; const n = (P.hist || []).filter(h => String(h.m).startsWith(String(year))).reduce((a, h) => a + h.met, 0) + (String(P.month || "").startsWith(String(year)) ? P.met || 0 : 0); return [p.name, n]; }).filter(x => x && x[1] > 0).sort((a, b) => b[1] - a[1])[0];
+    const extra = [["Rookie of the Year", rook ? `${pn(rook[0])}, ${rook[1]} missions in a first year` : "–"], ["Safety Award", safe ? `${An(safe[0])}: ${Math.round(safe[1][1] / safe[1][0] * 100)}% good outcomes over ${safe[1][0]} missions` : "–"],
+      ["Night Operations Award", night ? `${An(night[0])}, ${night[1]} night missions` : "–"], ["Organ Courier of the Year", org ? `${pn(org[0])}, ${org[1]} organs delivered in time` : "–"],
+      ["Smoothest Landings", smooth ? `${An(smooth[0])}, average ${Math.round(smooth[1])} fpm` : "–"], ["Partner Hospital of the Year", part ? `${part[0]}, ${part[1]} call-outs on target` : "–"]];
+    const i = base.findIndex(x => x[0] === "Missions flown"); base.splice(i < 0 ? base.length : i, 0, ...extra); return base; }; }
+
+// ---------- milestone and award liveries ----------
+KINDL.milestone = "Milestone and award liveries (unlocked as you earn them)";
+function badgeEarned(name) { const B = BADGES.find(b => b[0] === name); if (!B) return false; try { const [c, t] = B[2](careerStats()); return c >= t; } catch (e) { return false; } }
+function awardEarned(name) { return Object.values(ST.awards || {}).some(A => A.some(([k, x]) => k === name && x && x !== "–")); }
+const livUnlocked = l => !l.unlock || (l.unlock.type === "badge" ? badgeEarned(l.unlock.name) : awardEarned(l.unlock.name));
+let LIVLOCK = [];
+{ const _lf = livFetch; livFetch = async function () { const r = await _lf(); if (LIV && LIV.liveries) { const all = LIV.liveries.concat(LIVLOCK.filter(x => !LIV.liveries.some(y => lk(y) === lk(x)))); LIV.liveries = all.filter(livUnlocked); LIVLOCK = all.filter(l => !livUnlocked(l)); } return LIV; }; }
+{ const _rl = renderLiveries; renderLiveries = function () { const r = _rl(); try { const el = $("livCards"); if (!el || !LIVLOCK.length) return r;
+    const prog = l => { if (l.unlock.type === "badge") { const B = BADGES.find(b => b[0] === l.unlock.name); try { const [c, t] = B[2](careerStats()); return `${B[1]} · ${fmtN(Math.min(c, t))} / ${fmtN(t)}`; } catch (e) { return ""; } } return `Win “${l.unlock.name}” at the Ember Group Awards (New Year's Eve)`; };
+    const sec = document.createElement("div"); sec.innerHTML = `<h3 class="fsub">Locked liveries (${LIVLOCK.length})</h3>` + LIVLOCK.map(l => `<div class="fcard livc" style="opacity:.78">${l.preview ? `<img class="livimg" loading="lazy" alt="${esc(l.name)} livery" src="${LIV_RAW + l.preview}" style="filter:grayscale(.65)">` : ""}<div class="fhead"><div><b>${esc(l.name)}</b><small>${l.unlock.type === "badge" ? "Milestone" : "Award"} livery · ${esc(l.reg)}</small></div><span class="fst">Locked</span></div><p class="why" style="margin:4px 0 0">${esc(prog(l))}</p></div>`).join("");
+    el.appendChild(sec); } catch (e) { console.error(e); } return r; }; }
+function livUnlockTick() {
+  if (!LIV || !LIVLOCK.length) return; const now = LIVLOCK.filter(livUnlocked); if (!now.length) return;
+  now.forEach(l => { toast(`New livery unlocked: ${l.name}.`); addNews("ember", `Special livery unlocked: ${l.name}`, `${pilotName(ST.pilot)} earned the ${l.unlock.type === "badge" ? `“${l.unlock.name}” milestone` : `${l.unlock.name} award`}. The ${l.name} livery for ${l.reg} is now in the Liveries tab.`); });
+  LIV.liveries = LIV.liveries.concat(now); LIVLOCK = LIVLOCK.filter(l => !livUnlocked(l)); renderLiveries(); const s = livS(); if (s.auto && s.autoNew) livQueue(now.map(lk), "auto");
+}
+setInterval(() => { try { livUnlockTick(); } catch (e) {} }, 120000);
+
+// ---------- 0.44: each milestone and award brings its own aircraft, at a relevant base, when earned ----------
+const SPECIALAC = [{"key": "MS-FIRST-CALL-OUT", "title": "First call-out", "kind": "badge", "reg": "G-EMFC", "home": "G-EMLN"}, {"key": "MS-PRIORITY-1", "title": "Priority 1", "kind": "badge", "reg": "G-EMPO", "home": "G-EMLN"}, {"key": "MS-ORGAN-COURIER", "title": "Organ courier", "kind": "badge", "reg": "G-EMOC", "home": "G-EMED"}, {"key": "MS-AGAINST-THE-CLOCK", "title": "Against the clock", "kind": "badge", "reg": "G-EMAC", "home": "G-EMED"}, {"key": "MS-NIGHT-OWL", "title": "Night owl", "kind": "badge", "reg": "G-EMOW", "home": "G-EMNW"}, {"key": "MS-BUTTER", "title": "Butter", "kind": "badge", "reg": "G-EMBU", "home": "G-EMWL"}, {"key": "MS-BUTTER-MASTER", "title": "Butter master", "kind": "badge", "reg": "G-EMBM", "home": "G-EMWL"}, {"key": "MS-STABILISED", "title": "Stabilised", "kind": "badge", "reg": "G-EMST", "home": "G-EMNI"}, {"key": "MS-CHALLENGER", "title": "Challenger", "kind": "badge", "reg": "G-EMCH", "home": "G-EMSC"}, {"key": "MS-COMMUNITY-FLYER", "title": "Community flyer", "kind": "badge", "reg": "G-EMCF", "home": "G-EMLN"}, {"key": "MS-PACIFIC-CROSSING", "title": "Pacific crossing", "kind": "badge", "reg": "ZK-EMP", "home": "ZK-EMZ"}, {"key": "MS-TECHNICAL-STOP", "title": "Technical stop", "kind": "badge", "reg": "VH-EMT", "home": "VH-EMQ"}, {"key": "MS-LONG-HAUL", "title": "Long haul", "kind": "badge", "reg": "VH-EML", "home": "VH-EMQ"}, {"key": "MS-WEATHER-WISE", "title": "Weather wise", "kind": "badge", "reg": "EI-EMW", "home": "EI-EMD"}, {"key": "MS-ICE-BREAKER", "title": "Ice breaker", "kind": "badge", "reg": "LN-EMI", "home": "LN-EMN"}, {"key": "MS-GLOBETROTTER", "title": "Globetrotter", "kind": "badge", "reg": "G-EMGT", "home": "G-EMED"}, {"key": "MS-RELIEF-PILOT", "title": "Relief pilot", "kind": "badge", "reg": "G-EMRP", "home": "G-EMED"}, {"key": "MS-CENTURION", "title": "Centurion", "kind": "badge", "reg": "G-EMCN", "home": "G-EMLN"}, {"key": "MS-1-000-HOURS", "title": "1,000 hours", "kind": "badge", "reg": "F-HEMK", "home": "F-HEMF"}, {"key": "MS-MOUNTAIN-QUALIFIED", "title": "Mountain qualified", "kind": "badge", "reg": "C-GEMM", "home": "C-GEMT"}, {"key": "MS-OCEANIC-NAVIGATOR", "title": "Oceanic navigator", "kind": "badge", "reg": "EI-EMO", "home": "EI-EMD"}, {"key": "MS-HURRICANE-HUNTER", "title": "Hurricane hunter", "kind": "badge", "reg": "N814EM", "home": "N813EM"}, {"key": "MS-ISOLATION-TEAM", "title": "Isolation team", "kind": "badge", "reg": "G-EMIT", "home": "G-EMLN"}, {"key": "MS-FULL-HOUSE", "title": "Full house", "kind": "badge", "reg": "N815EM", "home": "N811EM"}, {"key": "MS-GOOD-CALL", "title": "Good call", "kind": "badge", "reg": "EC-NEG", "home": "EC-NEM"}, {"key": "MS-SPECIALIST-CARE", "title": "Specialist care", "kind": "badge", "reg": "N816EM", "home": "N811EM"}, {"key": "MS-PARTNER-OF-CHOICE", "title": "Partner of choice", "kind": "badge", "reg": "N817EM", "home": "N811EM"}, {"key": "MS-PARTS-RUNNER", "title": "Parts runner", "kind": "badge", "reg": "F-HEMP", "home": "F-HEMF"}, {"key": "MS-SHIFT-WORKER", "title": "Shift worker", "kind": "badge", "reg": "G-EMSW", "home": "G-EMNW"}, {"key": "MS-ACROSS-THE-AMERICAS", "title": "Across the Americas", "kind": "badge", "reg": "C-GEMA", "home": "C-GEMT"}, {"key": "MS-FIVE-HUNDRED", "title": "Five hundred", "kind": "badge", "reg": "G-EMFH", "home": "G-EMED"}, {"key": "AW-BASE-OF-THE-YEAR", "title": "Base of the Year", "kind": "award", "reg": "G-EMBY", "home": "G-EMLN"}, {"key": "AW-BEST-LANDING", "title": "Best Landing", "kind": "award", "reg": "G-EMBL", "home": "G-EMWL"}, {"key": "AW-MOST-LIVES-FLOWN", "title": "Most Lives Flown", "kind": "award", "reg": "G-EMML", "home": "G-EMED"}, {"key": "AW-MEDICAL-TEAM-OF-THE-YEAR", "title": "Medical Team of the Year", "kind": "award", "reg": "G-EMMT", "home": "G-EMSC"}, {"key": "AW-ROOKIE-OF-THE-YEAR", "title": "Rookie of the Year", "kind": "award", "reg": "EI-EMR", "home": "EI-EMD"}, {"key": "AW-SAFETY-AWARD", "title": "Safety Award", "kind": "award", "reg": "LN-EMS", "home": "LN-EMN"}, {"key": "AW-NIGHT-OPERATIONS-AWARD", "title": "Night Operations Award", "kind": "award", "reg": "ZK-EMN", "home": "ZK-EMZ"}, {"key": "AW-ORGAN-COURIER-OF-THE-YEAR", "title": "Organ Courier of the Year", "kind": "award", "reg": "VH-EMO", "home": "VH-EMQ"}, {"key": "AW-SMOOTHEST-LANDINGS", "title": "Smoothest Landings", "kind": "award", "reg": "EC-NES", "home": "EC-NEM"}, {"key": "AW-PARTNER-HOSPITAL-OF-THE-YEAR", "title": "Partner Hospital of the Year", "kind": "award", "reg": "N818EM", "home": "N811EM"}];
+const specAc = () => (ST.specAc = ST.specAc || []);
+const specEarned = s => s.kind === "badge" ? badgeEarned(s.title) : awardEarned(s.title);
+function applySpecials() {
+  specAc().forEach(key => { const s = SPECIALAC.find(x => x.key === key); if (!s || AC.some(a => a.reg === s.reg)) return; const B = AC.find(a => a.reg === s.home); if (!B) return; const k = SPECIALAC.indexOf(s);
+    AC.push({...B, reg: s.reg, name: `${B.name} · ${s.title}`, spirit: s.title, special: s.key, ab: (s.kind === "badge" ? "M" : "A") + (k + 1), sn: String(700 + k), selcal: `${"ABCDEFGHJK"[k % 10]}${"LMPQRS"[k % 6]}-${"ABCDEFGHJK"[(k * 3) % 10]}${"LMPQRS"[(k * 5) % 6]}`, hex: (s.reg.startsWith("N") ? "AB" : s.reg.startsWith("C") ? "C0" : "4") + String(9000 + k * 37).slice(-4), std: undefined});
+    if (HOSP[s.home] && !HOSP[s.reg]) HOSP[s.reg] = HOSP[s.home]; });
+}
+{ const _fi = fleetInit; fleetInit = function () { try { applySpecials(); } catch (e) { console.error(e); } return _fi(); }; }
+function specialTick() {
+  const got = SPECIALAC.filter(s => !specAc().includes(s.key) && specEarned(s) && AC.some(a => a.reg === s.home)); if (!got.length) return;
+  got.forEach(s => { specAc().push(s.key); const B = AC.find(a => a.reg === s.home);
+    addNews("group", `${s.reg} “${s.title}” joins the Ember fleet`, `${pilotName(ST.pilot)} earned the ${s.kind === "badge" ? `“${s.title}” milestone` : `${s.title} award`}. A Falcon 8X in its own ${s.kind === "badge" ? "milestone" : "award"} livery, ${s.reg}, is now based at ${B ? `${AP[B.base] ? AP[B.base].c : B.base} (${B.base})` : s.home}. Its livery is in the Liveries tab.`);
+    toast(`${s.reg} “${s.title}” unlocked: new aircraft at ${B ? B.base : s.home}.`); });
+  applySpecials(); fleetInit(); save(); renderChips(); if (typeof renderFleet === "function") renderFleet();
+}
+setInterval(() => { try { specialTick(); } catch (e) {} }, 60000);
+setTimeout(() => { try { specialTick(); } catch (e) {} }, 8000);
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.42.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.43");
+const APPVER = () => (window.NL_APPVERSION || "1.43.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.44");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

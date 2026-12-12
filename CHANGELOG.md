@@ -3,6 +3,15 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.44 (12 Dec 2026)
+- Expand the fleet section removed from the Fleet tab
+- Callsigns: all-number callsigns are back alongside the letter ones (EMV7, EMV42, EMV123, EMV1213 as well as EMV45G and EMV24RT)
+- 11 new milestones: Oceanic navigator, Hurricane hunter, Isolation team, Full house, Good call, Specialist care, Partner of choice, Parts runner, Shift worker, Across the Americas and Five hundred (31 in all)
+- 6 new awards on awards night: Rookie of the Year, Safety Award, Night Operations Award, Organ Courier of the Year, Smoothest Landings and Partner Hospital of the Year (10 in all)
+- Every milestone and award now brings its own Falcon 8X: a new registration (for example G-EMOW Night owl at Manchester, N814EM Hurricane hunter at San Juan, G-EMBY Base of the Year at London), based at a relevant Ember base, with its own crews, joining the fleet the moment you earn it, with a newsroom story
+- Each of those aircraft has its own special livery in the livery feed: milestone liveries in their own colours, award liveries in black with gold, silver or bronze. They stay locked in the Liveries tab, showing what's needed and your progress, until you earn them, then install automatically
+- US and Canadian liveries carry the Star of Life in place of the medical cross, coloured to match each livery
+
 ## 0.43 (12 Dec 2026)
 - Fix: alternates (fuel plan, EFB, flight plan, diversions) are now always airports with a runway the Falcon 8X can use
 
