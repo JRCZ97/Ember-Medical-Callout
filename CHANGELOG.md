@@ -3,6 +3,13 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.41 (12 Dec 2026)
+- Ground timers: a clock-face countdown appears when you land at a stop, with every turnaround step (chocks, refuel, patient off-loading, cabin cleaning, ambulance, loading, de-icing, doors closed) and the time left on each
+- Cabin cleaning after a patient is off-loaded (12 minutes), or full decontamination after an infectious-disease transfer (45 minutes), is part of the turnaround timer
+- De-icing timer before departure from Rochester, Toronto and Minneapolis in winter
+- Decontamination timer while an aircraft is out of service after an isolation transfer
+- Every timer can be skipped: Skip step jumps to the next step, Skip all ends it (the next leg's departure moves up to 5 minutes from now; skipping decontamination puts the aircraft straight back in service). Minimise it to a small pill in the corner and tap to bring it back
+
 ## 0.40 (12 Dec 2026)
 Flying
 - Oceanic crossings: legs over the Atlantic, Pacific or Tasman get the oceanic centre (Gander and Shanwick, Santa Maria, New York, Oakland, Auckland), a NAT track or random route, compulsory reporting points every 10° (or 5° north–south), the time to request the oceanic clearance and an en-route alternate. When the simulator passes a reporting point, Report now appears in the flight plan; no report within 4 minutes brings a call from the oceanic centre and costs outcome points
