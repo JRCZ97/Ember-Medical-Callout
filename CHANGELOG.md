@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.43 (12 Dec 2026)
+- Fix: alternates (fuel plan, EFB, flight plan, diversions) are now always airports with a runway the Falcon 8X can use
+
 ## 0.42 (12 Dec 2026)
 In the cockpit
 - New EFB tab (electronic flight bag): for the current leg, the departure, destination and alternates, each with a charts list and ChartFox (and SkyVector in the US) links, airport notes (runway and what the 8X needs, elevation, sunrise and sunset, weather, notices, curfews, slots, de-icing, busy hours, ground transfer), the fuel monitor, the flight plan with live ETAs and the load sheet

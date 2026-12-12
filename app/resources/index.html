@@ -4354,7 +4354,9 @@ function divPlanHTML(m) {
     ${m.altPlan.list.map(x => `<tr><td><b>${x.k}</b> ${esc(AP[x.k].c)}</td><td>${x.w.cat}${x.w.vis != null ? ` · ${x.w.vis >= 9999 ? "10 km+" : fmtN(x.w.vis) + " m"}` : ""}${x.w.ceil != null ? ` · cloud ${fmtN(x.w.ceil)} ft` : ""}</td><td class="n num">${fmtN(x.rw)} m</td><td class="n num">${x.d} nm</td><td class="n num">${fmtN(x.fuel)} kg</td><td class="n num">${x.road} min</td><td><button class="btn accept" data-wxpick="${x.k}" style="min-height:34px;padding:4px 10px">Divert here</button></td></tr>`).join("")}</tbody></table></div><p class="why">Pick one, or use Delay or Cancel in the weather panel.</p></div>`;
 }
 let ALT_PICK = null;
-{ const _af = altFor; altFor = function (k, avoid) { return ALT_PICK || _af(k, avoid); }; }
+{ const _af = altFor; altFor = function (k, avoid) { if (ALT_PICK) return ALT_PICK; const r = _af(k, avoid); if (!r || rwOK(r)) return r;
+    let best = null, bd = 1e9; const a = AP[k]; if (!a) return r; for (const x in AP) { const p = AP[x]; if (x === k || (avoid || []).includes(x) || !p.rw || !rwOK(x)) continue; const d = nm(k, x); if (d < 20 || d > 220) continue; const sc = d + (p.k === a.k ? 0 : 60) + (/International/.test(p.n) ? -15 : 0); if (sc < bd) { bd = sc; best = x; } }
+    return best || r; }; }   // 0.43: alternates must have a runway the Falcon 8X can use
 
 // ---------- 3. cabin intercom ----------
 const ICOM = [
@@ -4566,8 +4568,8 @@ setInterval(() => { try { shiftTick(); awardsTick(); if (ST.tab === "efb" && !do
 setTimeout(() => { try { shiftTick(); awardsTick(); icomShow(); } catch (e) {} }, 4000);
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.41.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.42");
+const APPVER = () => (window.NL_APPVERSION || "1.42.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.43");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
