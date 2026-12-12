@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.36 (12 Dec 2026)
+- 576 more US airports, mostly small-town municipal and county fields: US airports now need a 1,500 m hard runway (the Falcon 8X at light medevac weights) instead of 1,800 m, about 1,590 US airports in all
+- The runway check uses 1,500 m for US airports (more when wet or hot); everywhere else stays at 1,800 m
+
 ## 0.35 (12 Dec 2026)
 - USA flights use every US airport that can take a Falcon 8X: 483 more US airports added (1,800 m+ hard runway, civil airports only, from OurAirports data), about 1,000 in all
 - N811EM regional call-outs go to any US airport within two hours of Rochester; long-distance repatriations now cross the country as well as the border; more specialist centres (Phoenix, Houston, Los Angeles, San Francisco, Seattle, Philadelphia, Nashville, Denver, Salt Lake City)
