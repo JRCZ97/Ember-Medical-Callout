@@ -3,6 +3,18 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.40 (12 Dec 2026)
+Flying
+- Oceanic crossings: legs over the Atlantic, Pacific or Tasman get the oceanic centre (Gander and Shanwick, Santa Maria, New York, Oakland, Auckland), a NAT track or random route, compulsory reporting points every 10° (or 5° north–south), the time to request the oceanic clearance and an en-route alternate. When the simulator passes a reporting point, Report now appears in the flight plan; no report within 4 minutes brings a call from the oceanic centre and costs outcome points
+- Mountain and high-altitude airports (Aspen, Telluride, Eagle, Sun Valley, Jackson Hole, Samedan, Innsbruck, Queenstown, Calgary and any field above 5,000 ft): special approach briefing, no night operations (call-outs reposition by road), and the runway needed grows about 7% per 1,000 ft of elevation. New badge: Mountain qualified (5 landings)
+- Turbulence and jet-stream forecasts for each leg (stronger in winter, mountain wave near high ground) with the flight level band and where it starts; with a patient on board the seatbelt rule applies and Ember Ops warns you as you approach it; ride-quality scoring allows for forecast turbulence
+- Go-around tracking from X-Plane: climbing away from below about 1,500 ft on approach is logged with the reason (runway occupied, weather below minimums, unstable approach or pilot's decision) and the lowest height; the tower sometimes calls a go-around for an occupied runway, and landing anyway is penalised
+- Flight plan on the call-out card: waypoints (SimBrief route if loaded), distances, ETAs in UTC and local time updating live from the simulator, alternate and en-route alternate, and the fuel breakdown
+Medical
+- Patient stories: some patients come back days or weeks later in the News tab ("the baby you flew in December is going home"), on the mission card and as a follow-up in the logbook
+- Infectious-disease transfers: isolation pod (75 kg) added to the medical kit, full PPE, an isolation unit at the receiving hospital, 45 minutes of cabin decontamination before the next leg and the aircraft out of service for 4–6 hours afterwards
+- Medical oxygen planning: litres needed on the longest patient leg (12 L/min ventilated, 4 L/min otherwise, 2 L/min for an incubator, with an hour's reserve), extra 17 kg bottles added to the load sheet when the aircraft's 4,500 litres aren't enough, and a warning when a refill is needed on the way
+
 ## 0.39 (12 Dec 2026)
 The Americas
 - New base: C-GEMT "Spirit of the Great Lakes" at Toronto Pearson (CYYZ), with Sunnybrook, Toronto General, SickKids, Mount Sinai and St Michael's; call-outs across Ontario and Quebec and to the north
