@@ -1,4 +1,4 @@
-Ember Medical Call-out  -  version 0.29
+Ember Group Services  -  version 0.29
 ==========================================
 
 A desktop app for flight-simulation aeromedical flying. It puts you on 24/7
@@ -10,7 +10,7 @@ Getting started
 ---------------
 1. Unzip this folder somewhere you can write to, such as your Desktop or
    Documents (not Program Files). The updater needs to write there.
-2. Double-click "Ember Medical Call-out.exe". It opens maximised.
+2. Double-click "Ember Group Services.exe". It opens maximised.
 3. The first time, Windows may show "Windows protected your PC" because the app
    is not code-signed. Click "More info", then "Run anyway".
 
@@ -32,7 +32,7 @@ Standby and call-outs
 Start with Windows (optional)
 -----------------------------
 Press Windows+R, type  shell:startup  and press Enter, then put a shortcut to
-"Ember Medical Call-out.exe" in the folder that opens.
+"Ember Group Services.exe" in the folder that opens.
 
 Requirements
 ------------

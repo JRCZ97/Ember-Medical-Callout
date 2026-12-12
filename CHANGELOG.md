@@ -3,6 +3,19 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.50 (12 Dec 2026)
+- The app is now **Ember Group Services**, with three sections you switch between at the top of the sidebar: **Ember Medical** (the call-out desk), **Ember Aviation** (the charter desk, in gold) and **Ember Defence** (tasking, in green). Each section has its own branding, fleet list, mission types and flight log. Finances, career, news and liveries stay shared across the group
+- New aircraft: G-EAVE (Ember Aviation, Edinburgh) and G-EDEG (Ember Defence, Prestwick)
+- Christmas: special Christmas Eve, Christmas Day and Boxing Day transfers (a child, an elderly patient or new-born twins going home for Christmas), plus festive News through December and a year-in-numbers story on New Year's Eve
+- Seasonal peaks: labelled ski-season repatriations from the Alps, the Rockies and Queenstown, and summer holiday repatriations from Spain, Portugal, Greece, Cyprus and the Canaries
+- Assigned approaches: Ops sometimes assigns an ILS, RNP, circling or visual approach. After landing the app scores it against that approach's standard (circling checks that you actually circled, with sensible bank)
+- Fuel prices airport by airport (home bases have contract fuel; small, mountain and remote airports cost more). When the next airport is dearer the card offers to tanker fuel, showing the extra burn and the saving. Finances shows tankering savings for the year
+- Medical equipment failures in flight: ventilator, monitor, incubator battery, syringe driver or suction unit. Choose how to handle it against the clock; diverting really diverts
+- Heavy maintenance (Fleet tab): every aircraft has a build year and a C-check every 3 years, 2–3 weeks in the hangar while other aircraft cover. Book one early if you like. Older aircraft cost up to a third more to maintain
+- Evacuations: Ember Defence gets an Evacuation tasking (embassy evacuations with a security briefing, diplomatic clearance to wait for, and a 40-minute ground timer), and Ember Medical occasionally flies medical evacuations of injured nationals
+- Ember Vet: occasional animal flights, such as a snow leopard, red pandas, a rhino calf, a police dog, a sea turtle or racehorse vets
+- In-flight problems now show as "In-flight medical call" on the card
+
 ## 0.49 (12 Dec 2026)
 - Offshore rescues: fly a medical team to a coastal airport to meet a coastguard helicopter bringing a patient ashore from an oil platform, ship, trawler, yacht or wind farm. The helicopter's landing time is on the card; arrive more than 15 minutes late and it has to leave for fuel
 - Major incident board (Ember HQ tab): when a major incident is declared, a red banner appears and the board lists the casualties, every Ember aircraft within range and its time on scene. Task them one by one and watch them go to the scene and on to hospital until the incident is stood down
