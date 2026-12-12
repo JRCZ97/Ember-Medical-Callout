@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.45 (12 Dec 2026)
+- Milestone names in title case everywhere: Organ Courier, Night Owl, First Call-Out, Against the Clock, Partner of Choice (badges, special aircraft, liveries)
+
 ## 0.44 (12 Dec 2026)
 - Expand the fleet section removed from the Fleet tab
 - Callsigns: all-number callsigns are back alongside the letter ones (EMV7, EMV42, EMV123, EMV1213 as well as EMV45G and EMV24RT)

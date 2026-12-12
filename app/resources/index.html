@@ -4600,13 +4600,13 @@ BADGES.push(
 
 // ---------- milestone and award liveries ----------
 KINDL.milestone = "Milestone and award liveries (unlocked as you earn them)";
-function badgeEarned(name) { const B = BADGES.find(b => b[0] === name); if (!B) return false; try { const [c, t] = B[2](careerStats()); return c >= t; } catch (e) { return false; } }
+function badgeEarned(name) { const B = BADGES.find(b => b[0].toLowerCase() === String(name).toLowerCase()); if (!B) return false; try { const [c, t] = B[2](careerStats()); return c >= t; } catch (e) { return false; } }
 function awardEarned(name) { return Object.values(ST.awards || {}).some(A => A.some(([k, x]) => k === name && x && x !== "–")); }
 const livUnlocked = l => !l.unlock || (l.unlock.type === "badge" ? badgeEarned(l.unlock.name) : awardEarned(l.unlock.name));
 let LIVLOCK = [];
 { const _lf = livFetch; livFetch = async function () { const r = await _lf(); if (LIV && LIV.liveries) { const all = LIV.liveries.concat(LIVLOCK.filter(x => !LIV.liveries.some(y => lk(y) === lk(x)))); LIV.liveries = all.filter(livUnlocked); LIVLOCK = all.filter(l => !livUnlocked(l)); } return LIV; }; }
 { const _rl = renderLiveries; renderLiveries = function () { const r = _rl(); try { const el = $("livCards"); if (!el || !LIVLOCK.length) return r;
-    const prog = l => { if (l.unlock.type === "badge") { const B = BADGES.find(b => b[0] === l.unlock.name); try { const [c, t] = B[2](careerStats()); return `${B[1]} · ${fmtN(Math.min(c, t))} / ${fmtN(t)}`; } catch (e) { return ""; } } return `Win “${l.unlock.name}” at the Ember Group Awards (New Year's Eve)`; };
+    const prog = l => { if (l.unlock.type === "badge") { const B = BADGES.find(b => b[0].toLowerCase() === String(l.unlock.name).toLowerCase()); try { const [c, t] = B[2](careerStats()); return `${B[1]} · ${fmtN(Math.min(c, t))} / ${fmtN(t)}`; } catch (e) { return ""; } } return `Win “${l.unlock.name}” at the Ember Group Awards (New Year's Eve)`; };
     const sec = document.createElement("div"); sec.innerHTML = `<h3 class="fsub">Locked liveries (${LIVLOCK.length})</h3>` + LIVLOCK.map(l => `<div class="fcard livc" style="opacity:.78">${l.preview ? `<img class="livimg" loading="lazy" alt="${esc(l.name)} livery" src="${LIV_RAW + l.preview}" style="filter:grayscale(.65)">` : ""}<div class="fhead"><div><b>${esc(l.name)}</b><small>${l.unlock.type === "badge" ? "Milestone" : "Award"} livery · ${esc(l.reg)}</small></div><span class="fst">Locked</span></div><p class="why" style="margin:4px 0 0">${esc(prog(l))}</p></div>`).join("");
     el.appendChild(sec); } catch (e) { console.error(e); } return r; }; }
 function livUnlockTick() {
@@ -4636,9 +4636,15 @@ function specialTick() {
 setInterval(() => { try { specialTick(); } catch (e) {} }, 60000);
 setTimeout(() => { try { specialTick(); } catch (e) {} }, 8000);
 
+// ---------- 0.45: milestone names in title case (Organ Courier, Night Owl, First Call-Out) ----------
+const TC_SMALL = new Set(["the", "of", "and", "a", "an", "in", "on", "at", "for", "to"]);
+const titleCase = t => String(t).split(" ").map((w, i) => i && TC_SMALL.has(w) ? w : w.split("-").map(x => x.slice(0, 1).toUpperCase() + x.slice(1)).join("-")).join(" ");
+BADGES.forEach(b => { b[0] = titleCase(b[0]); });
+SPECIALAC.forEach(s => { s.title = titleCase(s.title); });
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.43.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.44");
+const APPVER = () => (window.NL_APPVERSION || "1.44.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.45");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
