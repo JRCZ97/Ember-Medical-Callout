@@ -3,6 +3,12 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.51 (12 Dec 2026)
+- Ember Aviation and Ember Defence now use their own logos in the sidebar, in light and dark mode
+- Every pilot's stats reset to zero: hours, missions, landings, rank, awards, fatigue and proficiency checks start again. Past missions stay in the flight log but no longer count, and the imported flight-log history is switched off (you can switch it back on in the Career tab)
+- Assigned approaches removed
+- New Ember Defence liveries in the livery manager: Union colours with an Ember roundel (blue, white and red rings with the Ember feather) for G-EDEF and G-EDEG, and a woodland camouflage version of each
+
 ## 0.50 (12 Dec 2026)
 - The app is now **Ember Group Services**, with three sections you switch between at the top of the sidebar: **Ember Medical** (the call-out desk), **Ember Aviation** (the charter desk, in gold) and **Ember Defence** (tasking, in green). Each section has its own branding, fleet list, mission types and flight log. Finances, career, news and liveries stay shared across the group
 - New aircraft: G-EAVE (Ember Aviation, Edinburgh) and G-EDEG (Ember Defence, Prestwick)

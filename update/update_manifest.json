@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.49.0",
-  "displayVersion": "0.50",
+  "version": "1.50.0",
+  "displayVersion": "0.51",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.50: Ember Group Services with Medical, Aviation and Defence sections; Christmas and seasonal peaks; assigned approaches; fuel prices and tankering; equipment failures; heavy maintenance; evacuations; Ember Vet",
+  "notes": "0.51: Ember Aviation and Ember Defence logos; pilot stats reset; assigned approaches removed; new Ember Defence liveries",
   "released": "2026-12-12"
 }
