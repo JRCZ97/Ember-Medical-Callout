@@ -3047,7 +3047,7 @@ function renderCareerNet() {
 
 // ---------- ranks: First Officer to Captain ----------
 const RANKS = [
-  {name: "First Officer", h: 0, checks: 0, unlock: "UK and Ireland bases, short and medium-haul call-outs"},
+  {name: "First Officer", h: 0, checks: 0, unlock: "UK, Ireland and Norway bases, short and medium-haul call-outs"},
   {name: "Senior First Officer", h: 100, checks: 1, unlock: "European bases, long-distance repatriations and Ember Aviation charters"},
   {name: "Captain", h: 300, checks: 2, unlock: "New Zealand and Australia bases, organ relays, Ember Defence"},
   {name: "Training Captain", h: 1500, checks: 4, unlock: "Everything; your name goes on the training roster"}];
@@ -3063,7 +3063,7 @@ function locked(reg, k) {
   if (k == null) k = rankOf().k;
   if (A.div === "defence" && k < 2) return "Ember Defence unlocks at Captain";
   if (A.div === "aviation" && k < 1) return "Ember Aviation unlocks at Senior First Officer";
-  const uk = /Europe\/(London|Dublin)/.test(A.tz), eu = /^Europe\//.test(A.tz);
+  const uk = /Europe\/(London|Dublin|Oslo)/.test(A.tz), eu = /^Europe\//.test(A.tz);   // 0.30: Norway (LN-EMN) open to every rank
   if (!uk && eu && k < 1) return `${A.name} unlocks at Senior First Officer`;
   if (!eu && k < 2) return `${A.name} unlocks at Captain`;
   return null;
@@ -3691,8 +3691,8 @@ function profilePub() {
 }
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.28.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.29");
+const APPVER = () => (window.NL_APPVERSION || "1.29.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.30");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

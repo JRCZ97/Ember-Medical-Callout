@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.30 (12 Dec 2026)
+- Norway (LN-EMN, Oslo) is unlocked for every rank, from First Officer up
+
 ## 0.29 (12 Dec 2026)
 Flying and realism
 - Approach briefings from Ember Ops about 70 nm out (or on demand): runway from the wind, ILS or RNAV, weather, minimums and the taxi route to the ambulance stand; spoken and on the card
