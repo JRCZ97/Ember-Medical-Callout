@@ -1367,14 +1367,14 @@
       "name": "Ember Defence \u00b7 Union flag tail",
       "kind": "group",
       "file": "liveries/packs/G-EDEF-UK.zip",
-      "size": 17979172,
-      "sha256": "0f5865defe337a575f8fa547bab10132470135a3a6a2ef34da00b506092d2e6d",
+      "size": 17981115,
+      "sha256": "f4934eb227bd5131f0925f75dad13b4d589ce65363a7f25e1040fcbff6951bd9",
       "files": 21,
       "preview": "liveries/previews/G-EDEF-UK.jpg",
       "added": "2026-12-12",
       "updated": "2026-12-12",
-      "version": 4,
-      "notes": "Flag fills the fin, swept with the leading edge and centred so it fits both sides; Union flag on the winglets; logo in red, white and blue; no blue ahead of the red line; thicker, wavy red line"
+      "version": 5,
+      "notes": "Red stripe meets cleanly over the top of the fuselage; winglet flags moved up"
     },
     {
       "id": "Ember Group G-EDEG - Defence Union",
@@ -1383,14 +1383,14 @@
       "name": "Ember Defence \u00b7 Union flag tail",
       "kind": "group",
       "file": "liveries/packs/G-EDEG.zip",
-      "size": 17979358,
-      "sha256": "0aac92b6f7e28ec09d2a7989e17f4c86f3576f0e084841732440643505067e0a",
+      "size": 17981234,
+      "sha256": "41e6d2cc15e78a96cda3186fcb0b13a014c2cd2f729d7eedbfcf0785c1eca21d",
       "files": 21,
       "preview": "liveries/previews/G-EDEG.jpg",
       "added": "2026-12-12",
       "updated": "2026-12-12",
-      "version": 4,
-      "notes": "Flag fills the fin, swept with the leading edge and centred so it fits both sides; Union flag on the winglets; logo in red, white and blue; no blue ahead of the red line; thicker, wavy red line"
+      "version": 5,
+      "notes": "Red stripe meets cleanly over the top of the fuselage; winglet flags moved up"
     },
     {
       "id": "Ember Group G-EDEG - Defence Camo",
@@ -1425,5 +1425,5 @@
       "notes": "Outer winglet faces fixed: gold tip band on both sides"
     }
   ],
-  "updated": "2026-12-12T23:23:15Z"
+  "updated": "2026-12-12T23:41:34Z"
 }
