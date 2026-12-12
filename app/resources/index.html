@@ -1195,14 +1195,14 @@ async function getJSON(url) {
     return JSON.parse(out.stdOut);
   }
 }
-function pill(id, cls, txt) { const el = $(id); el.className = "pill2" + (cls ? " " + cls : ""); el.lastElementChild.textContent = txt; }
+function pill(id, cls, txt) { const el = $(id); if (!el) return; const c = "pill2" + (cls ? " " + cls : ""); if (el.className !== c) el.className = c; if (el.lastElementChild.textContent !== txt) el.lastElementChild.textContent = txt; }
 const XPM = {auto: ["Automatic", "Tries X-Plane's web API first, then FSUIPC / XPUIPC."], web: ["Web API", "Only X-Plane 12's built-in web API."], ipc: ["FSUIPC", "X-Plane with the XPUIPC plug-in, or Microsoft Flight Simulator 2020/2024 with FSUIPC7 (Windows)."]};
 const canIPC = () => DESK && /win/i.test(window.NL_OS || "");
 function xpStatus() {
   const how = XP.src === "ipc" ? " via FSUIPC / XPUIPC" : XP.src === "web" ? " (X-Plane 12)" : XP.src === "web" ? "" : "";
   const waiting = XP.proc && !XP.ok ? "Simulator: waiting for FSUIPC / XPUIPC" : ST.sim.auto ? "Simulator: not found, retrying" : "Simulator: off";
   pill("xpPill", XP.ok ? "ok" : ST.sim.auto ? "bad" : "", XP.ok ? `Simulator: connected${how}${XP.v.tail ? " · " + XP.v.tail : ""}` : waiting);
-  $("xpBtn").textContent = XP.ok || XP.ws || XP.proc ? "Disconnect" : "Connect";
+  { const t = XP.ok || XP.ws || XP.proc ? "Disconnect" : "Connect"; if ($("xpBtn").textContent !== t) $("xpBtn").textContent = t; }
 }
 function renderXpModes() {
   const m = ST.sim.mode || "auto";
@@ -1280,7 +1280,9 @@ function renderTiles() {
   const T = [["Altitude", has ? `${fmtN(v.alt * 3.28084)} ft` : "–"], ["Ground speed", has ? `${fmtN(gs)} kt` : "–"], ["Airspeed", has ? `${fmtN(v.ias)} kt` : "–"],
     ["Heading", has ? `${String(Math.round(((v.hdg % 360) + 360) % 360)).padStart(3, "0")}°T` : "–"], ["Vertical speed", has ? `${v.vs > 0 ? "+" : ""}${fmtN(Math.round(v.vs / 10) * 10)} fpm` : "–"],
     [D ? `To ${D.icao}` : "To destination", dn != null ? `${fmtN(dn)} nm` : "–"], ...(typeof nextWpt === "function" && nextWpt() ? [[`Next ${nextWpt().id}`, `${fmtN(nextWpt().d)} nm`]] : []), ["Time to go", dn != null && gs > 50 ? hm(Math.round(dn / gs * 60)) : "–"]];
-  $("tiles").innerHTML = T.map(([k, x]) => `<div class="tile"><small>${k}</small><b>${x}</b></div>`).join("");
+  const el = $("tiles"); if (!el) return;
+  if (el.children.length !== T.length) el.innerHTML = T.map(() => `<div class="tile"><small></small><b></b></div>`).join("");
+  T.forEach(([k, x], i) => { const t = el.children[i], sm = t.firstElementChild, b = t.lastElementChild; if (sm.textContent !== k) sm.textContent = k; if (b.textContent !== x) b.textContent = x; });   // 0.32: no rebuild each frame (stops the flicker)
 }
 const planeIcon = h => L.divIcon({className: "", iconSize: [34, 34], iconAnchor: [17, 17], html: `<svg class="plane" width="34" height="34" viewBox="-17 -17 34 34" style="transform:rotate(${h}deg)"><path d="M0-15 2.2-5 14 2v3L2.2 1.5 1.5 10 5.5 13v2.4L0 14l-5.5 1.4V13l4-3-.7-8.5L-14 5V2L-2.2-5Z" fill="#17A398" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>`});
 function xpTick() {
@@ -1288,7 +1290,7 @@ function xpTick() {
   const now = Date.now(), refLo = XP.trail.length ? XP.trail[XP.trail.length - 1][1] : MAP ? MAP.getCenter().lng : v.lon, p = [v.lat, wrapLo(v.lon, refLo)];
   if (MAP) {
     if (!L_.plane) L_.plane = L.marker(p, {icon: planeIcon(v.hdg || 0), zIndexOffset: 1000, keyboard: false}).addTo(MAP);
-    else { L_.plane.setLatLng(p); L_.plane.setIcon(planeIcon(v.hdg || 0)); }
+    else { L_.plane.setLatLng(p); const sv = L_.plane.getElement() && L_.plane.getElement().querySelector("svg"); if (sv) sv.style.transform = `rotate(${v.hdg || 0}deg)`; else L_.plane.setIcon(planeIcon(v.hdg || 0)); }
     if (now - XP.last > 2000) { XP.last = now; XP.trail.push(p); if (XP.trail.length > 4000) XP.trail.shift(); L_.trail.setLatLngs(XP.trail); }
     if (ST.sim.follow !== false) MAP.panTo(p, {animate: false});
   }
@@ -2205,7 +2207,7 @@ function routePub(on) {
 }
 function liveStatus() {
   const el = $("liveSt"); if (!el) return; const o = OPT();
-  el.textContent = !o.share && !liveSee() ? "Off" : LV.c && LV.c.connected ? `Connected${o.share ? (LV.pub ? " · sharing your flight" : " · you'll appear once the simulator is connected") : ""}` : "Connecting…";
+  const t_ = !o.share && !liveSee() ? "Off" : LV.c && LV.c.connected ? `Connected${o.share ? (LV.pub ? " · sharing your flight" : " · you'll appear once the simulator is connected") : ""}` : "Connecting…"; if (el.textContent !== t_) el.textContent = t_;
 }
 const peerIcon = h => L.divIcon({className: "", iconSize: [30, 30], iconAnchor: [15, 15], html: `<svg width="30" height="30" viewBox="-17 -17 34 34" style="transform:rotate(${h}deg)"><path d="M0-15 2.2-5 14 2v3L2.2 1.5 1.5 10 5.5 13v2.4L0 14l-5.5 1.4V13l4-3-.7-8.5L-14 5V2L-2.2-5Z" fill="#C8A058" stroke="#141E3C" stroke-width="1.4" stroke-linejoin="round"/></svg>`});
 let peersT = 0;
@@ -2218,13 +2220,14 @@ function renderPeers(force) {
       let tip = `<b>${p.cs ? esc(p.cs) + " · " : ""}${esc(p.reg)}</b><br>${esc(p.pilot)}${p.from ? `<br>${esc(p.from)} → ${esc(p.to)}` : ""}${p.mission ? `<br>${esc(p.mission)}` : ""}<br>${p.gnd ? "On the ground" : `${fmtN(p.alt)} ft · ${p.gs} kt`}`;
       { const sy = LV.say && LV.say[p.id]; if (sy && sy.until > Date.now()) tip += `<br><i>“${esc(sy.text)}”</i>`; }
       if (!LV.mk[p.id]) LV.mk[p.id] = L.marker([p.lat, p.lon], {icon: peerIcon(p.hdg), keyboard: false, zIndexOffset: 500}).bindTooltip(tip, {direction: "top", offset: [0, -12]}).addTo(MAP);
-      else { LV.mk[p.id].setLatLng([p.lat, p.lon]); LV.mk[p.id].setIcon(peerIcon(p.hdg)); LV.mk[p.id].setTooltipContent(tip); }
+      else { const mk = LV.mk[p.id]; mk.setLatLng([p.lat, p.lon]); const sv = mk.getElement() && mk.getElement().querySelector("svg"); if (sv) sv.style.transform = `rotate(${p.hdg}deg)`; else mk.setIcon(peerIcon(p.hdg)); if (mk._tipTxt !== tip) { mk._tipTxt = tip; mk.setTooltipContent(tip); } }
     });
   }
   if (!force && now - peersT < 1000) return; peersT = now;
   const el = $("peers"); if (!el) return;
-  el.innerHTML = !liveSee() ? "" : `<div class="peerhd"><b>Ember pilots online</b><span class="fst ${P.length ? "fs-ok" : ""}">${P.length}</span><span class="why" style="margin-left:auto">${LV.c && LV.c.connected ? "Live" : OPT().share || liveSee() ? "Connecting…" : ""}</span></div>` +
+  const html_ = !liveSee() ? "" : `<div class="peerhd"><b>Ember pilots online</b><span class="fst ${P.length ? "fs-ok" : ""}">${P.length}</span><span class="why" style="margin-left:auto">${LV.c && LV.c.connected ? "Live" : OPT().share || liveSee() ? "Connecting…" : ""}</span></div>` +
     (P.length ? `<div class="peerl">${P.map(p => `<button class="peer" data-peer="${p.id}"><span class="pdot"></span><b>${esc(p.cs || p.reg)}</b><span>${esc(p.pilot)} · ${esc(p.reg)}</span><span class="why">${p.from ? `${esc(p.from)} → ${esc(p.to)} · ` : ""}${p.gnd ? "on the ground" : `${fmtN(p.alt)} ft, ${p.gs} kt`}</span></button>`).join("")}</div>` : `<p class="why" style="margin:6px 2px 0">No other pilots are flying right now. Pilots appear here when they turn on "Share my flight live" and connect their simulator.</p>`);
+  if (el._h !== html_) { el._h = html_; el.innerHTML = html_; }
 }
 
 // ---------- fuel prices ----------
@@ -2774,7 +2777,7 @@ function sideCollapse() {
   $("sideAllE").addEventListener("click", () => { secs.forEach(sc => set(sc, true)); save(); sideSums(); });
   window.SIDESECS = secs; sideSums(); setInterval(sideSums, 2000);
 }
-function sideSums() { (window.SIDESECS || []).forEach(sc => { if (!sc.body.hidden) return; let t = ""; try { t = SIDESUM[sc.name] ? SIDESUM[sc.name]() || "" : ""; } catch (e) {} sc.btn.querySelector(".shsum").textContent = t; }); }
+function sideSums() { (window.SIDESECS || []).forEach(sc => { if (!sc.body.hidden) return; let t = ""; try { t = SIDESUM[sc.name] ? SIDESUM[sc.name]() || "" : ""; } catch (e) {} const ss = sc.btn.querySelector(".shsum"); if (ss.textContent !== t) ss.textContent = t; }); }
 
 // =====================================================================================================
 // 0.25: flying with other pilots, realistic medical flying, career and business
@@ -3691,8 +3694,8 @@ function profilePub() {
 }
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.30.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.31");
+const APPVER = () => (window.NL_APPVERSION || "1.31.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.32");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

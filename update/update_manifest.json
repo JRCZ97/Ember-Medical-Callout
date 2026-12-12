@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.30.0",
-  "displayVersion": "0.31",
+  "version": "1.31.0",
+  "displayVersion": "0.32",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "Reset fatigue button",
+  "notes": "Flicker fix",
   "released": "2026-12-12"
 }

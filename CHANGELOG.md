@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.32 (12 Dec 2026)
+- Fixed the screen flickering while the simulator is connected: flight tiles, status pill and map aircraft now update in place instead of being redrawn several times a second
+
 ## 0.31 (12 Dec 2026)
 - Reset fatigue button on the fatigue bar (Career tab)
 
