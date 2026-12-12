@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.33.0",
-  "displayVersion": "0.34",
+  "version": "1.34.0",
+  "displayVersion": "0.35",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "USA base and relief",
+  "notes": "US airports",
   "released": "2026-12-12"
 }

@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.35 (12 Dec 2026)
+- USA flights use every US airport that can take a Falcon 8X: 483 more US airports added (1,800 m+ hard runway, civil airports only, from OurAirports data), about 1,000 in all
+- N811EM regional call-outs go to any US airport within two hours of Rochester; long-distance repatriations now cross the country as well as the border; more specialist centres (Phoenix, Houston, Los Angeles, San Francisco, Seattle, Philadelphia, Nashville, Denver, Salt Lake City)
+
 ## 0.34 (12 Dec 2026)
 - New USA base: N811EM "Spirit of the Heartland" at Rochester, Minnesota (KRST), beside Mayo Clinic; call-outs across the Upper Midwest, specialist transfers to Chicago, Boston, Cleveland, Baltimore, Jacksonville and New York, and long-range repatriations
 - New relief aircraft N812EM "Spirit of Liberty" (Relief, USA), also at KRST, covering the US base
