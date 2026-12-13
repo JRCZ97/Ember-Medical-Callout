@@ -1353,14 +1353,14 @@
       "name": "Ember Defence Germany \u00b7 white with the black-red-gold cheatline",
       "kind": "group",
       "file": "liveries/packs/DE-1808.zip",
-      "size": 17516243,
-      "sha256": "fb80003a93f3259e2b9b29219bbe8666a14d363edd3f701060b0f55cdce2e633",
+      "size": 17523640,
+      "sha256": "2399d1ef11537f4320d2fef40aae9884856bebe9dd7fcfb4451d58f58b88ff5a",
       "files": 21,
       "preview": "liveries/previews/DE-1808.jpg",
       "added": "2026-12-13",
       "updated": "2026-12-13",
-      "version": 3,
-      "notes": "Serial no longer clipped on the left side and clear of the stripe on the right; winglets painted like the real aircraft"
+      "version": 4,
+      "notes": "Winglet bands evened out and toned down"
     },
     {
       "id": "Ember Group 296 - Defence Ireland",
@@ -1556,5 +1556,5 @@
       "notes": "Fin cross lower and centred on both sides; fin white matched to the fuselage"
     }
   ],
-  "updated": "2026-12-13T23:54:49Z"
+  "updated": "2026-12-13T23:58:52Z"
 }
