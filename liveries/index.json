@@ -1522,7 +1522,23 @@
       "updated": "2026-12-13",
       "version": 13,
       "notes": "Nose stripes lowered another 1 px on each side"
+    },
+    {
+      "id": "Ember Group T-798 - Defence Switzerland",
+      "key": "T-798",
+      "reg": "T-798",
+      "name": "Ember Defence Switzerland \u00b7 white with grey cheatlines and the Swiss cross",
+      "kind": "group",
+      "file": "liveries/packs/T-798.zip",
+      "size": 17568721,
+      "sha256": "0021813551160c36e5302476d501d359eb545c618f8706934af44af4a1774ba8",
+      "files": 21,
+      "preview": "liveries/previews/T-798.jpg",
+      "added": "2026-12-13",
+      "updated": "2026-12-13",
+      "version": 1,
+      "notes": "First release"
     }
   ],
-  "updated": "2026-12-13T15:58:12Z"
+  "updated": "2026-12-13T23:07:57Z"
 }

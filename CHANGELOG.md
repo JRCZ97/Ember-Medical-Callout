@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.69 (13 Dec 2026)
+- New Ember Defence aircraft: T-798, Ember Defence Switzerland, based at Bern (LSZB), with a Swiss crew roster and accounts in Swiss francs. Head-of-government and state-visit flights carry the President of the Swiss Confederation (callsign EMA01), the Vice President of the Federal Council, the heads of the foreign affairs and defence departments, or the Federal Chancellor
+- New livery for T-798 in the Liveries tab: all white with grey cheatlines sweeping from the nose, the red disc and white Swiss cross on the fin, a black T-serial on the tail and a small Swiss flag by the titles
+
 ## 0.68 (13 Dec 2026)
 - Helipad closures: hospital pads sometimes close for building works, resurfacing, a lighting failure or snow on the rooftop (winter, Scotland and Norway). Jobs to a closed pad land at the hospital's alternate landing site about 1 km away, with a land ambulance waiting. Closures appear in the news and in the shift handover
 - HEMS crew shifts: each helicopter has one pilot, one HEMS doctor and one paramedic per 12-hour shift (07:00–19:00 and 19:00–07:00 local), and they're the people named on the job. A handover briefing appears at each shift change, covering the crew, aircraft state, MEL items, fuel, night-vision goggles, closed helipads and jobs in progress
