@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.72 (13 Dec 2026)
+- New Ember Defence aircraft: 18+08, Ember Defence Germany, based at Cologne/Bonn (EDDK), with a German crew roster. It flies as GAF (telephony "German Air Force") with three-digit callsigns such as GAF680; the Federal Chancellor flies as GAF01 and other government principals as GAF02
+- New livery for 18+08: white with the black-red-gold cheatline, the serial set into a break in the stripe behind the door, the German flag on the fin and flag-coloured winglets
+
 ## 0.71 (13 Dec 2026)
 - T-798 everyday flights use three-digit callsigns only (for example SUI545); SUI01/SUI02 stay for government principals
 - 296 always flies as IRL296, whoever is on board, as the real aircraft flies under its serial
