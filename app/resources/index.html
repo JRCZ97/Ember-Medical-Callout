@@ -57,6 +57,14 @@ body[data-app="aviation"] .logo img:not([data-for]),body[data-app="defence"] .lo
 .abn{border:2px solid #FF9500;border-radius:14px;padding:10px;margin-bottom:10px;background:rgba(255,149,0,.08)}.abn.done{border-color:#34C759;background:rgba(52,199,89,.06)}.abn .dstep{display:block;width:100%;text-align:left;margin:4px 0}
 .ppg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.pps{border:2px dashed var(--tint);border-radius:12px;padding:6px 8px;transform:rotate(-1.5deg)}.pps:nth-child(2n){transform:rotate(1.2deg)}.pps b{display:block;font-size:17px;color:var(--tint)}.pps small{display:block;font-size:11px}.pps i{font-size:10px;opacity:.7}
 .ppb{display:inline-block;border-radius:10px;padding:2px 8px;background:var(--fill);opacity:.5;font-size:12px;margin:2px}.ppb.on{opacity:1;background:var(--tintsoft);color:var(--tint);font-weight:700}
+.cminb{min-height:32px;padding:4px 12px;font-size:13px;margin-left:auto}
+.tsum{display:none;font-weight:600;color:var(--mute)}
+.cmin-tool #pane-call .toolbar .tgrp,.cmin-tool #pane-call .toolbar #customBox{display:none!important}.cmin-tool #pane-call .toolbar .tsum{display:inline}
+.needs{display:none;padding:10px 22px 4px}.needs .nxt{margin:0 0 8px;font-size:15px}.needs .ask{border:2px solid #FF9500;border-radius:14px;padding:10px;margin:6px 0 10px;background:rgba(255,149,0,.08)}.needs .ask p{margin:6px 0}
+.cmin-card #card > :not(.state):not(.pri):not(.head):not(.needs){display:none!important}.cmin-card #card > .needs{display:block}
+#card > .needs:has(.ask){display:block}body:not(.cmin-card) #card > .needs > :not(.ask){display:none}
+.cmin-live .live .mapwrap{position:absolute!important;left:-20000px;width:900px}.cmin-live .live #vitals,.cmin-live .live #peers,.cmin-live .live #netJobs,.cmin-live .live #ldLast,.cmin-live .live #sbInfo{display:none!important}.cmin-live .live .chatlog{max-height:64px}
+#tab-call.askdot{position:relative}#tab-call.askdot::after{content:"";position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#FF9500;box-shadow:0 0 0 3px rgba(255,149,0,.3);animation:pulse 1s infinite}
 </style>
 </head>
 <body>
@@ -5807,9 +5815,60 @@ document.addEventListener("click", e => { let b; const g = s => e.target.closest
 setInterval(() => { try { trkTick(); } catch (e) {} }, 2000);
 setInterval(() => { try { closureTick(); stenTick(); storyTick2(); incTick(); otdTick(); } catch (e) { console.error(e); } }, 15000);
 
+// ==================== 0.58: collapsible Mission, On task and Live flight sections; cabin asks as notifications ====================
+const UIC = () => (ST.ui = ST.ui || {collapse: {}}).collapse || (ST.ui.collapse = {});
+function setCollapse(k, on) { UIC()[k] = on; save(); applyCollapse(); }
+function applyCollapse() { const C = UIC(); ["tool", "card", "live"].forEach(k => document.body.classList.toggle("cmin-" + k, !!C[k]));
+  document.querySelectorAll("[data-cmin]").forEach(b => { const on = !!C[b.dataset.cmin]; b.setAttribute("aria-expanded", String(!on)); b.textContent = on ? "Show more ▾" : "Show less ▴"; });
+  try { if (typeof MAP !== "undefined" && MAP && !C.live) setTimeout(() => MAP.invalidateSize(), 60); } catch (e) {} toolSummary(); }
+// toolbar (Mission and Time)
+{ const tb = document.querySelector("#pane-call .toolbar"); if (tb && !tb.querySelector("[data-cmin]")) { tb.insertAdjacentHTML("beforeend", `<span class="tsum" id="toolSum"></span><button class="ghost cminb" data-cmin="tool" aria-expanded="true">Show less ▴</button>`); } }
+function toolSummary() { const el = $("toolSum"); if (!el) return; const ty = document.querySelector("#types [aria-pressed=true]"), ti = document.querySelector("#times [aria-pressed=true]"); el.textContent = `Mission: ${ty ? ty.textContent : "Any"} · Time: ${ti ? ti.textContent : "Now"}`; }
+// live flight
+{ const lt = document.querySelector(".live .livetop"); if (lt && !lt.querySelector("[data-cmin]")) lt.insertAdjacentHTML("beforeend", `<button class="ghost cminb" data-cmin="live" aria-expanded="true">Show less ▴</button>`); }
+// the On task / call-out card: a summary and everything that needs an answer stay visible
+const DECIDE = ["[data-quote]", "[data-pref]", "[data-dipre]", "[data-clwait]", "[data-clre]", "[data-cldiv]", "[data-cargo]", "[data-swapac]", "[data-tank]", "[data-defstep]", "[data-mibtask]", "[data-docs]", "[data-nr]", "[data-alt]", ".opsn.warn", ".warn"];
+function asksHTML() {
+  const out = [];
+  if (IC.q) { const x = ICOM[IC.q.k]; out.push(`<div class="ask"><b>Cabin intercom</b><p>${esc(x.q)}</p><div class="icb">${x.a.map((a, j) => `<button class="${j ? "ghost" : "btn accept"}" data-icom="${j}">${esc(a[0])}</button>`).join("")}</div></div>`); }
+  if (DT.q) { const X = (DT.q.src === "eq" ? EQUIP : DETER)[DT.q.k]; out.push(`<div class="ask"><b>${DT.q.src === "eq" ? "Medical equipment failure" : "Patient deteriorating"}</b><p>${esc(X[0])}</p><div class="icb">${X[1].map((a, j) => `<button class="${j ? "ghost" : "btn accept"}" data-deter="${j}">${esc(a[0])}</button>`).join("")}</div></div>`); }
+  if (MD.q) { const m = byId(MD.q); if (m && m.md) out.push(`<div class="ask"><b>Medical director</b><p>A second opinion on the patient: ${esc(m.md.reason)}.</p><div class="icb"><button class="btn accept" data-md="yes">Accept the advice</button><button class="ghost" data-md="no">Keep the plan</button></div></div>`); }
+  return out.join("");
+}
+function cardExtras(m) {
+  const cd = $("card"); if (!cd || !m) return;
+  cd.querySelectorAll(":scope > .needs, :scope > .cmintop").forEach(e => e.remove());
+  const i = Math.min(m.legs.length - 1, legNow(m)), L = m.legs[i];
+  const seen = new Set(), keep = [];
+  DECIDE.forEach(sel => cd.querySelectorAll(sel).forEach(b => { const p = b.closest("p, .dsteps, .qrow, .abn, .sub > div") || b; if (seen.has(p) || p.closest(".needs")) return; if ([...seen].some(q => q.contains(p) || p.contains(q))) return; seen.add(p); keep.push(p); }));
+  const needs = document.createElement("div"); needs.className = "needs";
+  needs.innerHTML = `<p class="nxt"><b>${esc(L.cs)}</b> ${L.a} → ${L.b} · dep ${tLocal(new Date(L.dep), AP[L.a].tz)} · arr ${tLocal(new Date(L.arr), AP[L.b].tz)} local · ${L.ppl.length} on board · leg ${i + 1} of ${m.legs.length}</p>` + asksHTML();
+  if (keep.length) { const h = document.createElement("p"); h.className = "why"; h.textContent = "Needs your attention:"; needs.appendChild(h); keep.slice(0, 12).forEach(p => { const c = p.cloneNode(true); c.removeAttribute("id"); c.querySelectorAll("[id]").forEach(e => e.removeAttribute("id")); needs.appendChild(c); }); }
+  const head = cd.querySelector(":scope > .head") || cd.querySelector(":scope > .state"); if (head) head.after(needs); else cd.prepend(needs);
+  const st = cd.querySelector(":scope > .state"); if (st && !st.querySelector("[data-cmin]")) st.insertAdjacentHTML("beforeend", `<button class="ghost cminb" data-cmin="card" aria-expanded="true">Show less ▴</button>`);
+  applyCollapse();
+}
+{ const _rc = renderCard; renderCard = function (m) { const r = _rc(m); try { cardExtras(m); } catch (e) { console.error(e); } return r; }; }
+// cabin asks: system notification, chime, tab badge and a reminder, on top of the pop-up
+const ASKN = {key: null, at: 0};
+function chime() { try { const a = new (window.AudioContext || window.webkitAudioContext)(), t = a.currentTime; [[988, 0], [1319, .18], [988, .5], [1319, .68]].forEach(([f, d]) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; o.type = "sine"; g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.22, t + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d + .35); o.connect(g).connect(a.destination); o.start(t + d); o.stop(t + d + .4); }); } catch (e) {} }
+function askAlert(title, body, key) {
+  if (ASKN.key === key) return; ASKN.key = key; ASKN.at = Date.now(); notify(`Ember · ${title}`, body); chime();
+  const tb = $("tab-call"); if (tb) tb.classList.add("askdot"); askTitle(true);
+  if (CUR && CUR.status === "active") renderCard(CUR);
+}
+let ATT = null; function askTitle(on) { clearInterval(ATT); const base = document.title.replace(/^● /, ""); if (!on) { document.title = base; return; } let k = 0; ATT = setInterval(() => { document.title = (k++ % 2 ? "" : "● ") + base; }, 900); }
+function askClear() { if (IC.q || DT.q || MD.q) return; ASKN.key = null; const tb = $("tab-call"); if (tb) tb.classList.remove("askdot"); askTitle(false); if (CUR && CUR.status === "active") renderCard(CUR); }
+{ const _s = icomShow; icomShow = function () { const r = _s.apply(this, arguments); try { if (IC.q) askAlert("Cabin intercom", ICOM[IC.q.k].q, "ic" + IC.q.t); else askClear(); } catch (e) {} return r; }; }
+{ const _s = deterShow; deterShow = function () { const r = _s.apply(this, arguments); try { if (DT.q) askAlert(DT.q.src === "eq" ? "Medical equipment failure" : "Patient deteriorating", (DT.q.src === "eq" ? EQUIP : DETER)[DT.q.k][0], "dt" + DT.q.t); else askClear(); } catch (e) {} return r; }; }
+{ const _s = mdShow; mdShow = function (m) { const r = _s.apply(this, arguments); try { if (MD.q && m && m.md) askAlert("Medical director", `A second opinion on the patient: ${m.md.reason}.`, "md" + MD.q); else askClear(); } catch (e) {} return r; }; }
+setInterval(() => { try { if ((IC.q || DT.q || MD.q) && ASKN.key && Date.now() - ASKN.at > 45000) { ASKN.at = Date.now(); notify("Ember · still waiting", "The cabin is waiting for an answer."); chime(); } } catch (e) {} }, 5000);
+document.addEventListener("click", e => { const b = e.target.closest("[data-cmin]"); if (b) { setCollapse(b.dataset.cmin, !UIC()[b.dataset.cmin]); return; } if (e.target.closest("#types button, #times button")) setTimeout(toolSummary, 50); });
+setTimeout(applyCollapse, 1200);
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.56.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.57");
+const APPVER = () => (window.NL_APPVERSION || "1.57.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.58");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

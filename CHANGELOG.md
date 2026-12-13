@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.58 (13 Dec 2026)
+- The Mission and Time bar, the call-out / On task card and the Live flight panel each have a "Show less" button. Collapsed, the bar shows a one-line summary; the card keeps the callsigns, the current leg (route, times, people on board) and everything that needs an answer (cabin and medical calls, closures, clearances, quotes, client requests, checklist items, warnings); Live flight keeps the status, flight data tiles and a short chat strip. The choice is remembered
+- Cabin intercom, patient deterioration, equipment failures and medical director calls now also send a system notification with a chime, put an orange dot on the Call-out tab, flash the window title, appear inside the On task card with answer buttons, and remind you every 45 seconds until answered
+
 ## 0.57 (13 Dec 2026)
 Flying and realism
 - SimBrief per leg: import your latest SimBrief plan for the current leg (or it happens automatically when the plan matches). Ramp fuel, trip burn, reserves, alternate, cruise level and en-route time replace the app's estimates in the flight plan, load sheet and fuel monitor
