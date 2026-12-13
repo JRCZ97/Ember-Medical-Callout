@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.68.0",
-  "displayVersion": "0.69",
+  "version": "1.69.0",
+  "displayVersion": "0.70",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.69: Ember Defence Switzerland T-798 at Bern",
+  "notes": "0.70: SUI and IRL callsigns",
   "released": "2026-12-13"
 }

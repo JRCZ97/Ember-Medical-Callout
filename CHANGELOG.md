@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.70 (13 Dec 2026)
+- T-798 now flies with the Swiss Air Force designator SUI (telephony "Swiss Air Force"), and 296 with the Irish Air Corps designator IRL (telephony "Irish"). Head-of-government flights use SUI01/IRL01, other government principals SUI02/IRL02
+- T-798 livery: serial on the centre engine, smaller Swiss cross set lower and centred on the fin, fin white matched to the fuselage
+
 ## 0.69 (13 Dec 2026)
 - New Ember Defence aircraft: T-798, Ember Defence Switzerland, based at Bern (LSZB), with a Swiss crew roster and accounts in Swiss francs. Head-of-government and state-visit flights carry the President of the Swiss Confederation (callsign EMA01), the Vice President of the Federal Council, the heads of the foreign affairs and defence departments, or the Federal Chancellor
 - New livery for T-798 in the Liveries tab: all white with grey cheatlines sweeping from the nose, the red disc and white Swiss cross on the fin, a black T-serial on the tail and a small Swiss flag by the titles

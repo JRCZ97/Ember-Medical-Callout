@@ -2057,7 +2057,7 @@ function renderPilots() {
 // ---------- spoken calls ----------
 const DIG = {"0": "zero", "1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "niner"};
 const NATO = {A: "alpha", B: "bravo", C: "charlie", D: "delta", E: "echo", F: "foxtrot", G: "golf", H: "hotel", J: "juliett", K: "kilo", L: "lima", M: "mike", N: "november", P: "papa", R: "romeo", S: "sierra", T: "tango", U: "uniform", V: "victor", W: "whiskey", X: "x-ray", Y: "yankee"};
-const TELS = {EMV: "Ember Med", EMA: "Ember", EMD: "Ember"};   // Ember Aviation and Ember Defence both fly as EMA, callsign "Ember"
+const TELS = {EMV: "Ember Med", EMA: "Ember", EMD: "Ember", SUI: "Swiss Air Force", IRL: "Irish"};   // Ember Aviation and Ember Defence both fly as EMA, callsign "Ember"
 const spokenCS = cs => `${TELS[cs.slice(0, 3)] || "Ember"} ${cs.slice(3).split("").map(d => DIG[d] || NATO[d] || d).join(" ")}`;
 function say(txt) {
   if (!OPT().voice || !window.speechSynthesis) return;
@@ -5127,7 +5127,7 @@ const ensureApts = () => XAPT.forEach(([i, n, c, k, la, lo, tz, rw]) => { if (!A
  {div: "defence", reg: "G-EDEG", name: "Ember Defence", ab: "DG", base: "EGPK", tz: "Europe/London", home: ["United Kingdom"], icao: "EMA", cs: [5201, 5299], cs1: [5201, 5249], pos: [5290, 5299], sn: "635", selcal: "EM-HJ", hex: "43C2D9", lead: ["Ms", "Rachel", "Okafor"], hosp: "Ember Defence, Prestwick", payer: "Ministry of Defence support contract", spirit: "Ember Defence"},
  {div: "defence", reg: "LN-EDN", name: "Ember Defence Norway", ab: "DN", base: "ENRY", tz: "Europe/Oslo", home: ["Norway"], icao: "EMA", cs: [5301, 5399], cs1: [5301, 5349], pos: [5390, 5399], sn: "636", selcal: "FJ-KQ", hex: "4787D1", lead: ["Mr", "Sindre", "Haugen"], hosp: "Ember Defence Norway, Rygge", payer: "Norwegian defence support contract", spirit: "Ember Defence", cur: "NOK",
   names: {M: ["Lars", "Ole", "Magnus", "Henrik", "Sindre", "Even", "Jonas", "Anders", "Erik", "Kristian"], F: ["Ingrid", "Kari", "Ingvild", "Nora", "Silje", "Maren", "Ida", "Sofie", "Thea", "Hanne"], S: ["Hansen", "Johansen", "Olsen", "Larsen", "Andersen", "Berg", "Haugen", "Bakken", "Solberg", "Lie", "Nilsen", "Pedersen", "Dahl", "Strand"]}},
- {div: "defence", reg: "296", name: "Ember Defence Ireland", ab: "DI", base: "EIDW", tz: "Europe/Dublin", home: ["Ireland"], icao: "EMA", cs: [5401, 5499], cs1: [5401, 5449], pos: [5490, 5499], sn: "637", selcal: "GK-MP", hex: "4CA9E1", lead: ["Ms", "Aoife", "Brennan"], hosp: "Ember Defence Ireland, Dublin", payer: "Irish defence support contract", spirit: "Ember Defence", cur: "EUR",
+ {div: "defence", reg: "296", name: "Ember Defence Ireland", ab: "DI", base: "EIDW", tz: "Europe/Dublin", home: ["Ireland"], icao: "IRL", cs: [5401, 5499], cs1: [5401, 5449], pos: [5490, 5499], sn: "637", selcal: "GK-MP", hex: "4CA9E1", lead: ["Ms", "Aoife", "Brennan"], hosp: "Ember Defence Ireland, Dublin", payer: "Irish defence support contract", spirit: "Ember Defence", cur: "EUR",
   names: {M: ["Conor", "Seán", "Ciarán", "Darragh", "Eoin", "Cian", "Niall", "Pádraig", "Diarmuid", "Rory"], F: ["Aoife", "Siobhán", "Niamh", "Caoimhe", "Róisín", "Orla", "Clodagh", "Sinéad", "Gráinne", "Éabha"], S: ["Murphy", "Kelly", "O'Sullivan", "Walsh", "O'Brien", "Byrne", "Ryan", "O'Connor", "Doyle", "McCarthy", "Brennan", "Gallagher", "Kennedy", "Lynch"]}}].forEach(d => { if (!AC.some(a => a.reg === d.reg)) AC.push(d); });
 Object.assign(GCOST, {"Animal transport vehicle": 320, "Armoured convoy from the embassy": 0, "Embassy minibus with escort": 0});
 const appOf = A => (A && A.div) || "medical";
@@ -5521,7 +5521,7 @@ function newsSecOK(n) { if (ST.newsAll) return true; const s = newsSec(n); retur
 { const _post = post; post = function (m, A) { const r = _post(m, A); try {
     if (m.div === "aviation" && m.regular == null && Math.random() < .4) { m.regular = R(REGULARS.length); m.prefs = []; const p0 = m.legs[0].ppl[0]; if (p0) { const [t, ...n] = REGULARS[m.regular][0].split(" "); p0.t = t; p0.n = n.join(" "); } }
     dipSetup(m, A || AC.find(a => a.reg === m.ac));
-    if (m.vipgov) { const cs = /^(Prime Minister|Taoiseach|President of the Confederation)$/.test(m.vipgov.role) ? "EMA01" : "EMA02"; m.legs.forEach(L => L.cs = cs); m.cs = cs; m.notes.push(`Special callsign ${cs} ("Ember ${cs === "EMA01" ? "Zero One" : "Zero Two"}") for the principal's flights.`); }
+    if (m.vipgov) { const one = /^(Prime Minister|Taoiseach|President of the Confederation)$/.test(m.vipgov.role), cs = desig(AC.find(a => a.reg === m.ac)) + (one ? "01" : "02"); m.legs.forEach(L => L.cs = cs); m.cs = cs; m.notes.push(`Special callsign ${cs} ("${TELS[cs.slice(0, 3)] || "Ember"} ${one ? "Zero One" : "Zero Two"}") for the principal's flights.`); }
     if (m.pair) { m.legs.forEach(L => L.cs = "EMA1"); m.cs = "EMA1"; }
   } catch (e) { console.error(e); } return r; }; }
 { const _rh = realismHTML; realismHTML = function (m) { const h = _rh(m); let x = quoteHTML(m) + prefsHTML(m) + dipHTML(m);
@@ -6883,12 +6883,15 @@ document.addEventListener("click", e => { let b; const g = s => e.target.closest
 
 // ==================== 0.69: Ember Defence Switzerland, T-798 at Bern ====================
 FX.CHF = FX.CHF || .89;
-if (!AC.some(a => a.reg === "T-798")) AC.push({div: "defence", reg: "T-798", name: "Ember Defence Switzerland", ab: "DS", base: "LSZB", tz: "Europe/Zurich", home: ["Switzerland"], icao: "EMA", cs: [5501, 5599], cs1: [5501, 5549], pos: [5590, 5599], sn: "641", selcal: "GL-PR", hex: "4B1A7E", lead: ["Ms", "Laura", "Keller"], hosp: "Ember Defence Switzerland, Bern", payer: "Swiss federal defence support contract", spirit: "Ember Defence", cur: "CHF",
+if (!AC.some(a => a.reg === "T-798")) AC.push({div: "defence", reg: "T-798", name: "Ember Defence Switzerland", ab: "DS", base: "LSZB", tz: "Europe/Zurich", home: ["Switzerland"], icao: "SUI", cs: [5501, 5599], cs1: [5501, 5549], pos: [5590, 5599], sn: "641", selcal: "GL-PR", hex: "4B1A7E", lead: ["Ms", "Laura", "Keller"], hosp: "Ember Defence Switzerland, Bern", payer: "Swiss federal defence support contract", spirit: "Ember Defence", cur: "CHF",
   names: {M: ["Lukas", "Matthias", "Daniel", "Thomas", "Simon", "Nicolas", "Julien", "Marco", "Beat", "Reto"], F: ["Laura", "Anna", "Sarah", "Nina", "Lea", "Céline", "Sandra", "Claudia", "Manuela", "Chiara"], S: ["Müller", "Meier", "Schmid", "Keller", "Weber", "Huber", "Schneider", "Meyer", "Steiner", "Fischer", "Brunner", "Baumann", "Favre", "Rochat"]}});
 
+// ==================== 0.70: national military callsigns: T-798 flies as SUI (Swiss Air Force), 296 as IRL (Irish Air Corps) ====================
+{ const NATCS = {"296": "IRL", "T-798": "SUI"}; const _xa = xferApply; xferApply = function (reg, to) { _xa.apply(this, arguments); const A = AC.find(a => a.reg === reg); if (A && NATCS[reg] && A.div === "defence") A.icao = NATCS[reg]; }; }
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.68.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.69");
+const APPVER = () => (window.NL_APPVERSION || "1.69.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.70");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
