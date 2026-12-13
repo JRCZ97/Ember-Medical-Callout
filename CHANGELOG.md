@@ -3,6 +3,11 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.62 (13 Dec 2026)
+- ZK-EMZ has moved to Bonriki International Airport, Tarawa (NGTA). It now picks up from Nauru, Tuvalu, the Marshall Islands, Fiji, the Solomon Islands, Vanuatu, Samoa, Tonga, Wallis, New Caledonia and Papua New Guinea, and delivers to Tungaru Central Hospital or Betio Hospital. Specialist cases go to Auckland, Brisbane, Sydney, Suva or Honolulu
+- When a call-out is abandoned away from base, the aircraft now flies one positioning leg straight back to base, starting automatically, and earns no revenue. Before, the next call-out started from where it was left. This now applies to Ember Aviation and Ember Defence too
+- Bases far from other airports no longer fail to build a call-out when one of the destination pools is empty
+
 ## 0.61 (13 Dec 2026)
 - Ember Defence state visits: a head of government tours two or three foreign cities, with one night stop. While you're on the ground between legs the private office changes the programme: overruns, early departures, an extra stop, a cancelled stop or extra passengers. Your answers set their satisfaction score, which counts towards the mission grade
 - Ember Defence quick-reaction standby (QRA): book a 2, 4 or 8-hour shift from the Standby section. A launch call can come at any time: you get 5 minutes to accept and 30 minutes to get airborne. Take-off is detected from the simulator, or there's an "Airborne now" button. Other call-outs are held during the shift

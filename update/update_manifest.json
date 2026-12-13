@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.60.0",
-  "displayVersion": "0.61",
+  "version": "1.61.0",
+  "displayVersion": "0.62",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.61: state visits, QRA standby, patient condition changes, organ team pickups, jet cards, seasonal liveries",
+  "notes": "0.62: ZK-EMZ to Tarawa, one-leg return after an abandoned call-out",
   "released": "2026-12-13"
 }
