@@ -3,6 +3,11 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.55 (13 Dec 2026)
+- Ember Defence: new "Head of government" tasking. Fly a Prime Minister, Deputy Prime Minister, Foreign Secretary, Defence Secretary, Chancellor, or a visiting President or Vice President (Norway: Prime Minister, Foreign Minister, Minister of Defence) to summits, state visits, funerals, trade missions, peace talks, conferences, troop visits and disaster visits in cities and towns around the world, anywhere a Falcon 8X can land within range. A protection team and aides travel with them, and the on-blocks time matters. These also turn up in "Government flight" and "Any tasking"
+- The empty call-out card in Ember Aviation and Ember Defence now shows their own feather mark (gold and green) instead of Ember Medical's
+- LN-EDN livery update: nose stripes matched to the fuselage line on each side separately, and level winglet stripes
+
 ## 0.54 (13 Dec 2026)
 - Ember Defence now flies under the EMA designator with the radio callsign "Ember", the same as Ember Aviation (for example EMA5123, "Ember five one two three"). Ember Aviation's callsign is now "Ember" too
 - LN-EDN livery update in the livery manager: nose stripe lined up with the fuselage line, winglet stripe higher, matching engine roundels and clean engines
