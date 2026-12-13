@@ -541,10 +541,10 @@ const AC = [
  {reg:"G-EMWL",name:"Wales",base:"EGFF",cs:[5101,5199],cs1:[501,549],pos:[550,599],sn:"619",selcal:"LM-JQ",hex:"42CE78",lead:["Mrs","Sian","Llewellyn"],
   hosp:"the University Hospital of Wales, Cardiff",trauma:"the University Hospital of Wales major trauma centre",cardiac:"the University Hospital of Wales",child:"the Noah's Ark Children's Hospital for Wales",burns:"the Welsh Centre for Burns, Morriston Hospital (road transfer)",neo:"the University Hospital of Wales neonatal unit",tx:"the University Hospital of Wales",
   reg_:["EGFH","EGFE","EGNR","EGGP","EGHQ","EGTE","EGHE","EGJJ","EGJB","EIDW","EICK","EGGD","EGBJ"],spec:["EGBB","EGGD","EGLL","EGCC","EGGP","EGNX"]},
- {reg:"ZK-EMZ",name:"New Zealand",ab:"NZ",base:"NGTA",tz:"Pacific/Tarawa",home:["Kiribati","Tuvalu","Nauru","Marshall Islands"],cs:[7101,7199],cs1:[701,749],pos:[750,799],sn:"620",selcal:"BP-EK",hex:"C8158A",lead:["Ms","Aroha","Ngata"],
-  hosp:"Tungaru Central Hospital",trauma:"Tungaru Central Hospital",cardiac:"Tungaru Central Hospital",child:"the Tungaru Central Hospital children's ward",burns:"Tungaru Central Hospital",neo:"the Tungaru Central Hospital neonatal unit",tx:"Tungaru Central Hospital",
-  reg_:["ANYN","NGFU","PKMJ","NFFN","NFNA","AGGH","NVVV","NSFA","NFTF","NLWW","NWWW","AYPY"],spec:["NZAA","YBBN","YSSY","NFNA","PHNL"],
-  far:["KLAX","KSFO","WSSS","RJAA","VHHH","SCEL","WADD","RPLL","PGUM","SCIP","VTBS","VTSP","NZCH","NZWN","YPDN","YBRM","YBAS","YMML"],
+ {reg:"ZK-EMZ",name:"New Zealand",ab:"NZ",base:"NZAA",tz:"Pacific/Auckland",home:["New Zealand"],cs:[7101,7199],cs1:[701,749],pos:[750,799],sn:"620",selcal:"BP-EK",hex:"C8158A",lead:["Ms","Aroha","Ngata"],
+  hosp:"Middlemore Hospital",trauma:"Auckland City Hospital",cardiac:"Auckland City Hospital cardiothoracic unit",child:"Starship Children's Hospital",burns:"the National Burn Centre, Middlemore Hospital",neo:"the Auckland City Hospital neonatal unit",tx:"Auckland City Hospital",
+  reg_:["NZWR","NZKK","NZKT","NZGB","NZHN","NZTG","NZRO","NZAP","NZGS","NZNR","NZNP","NZWU","NZPM","NZWN","NZNS","NZWB","NZCH","NZKI","NZHK","NZWS","NZTU","NZOU","NZDN","NZQN","NZWF","NZMC","NZIV","NZCI"],spec:["NZWN","NZCH","NZHN","NZDN","YSSY","YMML","YBBN"],
+  far:["KLAX","KSFO","WSSS","RJAA","VHHH","SCEL","WADD","RPLL","PGUM","SCIP","VTBS","VTSP","PKMJ","ANYN","NGFU","NLWW","YPDN","YBRM","YBAS"],
   cur:"NZD",payer:"Health New Zealand contract",names:{M:["Wiremu","Tane","Nikau","Mikaere","Hemi","Rawiri","Liam","Oliver","Jack","Noah","Lachlan","Hamish"],F:["Aroha","Mere","Kiri","Anahera","Ngaio","Hana","Olivia","Charlotte","Isla","Amelia","Ruby","Mia"],S:["Ngata","Parata","Tipene","Te Rangi","Walker","Wilson","Thompson","Campbell","Robinson","Anderson","Taylor","Brown","Clarke","Kereama"]}},
  {reg:"LN-EMN",name:"Norway",ab:"NO",base:"ENGM",tz:"Europe/Oslo",home:["Norway"],cs:[8101,8199],cs1:[801,849],pos:[850,899],sn:"621",selcal:"CK-DR",hex:"47A3C2",lead:["Mrs","Ingrid","Solberg"],
   hosp:"Akershus University Hospital",trauma:"Oslo University Hospital, Ullevål",cardiac:"Oslo University Hospital, Rikshospitalet",child:"Oslo University Hospital children's clinic, Rikshospitalet",burns:"the national burns centre, Haukeland University Hospital, Bergen",neo:"the Akershus University Hospital neonatal unit",tx:"Oslo University Hospital, Rikshospitalet",
@@ -665,7 +665,7 @@ const HOSP = {
  "G-EMNW": [["Wythenshawe Hospital","GCXB",10],["Manchester Royal Infirmary","GX",25],["Salford Royal Hospital","T",30],["the Royal Manchester Children's Hospital","K",25],["St Mary's Hospital neonatal unit, Manchester","N",25],["Stepping Hill Hospital, Stockport","G",25],["the Royal Preston Hospital","T",50],["Alder Hey Children's Hospital, Liverpool","K",50],["Liverpool Heart and Chest Hospital","C",50],["Aintree University Hospital","T",50]],
  "G-EMSC": [["the Royal Infirmary of Edinburgh","GTCX",30],["the Royal Hospital for Children and Young People, Edinburgh","K",30],["the Simpson Centre neonatal unit, Edinburgh","N",30],["St John's Hospital burns unit, Livingston","BG",20],["the Western General Hospital, Edinburgh","G",25],["Forth Valley Royal Hospital, Larbert","G",35],["the Queen Elizabeth University Hospital, Glasgow","TX",50],["the Golden Jubilee National Hospital, Clydebank","C",55],["the Royal Hospital for Children, Glasgow","K",50]],
  "G-EMWL": [["the University Hospital of Wales, Cardiff","GTCXN",25],["the Noah's Ark Children's Hospital for Wales","K",25],["the Welsh Centre for Burns, Morriston Hospital","BC",45],["University Hospital Llandough","G",20],["the Princess of Wales Hospital, Bridgend","G",25],["the Grange University Hospital, Cwmbran","GN",35],["Southmead Hospital, Bristol","T",55],["the Bristol Heart Institute","C",55],["Bristol Royal Hospital for Children","K",55]],
- "ZK-EMZ": [["Tungaru Central Hospital, Nawerewere","GTCXB",15],["the Tungaru Central Hospital children's ward","K",15],["the Tungaru Central Hospital neonatal unit","N",15],["Betio Hospital","G",35]],
+ "ZK-EMZ": [["Auckland City Hospital","GTCX",25],["Starship Children's Hospital","K",25],["Middlemore Hospital","GTB",15],["the National Burn Centre, Middlemore Hospital","B",15],["the Auckland City Hospital neonatal unit","N",25],["the Middlemore Hospital neonatal unit","N",15],["Auckland City Hospital cardiothoracic unit","C",25],["North Shore Hospital","G",35],["Waitakere Hospital","G",35],["Waikato Hospital, Hamilton","TGN",90]],
  "LN-EMN": [["Akershus University Hospital","GN",25],["Oslo University Hospital, Ullevål","TG",40],["Oslo University Hospital, Rikshospitalet","CXK",40],["Oslo University Hospital children's clinic, Rikshospitalet","K",40],["the Akershus University Hospital neonatal unit","N",25],["the Ullevål neonatal unit","N",40],["Kongsvinger Hospital","G",40],["Lillehammer Hospital","G",60],["Haukeland University Hospital burns centre, Bergen (by air)","B",40]],
  "F-HEMF": [["Hôpital Avicenne, Bobigny","G",15],["Hôpital de la Pitié-Salpêtrière","TCX",40],["Hôpital Bichat-Claude-Bernard","CX",25],["Hôpital Beaujon, Clichy","X",30],["Hôpital Necker-Enfants Malades","K",45],["Hôpital Robert-Debré","KN",25],["Hôpital Robert-Debré neonatal unit","N",25],["the Percy military hospital burns centre, Clamart","B",55],["Hôpital Saint-Louis","G",25],["Hôpital Lariboisière","T",25]],
  "EI-EMD": [["the Mater Misericordiae University Hospital","GTC",25],["St James's Hospital","CXGB",35],["Beaumont Hospital","GX",15],["Children's Health Ireland at Crumlin","K",40],["the Rotunda Hospital neonatal unit","N",25],["Connolly Hospital, Blanchardstown","G",25]],
@@ -845,7 +845,7 @@ function renderUsage() {
   const T = rows.reduce((t, r) => { for (const k in r.u) if (typeof r.u[k] === "number" && k !== "first" && k !== "last") t[k] = (t[k] || 0) + r.u[k]; t.n = (t.n || 0) + r.n; return t; }, {});
   const hrs = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`, most = rows.slice().sort((x, y) => y.u.blockMin - x.u.blockMin)[0];
   $("useStats").innerHTML = [["Call-outs", fmtN(T.offered || 0)], ["Completed", fmtN(T.completed || 0)], ["Block hours", hrs(T.blockMin || 0)], ["Distance", `${fmtN(T.nm || 0)} nm`], ["Busiest aircraft", most && most.u.blockMin ? most.a.reg : "–"]].map(([k, x]) => `<div class="tile"><small>${k}</small><b>${x}</b></div>`).join("");
-  $("usebody").innerHTML = rows.map(({a, u, n, avg}) => `<tr><td class="regc"><b>${a.reg}</b><div class="why">${esc(a.name)} · ${a.base} · s/n ${a.sn}</div></td><td class="regc">${(() => { const k = locOf(a.reg); return `<b>${k}</b><div class="why">${esc(AP[k] ? AP[k].c : "")}${k === a.base ? " · at base" : ' · <span style="color:var(--red)">away from base</span>'}</div>`; })()}</td><td class="n num">${u.offered}</td><td class="n num">${u.accepted}</td><td class="n num">${u.completed}</td><td class="n num">${u.declined + u.missed}</td><td class="n num">${u.abandoned + (u.cancelled || 0)}</td><td class="n num">${u.legs}</td><td class="n num">${hrs(u.blockMin)}</td><td class="n num">${fmtN(u.nm)}</td><td class="n num">${u.pob}</td><td class="n num">${n}</td><td class="n num">${avg != null ? fpmTxt(avg) : "–"}</td><td class="num" style="white-space:nowrap">${u.last ? dLocal(new Date(u.last), a.tz).replace(/ \d{4}$/, "") : "–"}</td></tr>`).join("")
+  $("usebody").innerHTML = rows.map(({a, u, n, avg}) => `<tr><td class="regc"><b>${a.reg}</b><div class="why">${esc(a.name)} · ${a.base} · s/n ${a.sn}</div></td><td class="regc">${(() => { const k = locOf(a.reg); return `<b>${k}</b><div class="why">${esc(AP[k] ? AP[k].c : "")}${k === a.base ? " · at base" : ` · <span style="color:var(--red)">away from base</span></div><button class="ghost" data-ferry="${a.reg}" style="min-height:30px;margin-top:4px">Fly back to ${a.base}: 1 leg</button><div>`}</div>`; })()}</td><td class="n num">${u.offered}</td><td class="n num">${u.accepted}</td><td class="n num">${u.completed}</td><td class="n num">${u.declined + u.missed}</td><td class="n num">${u.abandoned + (u.cancelled || 0)}</td><td class="n num">${u.legs}</td><td class="n num">${hrs(u.blockMin)}</td><td class="n num">${fmtN(u.nm)}</td><td class="n num">${u.pob}</td><td class="n num">${n}</td><td class="n num">${avg != null ? fpmTxt(avg) : "–"}</td><td class="num" style="white-space:nowrap">${u.last ? dLocal(new Date(u.last), a.tz).replace(/ \d{4}$/, "") : "–"}</td></tr>`).join("")
     + `<tr class="tot"><td><b>Fleet</b></td><td></td><td class="n num">${T.offered || 0}</td><td class="n num">${T.accepted || 0}</td><td class="n num">${T.completed || 0}</td><td class="n num">${(T.declined || 0) + (T.missed || 0)}</td><td class="n num">${(T.abandoned || 0) + (T.cancelled || 0)}</td><td class="n num">${T.legs || 0}</td><td class="n num">${hrs(T.blockMin || 0)}</td><td class="n num">${fmtN(T.nm || 0)}</td><td class="n num">${T.pob || 0}</td><td class="n num">${T.n || 0}</td><td></td><td></td></tr>`;
 }
 
@@ -1200,7 +1200,7 @@ function renderLog() {
   $("logbody").innerHTML = L.length ? L.map(m => `<tr data-id="${m.id}"><td class="num" style="white-space:nowrap">${m.ref || "–"}</td><td class="num" style="white-space:nowrap">${dLocal(new Date(m.call), tzOf(m)).replace(/ \d{4}$/, "")}</td><td class="num">${tLocal(new Date(m.call), tzOf(m))}</td><td>${m.ac}</td><td class="num">${m.legs.map(x => x.cs).join(", ")}</td><td class="num">${[m.legs[0].a, ...m.legs.map(x => x.b)].join("–")}</td><td><span class="dot" style="background:${COL[m.type]}"></span>${(m.label || LABEL[m.type])}</td><td><span class="stat s-${m.status || "plan"}">${STATUS[m.status] || "Generated"}</span></td><td class="n num">${hm(m.legs.reduce((s, x) => s + x.blk, 0))}</td></tr>`).join("")
     : `<tr><td colspan="9" class="empty">No call-outs yet. Stay on standby, or press Call out.</td></tr>`;
 }
-function add(m) { ST.log.push(m); ST.log = ST.log.slice(-500); save(); renderCard(m); renderLog(); }
+function add(m) { ST.log.push(m); logTrim(); save(); renderCard(m); renderLog(); }
 const byId = id => ST.log.find(x => x.id === id);
 const OFFER_MIN = 15;
 const FREQ = {quiet: ["Quiet", 120, 300], normal: ["Normal", 45, 180], busy: ["Busy", 15, 60], demo: ["Urgent", 1, 3]};
@@ -2046,7 +2046,7 @@ function pilots() {
   return ST.pilots;
 }
 const pilotName = id => (pilots().find(p => p.id === (id || "p1")) || {name: (ST.pilotsGone || {})[id || "p1"] ? `${ST.pilotsGone[id || "p1"]} (deleted)` : "Pilot"}).name;
-const mine = x => (x.pilot || "p1") === ST.pilot && !(ST.statsFrom && (x.doneAt || x.t || x.call || 0) < ST.statsFrom);
+const mine = x => (x.pilot || "p1") === ST.pilot && !(ST.statsFrom && !x.imp && (x.doneAt || x.t || x.call || 0) < ST.statsFrom);
 function renderPilots() {
   if (!$("pilotSel")) return;
   $("pilotSel").innerHTML = pilots().map(p => `<option value="${p.id}"${p.id === ST.pilot ? " selected" : ""}>${esc(p.name)}</option>`).join("");
@@ -5447,7 +5447,7 @@ function xferTick() { Object.entries(ST.xfer || {}).forEach(([reg, x]) => { if (
 
 // ---------- 12. section ranks and awards ----------
 const SECRANK = {medical: [["Flight Officer", 0], ["Medevac Captain", 100], ["Senior Medevac Captain", 300], ["Chief Pilot, Ember Medical", 1000]], aviation: [["Charter First Officer", 0], ["Charter Captain", 50], ["Senior Charter Captain", 200], ["Chief Pilot, Ember Aviation", 600]], defence: [["Line Pilot", 0], ["Mission Captain", 50], ["Senior Mission Captain", 200], ["Chief Pilot, Ember Defence", 600]]};
-function secHours(pid) { const o = {medical: 0, aviation: 0, defence: 0}; ST.log.forEach(m => { if (m.status !== "done" || (m.pilot || "p1") !== (pid || ST.pilot) || (ST.statsFrom && (m.doneAt || m.call) < ST.statsFrom)) return; o[secOf(m)] += m.legs.reduce((a, L) => a + L.blk, 0) / 60; }); return o; }
+function secHours(pid) { const o = {medical: 0, aviation: 0, defence: 0}; ST.log.forEach(m => { if (m.status !== "done" || (m.pilot || "p1") !== (pid || ST.pilot) || (ST.statsFrom && !m.imp && (m.doneAt || m.call) < ST.statsFrom)) return; o[secOf(m)] += m.legs.reduce((a, L) => a + L.blk, 0) / 60; }); return o; }
 const secRank = (sec, h) => { const L = SECRANK[sec]; let k = 0; L.forEach((r, i) => { if (h >= r[1]) k = i; }); return {name: L[k][0], next: L[k + 1]}; };
 { const _aw = awardsFor; awardsFor = function (year) { const A = _aw(year); if (!A) return A; try {
     const M = ST.log.filter(m => m.status === "done" && new Date(m.call).getUTCFullYear() === year), byP = sec => { const c = {}; M.filter(m => secOf(m) === sec).forEach(m => { const p = m.pilot || "p1"; c[p] = (c[p] || 0) + m.legs.reduce((a, L) => a + L.blk, 0) / 60; }); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]; };
@@ -6174,16 +6174,7 @@ setTimeout(() => { try { renderQRA(); jc(); } catch (e) {} }, 1500);
 
 // ==================== 0.62: abandoned away from base -> one positioning leg straight home; ZK-EMZ moved to Tarawa ====================
 LABEL.pos = "Return to base"; COL.pos = COL.pos || "#7A8691";
-function ferryHome(m) {
-  const A = AC.find(a => a.reg === m.ac), at = (ST.loc || {})[m.ac]; if (!A || !at || at === A.base || !AP[at] || ST.active || ST.offer) return;
-  const fm = mkMission(A, new Date(), [[at, A.base, [], `Return to base: positioning from ${where(at)} after the call-out was abandoned`, 0]], "pos", 3);
-  if (A.div) { fm.div = A.div; fm.ref = fm.ref.replace(/^EMM/, A.div === "defence" ? "EMD" : "EMA"); }
-  Object.assign(fm, {label: "Return to base", ferry: true, client: "Ember internal positioning", crew: crewFor(fm.ac), offeredAt: Date.now()});
-  fm.notes.push(`${m.legs.map(L => L.cs).join(" / ")} was abandoned with the aircraft at ${at}: one positioning leg straight back to ${A.base}. No revenue for this leg.`);
-  fm.status = "active"; fm.acceptedAt = Date.now(); fm.flown = [false]; fm.pilot = ST.pilot; fm.contract = "std"; ST.active = fm.id; ST.auto.next = null;
-  try { crewOn(fm); } catch (e) {}
-  add(fm); CUR = fm; renderChips(); toast(`${m.ac} flies one leg back to base: ${fm.legs[0].cs} ${at}–${A.base}.`);
-}
+function ferryHome(m) { ferryStart(m.ac, `Return to base: positioning from ${where((ST.loc || {})[m.ac] || m.ac)} after the call-out was abandoned`, `${m.legs.map(L => L.cs).join(" / ")} was abandoned away from base: one positioning leg straight back. No revenue for this leg.`); }
 { const _act = act; act = function (kind) { const m = CUR, was = m && m.status; const r = _act.apply(this, arguments);
     try { if (kind === "abandon" && m && was === "active" && m.status === "abandoned" && !m.ferry) ferryHome(m); } catch (e) { console.error(e); } return r; }; }
 { const _f = finance; finance = function (m) { const F = _f(m); try { if (m && m.ferry) { F.rev = []; F.revenue = 0; F.margin = -F.cost; F.pct = 0; F.gbp = {cost: F.cost * FX[F.cur], revenue: 0, margin: -F.cost * FX[F.cur]}; } } catch (e) {} return F; }; }
@@ -6192,9 +6183,104 @@ function ferryHome(m) {
 { const _of = outcomeFor; outcomeFor = function (m) { const o = _of(m); try { if (m && m.ferry && o) { o.text = `Positioning leg back to ${m.legs[m.legs.length - 1].b} completed: the aircraft is back at base and ready for the next call-out.`; o.notes = (o.notes || []).filter(n => !/patient|client|passenger|hospital/i.test(n)); } } catch (e) {} return o; }; }
 if (!ST.mig062) { ST.loc = ST.loc || {}; if (!ST.loc["ZK-EMZ"] || ST.loc["ZK-EMZ"] === "NZAA") ST.loc["ZK-EMZ"] = "NGTA"; ST.mig062 = 1; try { save(); } catch (e) {} }
 
+// ==================== 0.63: upload a previous save; fly an away aircraft home in one leg ====================
+function logTrim() {   // keep far more history than before; thin old flight tracks so the save stays small
+  ST.log = ST.log.slice(-3000); const n = ST.log.length;
+  ST.log.forEach((m, i) => { if (i < n - 50 && m.trk && !m.trkThin) { Object.keys(m.trk).forEach(k => { const T = m.trk[k]; if (T && T.length > 200) m.trk[k] = T.filter((_, j) => j % 10 === 0 || j === T.length - 1); }); m.trkThin = 1; } });
+}
+function ferryStart(reg, why, note) {
+  const A = AC.find(a => a.reg === reg), at = (ST.loc || {})[reg]; if (!A || !at || at === A.base || !AP[at]) return false;
+  if (ST.active || ST.offer) { toast("Finish or clear the current call-out first."); return false; }
+  const fm = mkMission(A, new Date(), [[at, A.base, [], why || `Return to base: positioning from ${where(at)} to ${where(A.base)}`, 0]], "pos", 3);
+  if (A.div) { fm.div = A.div; fm.ref = fm.ref.replace(/^EMM/, A.div === "defence" ? "EMD" : "EMA"); }
+  Object.assign(fm, {label: "Return to base", ferry: true, client: "Ember internal positioning", crew: crewFor(fm.ac), offeredAt: Date.now()});
+  fm.notes.push(note || `One positioning leg from ${at} straight back to ${A.base}. No revenue for this leg.`);
+  fm.status = "active"; fm.acceptedAt = Date.now(); fm.flown = [false]; fm.pilot = ST.pilot; fm.contract = "std"; ST.active = fm.id; ST.auto.next = null;
+  try { crewOn(fm); } catch (e) {}
+  if (ST.ac !== reg) { ST.ac = reg; try { if (typeof setApp === "function" && A.div !== undefined) setApp(A.div || "medical"); } catch (e) {} }
+  add(fm); CUR = fm; renderChips(); try { renderUsage(); } catch (e) {} if (typeof showTab === "function") showTab("call");
+  toast(`${reg} flies one leg back to base: ${fm.legs[0].cs} ${at}–${A.base}.`); return true;
+}
+function awayNote() {
+  const box = $("card") && $("card").querySelector(".empty"); if (!box) return; const old = box.querySelector(".awaynote"); if (old) old.remove();
+  const A = ac(), at = locOf(A.reg); if (at === A.base || ST.active || ST.offer) return;
+  box.insertAdjacentHTML("beforeend", `<p class="awaynote">${A.reg} is away at <b>${at}</b> (${esc(where(at))}). <button class="btn accept" data-ferry="${A.reg}" style="min-height:34px">Fly back to ${A.base}: 1 leg</button></p>`);
+}
+{ const _ec = emptyCard; emptyCard = function (msg) { const r = _ec(msg); try { awayNote(); } catch (e) {} return r; }; }
+{ const _rc = renderChips; renderChips = function () { const r = _rc.apply(this, arguments); try { if (!CUR) awayNote(); } catch (e) {} return r; }; }
+
+// ---------- upload a previous save ----------
+document.head.insertAdjacentHTML("beforeend", `<style>#impDlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(10,15,30,.45)}#impDlg[hidden]{display:none}#impDlg .box{width:min(640px,94vw);max-height:88vh;overflow:auto;background:var(--glass2,#fff);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:18px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}#impDlg .drop{border:2px dashed var(--tint,#17A398);border-radius:14px;padding:18px;text-align:center;margin:10px 0}#impDlg .drop.over{background:var(--tintsoft,rgba(23,163,152,.12))}#impDlg .row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#impDlg .bk{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(128,128,128,.2)}</style>`);
+document.body.insertAdjacentHTML("beforeend", `<div id="impDlg" hidden role="dialog" aria-modal="true" aria-label="Upload a previous save"><div class="box"><div class="logtop"><h2>Upload a previous save</h2><button class="ghost" data-imp="close">Close</button></div><div id="impBody"></div></div></div>`);
+let IMP = null;
+function impParse(text, name) {
+  let j; try { j = JSON.parse(String(text).replace(/^﻿/, "")); } catch (e) { return {err: `${name || "That file"} isn't a save file (it isn't JSON).`}; }
+  const S = j && j.app && j.state ? j.state : j;
+  if (!S || !Array.isArray(S.log)) return {err: `${name || "That file"} doesn't contain any flights.`};
+  const have = new Set(ST.log.map(m => m.id)), refs = new Set(ST.log.map(m => m.ref).filter(Boolean));
+  const ok = S.log.filter(m => m && Array.isArray(m.legs) && m.legs.length && !["offer", "active", "plan"].includes(m.status));
+  const add = ok.filter(m => !have.has(m.id) && !(m.ref && refs.has(m.ref)));
+  const ts = ok.map(m => m.doneAt || m.call).filter(Boolean).sort((a, b) => a - b);
+  return {S, name, at: (j && j.at) || ts[ts.length - 1] || null, total: ok.length, done: ok.filter(m => m.status === "done").length, add, first: ts[0], last: ts[ts.length - 1], landings: (S.landings || []).length};
+}
+async function impBackups() {
+  if (!DESK) return [];
+  try { const docs = (await Neutralino.os.getPath("documents")).replace(/\\/g, "/"), dir = `${docs}/Ember Medical/Backups`; const L = await Neutralino.filesystem.readDirectory(dir);
+    const out = []; for (const e of L) { const n = e.entry || e.name; if (!/\.json$/i.test(n || "")) continue; try { const t = await Neutralino.filesystem.readFile(`${dir}/${n}`); const P = impParse(t, n); if (!P.err) out.push({path: `${dir}/${n}`, ...P}); } catch (er) {} }
+    return out.sort((a, b) => (b.at || 0) - (a.at || 0)); } catch (e) { return []; }
+}
+function impSummary(P) {
+  const d = t => t ? dLocal(new Date(t), "Europe/London") : "–";
+  return `<div class="sub"><h3>${esc(P.name || "Save file")}</h3><p class="opsn">Saved ${d(P.at)} · ${P.total} flights (${P.done} completed) from ${d(P.first)} to ${d(P.last)} · ${P.landings} landings</p>
+    <p class="opsn"><b>${P.add.length}</b> of these flights aren't in your current save.</p>
+    <label class="opt" style="padding:4px 0"><input type="checkbox" id="impStats" checked> Count the added flights in pilot hours, ranks and awards</label>
+    <div class="row2">${P.add.length ? `<button class="btn accept" data-imp="merge">Add the ${P.add.length} missing flights</button>` : `<span class="why">Nothing to add: every flight is already here.</span>`}<button class="ghost" data-imp="replace">Replace everything with this save</button><button class="ghost" data-imp="back">Choose another file</button></div>
+    <p class="why">Adding keeps everything you have now and slots the older flights into your logbook, finances and fleet usage. Replacing swaps your whole save (fleet, crews, money, settings) for this one; a backup of your current save is made first.</p></div>`;
+}
+async function impRender(msg) {
+  const el = $("impBody"); if (!el) return;
+  if (IMP) { el.innerHTML = impSummary(IMP); return; }
+  el.innerHTML = `<p class="why">Bring back flights from an earlier install or an older backup. Use an Ember backup file (.json, from Back up or the automatic backups) or the app's own save file (<code>emberMed.neustorage</code>, in the <code>.storage</code> folder of an old install).</p>
+    ${msg ? `<p class="opsn warn">${esc(msg)}</p>` : ""}<div class="drop" id="impDrop">Drop a save file here, or <button class="btn accept" data-imp="pick">Choose a file</button></div><div id="impAuto">${DESK ? `<p class="why">Looking for automatic backups…</p>` : ""}</div>`;
+  if (DESK) { const B = await impBackups(), box = $("impAuto"); if (!box || IMP) return; box.innerHTML = B.length ? `<h3 class="fsub">Automatic backups (Documents › Ember Medical › Backups)</h3>${B.map((b, k) => `<div class="bk"><span><b>${dLocal(new Date(b.at), "Europe/London")}</b> · ${b.total} flights · ${b.add.length} not in this save</span><button class="ghost" data-impbk="${k}">Use this</button></div>`).join("")}` : `<p class="why">No automatic backups found in Documents › Ember Medical › Backups.</p>`; impRender.bk = B; }
+  const dz = $("impDrop"); if (dz) { dz.ondragover = e => { e.preventDefault(); dz.classList.add("over"); }; dz.ondragleave = () => dz.classList.remove("over"); dz.ondrop = e => { e.preventDefault(); dz.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) f.text().then(t => impLoad(t, f.name)); }; }
+}
+function impLoad(text, name) { const P = impParse(text, name); if (P.err) { IMP = null; impRender(P.err); return; } IMP = P; impRender(); }
+function impOpen() { IMP = null; $("impDlg").hidden = false; impRender(); }
+async function impPick() {
+  if (!DESK) { const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,.neustorage,application/json"; inp.onchange = () => { const f = inp.files[0]; if (f) f.text().then(t => impLoad(t, f.name)); }; inp.click(); return; }
+  try { const r = await Neutralino.os.showOpenDialog("Choose a previous Ember save", {filters: [{name: "Ember save or backup", extensions: ["json", "neustorage"]}, {name: "All files", extensions: ["*"]}]}); if (!r || !r.length) return;
+    const t = await Neutralino.filesystem.readFile(r[0]); impLoad(t, r[0].split(/[\\/]/).pop()); } catch (e) { impRender("Couldn't read that file."); }
+}
+function impMerge() {
+  const P = IMP; if (!P) return; const cnt = !$("impStats") || $("impStats").checked;
+  P.add.forEach(m => { m.imp = cnt ? 1 : 0; m.impAt = Date.now(); if (m.status === "done" && !m.outcome) try { m.outcome = outcomeFor(m); } catch (e) {} });
+  ST.log = ST.log.concat(P.add).sort((a, b) => (a.call || 0) - (b.call || 0));
+  pilots(); (P.S.pilots || []).forEach(p => { if (p && p.id && !ST.pilots.some(q => q.id === p.id)) ST.pilots.push(p); });
+  const lt = new Set((ST.landings || []).map(l => l.t)); ST.landings = (ST.landings || []).concat((P.S.landings || []).filter(l => l && !lt.has(l.t))).sort((a, b) => a.t - b.t).slice(-3000);
+  logTrim(); save(); $("impDlg").hidden = true; IMP = null;
+  addNews("ember", `${P.add.length} earlier flights restored`, `Flights from ${dLocal(new Date(P.first), "Europe/London")} to ${dLocal(new Date(P.last), "Europe/London")} were added from a previous save.`);
+  toast(`Added ${P.add.length} flights from the previous save. Reloading…`); setTimeout(() => location.reload(), 1200);
+}
+async function impReplace() {
+  const P = IMP; if (!P) return; try { await backupNow(true); } catch (e) {}
+  const S = P.S; S.reset051 = S.reset051 || 1; S.offer = null; S.active = null; (S.log || []).forEach(m => { if (["offer", "active"].includes(m.status)) m.status = "abandoned"; });
+  ST = Object.assign({}, ST, S); logTrim(); save(); $("impDlg").hidden = true;
+  toast(`Replaced your save with ${P.name || "the previous save"}. Reloading…`); setTimeout(() => location.reload(), 1500);
+}
+document.addEventListener("click", e => { let b; const g = s => e.target.closest(s);
+  if ((b = g("[data-ferry]"))) { ferryStart(b.dataset.ferry); return; }
+  if (g("[data-impopen]")) { impOpen(); return; }
+  if ((b = g("[data-impbk]"))) { const B = impRender.bk || [], x = B[+b.dataset.impbk]; if (x) { IMP = x; impRender(); } return; }
+  if ((b = g("[data-imp]"))) { const k = b.dataset.imp; if (k === "close") { $("impDlg").hidden = true; IMP = null; } else if (k === "pick") impPick(); else if (k === "back") { IMP = null; impRender(); } else if (k === "merge") impMerge(); else if (k === "replace") { if (b.dataset.sure) impReplace(); else { b.dataset.sure = 1; b.textContent = "Click again to replace everything"; } } return; }
+  if (e.target.id === "impDlg") { $("impDlg").hidden = true; IMP = null; } });
+{ const top = document.querySelector('#pane-log section[aria-label="Fleet usage"] .logtop'); if (top) top.insertAdjacentHTML("beforeend", `<button class="ghost" data-impopen>Upload a previous save</button>`); }
+{ const b = $("bkLoad"); if (b) { const n = b.cloneNode(true); n.textContent = "Upload a save"; n.setAttribute("data-impopen", ""); b.replaceWith(n); } }
+if (!ST.mig063) { ST.loc = ST.loc || {}; ST.loc["ZK-EMZ"] = "NGTA"; ST.mig063 = 1; try { save(); } catch (e) {} }
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.61.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.62");
+const APPVER = () => (window.NL_APPVERSION || "1.62.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.63");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

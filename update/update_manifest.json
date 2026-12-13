@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.61.0",
-  "displayVersion": "0.62",
+  "version": "1.62.0",
+  "displayVersion": "0.63",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.62: ZK-EMZ to Tarawa, one-leg return after an abandoned call-out",
+  "notes": "0.63: upload a previous save, fly-home button, ZK-EMZ parked at Tarawa",
   "released": "2026-12-13"
 }

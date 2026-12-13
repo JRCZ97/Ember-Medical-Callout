@@ -3,6 +3,12 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.63 (13 Dec 2026)
+- Upload a previous save: from Settings (Upload a save) or the Flight log tab. Accepts an Ember backup (.json), an automatic backup from Documents › Ember Medical › Backups (listed for you), or the app's own emberMed.neustorage file from an old install. You see how many flights are missing, then either add them to your current save or replace everything (your current save is backed up first). Added flights count towards pilot hours, ranks and awards unless you untick it
+- The flight log now keeps up to 3,000 call-outs instead of 500, so older flights are no longer dropped. Flight tracks on older call-outs are thinned to keep the save small
+- ZK-EMZ is based at Auckland (NZAA) again, with its New Zealand work, but the aircraft is parked at Tarawa (NGTA)
+- Any aircraft away from base now has a "Fly back to base: 1 leg" button, on the empty call-out card and in Fleet usage. It starts a single positioning leg home, the same one used after an abandoned call-out
+
 ## 0.62 (13 Dec 2026)
 - ZK-EMZ has moved to Bonriki International Airport, Tarawa (NGTA). It now picks up from Nauru, Tuvalu, the Marshall Islands, Fiji, the Solomon Islands, Vanuatu, Samoa, Tonga, Wallis, New Caledonia and Papua New Guinea, and delivers to Tungaru Central Hospital or Betio Hospital. Specialist cases go to Auckland, Brisbane, Sydney, Suva or Honolulu
 - When a call-out is abandoned away from base, the aircraft now flies one positioning leg straight back to base, starting automatically, and earns no revenue. Before, the next call-out started from where it was left. This now applies to Ember Aviation and Ember Defence too
