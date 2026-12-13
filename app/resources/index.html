@@ -5521,7 +5521,7 @@ function newsSecOK(n) { if (ST.newsAll) return true; const s = newsSec(n); retur
 { const _post = post; post = function (m, A) { const r = _post(m, A); try {
     if (m.div === "aviation" && m.regular == null && Math.random() < .4) { m.regular = R(REGULARS.length); m.prefs = []; const p0 = m.legs[0].ppl[0]; if (p0) { const [t, ...n] = REGULARS[m.regular][0].split(" "); p0.t = t; p0.n = n.join(" "); } }
     dipSetup(m, A || AC.find(a => a.reg === m.ac));
-    if (m.vipgov) { const one = /^(Prime Minister|Taoiseach|President of the Confederation)$/.test(m.vipgov.role), cs = desig(AC.find(a => a.reg === m.ac)) + (one ? "01" : "02"); m.legs.forEach(L => L.cs = cs); m.cs = cs; m.notes.push(`Special callsign ${cs} ("${TELS[cs.slice(0, 3)] || "Ember"} ${one ? "Zero One" : "Zero Two"}") for the principal's flights.`); }
+    if (m.vipgov) { const one = /^(Prime Minister|Taoiseach|President of the Confederation)$/.test(m.vipgov.role), dg = desig(AC.find(a => a.reg === m.ac)); if (dg === "IRL") { m.legs.forEach(L => L.cs = "IRL296"); m.cs = m.legs.map(L => L.cs); } else { const cs = dg + (one ? "01" : "02"); m.legs.forEach(L => L.cs = cs); m.cs = cs; m.notes.push(`Special callsign ${cs} ("${TELS[cs.slice(0, 3)] || "Ember"} ${one ? "Zero One" : "Zero Two"}") for the principal's flights.`); } }
     if (m.pair) { m.legs.forEach(L => L.cs = "EMA1"); m.cs = "EMA1"; }
   } catch (e) { console.error(e); } return r; }; }
 { const _rh = realismHTML; realismHTML = function (m) { const h = _rh(m); let x = quoteHTML(m) + prefsHTML(m) + dipHTML(m);
@@ -6889,9 +6889,20 @@ if (!AC.some(a => a.reg === "T-798")) AC.push({div: "defence", reg: "T-798", nam
 // ==================== 0.70: national military callsigns: T-798 flies as SUI (Swiss Air Force), 296 as IRL (Irish Air Corps) ====================
 { const NATCS = {"296": "IRL", "T-798": "SUI"}; const _xa = xferApply; xferApply = function (reg, to) { _xa.apply(this, arguments); const A = AC.find(a => a.reg === reg); if (A && NATCS[reg] && A.div === "defence") A.icao = NATCS[reg]; }; }
 
+// ==================== 0.71: SUI flies three-digit numbers only (SUI545); 296 always flies as IRL296 ====================
+{ const _rc = randCS, _mc = missionCS;
+  randCS = function (A, used) { const d = desig(A);
+    if (d === "IRL") return "IRL296";
+    if (d === "SUI") { for (let i = 0; i < 500; i++) { const c = "SUI" + (100 + R(900)); if (!used || !used.has(c)) { if (used) used.add(c); return c; } } return "SUI" + (100 + R(900)); }
+    return _rc.apply(this, arguments); };
+  missionCS = function (A, n, used) { const d = desig(A);
+    if (d === "IRL") return Array.from({length: n}, () => "IRL296");
+    if (d === "SUI") { for (let t = 0; t < 400; t++) { const s0 = 100 + R(900 - n); const L = Array.from({length: n}, (_, k) => "SUI" + (s0 + k)); if (!used || !L.some(c => used.has(c))) { if (used) L.forEach(c => used.add(c)); return L; } } }
+    return _mc.apply(this, arguments); }; }
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.69.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.70");
+const APPVER = () => (window.NL_APPVERSION || "1.70.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.71");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
