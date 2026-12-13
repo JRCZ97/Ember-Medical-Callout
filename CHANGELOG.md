@@ -3,6 +3,12 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.65 (13 Dec 2026)
+- Fixed: since 0.62, starting the app could overwrite your save with a blank one, which reset pilot names, flights and everything else. One-off fixes ran and saved before the stored save had loaded. Nothing is saved now until your save has loaded, and one-off fixes run on your real save
+- If a save can't be read, the app no longer overwrites it: it tells you and saves nothing that session
+- Automatic backups are now dated (Documents › Ember Medical › Backups, the last 30 kept) and never overwrite a fuller backup from the same day. A backup is also taken just before every update installs
+- Adding flights from a previous save also brings back pilot names that were reset to "Pilot 1", "Pilot 2" and so on
+
 ## 0.64 (13 Dec 2026)
 - Choose where a call-out goes: type an ICAO code in the new Destination box under Mission and Time, then press Call out. The app checks the airport as you type. Medical aircraft get a repatriation from that airport, and Aviation and Defence aircraft get a flight there. The box clears after use
 

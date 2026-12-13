@@ -600,7 +600,8 @@ const ORGANS = ["heart","lungs","liver","kidneys","heart","liver","pancreas and 
 let AP = {}, ST = {ac:"G-EMSC", type:"any", time:"now", custom:"", log:[], auto:{on:true, freq:"normal", popup:true, sound:true, autoclear:true, next:0}, offer:null, active:null}, CUR = null;
 try { let raw = localStorage.getItem("emberMed.v1"); if (raw && raw.includes("LN-E" + "NM")) { raw = raw.split("LN-E" + "NM").join("LN-EMN"); localStorage.setItem("emberMed.v1", raw); }   // 0.23: Norway's registration is LN-EMN
   const s = JSON.parse(raw || "null"); if (s) ST = Object.assign(ST, s); } catch (e) {}
-const save = () => { try { localStorage.setItem("emberMed.v1", JSON.stringify(ST)); } catch (e) {} if (DESK) Neutralino.storage.setData("emberMed", JSON.stringify(ST)).catch(() => {}); };
+let LOADBAD = false, LOADED = !DESK; const POSTLOAD = [];   // 0.65: nothing is saved until the stored save has loaded, so startup code can't overwrite it with blank defaults
+const save = () => { if (!LOADED) return; try { localStorage.setItem("emberMed.v1", JSON.stringify(ST)); } catch (e) {} if (DESK) Neutralino.storage.setData("emberMed", JSON.stringify(ST)).catch(() => {}); };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const R = n => Math.floor(Math.random() * n);
@@ -2072,7 +2073,9 @@ async function backupNow(auto) {
   if (!DESK) { if (auto) return; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], {type: "application/json"})); a.download = name; a.click(); return; }
   try {
     const docs = (await Neutralino.os.getPath("documents")).replace(/\\/g, "/"); let path;
-    if (auto) { const dir = `${docs}/Ember Medical/Backups`; await Neutralino.filesystem.createDirectory(`${docs}/Ember Medical`).catch(() => {}); await Neutralino.filesystem.createDirectory(dir).catch(() => {}); path = `${dir}/Ember Medical auto backup ${new Date().getDay()}.json`; }
+    if (auto) { const dir = `${docs}/Ember Medical/Backups`; await Neutralino.filesystem.createDirectory(`${docs}/Ember Medical`).catch(() => {}); await Neutralino.filesystem.createDirectory(dir).catch(() => {}); if (!LOADED) return; const day = new Date().toISOString().slice(0, 10); path = `${dir}/Ember Medical auto backup ${day}${auto === "update" ? " before update" : ""}.json`;
+      try { const old = JSON.parse(await Neutralino.filesystem.readFile(path)); if (old && old.state && (old.state.log || []).length > ST.log.length) path = path.replace(/\.json$/, ` ${Date.now()}.json`); } catch (e) {}
+      try { const L = (await Neutralino.filesystem.readDirectory(dir)).map(e => e.entry || e.name).filter(n => /^Ember Medical auto backup \d{4}-\d\d-\d\d/.test(n || "")).sort(); for (const n of L.slice(0, Math.max(0, L.length - 30))) await Neutralino.filesystem.remove(`${dir}/${n}`).catch(() => {}); } catch (e) {} }
     else { path = await Neutralino.os.showSaveDialog("Save an Ember Medical backup", {defaultPath: `${docs}/${name}`, filters: [{name: "Ember Medical backup", extensions: ["json"]}]}); if (!path) return; if (!/\.json$/i.test(path)) path += ".json"; }
     await Neutralino.filesystem.writeBinaryFile(path, new TextEncoder().encode(data).buffer);
     ST.lastBackup = Date.now(); save(); if (!auto) toast(`Backup saved: ${path.split("/").pop()}`);
@@ -6181,7 +6184,7 @@ function ferryHome(m) { ferryStart(m.ac, `Return to base: positioning from ${whe
 { const _pl = pools; pools = function (A) { const P = _pl(A); try { let near8 = null; const close = () => near8 || (near8 = Object.keys(AP).filter(k => k !== A.base && AP[k] && AP[k].la != null && rwOK(k) && nm(A.base, k) >= 30).sort((x, y) => nm(A.base, x) - nm(A.base, y)).slice(0, 8));
     ["dom", "near", "abr", "long", "reg", "spec"].forEach(k => { if (!P[k] || !P[k].length) P[k] = close(); }); } catch (e) {} return P; }; }   // remote bases (e.g. Tarawa) can leave a pool empty
 { const _of = outcomeFor; outcomeFor = function (m) { const o = _of(m); try { if (m && m.ferry && o) { o.text = `Positioning leg back to ${m.legs[m.legs.length - 1].b} completed: the aircraft is back at base and ready for the next call-out.`; o.notes = (o.notes || []).filter(n => !/patient|client|passenger|hospital/i.test(n)); } } catch (e) {} return o; }; }
-if (!ST.mig062) { ST.loc = ST.loc || {}; if (!ST.loc["ZK-EMZ"] || ST.loc["ZK-EMZ"] === "NZAA") ST.loc["ZK-EMZ"] = "NGTA"; ST.mig062 = 1; try { save(); } catch (e) {} }
+
 
 // ==================== 0.63: upload a previous save; fly an away aircraft home in one leg ====================
 function logTrim() {   // keep far more history than before; thin old flight tracks so the save stays small
@@ -6256,7 +6259,7 @@ function impMerge() {
   const P = IMP; if (!P) return; const cnt = !$("impStats") || $("impStats").checked;
   P.add.forEach(m => { m.imp = cnt ? 1 : 0; m.impAt = Date.now(); if (m.status === "done" && !m.outcome) try { m.outcome = outcomeFor(m); } catch (e) {} });
   ST.log = ST.log.concat(P.add).sort((a, b) => (a.call || 0) - (b.call || 0));
-  pilots(); (P.S.pilots || []).forEach(p => { if (p && p.id && !ST.pilots.some(q => q.id === p.id)) ST.pilots.push(p); });
+  pilots(); (P.S.pilots || []).forEach(p => { if (!p || !p.id) return; const q = ST.pilots.find(x => x.id === p.id); if (!q) ST.pilots.push(p); else if (/^Pilot \d+$/.test(q.name || "") && p.name && !/^Pilot \d+$/.test(p.name)) q.name = p.name; });
   const lt = new Set((ST.landings || []).map(l => l.t)); ST.landings = (ST.landings || []).concat((P.S.landings || []).filter(l => l && !lt.has(l.t))).sort((a, b) => a.t - b.t).slice(-3000);
   logTrim(); save(); $("impDlg").hidden = true; IMP = null;
   addNews("ember", `${P.add.length} earlier flights restored`, `Flights from ${dLocal(new Date(P.first), "Europe/London")} to ${dLocal(new Date(P.last), "Europe/London")} were added from a previous save.`);
@@ -6276,7 +6279,7 @@ document.addEventListener("click", e => { let b; const g = s => e.target.closest
   if (e.target.id === "impDlg") { $("impDlg").hidden = true; IMP = null; } });
 { const top = document.querySelector('#pane-log section[aria-label="Fleet usage"] .logtop'); if (top) top.insertAdjacentHTML("beforeend", `<button class="ghost" data-impopen>Upload a previous save</button>`); }
 { const b = $("bkLoad"); if (b) { const n = b.cloneNode(true); n.textContent = "Upload a save"; n.setAttribute("data-impopen", ""); b.replaceWith(n); } }
-if (!ST.mig063) { ST.loc = ST.loc || {}; ST.loc["ZK-EMZ"] = "NGTA"; ST.mig063 = 1; try { save(); } catch (e) {} }
+POSTLOAD.push(() => { if (!ST.mig065) { ST.loc = ST.loc || {}; ST.loc["ZK-EMZ"] = "NGTA"; ST.mig065 = 1; } });
 
 // ==================== 0.64: choose the destination of a manual call-out ====================
 let GO_DEST = null;
@@ -6298,8 +6301,8 @@ document.addEventListener("click", e => { if (e.target.closest("#go")) GO_DEST =
 setTimeout(destShow, 1500);
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.63.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.64");
+const APPVER = () => (window.NL_APPVERSION || "1.64.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.65");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
@@ -6316,6 +6319,7 @@ async function checkUpdates(manual) {
     if (!res.ok) throw new Error("download failed");
     const buf = await res.arrayBuffer();
     if (buf.byteLength < 50000) throw new Error("download too small");
+    try { await backupNow("update"); } catch (e) {}
     const path = `${window.NL_PATH}/resources.neu`;
     try { await Neutralino.filesystem.copy(path, `${path}.bak`, {overwrite: true}); } catch (e) {}
     await Neutralino.filesystem.writeBinaryFile(path, buf);
@@ -6400,7 +6404,7 @@ $("csv").addEventListener("click", e => {
   copyText(rows.map(r => r.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(",")).join("\n"), e.target);
 });
 
-(DESK ? Neutralino.storage.getData("emberMed").then(t => { try { const mig = t.includes("LN-E" + "NM"); if (mig) t = t.split("LN-E" + "NM").join("LN-EMN"); ST = Object.assign(ST, JSON.parse(t)); if (mig) setTimeout(save, 0); } catch (e) {} }).catch(() => {}) : Promise.resolve()).then(() => AIRPORTS).then(list => {
+(DESK ? Neutralino.storage.getData("emberMed").then(t => { try { const mig = t.includes("LN-E" + "NM"); if (mig) t = t.split("LN-E" + "NM").join("LN-EMN"); ST = Object.assign(ST, JSON.parse(t)); if (mig) setTimeout(save, 0); } catch (e) { LOADBAD = String(t || "").length > 2; } }).catch(() => {}) : Promise.resolve()).then(() => { if (LOADBAD) { toast("Your save couldn't be read, so nothing will be saved this session. Use Settings › Upload a save to restore a backup."); return; } LOADED = true; POSTLOAD.forEach(f => { try { f(); } catch (e) { console.error(e); } }); save(); }).then(() => AIRPORTS).then(list => {
   list.forEach(([i, n, c, k, la, lo, tz, rw]) => AP[i] = {i, n, c, k, la, lo, tz, rw: rw || 0});
   applyOwned(); AC.forEach(a => { a.tz = a.tz || "Europe/London"; a.ab = a.ab || a.reg.slice(4); a.cur = a.cur || "GBP"; a.payer = a.payer || "NHS commissioning contract"; }); migrateLog(); fleetInit(); pilots(); histFleet(); save();
   if (ST.custom === "") { const d = new Date(Date.now() + 3600000), z = ac().tz; ST.custom = `${fmt(d, z, {year: "numeric"})}-${fmt(d, z, {month: "2-digit"})}-${fmt(d, z, {day: "2-digit"})}T22:30`; }

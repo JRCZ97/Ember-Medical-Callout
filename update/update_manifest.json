@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.63.0",
-  "displayVersion": "0.64",
+  "version": "1.64.0",
+  "displayVersion": "0.65",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.64: choose a call-out's destination",
+  "notes": "0.65: fix save being reset at startup",
   "released": "2026-12-13"
 }
