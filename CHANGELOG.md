@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.64 (13 Dec 2026)
+- Choose where a call-out goes: type an ICAO code in the new Destination box under Mission and Time, then press Call out. The app checks the airport as you type. Medical aircraft get a repatriation from that airport, and Aviation and Defence aircraft get a flight there. The box clears after use
+
 ## 0.63 (13 Dec 2026)
 - Upload a previous save: from Settings (Upload a save) or the Flight log tab. Accepts an Ember backup (.json), an automatic backup from Documents › Ember Medical › Backups (listed for you), or the app's own emberMed.neustorage file from an old install. You see how many flights are missing, then either add them to your current save or replace everything (your current save is backed up first). Added flights count towards pilot hours, ranks and awards unless you untick it
 - The flight log now keeps up to 3,000 call-outs instead of 500, so older flights are no longer dropped. Flight tracks on older call-outs are thinned to keep the save small

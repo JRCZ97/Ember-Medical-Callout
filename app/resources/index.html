@@ -6278,9 +6278,28 @@ document.addEventListener("click", e => { let b; const g = s => e.target.closest
 { const b = $("bkLoad"); if (b) { const n = b.cloneNode(true); n.textContent = "Upload a save"; n.setAttribute("data-impopen", ""); b.replaceWith(n); } }
 if (!ST.mig063) { ST.loc = ST.loc || {}; ST.loc["ZK-EMZ"] = "NGTA"; ST.mig063 = 1; try { save(); } catch (e) {} }
 
+// ==================== 0.64: choose the destination of a manual call-out ====================
+let GO_DEST = null;
+{ const box = $("customBox"); if (box) box.insertAdjacentHTML("afterend", `<div class="tgrp" id="destRow"><span class="lbl" id="l-dest">Destination</span><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="destIcao" aria-labelledby="l-dest" placeholder="Any, or an ICAO code such as YMHB" maxlength="4" autocomplete="off" style="width:260px;text-transform:uppercase"><button class="ghost" id="destClr" hidden>Clear</button><span class="why" id="destTxt">Leave empty for a random destination.</span></div></div>`); }
+function destShow() {
+  const k = (ST.dest || "").toUpperCase(), t = $("destTxt"), c = $("destClr"), i = $("destIcao"); if (!t) return; if (i && document.activeElement !== i) i.value = k;
+  if (c) c.hidden = !k;
+  t.textContent = !k ? "Leave empty for a random destination." : AP[k] ? `${AP[k].n}, ${AP[k].c}, ${AP[k].k}: the next Call out goes there.${rwOK(k) ? "" : " The runway is short for the Falcon 8X."}` : k.length < 4 ? "Type the four-letter ICAO code." : "Not an airport the app knows.";
+}
+{ const i = $("destIcao"); if (i) i.addEventListener("input", () => { ST.dest = i.value.trim().toUpperCase(); save(); destShow(); }); const c = $("destClr"); if (c) c.addEventListener("click", () => { ST.dest = ""; save(); destShow(); }); }
+document.addEventListener("click", e => { if (e.target.closest("#go")) GO_DEST = (ST.dest && AP[ST.dest]) ? ST.dest : null; }, true);
+{ const _b = build; build = function (type, call, A_, retry) {
+    const k = GO_DEST; GO_DEST = null; if (!k) return _b(type, call, A_, retry);
+    const A = A_ || ac(), t = !A.div ? (block(A.base, k) > 230 ? "long" : "rep") : A.div === "defence" ? "gov" : "vip";
+    FORCE_DEST = k; let m; try { m = _b(t, call, A, retry); } finally { FORCE_DEST = null; }
+    if (m && !m.legs.some(L => L.a === k || L.b === k)) { toast(`Couldn't route to ${k}: a random call-out was built instead.`); }
+    else if (m) { m.notes = (m.notes || []).concat([`Destination chosen by the dispatcher: ${k} (${where(k)}).`]); ST.dest = ""; save(); setTimeout(destShow, 0); }
+    return m; }; }
+setTimeout(destShow, 1500);
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.62.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.63");
+const APPVER = () => (window.NL_APPVERSION || "1.63.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.64");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
