@@ -1347,6 +1347,22 @@
       "notes": "Now includes the full set of cabin and detail textures"
     },
     {
+      "id": "Ember Group 18+08 - Defence Germany",
+      "key": "DE-1808",
+      "reg": "18+08",
+      "name": "Ember Defence Germany \u00b7 white with the black-red-gold cheatline",
+      "kind": "group",
+      "file": "liveries/packs/DE-1808.zip",
+      "size": 17534342,
+      "sha256": "3ea9131f2ce038424af58ec1d0421a7649e76ebdf5fb08dff86c4db0f24dc656",
+      "files": 21,
+      "preview": "liveries/previews/DE-1808.jpg",
+      "added": "2026-12-13",
+      "updated": "2026-12-13",
+      "version": 1,
+      "notes": "First release"
+    },
+    {
       "id": "Ember Group 296 - Defence Ireland",
       "key": "EI-EDF",
       "reg": "296",
@@ -1540,5 +1556,5 @@
       "notes": "Fin cross lower and centred on both sides; fin white matched to the fuselage"
     }
   ],
-  "updated": "2026-12-13T23:19:07Z"
+  "updated": "2026-12-13T23:30:43Z"
 }
