@@ -1428,18 +1428,18 @@
       "id": "Ember Group LN-EDN - Defence Norway",
       "key": "LN-EDN",
       "reg": "LN-EDN",
-      "name": "Ember Defence Norway \u00b7 Norwegian flag tail",
+      "name": "Ember Defence Norway \u00b7 white with a red and blue cheatline",
       "kind": "group",
       "file": "liveries/packs/LN-EDN.zip",
-      "size": 18068680,
-      "sha256": "566afdc134ef4b3e47ec5d67a85f46812d5c68ee53876ba9a1a909b9c1747958",
+      "size": 17843443,
+      "sha256": "004ae8d60a9f9ad1138a8845ae218a6aeb6034a193267d94a0f2db10df862ccd",
       "files": 21,
       "preview": "liveries/previews/LN-EDN.jpg",
       "added": "2026-12-12",
-      "updated": "2026-12-12",
-      "version": 1,
-      "notes": "First release"
+      "updated": "2026-12-13",
+      "version": 2,
+      "notes": "Redesigned in the style of a Nordic military transport: all white, red, white and blue cheatline nose to tail, small Norwegian flag and black registration on the fin, roundels on the engines"
     }
   ],
-  "updated": "2026-12-12T23:49:06Z"
+  "updated": "2026-12-13T00:01:29Z"
 }
