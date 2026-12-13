@@ -3,6 +3,22 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.57 (13 Dec 2026)
+Flying and realism
+- SimBrief per leg: import your latest SimBrief plan for the current leg (or it happens automatically when the plan matches). Ramp fuel, trip burn, reserves, alternate, cruise level and en-route time replace the app's estimates in the flight plan, load sheet and fuel monitor
+- Abnormal checklists: six new failures (engine failure, hydraulic failure, bird strike, fuel imbalance, wing anti-ice failure, unsafe gear). When one happens the EFB opens on the checklist; tick the items off in order. A checklist library is in the EFB too
+- Airspace and airport closures: volcanic ash, air traffic control strikes, military exercises and drone sightings. Affected missions show the closure with buttons to wait, divert or reroute
+- Flight replays: every flight records your track from the simulator; "Replay in Google Earth" saves a KML file with the 3D path, timings for playback and touchdown points
+Business and story
+- Tenders for Ember Aviation and Ember Defence each quarter: choose price and service level against named rivals. Win a year of steadier work at your bid rate; lose and work slows for a while (Group tab)
+- Storylines: winter flu surge, summer heatwave, air show season, summit season and a pilot strike threat, each running for weeks with news chapters and changes to the work
+- Insurance and incidents: hard landings, bird strikes and ground damage lead to claims, inspections and investigations. Your safety record sets the insurance premium (Group tab)
+Fun and sharing
+- Mission postcards: a shareable picture of any finished mission (route, callsign, aircraft, distance, block time, landing rate), saved to Documents and posted to Discord if a webhook is set
+- Airport passport in the Career tab: a stamp for every airport, a map, and badges for airports, countries and continents
+- Weekly challenge in the Career tab: the same scenario for everyone each week, with a leaderboard shared between linked copies of the app
+- On this day: on anniversaries of famous airlifts and relief efforts, a news story and a commemorative mission
+
 ## 0.56 (13 Dec 2026)
 Ember Aviation
 - Quotes: price a charter at five levels over cost and see the chance the client signs. Too high and they go elsewhere; the agreed price becomes the revenue

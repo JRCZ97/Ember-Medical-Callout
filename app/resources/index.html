@@ -5807,10 +5807,9 @@ document.addEventListener("click", e => { let b; const g = s => e.target.closest
 setInterval(() => { try { trkTick(); } catch (e) {} }, 2000);
 setInterval(() => { try { closureTick(); stenTick(); storyTick2(); incTick(); otdTick(); } catch (e) { console.error(e); } }, 15000);
 
-window.__T = {AC, AP: () => AP, build, setApp, ST: () => ST, renderCard, showTab, byId, offer, closures, closureTick, legHits, kmlFor, postcard, passport, chalNow, chalStart, stender, stenBid, stenTick, storyTick2, story, incident, premFac, finance, DEFX, buildOTD, renderEFB, fuelFor, curMission: () => curMission()};
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.54.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.55");
+const APPVER = () => (window.NL_APPVERSION || "1.56.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.57");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

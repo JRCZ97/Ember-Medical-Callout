@@ -1,7 +1,7 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.55.0",
-  "displayVersion": "0.56",
+  "version": "1.56.0",
+  "displayVersion": "0.57",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
   "notes": "0.57: SimBrief per leg, abnormal checklists, closures, replays, tenders, storylines, insurance, postcards, passport, weekly challenge, on this day",
   "released": "2026-12-13"
