@@ -1162,7 +1162,7 @@ function opsHTML(m) {
   if (m.takenBy) out.push(`<p class="opsn">Taken by ${esc(m.takenBy)} on the Ember network.</p>`);
   if (m.div) out.push(`<p class="opsn">${(typeof SECN !== "undefined" && SECN[m.div]) || (m.div === "defence" ? "Ember Defence" : "Ember Aviation")} · client: <b>${esc(m.client || "")}</b></p>`);
   if (m.cover) out.push(`<p class="opsn warn">${m.cover.from} unavailable (${esc(m.cover.why)}). Tasked to ${m.ac} instead.</p>`);
-  if (tail !== m.ac) out.push(`<p class="opsn">Operated by relief aircraft <b>${tail}</b> while ${m.ac} is in maintenance${ST.fl[m.ac] && ST.fl[m.ac].mx ? ` (${esc(ST.fl[m.ac].mx.reason.toLowerCase())})` : ""}.</p>`);
+  if (tail !== m.ac && !m.acmi) out.push(`<p class="opsn">Operated by relief aircraft <b>${tail}</b> while ${m.ac} is in maintenance${ST.fl[m.ac] && ST.fl[m.ac].mx ? ` (${esc(ST.fl[m.ac].mx.reason.toLowerCase())})` : ""}.</p>`);
   if (m.crew) out.push(`<p class="opsn">Flight crew: Captain ${esc(crewName(m.crew.cpt))}, First Officer ${esc(crewName(m.crew.fo))}${(ST.fl[tail] && ST.fl[tail].mel.length) ? ` · MEL: ${esc(ST.fl[tail].mel.join("; "))}` : ""}</p>`);
   (m.events || []).forEach(e => out.push(`<p class="opsn ${e.ok === false ? "warn" : ""}">Medic to flight deck (${tLocal(new Date(e.t), tzOf(m))}): ${esc(e.text)}${e.ok === true && e.kind !== "div" ? " Done." : ""}${e.note ? ` ${esc(e.note)}` : ""}</p>`));
   if (m.outcome) out.push(`<div class="outc oc-${m.outcome.grade}"><b>Outcome</b><p>${esc(m.outcome.text)}</p>${m.outcome.notes.length ? `<p class="why">${esc(m.outcome.notes.join(" "))}</p>` : ""}</div>`);
@@ -2526,7 +2526,7 @@ function sunTimes(k, t) {   // sunrise and sunset on the local day of t
 }
 
 // ---------- auto-detect the aircraft loaded in the simulator ----------
-const regIn = s_ => { const m = String(s_ || "").toUpperCase().match(/\b([A-Z]{1,2}-[A-Z0-9]{3,4})\b/g) || []; return m.find(r => AC.some(a => a.reg === r) || isRelief(r)) || null; };
+const regIn = s_ => { const m = String(s_ || "").toUpperCase().match(/\b([A-Z]{1,2}-[A-Z0-9]{3,4})\b/g) || []; return m.find(r => AC.some(a => a.reg === r) || isRelief(r) || (ST.acmi || []).some(x => x.reg === r)) || null; };
 function simTail() { const v = XP.v; return regIn(v.livery) || regIn(v.title) || regIn(v.tail); }
 function tailTick() {
   const tail = simTail(); if (!tail || tail === XP.lastTail) { tailCheck(tail); return; } XP.lastTail = tail;
@@ -6419,7 +6419,7 @@ const HINC = {
 const HIFT = [["a head injury needing emergency neurosurgery", "T"], ["a heart attack needing primary angioplasty", "C"], ["a seriously ill child needing paediatric intensive care", "K"], ["a stroke needing clot retrieval", "T"], ["severe burns needing a specialist burns unit", "B"], ["a ruptured aortic aneurysm needing vascular surgery", "T"], ["a patient on a ventilator needing an intensive care bed", "G"]];
 const HSEARCH = ["a missing walker overdue on the hills", "a vulnerable person missing from home", "an overdue kayaker", "a missing child near woodland", "a lost mountain biker after dark"];
 const hMin = (a, b) => Math.round(6 + nm(a, b) / 140 * 60);
-const hSites = (A, kind, tag) => HSITES.filter(s => s[9] === A.region && s[7] === kind && (!tag || s[8].includes(tag))).map(s => s[0]);
+const hSites = (A, kind, tag) => HSITES.filter(s => s[9].split("|").includes(A.region) && s[7] === kind && (!tag || s[8].includes(tag))).map(s => s[0]);
 function hNear(from, L) { return L.slice().sort((x, y) => nm(from, x) - nm(from, y)); }
 function heliMission(A, call, type, pri, steps, label, why0) {
   const used = new Set(), t0 = +call + (pri === 1 ? 4 + R(5) : 25 + 5 * R(5)) * 60000; let t = r5(new Date(t0)), legs = [];
@@ -6478,9 +6478,225 @@ POSTLOAD.push(() => { try { ["G-EMHA", "LN-EMH"].forEach(r => { const f = ST.fl 
 { const _o = offer; offer = function (m) { const r = _o(m); try { if (m && m.div === "heli") { m.expires = Date.now() + (m.pri === 1 ? 3 : 8) * 60000; save(); tickCountdown(); } } catch (e) {} return r; }; }
 { const _rc = renderChips; renderChips = function () { const r = _rc.apply(this, arguments); try { const A = ac(); if (A.div === "heli") $("subTitle").textContent = `${A.reg} · ${A.name} · ${A.type} · ${APPS.heli.tag}`; } catch (e) {} return r; }; }
 
+// ==================== 0.67: Scotland AW139, winch rescues, helicopter fuel planning, major incidents, blood and organ runs, save safety, ACMI subcharters ====================
+// ---------- Scotland: G-EMHS at Glasgow City Heliport, sites and winch spots ----------
+if (!AIRPORTS.some(a => a[0] === "EGEG")) AIRPORTS.push(["EGEG", "Glasgow City Heliport", "Glasgow", "United Kingdom", 55.8597, -4.2967, "Europe/London", 1]);
+const HSITES2 = [
+  ["HQEUH", "Queen Elizabeth University Hospital helipad", "Glasgow", "United Kingdom", 55.8622, -4.3392, "Europe/London", "H", "TGK", "sc"],
+  ["HRIE", "Royal Infirmary of Edinburgh helipad", "Edinburgh", "United Kingdom", 55.9214, -3.1352, "Europe/London", "H", "TGX", "sc"],
+  ["HABER", "Aberdeen Royal Infirmary helipad", "Aberdeen", "United Kingdom", 57.1546, -2.1360, "Europe/London", "H", "TG", "sc"],
+  ["HNINE", "Ninewells Hospital helipad", "Dundee", "United Kingdom", 56.4637, -3.0386, "Europe/London", "H", "TG", "sc"],
+  ["HRAIG", "Raigmore Hospital helipad", "Inverness", "United Kingdom", 57.4741, -4.1937, "Europe/London", "H", "G", "sc"],
+  ["HGJNH", "Golden Jubilee National Hospital helipad", "Clydebank", "United Kingdom", 55.9058, -4.4123, "Europe/London", "H", "CX", "sc"],
+  ["HCROS", "University Hospital Crosshouse helipad", "Kilmarnock", "United Kingdom", 55.6224, -4.5380, "Europe/London", "H", "G", "sc"],
+  ["HFVRH", "Forth Valley Royal Hospital helipad", "Larbert", "United Kingdom", 56.0198, -3.8268, "Europe/London", "H", "G", "sc"],
+  ["HBORD", "Borders General Hospital helipad", "Melrose", "United Kingdom", 55.5966, -2.7381, "Europe/London", "H", "G", "sc"],
+  ["HDGRI", "Dumfries and Galloway Royal Infirmary helipad", "Dumfries", "United Kingdom", 55.0950, -3.5866, "Europe/London", "H", "G", "sc|nw"],
+  ["HBELF", "Belford Hospital helipad", "Fort William", "United Kingdom", 56.8180, -5.1080, "Europe/London", "H", "G", "sc"],
+  ["HOBAN", "Lorn and Islands Hospital helipad", "Oban", "United Kingdom", 56.4030, -5.4710, "Europe/London", "H", "G", "sc"],
+  ["HPRI", "Perth Royal Infirmary helipad", "Perth", "United Kingdom", 56.3960, -3.4570, "Europe/London", "H", "G", "sc"],
+  ["SGLEN", "Landing site, Glen Coe", "Glen Coe", "United Kingdom", 56.6826, -5.1022, "Europe/London", "S", "", "sc"],
+  ["SNEVI", "Landing site, Glen Nevis", "Fort William", "United Kingdom", 56.7980, -5.0700, "Europe/London", "S", "", "sc"],
+  ["STARB", "Landing site, Tarbet, Loch Lomond", "Tarbet", "United Kingdom", 56.2030, -4.7240, "Europe/London", "S", "", "sc"],
+  ["SREST", "Landing site, Rest and Be Thankful (A83)", "Arrochar", "United Kingdom", 56.2290, -4.8400, "Europe/London", "S", "", "sc"],
+  ["SCRIA", "Landing site, Crianlarich", "Crianlarich", "United Kingdom", 56.3910, -4.6170, "Europe/London", "S", "", "sc"],
+  ["SAVIE", "Landing site, Aviemore", "Aviemore", "United Kingdom", 57.1950, -3.8270, "Europe/London", "S", "", "sc"],
+  ["SARRA", "Landing site, Brodick, Arran", "Brodick", "United Kingdom", 55.5770, -5.1500, "Europe/London", "S", "", "sc"],
+  ["SMULL", "Landing site, Craignure, Mull", "Craignure", "United Kingdom", 56.4710, -5.7070, "Europe/London", "S", "", "sc"],
+  ["SCALL", "Landing site, Callander", "Callander", "United Kingdom", 56.2440, -4.2150, "Europe/London", "S", "", "sc"],
+  ["SPITL", "Landing site, Pitlochry", "Pitlochry", "United Kingdom", 56.7040, -3.7300, "Europe/London", "S", "", "sc"],
+  ["SKILL", "Landing site, Killin", "Killin", "United Kingdom", 56.4660, -4.3190, "Europe/London", "S", "", "sc"],
+  ["SDRUM", "Landing site, Drumnadrochit, Loch Ness", "Drumnadrochit", "United Kingdom", 57.3350, -4.4800, "Europe/London", "S", "", "sc"],
+  ["SPORT", "Landing site, Portree, Skye", "Portree", "United Kingdom", 57.4120, -6.1960, "Europe/London", "S", "", "sc"],
+  ["SPEEB", "Landing site, Peebles", "Peebles", "United Kingdom", 55.6510, -3.1890, "Europe/London", "S", "", "sc"],
+  ["SLARG", "Landing site, Largs", "Largs", "United Kingdom", 55.7950, -4.8670, "Europe/London", "S", "", "sc"],
+  ["SAYR", "Landing site, Ayr", "Ayr", "United Kingdom", 55.4580, -4.6290, "Europe/London", "S", "", "sc"],
+  ["SLANA", "Landing site, Lanark", "Lanark", "United Kingdom", 55.6730, -3.7820, "Europe/London", "S", "", "sc"],
+  ["SBRAE", "Landing site, Braemar", "Braemar", "United Kingdom", 57.0060, -3.3980, "Europe/London", "S", "", "sc"],
+  ["SLOCK", "Landing site, M74 at Lockerbie", "Lockerbie", "United Kingdom", 55.1210, -3.3550, "Europe/London", "S", "", "sc|nw"],
+  ["SMOFF", "Landing site, Moffat", "Moffat", "United Kingdom", 55.3330, -3.4410, "Europe/London", "S", "", "sc|nw"],
+  ["SGRET", "Landing site, Gretna", "Gretna", "United Kingdom", 54.9950, -3.0650, "Europe/London", "S", "", "sc|nw"],
+  // winch spots: you can't land here, so hover while the paramedic goes down on the winch
+  ["WSCAF", "Winch site, Scafell Pike", "Scafell Pike", "United Kingdom", 54.4543, -3.2117, "Europe/London", "W", "", "nw"],
+  ["WHELV", "Winch site, Helvellyn, Striding Edge", "Helvellyn", "United Kingdom", 54.5270, -3.0160, "Europe/London", "W", "", "nw"],
+  ["WGABL", "Winch site, Great Gable", "Great Gable", "United Kingdom", 54.4820, -3.2190, "Europe/London", "W", "", "nw"],
+  ["WBLEN", "Winch site, Blencathra, Sharp Edge", "Blencathra", "United Kingdom", 54.6400, -3.0500, "Europe/London", "W", "", "nw"],
+  ["WKIND", "Winch site, Kinder Scout", "Kinder Scout", "United Kingdom", 53.3850, -1.8740, "Europe/London", "W", "", "nw"],
+  ["WBENN", "Winch site, Ben Nevis", "Ben Nevis", "United Kingdom", 56.7969, -5.0036, "Europe/London", "W", "", "sc"],
+  ["WAONA", "Winch site, Aonach Eagach ridge", "Glen Coe", "United Kingdom", 56.6800, -5.0400, "Europe/London", "W", "", "sc"],
+  ["WCUIL", "Winch site, Cuillin, Sgùrr Alasdair", "Skye", "United Kingdom", 57.2063, -6.2240, "Europe/London", "W", "", "sc"],
+  ["WCAIR", "Winch site, Cairn Gorm plateau", "Cairngorms", "United Kingdom", 57.1167, -3.6440, "Europe/London", "W", "", "sc"],
+  ["WBUAC", "Winch site, Buachaille Etive Mòr", "Glen Etive", "United Kingdom", 56.6460, -4.9010, "Europe/London", "W", "", "sc"],
+  ["WGAUS", "Winch site, Gaustatoppen ridge", "Gaustatoppen", "Norway", 59.8536, 8.6497, "Europe/Oslo", "W", "", "no"],
+  ["WPREI", "Winch site, Preikestolen", "Preikestolen", "Norway", 58.9864, 6.1903, "Europe/Oslo", "W", "", "no"],
+  ["WKJER", "Winch site, Kjerag", "Kjerag", "Norway", 59.0330, 6.5930, "Europe/Oslo", "W", "", "no"],
+  ["WLIFJ", "Winch site, Lifjell", "Lifjell", "Norway", 59.4950, 9.0200, "Europe/Oslo", "W", "", "no"],
+  ["WNORE", "Winch site, Norefjell summit", "Norefjell", "Norway", 60.2160, 9.4930, "Europe/Oslo", "W", "", "no"]
+];
+HSITES2.forEach(s => { if (!HSITE[s[0]]) { HSITES.push(s); HSITE[s[0]] = s; if (!AIRPORTS.some(a => a[0] === s[0])) AIRPORTS.push([s[0], s[1], s[2], s[3], s[4], s[5], s[6], 1]); } });
+HSITE.HCARL && (HSITE.HCARL[9] = "nw|sc");
+[["HWYTH", "X"], ["HMRI", "X"], ["HRIKS", "X"]].forEach(([k, t]) => { if (HSITE[k] && !HSITE[k][8].includes(t)) HSITE[k][8] += t; });
+HELIFLEET.push({div: "heli", type: "AW139", reg: "G-EMHS", name: "Ember Air Ambulance Scotland", ab: "HS", base: "EGEG", tz: "Europe/London", home: ["United Kingdom"], icao: "EMH", hcs: "EMH73", region: "sc", cs: [73, 73], cs1: [73, 73], pos: [73, 73], sn: "41755", selcal: "HS-CM", hex: "4076A2", lead: ["Dr", "Eilidh", "MacLeod"], hosp: "Queen Elizabeth University Hospital", payer: "Scottish ambulance service HEMS contract", spirit: "Ember Air Ambulance", cur: "GBP", reg_: [], spec: [], far: [],
+  names: {M: ["Callum", "Euan", "Fraser", "Hamish", "Ruaridh", "Struan", "Lachlan", "Angus", "Murray", "Calum"], F: ["Eilidh", "Isla", "Morag", "Kirsty", "Mhairi", "Catriona", "Fiona", "Ailsa", "Shona", "Iona"], S: ["MacDonald", "Campbell", "Stewart", "Fraser", "Robertson", "Murray", "MacLeod", "Grant", "Ross", "Sinclair", "Cameron", "Henderson"]}});
+if (!AC.some(a => a.reg === "G-EMHS")) AC.push(HELIFLEET[HELIFLEET.length - 1]);
+HINC.sc = [["a road traffic collision on the A82", "T"], ["a hillwalker fallen in the Highlands", "T"], ["a motorcyclist off the road on the A9", "T"], ["a cardiac arrest in a remote village", "C"], ["a mountain biker crashed at a trail centre", "T"], ["a child struck by a car", "K"], ["a fishing boat crewman injured at the harbour", "T"], ["a farm accident involving a quad bike", "T"], ["a house fire with a burns casualty", "B"], ["a kayaker pulled from the loch", "G"]];
+DTYPES.heli = [["any", "Any call-out", 1], ["hems", "Scene response", 0], ["winch", "Winch rescue", 0], ["ift", "Hospital transfer", 0], ["blood", "Blood or organ run", 0], ["mi", "Major incident", 0], ["search", "Search support", 0]];
+Object.assign(LABEL, {winch: "Winch rescue", blood: "Blood or organ run", mi: "Major incident"}); Object.assign(COL, {winch: "#C77700", blood: "#D7262E", mi: "#8E1B1B"});
+
+// ---------- fuel planning: AW139 HEMS fuel load, 30-minute final reserve, hot refuels at airfields ----------
+const HFUEL = {load: 1100, burn: 520, reserve: 260, taxi: 20};
+const hBurn = (a, b) => Math.round(hMin(a, b) / 60 * HFUEL.burn + HFUEL.taxi);
+const hFuelApts = () => Object.keys(AP).filter(k => AP[k] && !isHeliSite(k) && AP[k].rw > 400 && AP[k].la != null);
+function hFuelSteps(steps) {   // insert a hot refuel wherever the next leg would land below the reserve
+  let fuel = HFUEL.load; const out = [], FA = hFuelApts();
+  steps.forEach(st => { const [a, b, ppl, why, ground] = st, need = hBurn(a, b);
+    if (fuel - need >= HFUEL.reserve) { out.push(st); fuel -= need; if (!isHeliSite(b) && AP[b] && AP[b].rw > 400) fuel = HFUEL.load; return; }
+    const C = FA.filter(k => k !== a && k !== b && fuel - hBurn(a, k) >= HFUEL.reserve).sort((x, y) => (nm(a, x) + nm(x, b)) - (nm(a, y) + nm(y, b)));
+    const X = C[0]; if (!X) { out.push(st); fuel -= need; return; }
+    out.push([a, X, ppl, `${why} (hot refuel at ${AP[X].n}, rotors running)`, 15, "refuel"]); out.push([X, b, ppl, `${why}: continues after the hot refuel at ${X}`, ground]); fuel = HFUEL.load - hBurn(X, b); });
+  return out;
+}
+function hFuelPlan(m) { let fuel = HFUEL.load; return m.legs.map(L => { const burn = hBurn(L.a, L.b), r = {start: fuel, burn, land: fuel - burn}; fuel = r.land; if (L.refuelAt || (!isHeliSite(L.b) && AP[L.b] && AP[L.b].rw > 400)) { r.refuel = true; fuel = HFUEL.load; } return r; }); }
+function hFuelHTML(m) {
+  if (m.div !== "heli") return ""; const P = hFuelPlan(m), low = P.some(p => p.land < HFUEL.reserve);
+  return `<div class="sub"><h3>Fuel plan · AW139</h3><p class="why">Lift ${fmtN(HFUEL.load)} kg (HEMS fit), burn about ${HFUEL.burn} kg an hour, land with at least ${HFUEL.reserve} kg (30 minutes).</p>${m.legs.map((L, i) => `<p class="opsn${P[i].land < HFUEL.reserve ? " warn" : ""}">${L.a}–${L.b}: ${fmtN(P[i].start)} kg → about ${fmtN(P[i].burn)} kg burn → land with ${fmtN(P[i].land)} kg${P[i].refuel ? ` · <b>hot refuel at ${L.b}</b> to ${fmtN(HFUEL.load)} kg` : ""}</p>`).join("")}${low ? `<p class="opsn warn">A leg lands below the reserve: plan an extra refuel.</p>` : ""}</div>`;
+}
+{ const _hm = heliMission; heliMission = function (A, call, type, pri, steps, label, why0) { const S = hFuelSteps(steps), m = _hm(A, call, type, pri, S.map(s => s.slice(0, 5)), label, why0);
+    S.forEach((s, i) => { if (s[5] === "refuel" && m.legs[i]) m.legs[i].refuelAt = true; }); const n = S.filter(s => s[5] === "refuel").length;
+    if (n) m.notes.push(`Fuel: ${n} hot refuel${n > 1 ? "s" : ""} planned on the way (${m.legs.filter(L => L.refuelAt).map(L => L.b).join(", ")}).`); return m; }; }
+
+// ---------- winch rescues ----------
+const HWINCH = ["a walker with a broken leg", "a scrambler who has fallen on the ridge", "a climber stuck on a ledge", "a collapsed hillwalker", "an injured mountain biker on a steep path", "a lost and hypothermic walker"];
+function buildWinch(call, A) {
+  const W = pick(hSites(A, "W").filter(k => nm(A.base, k) <= 170)); if (!W) return null;
+  const what = pick(HWINCH), H = hNear(W, hSites(A, "H", "T"))[0], crew = [{...person(null, 32, 58), role: "HEMS doctor"}, {...person(null, 28, 55), role: "Winch paramedic"}], pt = {...person(null, 16, 80), role: "Patient"};
+  const m = heliMission(A, call, "winch", 1, [[A.base, W, crew, `Winch rescue: ${what} at ${AP[W].c}. The ground is too steep to land, so hover while the paramedic is winched down`, 20 + 5 * R(4)], [W, H, [pt, ...crew], `Patient winched aboard at ${AP[W].c} and flown to ${AP[H].n.replace(" helipad", "")}`, 12], [H, A.base, crew, "Return to base", 0]], "Winch rescue", `Winch rescue: ${what} at ${AP[W].c}. Hover at about 100 to 150 ft over the site while the paramedic and stretcher are winched; mark the winch done when the patient is on board.`);
+  m.legs[0].winch = true; m.winch = {apt: W, done: null}; return m;
+}
+function winchDone(m, auto) {
+  if (!m || !m.winch || m.winch.done) return; m.winch.done = Date.now(); m.winch.auto = !!auto; const i = m.legs.findIndex(L => L.winch);
+  opsSay(`Ember Ops: ${m.legs[0].cs}, winch complete at ${m.winch.apt}, patient on board.`); if (OPT().voice) say("Winch complete. Patient on board.");
+  if (i >= 0 && m.flown && !m.flown[i]) { if (CUR !== m) renderCard(m); const b = document.querySelector(`[data-flown="${i}"]`); if (b) b.click(); else { m.flown[i] = true; legDone(m, i); } }
+  save(); if (CUR === m) renderCard(m);
+}
+function winchHTML(m) {
+  if (!m.winch) return ""; const W = m.winch;
+  return `<div class="sub"><h3>Winch rescue · ${W.apt}</h3>${W.done ? `<p class="opsn">Winch complete at ${tLocal(new Date(W.done), tzOf(m))}${W.auto ? " (hover detected from the simulator)" : ""}.</p>` : `<p class="opsn">Don't land at ${W.apt}: hover at about 100 to 150 ft over ${esc(AP[W.apt].c)} while the paramedic is winched down and the patient brought up. With the simulator connected, a steady hover within half a mile for 45 seconds is counted automatically.</p>${m.status === "active" ? `<button class="btn accept" data-winch="1" style="min-height:34px">Winch complete</button>` : ""}`}</div>`;
+}
+let HOVER = 0;
+setInterval(() => { try { const m = ST.active ? byId(ST.active) : null; if (!m || !m.winch || m.winch.done || !XP.ok || XP.v.lat == null) { HOVER = 0; return; }
+    const i = m.legs.findIndex(L => L.winch); if (legNow(m) !== i) { HOVER = 0; return; } const p = AP[m.winch.apt], v = XP.v;
+    const ok = !v.gnd && dist(v.lat, v.lon, p.la, p.lo) < .5 && (v.gs == null || v.gs < 8) && (v.agl == null || v.agl < 120);
+    HOVER = ok ? HOVER + 1 : 0; if (HOVER >= 45) winchDone(m, true); } catch (e) {} }, 1000);
+
+// ---------- blood and organ runs ----------
+function buildBlood(call, A) {
+  const H = hSites(A, "H"), organ = Math.random() < .4 && hSites(A, "H", "X").length, crew = [{...person(null, 28, 55), role: "Critical care paramedic"}];
+  if (organ) { const to = pick(hSites(A, "H", "X")), from = pick(H.filter(k => k !== to && nm(to, k) >= 20 && nm(A.base, k) <= 130)) || pick(H.filter(k => k !== to)), o = pick(["heart", "lungs", "liver"]);
+    const m = heliMission(A, call, "blood", 1, [[A.base, from, crew, `Organ run: collect a donor ${o} and the retrieval team from ${AP[from].n.replace(" helipad", "")}`, 10 + 5 * R(2)], [from, to, [{...person(null, 38, 60), role: "Transplant surgeon"}, ...crew], `Donor ${o} flown to ${AP[to].n.replace(" helipad", "")} for a waiting recipient`, 5], [to, A.base, crew, "Return to base", 0]], "Organ run", `Organ run: the ${o} has to be in theatre at ${AP[to].c} before the clock runs out.`);
+    m.bo = {kind: "organ", what: `donor ${o}`, leg: 1, apt: to, due: m.legs[1].arr + (15 + 5 * R(3)) * 60000}; return m; }
+  const from = hSites(A, "H", "T")[0] && hNear(A.base, hSites(A, "H", "T"))[0], to = pick(H.filter(k => k !== from && nm(from, k) >= 15 && nm(A.base, k) <= 130)) || pick(H.filter(k => k !== from)), what = pick(["O-negative blood and plasma for a major haemorrhage", "platelets for a patient bleeding after surgery", "anti-venom from the regional stock", "rare-group blood matched at the regional centre"]);
+  const m = heliMission(A, call, "blood", 1, [[A.base, from, crew, `Blood run: collect ${what} from ${AP[from].n.replace(" helipad", "")}`, 8], [from, to, crew, `${what[0].toUpperCase() + what.slice(1)} rushed to ${AP[to].n.replace(" helipad", "")}`, 5], [to, A.base, crew, "Return to base", 0]], "Blood run", `Blood run: ${what}. The receiving team needs it on the helipad by the deadline.`);
+  m.bo = {kind: "blood", what, leg: 1, apt: to, due: m.legs[1].arr + (8 + 2 * R(4)) * 60000}; return m;
+}
+function boHTML(m) {
+  const B = m.bo; if (!B) return "";
+  return `<div class="sub"><h3>${B.kind === "organ" ? "Organ run" : "Blood run"} · due at ${B.apt}</h3><p class="opsn">${esc(B.what[0].toUpperCase() + B.what.slice(1))} needed at ${esc(AP[B.apt].n.replace(" helipad", ""))} by <b>${tLocal(new Date(B.due), tzOf(m))}</b>${B.at ? ` · delivered ${tLocal(new Date(B.at), tzOf(m))}${B.at <= B.due ? " (on time)" : ` (${Math.round((B.at - B.due) / 60000)} min late)`}` : ` · <span class="qcount" data-due="${B.due}"></span>`}</p></div>`;
+}
+
+// ---------- major incidents: both UK helicopters (or the Norwegian one) plus a Falcon ----------
+const MISITES = {nw: [["SPENR", "a multi-vehicle pile-up on the M6 near Penrith"], ["STEBA", "a train derailment near Tebay"], ["SLOCK", "a coach crash on the M74 near Lockerbie"], ["SKESW", "a coach crash on the A66 near Keswick"]],
+  sc: [["SLOCK", "a coach crash on the M74 near Lockerbie"], ["SGLEN", "a coach crash in Glen Coe"], ["SMOFF", "a multi-vehicle pile-up on the M74 near Moffat"], ["SCRIA", "a train derailment near Crianlarich"]],
+  no: [["SBAMB", "a bus crash on the E18 at Bamble"], ["SKRAG", "a ferry fire off Kragerø"], ["SGEIL", "an avalanche at a ski resort in Geilo"], ["SLARV", "a multi-vehicle pile-up on the E18 near Larvik"]]};
+function buildMI(call, A) {
+  const [sc, what] = pick(MISITES[A.region] || MISITES.nw), T = hNear(sc, hSites(A, "H", "T")), H1 = T[0], H2 = T[1] || hNear(sc, hSites(A, "H").filter(k => k !== H1))[0], crew = [{...person(null, 32, 58), role: "HEMS doctor"}, {...person(null, 28, 55), role: "Critical care paramedic"}];
+  const p1 = {...person(null, 18, 80), role: "Patient"}, p2 = {...person(null, 18, 80), role: "Patient"};
+  const m = heliMission(A, call, "mi", 1, [[A.base, sc, crew, `MAJOR INCIDENT: ${what}. First on scene: triage and the first critical patient`, 25], [sc, H1, [p1, ...crew], `Priority 1 casualty from the major incident flown to ${AP[H1].n.replace(" helipad", "")}`, 12], [H1, sc, crew, `Back to the scene at ${AP[sc].c} for a second casualty`, 15], [sc, H2, [p2, ...crew], `Priority 2 casualty flown to ${AP[H2].n.replace(" helipad", "")} to spread the load across hospitals`, 12], [H2, A.base, crew, "Return to base", 0]], "Major incident", `Major incident declared: ${what}. Every Ember asset nearby is tasked. You fly two rotations; the other aircraft are shown on the incident board.`);
+  const t0 = +call, n = 9 + R(12), partner = HELIFLEET.find(h => h.reg !== A.reg && AP[h.base] && nm(h.base, sc) < 200), fal = AC.filter(a => !a.div && AP[a.base] && (a.home || ["United Kingdom"]).some(c => (A.home || []).includes(c))).sort((x, y) => nm(x.base, sc) - nm(y.base, sc))[0];
+  const ev = [], add = (min, who, text) => ev.push({t: t0 + min * 60000, who, text});
+  if (partner) { const f = hMin(partner.base, sc), Hp = T[2] || H1; add(6, partner.reg, `${partner.hcs} airborne from ${partner.base}`); add(6 + f, partner.reg, `${partner.hcs} on scene`); add(6 + f + 28, partner.reg, `${partner.hcs} leaves with a Priority 1 casualty for ${AP[Hp].c}`); add(6 + f + 28 + hMin(sc, Hp), partner.reg, `${partner.hcs} at ${AP[Hp].n.replace(" helipad", "")}`); }
+  else add(10, "Partner", "A second air ambulance helicopter from the national service is tasked and on scene within the hour");
+  if (fal) { const air = Object.keys(AP).filter(k => !isHeliSite(k) && AP[k].rw >= 1500).sort((x, y) => nm(x, sc) - nm(y, sc))[0], burns = (A.region === "no" ? "ENBR" : A.region === "sc" ? "EGPF" : "EGCC");
+    const b1 = block(fal.base, air), b2 = block(air, burns); add(25, fal.reg, `Falcon ${fal.reg} tasked to move a burns patient`); add(55, fal.reg, `${fal.reg} airborne from ${fal.base}`); add(55 + b1, fal.reg, `${fal.reg} lands at ${air} to collect the burns patient`); add(55 + b1 + 35, fal.reg, `${fal.reg} departs ${air} for the burns centre`); add(55 + b1 + 35 + b2, fal.reg, `${fal.reg} lands at ${burns}: patient handed to the burns unit`); }
+  add(40, "Road", `${Math.max(2, n - 5)} walking wounded and Priority 3 casualties taken by road ambulance`);
+  m.hmi = {what, site: sc, h1: H1, h2: H2, n, p1: 3 + R(3), ev: ev.sort((a, b) => a.t - b.t), partner: partner && partner.reg, fal: fal && fal.reg};
+  addNews("ember", `Major incident: ${what}`, `Ember Group has tasked ${[A.reg, partner && partner.reg, fal && fal.reg].filter(Boolean).join(", ")} to ${AP[sc].c}. ${n} casualties reported.`);
+  return m;
+}
+function miHTML(m) {
+  const X = m.hmi; if (!X) return ""; const now = Date.now(), tz = tzOf(m);
+  return `<div class="sub"><h3>Major incident board · ${esc(AP[X.site].c)}</h3><p class="opsn">${esc(X.what[0].toUpperCase() + X.what.slice(1))}: ${X.n} casualties, ${X.p1} Priority 1. Aircraft tasked: ${[m.ac, X.partner, X.fal].filter(Boolean).join(", ")}.</p>${X.ev.map(e => `<p class="opsn">${e.t <= now ? "✓" : "○"} ${tLocal(new Date(e.t), tz)} · ${esc(e.text)}</p>`).join("")}<p class="why">You fly two rotations from the scene: the first casualty to ${X.h1}, the second to ${X.h2}.</p></div>`;
+}
+
+// ---------- helicopter hooks ----------
+{ const _bh = buildHeli; buildHeli = function (type, call, A) {
+    if (type === "any") { const r = Math.random(); type = r < .5 ? "hems" : r < .62 ? "winch" : r < .8 ? "ift" : r < .9 ? "blood" : r < .94 ? "mi" : "search"; }
+    let m = null; if (type === "winch") m = buildWinch(call, A); else if (type === "blood") m = buildBlood(call, A); else if (type === "mi") m = buildMI(call, A);
+    return m || _bh(type === "winch" || type === "blood" || type === "mi" ? "hems" : type, call, A); }; }
+{ const _ld = legDone; legDone = function (m, i) { const r = _ld(m, i); try { if (m.bo && i === m.bo.leg && !m.bo.at) { m.bo.at = Date.now(); save(); } if (m.winch && m.legs[i] && m.legs[i].winch && !m.winch.done) { m.winch.done = Date.now(); save(); } } catch (e) {} return r; }; }
+{ const _rh = realismHTML; realismHTML = function (m) { let x = ""; try { if (m.div === "heli") x = miHTML(m) + winchHTML(m) + boHTML(m) + hFuelHTML(m); } catch (e) { console.error(e); } return x + _rh(m); }; }
+{ const _oe = outcomeExtra; outcomeExtra = function (m, o) { const r = _oe(m, o); try {
+    if (m.winch && m.status === "done") { if (m.winch.done) { o.score += 4; o.notes.push(`Winch rescue completed at ${m.winch.apt}${m.winch.auto ? " with a steady hover" : ""}.`); } }
+    if (m.bo && m.status === "done") { if (m.bo.at && m.bo.at <= m.bo.due) { o.score += 6; o.notes.push(`${m.bo.kind === "organ" ? "The organ" : "The blood"} reached ${m.bo.apt} on time.`); } else if (m.bo.at) { const late = Math.round((m.bo.at - m.bo.due) / 60000); o.score -= Math.min(20, Math.ceil(late / 2)); o.notes.push(`${m.bo.kind === "organ" ? "The organ" : "The blood"} reached ${m.bo.apt} ${late} min late.`); } }
+    if (m.hmi && m.status === "done") { o.score += 6; o.notes.push(`Major incident at ${AP[m.hmi.site].c}: two rotations flown alongside ${[m.hmi.partner, m.hmi.fal].filter(Boolean).join(" and ") || "the other services"}.`); }
+  } catch (e) {} return r; }; }
+document.addEventListener("click", e => { const b = e.target.closest("[data-winch]"); if (b) { const m = curMission(); if (m && m.status === "active") winchDone(m, false); } });
+
+// ---------- ACMI and subcharter aircraft for Ember Aviation ----------
+const acmiList = () => (ST.acmi = ST.acmi || [{reg: "M-WAFA", type: "", op: "", rate: 6500, cs: ""}, {reg: "LX-LXL", type: "", op: "", rate: 6500, cs: ""}]);
+function acmiOf(m) { return m && m.acmi ? acmiList().find(x => x.reg === m.acmi.reg) || m.acmi : null; }
+function acmiSet(m, reg) {
+  if (!m || m.div !== "aviation" || !["offer", "active"].includes(m.status) || (m.flown && m.flown.some(Boolean))) return;
+  const X = acmiList().find(x => x.reg === reg);
+  if (!X) { delete m.acmi; m.tail = undefined; if (m.csOrig) { m.legs.forEach((L, i) => L.cs = m.csOrig[i]); m.cs = m.legs.map(L => L.cs); delete m.csOrig; } }
+  else { m.acmi = {...X}; m.tail = X.reg; if (X.cs) { m.csOrig = m.csOrig || m.legs.map(L => L.cs); m.legs.forEach((L, i) => L.cs = X.cs.toUpperCase() + String(100 + ((+L.dep / 60000 + i * 7) % 900 | 0))); m.cs = m.legs.map(L => L.cs); } }
+  m.tailWarn = null; save(); renderCard(m); renderChips();
+  toast(X ? `${m.legs.map(L => L.cs).join("/")} will be flown by ${X.reg}${X.op ? ` (${X.op})` : ""} on ACMI terms.` : `${m.ac} (Ember fleet) will fly this charter.`);
+}
+function acmiHTML(m) {
+  if (!m || m.div !== "aviation") return ""; const L = acmiList(), X = acmiOf(m), locked = !["offer", "active"].includes(m.status) || (m.flown && m.flown.some(Boolean));
+  return `<div class="sub"><h3>Aircraft for this charter</h3>${locked ? `<p class="opsn">${X ? `Flown by <b>${X.reg}</b>${X.type ? ` (${esc(X.type)})` : ""}${X.op ? ` from ${esc(X.op)}` : ""} on ACMI terms at ${money(X.rate, "GBP")} a block hour.` : `Flown by Ember's own ${m.ac}.`}</p>`
+    : `<p class="why">Fly it with Ember's own aircraft, or subcharter one of your ACMI aircraft. The lessor provides the aircraft, crew, maintenance and insurance; Ember pays the hourly rate plus fuel, fees and catering.</p><div class="qrow"><button class="${X ? "ghost" : "btn accept"}" data-acmi="">${m.ac} · Ember fleet</button>${L.map(x => `<button class="${X && X.reg === x.reg ? "btn accept" : "ghost"}" data-acmi="${esc(x.reg)}">${esc(x.reg)}${x.type ? ` · ${esc(x.type)}` : ""}<small>ACMI ${money(x.rate, "GBP")}/h</small></button>`).join("")}</div>`}</div>`;
+}
+function renderACMI() {
+  let el = $("acmiBox"); if (!el) { const p = $("pane-grp"); if (!p) return; const s = document.createElement("section"); s.className = "log glass"; s.setAttribute("aria-label", "ACMI aircraft"); s.innerHTML = `<div class="logtop"><h2>Ember Aviation · ACMI and subcharter aircraft</h2><span class="why">Aircraft, crew, maintenance and insurance from another operator</span></div><div id="acmiBox"></div>`; p.appendChild(s); el = $("acmiBox"); }
+  const L = acmiList(), flown = reg => ST.log.filter(m => m.acmi && m.acmi.reg === reg && m.status === "done");
+  el.innerHTML = `<div class="scroll"><table><thead><tr><th>Registration</th><th>Type</th><th>Operator</th><th>Callsign prefix</th><th class="n">Rate (£ per block hour)</th><th class="n">Charters flown</th><th></th></tr></thead><tbody>${L.map((x, k) => `<tr><td><b>${esc(x.reg)}</b></td><td><input data-acmif="type" data-k="${k}" value="${esc(x.type || "")}" placeholder="e.g. Global 6000" style="width:150px"></td><td><input data-acmif="op" data-k="${k}" value="${esc(x.op || "")}" placeholder="Lessor" style="width:150px"></td><td><input data-acmif="cs" data-k="${k}" value="${esc(x.cs || "")}" placeholder="Ember's" maxlength="3" style="width:70px;text-transform:uppercase"></td><td class="n"><input data-acmif="rate" data-k="${k}" type="number" min="1000" step="100" value="${x.rate}" style="width:100px"></td><td class="n num">${flown(x.reg).length}</td><td><button class="ghost" data-acmidel="${k}">Remove</button></td></tr>`).join("")}</tbody></table></div>
+    <div class="qrow" style="margin-top:8px"><input id="acmiNew" placeholder="Registration, e.g. 9H-ABC" maxlength="8" style="width:200px;text-transform:uppercase"><button class="btn accept" id="acmiAdd">Add aircraft</button></div>
+    <p class="why">On an Ember Aviation charter, choose the aircraft in the "Aircraft for this charter" box before the first leg. Load that registration's livery in the simulator. ACMI hours don't use Ember's maintenance or aircraft hours. Leave the callsign prefix empty to fly under Ember's callsigns, or enter the lessor's three-letter code.</p>`;
+}
+document.addEventListener("click", e => { let b;
+  if ((b = e.target.closest("[data-acmi]"))) { const m = curMission(); if (m) acmiSet(m, b.dataset.acmi); return; }
+  if ((b = e.target.closest("[data-acmidel]"))) { acmiList().splice(+b.dataset.acmidel, 1); save(); renderACMI(); return; }
+  if (e.target.id === "acmiAdd") { const v = ($("acmiNew").value || "").trim().toUpperCase(); if (!/^[A-Z0-9]{1,2}-?[A-Z0-9]{2,5}$/.test(v)) { toast("Enter a registration such as M-WAFA or LX-LXL."); return; } if (acmiList().some(x => x.reg === v) || AC.some(a => a.reg === v)) { toast(`${v} is already listed.`); return; } acmiList().push({reg: v, type: "", op: "", rate: 6500, cs: ""}); save(); renderACMI(); } });
+document.addEventListener("change", e => { const i = e.target.closest("[data-acmif]"); if (!i) return; const X = acmiList()[+i.dataset.k]; if (!X) return; const f = i.dataset.acmif; X[f] = f === "rate" ? Math.max(1000, +i.value || 6500) : f === "cs" ? i.value.trim().toUpperCase().slice(0, 3) : i.value.trim(); save(); });
+{ const _rh = realismHTML; realismHTML = function (m) { let x = ""; try { x = acmiHTML(m); } catch (e) {} return x + _rh(m); }; }
+{ const _rg = renderGroup; renderGroup = function () { const r = _rg.apply(this, arguments); try { renderACMI(); } catch (e) { console.error(e); } return r; }; }
+{ const _f = finance; finance = function (m) { const F = _f(m); try { const X = acmiOf(m); if (X && m.div === "aviation") { const cur = F.cur, k = FX[cur];
+      F.lines = F.lines.filter(l => !(l.cat === "Aircraft" || (l.cat === "Crew" && /^Flight crew/.test(l.label))));
+      F.lines.unshift({cat: "Aircraft", label: `ACMI ${X.reg}${X.op ? ` (${X.op})` : ""}: ${F.bh.toFixed(1)} block hours at ${money(X.rate / k, cur)} (aircraft, crew, maintenance, insurance)`, v: F.bh * X.rate / k});
+      F.cost = F.lines.reduce((a, l) => a + l.v, 0); F.margin = F.revenue - F.cost; F.pct = F.revenue ? F.margin / F.revenue * 100 : 0; F.gbp = {cost: F.cost * k, revenue: F.revenue * k, margin: F.margin * k}; } } catch (e) {} return F; }; }
+
+// ---------- save safety: a last good save inside the app, and undo after an update ----------
+const GOODKEY = "emberMedGood", PREKEY = "emberMedPre";
+async function goodGet(key) { try { return JSON.parse(await Neutralino.storage.getData(key)); } catch (e) { return null; } }
+async function goodPut(key) { if (!DESK || !LOADED) return; try { await Neutralino.storage.setData(key, JSON.stringify({at: Date.now(), ver: DISPVER(), state: ST})); } catch (e) {} }
+function bannerShow(html) { let b = $("saveBan"); if (!b) { document.body.insertAdjacentHTML("beforeend", `<div id="saveBan" role="alert" style="position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:80;max-width:min(720px,94vw);background:var(--glass2,#fff);backdrop-filter:blur(18px);border:2px solid var(--tint);border-radius:16px;padding:12px 16px;box-shadow:0 12px 40px rgba(0,0,0,.3)"></div>`); b = $("saveBan"); } b.innerHTML = html; b.hidden = false; }
+function bannerHide() { const b = $("saveBan"); if (b) b.hidden = true; }
+async function restoreSnap(key) { const g = await goodGet(key); if (!g || !g.state) { toast("Nothing to restore."); return; } ST = Object.assign({}, g.state, {lastRunVer: DISPVER()}); save(); toast(`Restored your save from ${dLocal(new Date(g.at), "Europe/London")}. Reloading…`); setTimeout(() => location.reload(), 1200); }
+POSTLOAD.push(() => { if (!DESK) return; setTimeout(async () => {
+  const good = await goodGet(GOODKEY), pre = await goodGet(PREKEY), n = ST.log.length, gn = good && good.state ? (good.state.log || []).length : 0;
+  const shrunk = good && gn > 0 && (n === 0 || (gn >= 10 && n < gn * .5));
+  if (shrunk) { bannerShow(`<b>Your save looks much smaller than your last good save.</b><p class="why" style="margin:6px 0">Now: ${n} flights. Last good save (${dLocal(new Date(good.at), "Europe/London")}, version ${esc(good.ver || "?")}): ${gn} flights.</p><div class="qrow"><button class="btn accept" data-snap="${GOODKEY}">Restore the last good save</button><button class="ghost" data-snapno="1">Keep what I have</button></div>`); return; }
+  if (ST.lastRunVer && ST.lastRunVer !== DISPVER() && pre && pre.state && pre.ver === ST.lastRunVer) bannerShow(`<b>Updated from ${esc(ST.lastRunVer)} to ${esc(DISPVER())}.</b><p class="why" style="margin:6px 0">If anything in your save looks wrong, undo puts it back exactly as it was before the update (${(pre.state.log || []).length} flights).</p><div class="qrow"><button class="ghost" data-snap="${PREKEY}">Undo: restore my save from before the update</button><button class="btn accept" data-snapno="1">Everything's fine</button></div>`);
+  ST.lastRunVer = DISPVER(); save(); goodPut(GOODKEY); }, 2500); });
+setInterval(() => { try { if (!$("saveBan") || $("saveBan").hidden) goodPut(GOODKEY); } catch (e) {} }, 20 * 60000);
+document.addEventListener("click", e => { let b; if ((b = e.target.closest("[data-snap]"))) { restoreSnap(b.dataset.snap); return; } if (e.target.closest("[data-snapno]")) { bannerHide(); ST.lastRunVer = DISPVER(); save(); goodPut(GOODKEY); return; } if (e.target.closest("[data-goodrestore]")) { const b2 = e.target.closest("[data-goodrestore]"); if (!b2.dataset.sure) { b2.dataset.sure = 1; b2.textContent = "Click again to restore"; return; } restoreSnap(GOODKEY); } });
+{ const b = document.querySelector('[data-impopen]#bkLoad') || document.querySelector("#bkSave"); if (b) b.insertAdjacentHTML("afterend", `<button class="ghost" data-goodrestore="1">Restore last good save</button>`); }
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.65.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.66");
+const APPVER = () => (window.NL_APPVERSION || "1.66.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.67");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
@@ -6498,6 +6714,7 @@ async function checkUpdates(manual) {
     const buf = await res.arrayBuffer();
     if (buf.byteLength < 50000) throw new Error("download too small");
     try { await backupNow("update"); } catch (e) {}
+    try { await goodPut(PREKEY); } catch (e) {}
     const path = `${window.NL_PATH}/resources.neu`;
     try { await Neutralino.filesystem.copy(path, `${path}.bak`, {overwrite: true}); } catch (e) {}
     await Neutralino.filesystem.writeBinaryFile(path, buf);

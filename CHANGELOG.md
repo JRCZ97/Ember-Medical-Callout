@@ -3,6 +3,15 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.67 (13 Dec 2026)
+- Third AW139: G-EMHS, Ember Air Ambulance Scotland, at Glasgow City Heliport (EGEG), flying as EMH73. It has 13 Scottish hospital helipads (Queen Elizabeth, Royal Infirmary of Edinburgh, Aberdeen, Ninewells, Raigmore, Golden Jubilee and others) and 21 landing sites, from Glen Coe and Skye to the M74
+- Winch rescues: mountain jobs where you can't land, such as Scafell Pike, Helvellyn, Ben Nevis, the Cuillin, the Cairngorms, Preikestolen and Kjerag. Hover at 100 to 150 ft while the paramedic is winched down. A steady hover within half a mile for 45 seconds counts automatically when the simulator is connected, or press "Winch complete"
+- Helicopter fuel planning: AW139 HEMS fuel load 1,100 kg, about 520 kg an hour, 260 kg (30-minute) final reserve. When a leg would land below the reserve, a hot refuel at an airfield on the way is added, so long Norwegian transfers such as Kalnes to Bergen now stop for fuel. Every helicopter job shows a fuel plan
+- Major incidents: a large crash, derailment, ferry fire or avalanche tasks every nearby Ember asset. You fly two rotations from the scene to two different hospitals. An incident board shows the other UK helicopter and a Falcon moving a burns patient, with live times
+- Blood and organ runs: urgent blood products or a donor heart, lungs or liver between hospital helipads, against a live countdown. On-time delivery scores well; late costs points
+- Ember Aviation ACMI and subcharter aircraft: on any charter, choose Ember's own jet or a subchartered aircraft (M-WAFA and LX-LXL to start; add your own on the Group tab). The lessor's hourly rate replaces Ember's aircraft and crew costs. You can set type, operator, rate and callsign prefix, and the simulator tail check accepts the subchartered registration
+- Save safety: the app keeps a "last good save" inside its own storage, refreshed every 20 minutes. If a save ever loads much smaller than the last good one, a banner offers to restore it. After an update, a banner offers a one-click undo back to your save as it was just before the update. "Restore last good save" is also in Settings
+
 ## 0.66 (13 Dec 2026)
 - New section: Ember Air Ambulance, the helicopter emergency medical service, with its own "Air Ambulance" button in the section switcher and a HEMS desk
 - Two AW139s: G-EMHA (North West Air Ambulance) based at Manchester Barton, EGCB, and LN-EMH (Luftambulanse Sør-Norge) based at Sandefjord Torp, ENTO. Both fly as Helimed (EMH71 and EMH72)

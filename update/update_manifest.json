@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.65.0",
-  "displayVersion": "0.66",
+  "version": "1.66.0",
+  "displayVersion": "0.67",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.66: Ember Air Ambulance helicopter section (AW139 G-EMHA at EGCB, LN-EMH at ENTO)",
+  "notes": "0.67: Scotland AW139, winch rescues, heli fuel planning, major incidents, blood and organ runs, ACMI, save safety",
   "released": "2026-12-13"
 }
