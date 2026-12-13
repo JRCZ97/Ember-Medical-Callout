@@ -2913,7 +2913,7 @@ function buildCharter(type, call, A) {
   if (type === "vip") {
     const a = FORCE_DEST || pick(AVDEST.filter(ok)), why = pick(AVWHY), lead = person(null, 35, 70), pax = [{...lead, role: "Charter client"}, ...Array.from({length: R(4)}, () => ({...person(null, 20, 70), role: "Guest"}))];
     client = `${lead.t} ${lead.n}`;
-    steps = [[b, a, [...pax, crewc], `${client} and party flown to ${where(a)} for ${why.replace(/ (at|in|to)$/, "")} (${pax.length} passengers)`, 45 + 15 * R(3)], [a, b, [crewc], `Empty return to ${where(b)}`, 0]];
+    steps = [[b, a, [...pax, crewc], `${client} and party flown to ${where(a)} for ${why.replace(/ (at|in|to)$/, "")} (${pax.length} passenger${pax.length > 1 ? "s" : ""})`, 45 + 15 * R(3)], [a, b, [crewc], `Empty return to ${where(b)}`, 0]];
   } else if (type === "exec") {
     const a = FORCE_DEST || pick(AVDEST.filter(k => ok(k) && nm(b, k) < 1100)), n = 2 + R(3), ex = EXECS.slice(0, 2).concat(EXECS.slice(2).sort(() => Math.random() - .5)).slice(0, n).map(([t, nn, role]) => ({t, n: nn, role}));
     client = "Ember Group executives";
@@ -4653,16 +4653,16 @@ BADGES.push(
 KINDL.milestone = "Milestone and award liveries (unlocked as you earn them)";
 function badgeEarned(name) { const B = BADGES.find(b => b[0].toLowerCase() === String(name).toLowerCase()); if (!B) return false; try { const [c, t] = B[2](careerStats()); return c >= t; } catch (e) { return false; } }
 function awardEarned(name) { return Object.values(ST.awards || {}).some(A => A.some(([k, x]) => k === name && x && x !== "–")); }
-const livUnlocked = l => !l.unlock || (l.unlock.type === "badge" ? badgeEarned(l.unlock.name) : awardEarned(l.unlock.name));
+const livUnlocked = l => !l.unlock || (l.unlock.type === "season" ? inSeason(l.unlock) : l.unlock.type === "badge" ? badgeEarned(l.unlock.name) : awardEarned(l.unlock.name));
 let LIVLOCK = [];
 { const _lf = livFetch; livFetch = async function () { const r = await _lf(); if (LIV && LIV.liveries) { const all = LIV.liveries.concat(LIVLOCK.filter(x => !LIV.liveries.some(y => lk(y) === lk(x)))); LIV.liveries = all.filter(livUnlocked); LIVLOCK = all.filter(l => !livUnlocked(l)); } return LIV; }; }
 { const _rl = renderLiveries; renderLiveries = function () { const r = _rl(); try { const el = $("livCards"); if (!el || !LIVLOCK.length) return r;
-    const prog = l => { if (l.unlock.type === "badge") { const B = BADGES.find(b => b[0].toLowerCase() === String(l.unlock.name).toLowerCase()); try { const [c, t] = B[2](careerStats()); return `${B[1]} · ${fmtN(Math.min(c, t))} / ${fmtN(t)}`; } catch (e) { return ""; } } return `Win “${l.unlock.name}” at the Ember Group Awards (New Year's Eve)`; };
-    const sec = document.createElement("div"); sec.innerHTML = `<h3 class="fsub">Locked liveries (${LIVLOCK.length})</h3>` + LIVLOCK.map(l => `<div class="fcard livc" style="opacity:.78">${l.preview ? `<img class="livimg" loading="lazy" alt="${esc(l.name)} livery" src="${LIV_RAW + l.preview}" style="filter:grayscale(.65)">` : ""}<div class="fhead"><div><b>${esc(l.name)}</b><small>${l.unlock.type === "badge" ? "Milestone" : "Award"} livery · ${esc(l.reg)}</small></div><span class="fst">Locked</span></div><p class="why" style="margin:4px 0 0">${esc(prog(l))}</p></div>`).join("");
+    const prog = l => { if (l.unlock.type === "season") return seasonTxt(l.unlock); if (l.unlock.type === "badge") { const B = BADGES.find(b => b[0].toLowerCase() === String(l.unlock.name).toLowerCase()); try { const [c, t] = B[2](careerStats()); return `${B[1]} · ${fmtN(Math.min(c, t))} / ${fmtN(t)}`; } catch (e) { return ""; } } return `Win “${l.unlock.name}” at the Ember Group Awards (New Year's Eve)`; };
+    const sec = document.createElement("div"); sec.innerHTML = `<h3 class="fsub">Locked liveries (${LIVLOCK.length})</h3>` + LIVLOCK.map(l => `<div class="fcard livc" style="opacity:.78">${l.preview ? `<img class="livimg" loading="lazy" alt="${esc(l.name)} livery" src="${LIV_RAW + l.preview}" style="filter:grayscale(.65)">` : ""}<div class="fhead"><div><b>${esc(l.name)}</b><small>${l.unlock.type === "season" ? "Seasonal" : l.unlock.type === "badge" ? "Milestone" : "Award"} livery · ${esc(l.reg)}</small></div><span class="fst">Locked</span></div><p class="why" style="margin:4px 0 0">${esc(prog(l))}</p></div>`).join("");
     el.appendChild(sec); } catch (e) { console.error(e); } return r; }; }
 function livUnlockTick() {
   if (!LIV || !LIVLOCK.length) return; const now = LIVLOCK.filter(livUnlocked); if (!now.length) return;
-  now.forEach(l => { toast(`New livery unlocked: ${l.name}.`); addNews("ember", `Special livery unlocked: ${l.name}`, `${pilotName(ST.pilot)} earned the ${l.unlock.type === "badge" ? `“${l.unlock.name}” milestone` : `${l.unlock.name} award`}. The ${l.name} livery for ${l.reg} is now in the Liveries tab.`); });
+  now.forEach(l => { if (l.unlock.type === "season") { toast(`Seasonal livery available: ${l.name}.`); addNews("ember", `Seasonal livery available: ${l.name}`, `${seasonTxt(l.unlock)}. The ${l.name} livery for ${l.reg} is in the Liveries tab now.`); return; } toast(`New livery unlocked: ${l.name}.`); addNews("ember", `Special livery unlocked: ${l.name}`, `${pilotName(ST.pilot)} earned the ${l.unlock.type === "badge" ? `“${l.unlock.name}” milestone` : `${l.unlock.name} award`}. The ${l.name} livery for ${l.reg} is now in the Liveries tab.`); });
   LIV.liveries = LIV.liveries.concat(now); LIVLOCK = LIVLOCK.filter(l => !livUnlocked(l)); renderLiveries(); const s = livS(); if (s.auto && s.autoNew) livQueue(now.map(lk), "auto");
 }
 setInterval(() => { try { livUnlockTick(); } catch (e) {} }, 120000);
@@ -5861,17 +5861,320 @@ function askAlert(title, body, key) {
   if (CUR && CUR.status === "active") renderCard(CUR);
 }
 let ATT = null; function askTitle(on) { clearInterval(ATT); const base = document.title.replace(/^● /, ""); if (!on) { document.title = base; return; } let k = 0; ATT = setInterval(() => { document.title = (k++ % 2 ? "" : "● ") + base; }, 900); }
-function askClear() { if (IC.q || DT.q || MD.q) return; ASKN.key = null; const tb = $("tab-call"); if (tb) tb.classList.remove("askdot"); askTitle(false); if (CUR && CUR.status === "active") renderCard(CUR); }
+function askClear() { if (IC.q || DT.q || MD.q || QA.q) return; ASKN.key = null; const tb = $("tab-call"); if (tb) tb.classList.remove("askdot"); askTitle(false); if (CUR && CUR.status === "active") renderCard(CUR); }
 { const _s = icomShow; icomShow = function () { const r = _s.apply(this, arguments); try { if (IC.q) askAlert("Cabin intercom", ICOM[IC.q.k].q, "ic" + IC.q.t); else askClear(); } catch (e) {} return r; }; }
 { const _s = deterShow; deterShow = function () { const r = _s.apply(this, arguments); try { if (DT.q) askAlert(DT.q.src === "eq" ? "Medical equipment failure" : "Patient deteriorating", (DT.q.src === "eq" ? EQUIP : DETER)[DT.q.k][0], "dt" + DT.q.t); else askClear(); } catch (e) {} return r; }; }
 { const _s = mdShow; mdShow = function (m) { const r = _s.apply(this, arguments); try { if (MD.q && m && m.md) askAlert("Medical director", `A second opinion on the patient: ${m.md.reason}.`, "md" + MD.q); else askClear(); } catch (e) {} return r; }; }
-setInterval(() => { try { if ((IC.q || DT.q || MD.q) && ASKN.key && Date.now() - ASKN.at > 45000) { ASKN.at = Date.now(); notify("Ember · still waiting", "The cabin is waiting for an answer."); chime(); } } catch (e) {} }, 5000);
+setInterval(() => { try { if ((IC.q || DT.q || MD.q || QA.q) && ASKN.key && Date.now() - ASKN.at > 45000) { ASKN.at = Date.now(); notify("Ember · still waiting", "The cabin is waiting for an answer."); chime(); } } catch (e) {} }, 5000);
 document.addEventListener("click", e => { const b = e.target.closest("[data-cmin]"); if (b) { setCollapse(b.dataset.cmin, !UIC()[b.dataset.cmin]); return; } if (e.target.closest("#types button, #times button")) setTimeout(toolSummary, 50); });
 setTimeout(applyCollapse, 1200);
 
+// ==================== 0.61: state visits, quick-reaction standby, patient course, organ team pickups, jet cards, seasonal liveries ====================
+var QA = {q: null};
+document.head.insertAdjacentHTML("beforeend", `<style>#qask{position:fixed;right:18px;bottom:18px;z-index:61;max-width:440px;background:var(--glass2,#fff);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:2px solid var(--tint,#17A398);border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}#qask[hidden]{display:none}#qask .ich{display:flex;gap:8px;align-items:center}#qask .icd{width:10px;height:10px;border-radius:50%;background:var(--tint,#17A398);animation:pulse 1s infinite}#qask.bad{border-color:var(--red,#c00)}#qask.bad .icd{background:var(--red,#c00)}#qask .icb{display:flex;flex-direction:column;gap:6px;margin-top:8px}.qcount{font-variant-numeric:tabular-nums;font-weight:700}.qcount.late{color:var(--red,#c00)}#qraBox .seg{margin-top:6px}#qraBox button{min-height:32px}</style>`);
+
+// ---------- shared: questions from the cabin, the private office and Ember Ops ----------
+const QAH = {};
+function qaAsk(m, kind, title, text, opts, secs, bad, extra) {
+  if (QA.q || IC.q || DT.q || MD.q) return false;
+  QA.q = Object.assign({mid: m.id, kind, title, text, opts, t: Date.now(), secs: secs || 120, bad: !!bad}, extra || {}); qaShow(); if (OPT().voice) say(`${title}.`); return true;
+}
+function qaShow() {
+  let el = $("qask"); if (!el) { el = document.createElement("div"); el.id = "qask"; el.setAttribute("role", "alertdialog"); document.body.appendChild(el); }
+  const q = QA.q; if (!q) { el.hidden = true; try { askClear(); } catch (e) {} return; }
+  el.hidden = false; el.className = q.bad ? "bad" : ""; el.setAttribute("aria-label", q.title);
+  el.innerHTML = `<div class="ich"><span class="icd"></span><b>${esc(q.title)}</b><span class="why" data-qaleft style="margin-left:auto"></span></div><p>${esc(q.text)}</p><div class="icb">${q.opts.map((o, j) => `<button class="${j ? "ghost" : "btn accept"}" data-qa="${j}">${esc(o[0])}</button>`).join("")}</div>`;
+  try { askAlert(q.title, q.text, "qa" + q.t); } catch (e) {}
+}
+function qaAnswer(j) {
+  const q = QA.q; if (!q) return; QA.q = null; const m = byId(q.mid), o = j >= 0 ? q.opts[j] : null;
+  try { if (m && QAH[q.kind]) QAH[q.kind](m, o ? o[1] : null, q, Math.round((Date.now() - q.t) / 1000)); } catch (e) { console.error(e); }
+  if (m) chatSend(o ? o[0] : "No answer from the flight deck", true);
+  save(); qaShow(); if (m && CUR === m) renderCard(m);
+}
+{ const _ah = asksHTML; asksHTML = function () { let h = _ah(); const q = QA.q; if (q) h += `<div class="ask"><b>${esc(q.title)}</b><p>${esc(q.text)}</p><div class="icb">${q.opts.map((o, j) => `<button class="${j ? "ghost" : "btn accept"}" data-qa="${j}">${esc(o[0])}</button>`).join("")}</div></div>`; return h; }; }
+setInterval(() => { try { const q = QA.q; if (!q) return; const left = q.secs - Math.round((Date.now() - q.t) / 1000); document.querySelectorAll("[data-qaleft]").forEach(s => s.textContent = `${Math.max(0, left)} s`); if (left <= 0) qaAnswer(-1); } catch (e) {} }, 1000);
+const flyingNow = (m, i) => { const L = m.legs[i]; if (!L || legNow(m) !== i) return false; if (XP.ok && XP.v.lat != null) return !XP.v.gnd; const now = Date.now(); return now > L.dep + 5 * 60000 && now < L.arr - 5 * 60000; };
+const fracNow = (m, i) => { const L = m.legs[i]; if (XP.ok && XP.v.lat != null && AP[L.b]) return Math.max(0, Math.min(1, 1 - dist(XP.v.lat, XP.v.lon, AP[L.b].la, AP[L.b].lo) / Math.max(1, L.d))); return Math.max(0, Math.min(1, (Date.now() - L.dep) / Math.max(1, L.arr - L.dep))); };
+const hereNow = (m, i) => { const L = m.legs[i]; if (XP.ok && XP.v.lat != null) return [XP.v.lat, XP.v.lon]; return gcPoint(AP[L.a].la, AP[L.a].lo, AP[L.b].la, AP[L.b].lo, Math.min(.95, Math.max(.05, fracNow(m, i)))); };
+function nearestAlt(m, i) {   // nearest airport with a 2,000 m runway, ahead of the aircraft if possible
+  const L = m.legs[i], h = hereNow(m, i); let best = null, bd = 1e9;
+  for (const k in AP) { const p = AP[k]; if (!p.rw || p.rw < 2000 || !rwOK(k) || k === L.a || p.la == null) continue; const d = dist(h[0], h[1], p.la, p.lo), ahead = dist(p.la, p.lo, AP[L.b].la, AP[L.b].lo) < dist(h[0], h[1], AP[L.b].la, AP[L.b].lo) + 40; const sc = d + (ahead ? 0 : 35); if (sc < bd) { bd = sc; best = k; } }
+  return best;
+}
+function legSplitAt(m, j, X, groundMin, why1, why2) {
+  const L = m.legs[j], oldArr = L.arr, b1 = block(L.a, X), L1 = {...L, b: X, blk: b1, arr: L.dep + b1 * 60000, fl: cruise(L.a, X), d: Math.round(nm(L.a, X)), why: why1};
+  const dep2 = L1.arr + groundMin * 60000, b2 = block(X, L.b), L2 = {...L, a: X, dep: dep2, blk: b2, arr: dep2 + b2 * 60000, fl: cruise(X, L.b), d: Math.round(nm(X, L.b)), why: why2};
+  m.legs.splice(j, 1, L1, L2); const d = L2.arr - oldArr; for (let k = j + 2; k < m.legs.length; k++) { m.legs[k].dep += d; m.legs[k].arr += d; }
+  if (m.flown) m.flown.splice(j + 1, 0, false); m.cs = m.legs.map(x => x.cs);
+}
+function legMerge(m, j, why) {
+  const L = m.legs[j], N = m.legs[j + 1]; if (!N) return; const oldArr = N.arr, blk = block(L.a, N.b), M2 = {...L, b: N.b, blk, arr: L.dep + blk * 60000, fl: cruise(L.a, N.b), d: Math.round(nm(L.a, N.b)), why};
+  m.legs.splice(j, 2, M2); const d = M2.arr - oldArr; for (let k = j + 1; k < m.legs.length; k++) { m.legs[k].dep += d; m.legs[k].arr += d; }
+  if (m.flown) m.flown.splice(j + 1, 1); m.cs = m.legs.map(x => x.cs);
+}
+
+// ---------- 3. Ember Defence: state visits ----------
+const SVPROG = ["a state banquet", "talks with the head of government", "an address to parliament", "a wreath-laying ceremony", "a trade and investment forum", "a hospital visit", "a university lecture", "a meeting with business leaders", "a joint press conference", "a visit to a historic site", "a reception for the community from home", "a tour of a new energy project", "a visit to a defence base", "a cultural gala"];
+function svCities(A, n) {
+  const home = A.home || [], ok = k => AP[k] && k !== A.base && rwOK(k) && AP[k].la != null && (AP[k].rw || 0) >= 2000 && !home.includes(AP[k].k);
+  const first = vipDest(A); if (!first) return null; const out = [first];
+  for (let j = 1; j < n; j++) { const prev = out[out.length - 1], C = Object.keys(AP).filter(k => ok(k) && !out.includes(k) && (d => d >= 120 && d <= 900)(nm(prev, k))); if (!C.length) break;
+    const other = C.filter(k => AP[k].k !== AP[prev].k); out.push(pick(other.length && Math.random() < .6 ? other : C)); }
+  return out.length >= 2 ? out : null;
+}
+function buildStateVisit(call, A) {
+  const nat = (A.home && A.home[0]) || "United Kingdom", L0 = VIPGOV[nat] || VIPGOV["United Kingdom"], P = L0.filter(x => /Prime Minister|Taoiseach|President|Foreign/.test(x[1]) && !/visiting/.test(x[0])), [who, role] = pick(P.length ? P : L0);
+  const C = svCities(A, 2 + R(2)); if (!C) return null;
+  const lead = {...person(null, 45, 72), role}, pro = Array.from({length: 3}, () => ({...person(null, 30, 50), role: "Protection officer"})), aides = Array.from({length: 4 + R(3)}, () => ({...person(null, 26, 60), role: pick(["Private secretary", "Press officer", "Policy adviser", "Diplomat", "Personal assistant", "Interpreter", "Trade envoy"])})), cab = {...person(null, 24, 45), role: "Cabin host"};
+  const pax = [lead, ...pro, ...aides, cab], night = R(C.length), prog = {}, ground = C.map((k, j) => j === night ? 720 + 60 * R(5) : 180 + 30 * R(6));
+  C.forEach(k => { const a = pick(SVPROG); let b = pick(SVPROG); while (b === a) b = pick(SVPROG); prog[k] = `${a} and ${b}`; });
+  const route = [A.base, ...C, A.base], Wh = who[0].toUpperCase() + who.slice(1);
+  const steps = route.slice(0, -1).map((a, j) => [a, route[j + 1], pax, j === 0 ? `State visit: ${who} flown to ${where(route[1])} for ${prog[route[1]]}` : j < C.length ? `State visit continues: ${who} on to ${where(route[j + 1])} for ${prog[route[j + 1]]}${ground[j - 1] >= 600 ? ` (after a night in ${where(a)})` : ""}` : `${Wh} flies home from ${where(a)} at the end of the state visit${ground[j - 1] >= 600 ? ` (after a night in ${where(a)})` : ""}`, j < C.length ? ground[j] : 0]);
+  const m = mkMission(A, call, steps, "gov", 2); m.div = A.div; m.label = "State visit"; m.ref = m.ref.replace(/^EMM/, "EMD");
+  m.client = nat === "Norway" ? "Office of the Prime Minister, Oslo" : nat === "Ireland" ? "Department of the Taoiseach, Dublin" : "Government travel office, London";
+  m.vipgov = {who, role, ev: "a state visit", apt: C[0]}; m.sv = {who, role, prog, sat: 80, log: []};
+  m.notes.push(`State visit: ${C.length} cities (${C.join(", ")}). The programme can change at short notice, so expect calls from the private office while you're on the ground between legs.`);
+  return m;
+}
+function svChange(m) {   // the private office calls with a change to the programme
+  const P = m.sv.pend, i = P.i, N = m.legs[i + 1], now = Date.now(); if (!N) return; const gap = N.dep - now, tz = AP[N.a].tz;
+  const kinds = [["late", 3], ["early", gap > 75 * 60000 ? 2 : 0], ["add", i + 1 < m.legs.length - 1 || Math.random() < .5 ? 2 : 0], ["drop", m.legs.length - (i + 1) >= 3 ? 2 : 0], ["pax", 2]].filter(k => k[1]);
+  const k = wpick(kinds.map(x => x[0]), kinds.map(x => x[1])), who = m.sv.who, T = "Private office";
+  if (k === "late") { const d = 30 + 15 * R(5); qaAsk(m, "sv", T, `${who[0].toUpperCase() + who.slice(1)}'s programme in ${where(N.a)} is running about ${d} minutes late. Can you hold the aircraft?`, [[`Hold: depart about ${tLocal(new Date(N.dep + d * 60000), tz)}`, "hold"], ["Ask them to keep to time: the crew's duty day is tight", "push"]], 180, false, {i, d, k}); }
+  else if (k === "early") { const d = 30 + 15 * R(2); qaAsk(m, "sv", T, `Change of plan: the motorcade is leaving early. Can you be ready to go ${d} minutes sooner, at ${tLocal(new Date(N.dep - d * 60000), tz)}?`, [["Be ready early", "early"], ["We need the full turnaround", "no"]], 150, false, {i, d, k}); }
+  else if (k === "add") { const D = nm(N.a, N.b), C = Object.keys(AP).filter(x => AP[x] && rwOK(x) && (AP[x].rw || 0) >= 2000 && x !== N.a && x !== N.b && !m.legs.some(L => L.a === x || L.b === x) && nm(N.a, x) >= 100 && nm(N.a, x) + nm(x, N.b) <= D * 1.35 + 150); if (!C.length) { m.sv.pend = null; return; }
+    const X = pick(C), ev = pick(SVPROG); qaAsk(m, "sv", T, `${who[0].toUpperCase() + who.slice(1)} has accepted a late invitation: ${ev} in ${where(X)}. Can we add a stop at ${X} on the way to ${N.b}, about two hours on the ground?`, [[`Add the stop at ${X}`, "add"], ["Decline: not enough crew duty left", "no"]], 180, false, {i, X, ev, k}); }
+  else if (k === "drop") { const S = N.b, F = m.legs[i + 2]; qaAsk(m, "sv", T, `The engagement in ${where(S)} has been cancelled. We'd like to go straight on to ${where(F.b)} instead.`, [[`Fly straight to ${F.b}`, "drop"], [`Keep the stop at ${S} in case it's back on`, "keep"]], 180, false, {i, k}); }
+  else { const n = 2 + R(3); qaAsk(m, "sv", T, `${n} more people want to join the next leg to ${N.b}: a junior minister and journalists from the press pool.`, [[`Take them (${N.ppl.length + n} on board)`, "ok"], ["Seats are full: decline", "no"]], 150, false, {i, n, k}); }
+  m.sv.pend = null; save();
+}
+QAH.sv = (m, key, q) => {
+  const S = m.sv, i = q.i, N = m.legs[i + 1], tz = N ? AP[N.a].tz : "UTC", note = t => { S.log.push({t: Date.now(), text: t}); m.notes.push(t); };
+  if (!N) return;
+  if (q.k === "late") { if (key === "hold") { shiftFrom(m, i + 1, q.d); S.sat += 4; note(`Held ${q.d} min at ${N.a} for an overrunning programme.`); } else if (key === "push") { if (Math.random() < .5) { S.sat -= 4; note(`Asked the party to keep to time at ${N.a}: they did, grudgingly.`); } else { shiftFrom(m, i + 1, Math.round(q.d / 2)); S.sat -= 6; note(`Asked the party to keep to time at ${N.a}; they were still ${Math.round(q.d / 2)} min late.`); } } else { shiftFrom(m, i + 1, q.d); S.sat -= 3; note(`No answer to the private office: held ${q.d} min at ${N.a}.`); } }
+  else if (q.k === "early") { if (key === "early") { const back = Math.min(q.d, Math.max(0, Math.round((N.dep - Date.now() - 20 * 60000) / 60000))); shiftFrom(m, i + 1, -back); S.sat += 5; note(`Ready ${back} min early at ${N.a} for the motorcade.`); } else { S.sat -= 6; note(`The party waited at ${N.a}: the crew needed the full turnaround.`); } }
+  else if (q.k === "add") { if (key === "add") { legSplitAt(m, i + 1, q.X, 120, `State visit: unplanned stop at ${where(q.X)} for ${q.ev}`, `State visit continues to ${where(N.b)} after the extra stop at ${where(q.X)}`); S.prog[q.X] = q.ev; S.sat += 7; note(`Extra stop added at ${q.X} for ${q.ev}.`); } else { S.sat -= 8; note(`Declined an extra stop at ${q.X}.`); } }
+  else if (q.k === "drop") { const skip = N.b; if (key === "drop") { legMerge(m, i + 1, `State visit: straight on to ${where(m.legs[i + 2].b)} (${where(skip)} dropped from the programme)`); S.sat += 3; note(`${skip} dropped from the programme: flew straight on.`); } else { S.sat -= 2; note(`Kept the stop at ${skip} although the engagement was cancelled.`); } }
+  else if (q.k === "pax") { if (key === "ok") { for (let n = 0; n < q.n; n++) N.ppl = N.ppl.concat([{...person(null, 28, 62), role: n ? "Journalist" : "Junior minister"}]); S.sat += 3; note(`${q.n} extra passengers joined at ${N.a}.`); } else { S.sat -= 3; note(`Turned away ${q.n} extra passengers at ${N.a}.`); } }
+  S.sat = Math.max(0, Math.min(100, S.sat)); opsSay(`Ember Ops: state visit programme updated. Next: ${m.legs[i + 1].cs} ${m.legs[i + 1].a}–${m.legs[i + 1].b}, off blocks ${tLocal(new Date(m.legs[i + 1].dep), tz)} local.`);
+};
+function svHTML(m) {
+  if (!m.sv) return ""; const S = m.sv, i = legNow(m), stops = m.legs.slice(0, -1).map((L, j) => ({k: L.b, j}));
+  return `<div class="sub"><h3>State visit · ${esc(S.who)}</h3>${stops.map(({k, j}) => `<p class="opsn">${m.flown && m.flown[j] ? (j + 1 < m.legs.length && m.flown[j + 1] ? "✓" : "●") : "○"} <b>${k}</b> ${esc(where(k))}${S.prog[k] ? ` · ${esc(S.prog[k])}` : ""}${m.legs[j + 1] ? ` · leaves ${tLocal(new Date(m.legs[j + 1].dep), AP[k].tz)}` : ""}</p>`).join("")}
+    <p class="why">Private office satisfaction <b>${Math.round(S.sat)}</b>/100.${S.log.length ? ` Changes so far: ${esc(S.log.map(x => x.text).join(" "))}` : " No changes yet."}</p></div>`;
+}
+
+// ---------- 4. Ember Defence: quick-reaction standby (QRA) ----------
+const QRAT = [["a casualty evacuation from a training area", 2, "Medical officer", "Combat medical technician"], ["a crisis response team for an embassy", 6, "Team leader", "Team member"], ["an urgent spare part for a grounded jet", 2, "Engineering officer", "Technician"], ["a bomb-disposal team", 4, "Team leader", "Ammunition technician"], ["a search-and-rescue coordination cell", 3, "Liaison officer", "Planner"], ["an evacuation of injured personnel after an accident at sea", 2, "Medical officer", "Paramedic"]];
+const qra = () => (ST.qra = ST.qra || {on: false, log: []});
+function qraStart(hrs) {
+  const Q = qra(), A = ac(); if (A.div !== "defence") { toast("Quick-reaction standby is for Ember Defence aircraft: choose one in Fleet."); return; } if (Q.on) return;
+  Object.assign(Q, {on: true, reg: A.reg, from: Date.now(), until: Date.now() + hrs * 3600000, hrs, fire: Math.random() < .85 ? Date.now() + (.08 + Math.random() * .72) * hrs * 3600000 : null, launched: null, mid: null});
+  ST.auto.next = Math.max(ST.auto.next || 0, Q.until + 60000);
+  opsSay(`Ember Ops: ${A.reg} on quick-reaction standby until ${tLocal(new Date(Q.until), A.tz)}. If the call comes, you have 30 minutes to get airborne.`); save(); renderQRA(); renderChips();
+}
+function qraEnd() {
+  const Q = qra(); if (!Q.on) return; Q.on = false; Q.log.push({reg: Q.reg, from: Q.from, to: Date.now(), hrs: Q.hrs, launched: Q.launched}); Q.log = Q.log.slice(-50);
+  const t = Q.launched ? (Q.launched.miss ? "QRA shift over: the launch call was missed." : `QRA shift over: launched in ${Q.launched.min} min${Q.launched.ok ? ", inside the 30-minute target" : ", over the 30-minute target"}.`) : "QRA shift over: no launch this time.";
+  toast(t); addNews("ember", `Ember Defence QRA shift complete at ${(AC.find(a => a.reg === Q.reg) || ac()).base}`, `${pilotName(ST.pilot)} held ${Q.hrs} hours of quick-reaction standby with ${Q.reg}. ${t.replace(/^QRA shift over: /, "")}`);
+  scheduleNext(Date.now()); save(); renderQRA();
+}
+function buildQRA(call, A) {
+  const b = A.base, a = defDest(b, k => AP[k] && k !== b && rwOK(k) && nm(b, k) < 1500), [what, n, r1, r2] = pick(QRAT);
+  const team = Array.from({length: n}, (_, k) => ({...person(null, 24, 55), role: k ? r2 : r1})), evac = /casualty|injured/.test(what);
+  const steps = evac ? [[b, a, team, `QRA launch: medical team flown to ${where(a)} for ${what}`, 45], [a, b, [{...person(null, 19, 45), role: "Patient"}, ...team], `Casualty flown home from ${where(a)}`, 0]] : [[b, a, team, `QRA launch: ${what} flown to ${where(a)}`, 40], [a, b, [], `Return to ${where(b)}`, 0]];
+  const m = mkMission(A, call, steps, "mil", 1); m.div = A.div; m.label = "QRA launch"; m.ref = m.ref.replace(/^EMM/, "EMD"); m.client = A.payer;
+  shiftLegs(m, 0, (+call + 30 * 60000) - m.legs[0].dep);
+  m.qra = {deadline: Date.now() + 30 * 60000, off: null}; m.notes.push(`Quick-reaction launch: airborne within 30 minutes of the call, by ${tLocal(new Date(m.qra.deadline), A.tz)}.`); return m;
+}
+function qraFix(m) {   // a QRA launch is pre-cleared: no diplomatic or ATC holds, off blocks 30 minutes after the call
+  m.legs.forEach(L => { delete L.dip; }); if (m.atc) m.atc = {}; shiftLegs(m, 0, (Date.now() + 30 * 60000) - m.legs[0].dep);
+  m.notes = (m.notes || []).filter(n => !/^ATC delay|diplomatic/i.test(n)); m.notes.push("Diplomatic and ATC clearances pre-approved for the QRA launch."); return m;
+}
+function qraOff(m, t) {
+  if (!m.qra || m.qra.off) return; m.qra.off = t || Date.now(); const min = Math.round((m.qra.off - (m.offeredAt || m.call)) / 60000), ok = m.qra.off <= m.qra.deadline;
+  m.qra.min = min; m.qra.ok = ok; const Q = qra(); if (Q.mid === m.id) Q.launched = {min, ok, mid: m.id};
+  opsSay(`Ember Ops: ${m.legs[0].cs} airborne ${min} minutes after the call${ok ? ", inside the QRA target" : `, ${min - 30} minutes over the QRA target`}.`); if (OPT().voice) say(`Airborne in ${min} minutes.`); save(); if (CUR === m) renderCard(m);
+}
+function qraTick() {
+  const Q = qra(), now = Date.now(), m = ST.active ? byId(ST.active) : null;
+  if (m && m.qra && !m.qra.off && m.status === "active" && legNow(m) === 0 && XP.ok && XP.v.lat != null && !XP.v.gnd) qraOff(m);
+  if (!Q.on) return;
+  if (Q.mid) { const x = byId(Q.mid); if (x && ["missed", "declined"].includes(x.status) && !Q.launched) { Q.launched = {miss: true}; addNews("ember", "QRA launch call missed", `${x.legs[0].cs} was not answered in time and went to the back-up crew.`); save(); } }
+  if (Q.fire && now >= Q.fire) { if (ST.offer || ST.active) Q.fire = now + 10 * 60000; else { const A = AC.find(a => a.reg === Q.reg); if (A) { const mm = qraFix(post(buildQRA(r5(new Date(now)), A), A)); offer(mm); mm.expires = Date.now() + 5 * 60000; Q.mid = mm.id; Q.fire = null; if (OPT().voice) say("Scramble. Scramble. Quick-reaction launch."); save(); } } }
+  if (now > Q.until && !(m && m.qra)) qraEnd();
+}
+function renderQRA() {
+  let el = $("qraBox"); if (!el) { const s = $("standbyTxt"); if (!s) return; s.insertAdjacentHTML("afterend", `<div class="foot" id="qraBox"></div>`); el = $("qraBox"); }
+  const Q = qra(), show = Q.on || ac().div === "defence"; el.hidden = !show; if (!show) return; const A = AC.find(a => a.reg === Q.reg) || ac(), last = Q.log[Q.log.length - 1];
+  el.innerHTML = Q.on ? `<b>Quick-reaction standby</b> with ${Q.reg} until ${tLocal(new Date(Q.until), A.tz)}. A launch call gives you 5 minutes to accept and 30 minutes to get airborne. Other call-outs are held. <div class="seg"><button class="ghost" data-qra="end">End the shift</button></div>`
+    : `<b>Quick-reaction standby (QRA)</b>: sit on 30-minute alert at ${ac().base}. A launch call may come at any time during the shift.<div class="seg"><button class="ghost" data-qra="2">2 hours</button><button class="ghost" data-qra="4">4 hours</button><button class="ghost" data-qra="8">8 hours</button></div>${last ? `<span class="why">Last shift: ${last.hrs} h with ${last.reg}, ${last.launched ? (last.launched.miss ? "launch call missed" : `launched in ${last.launched.min} min`) : "no launch"}.</span>` : ""}`;
+}
+function qraHTML(m) {
+  if (!m.qra) return ""; const X = m.qra, tz = tzOf(m);
+  if (X.off) return `<div class="sub"><h3>Quick-reaction launch</h3><p class="opsn${X.ok ? "" : " warn"}">Airborne at ${tLocal(new Date(X.off), tz)}, ${X.min} minutes after the call (target 30).</p></div>`;
+  if (!["offer", "active"].includes(m.status)) return "";
+  return `<div class="sub"><h3>Quick-reaction launch</h3><p class="opsn">Airborne by <b>${tLocal(new Date(X.deadline), tz)}</b> · <span class="qcount qraLeft"></span></p>${m.status === "active" && !(XP.ok && XP.v.lat != null) ? `<p class="why">No simulator connected: <button class="ghost" data-qraoff="1" style="min-height:32px">Airborne now</button></p>` : ""}</div>`;
+}
+setInterval(() => { try { const m = curMission(); document.querySelectorAll(".qraLeft").forEach(e => { if (!m || !m.qra) return; const l = m.qra.deadline - Date.now(), a = Math.abs(l); e.textContent = `${l < 0 ? "late by " : ""}${Math.floor(a / 60000)}:${String(Math.floor(a % 60000 / 1000)).padStart(2, "0")}${l >= 0 ? " left" : ""}`; e.classList.toggle("late", l < 0); }); } catch (e) {} }, 1000);
+
+// ---------- 5. Ember Medical: the patient's condition changes in flight ----------
+const PCW = [["The heart rhythm has gone irregular. Not an emergency yet, but if it carries on we may need to land early.", 18, -1], ["Blood pressure is drifting down despite fluids. We're watching it closely.", 12, -2], ["Breathing is getting harder: we've turned the oxygen up. We'll know in ten minutes if it's working.", 8, -4], ["The patient is confused and agitated; it could be a bleed. Plan for a quicker arrival if you can.", 14, -1]];
+const PCE = ["It's getting worse: we need a decision now.", "No improvement, and the numbers are falling. We need to be on the ground soon.", "They've deteriorated further. What's the plan?"];
+function pcTick() {
+  const m = ST.active ? byId(ST.active) : null; if (!m || m.div || QA.q || IC.q || DT.q || MD.q || m.type === "org") return; const i = legNow(m), L = m.legs[i]; if (!L || !hasPatient(L)) return;
+  const P = m.pc = m.pc || {plan: {}, log: [], sc: 0}; if (P.plan[i] === undefined) { P.plan[i] = Math.random() < (m.pri === 1 ? .45 : .3) ? {at: .2 + Math.random() * .3, dir: Math.random() < .55 ? "worse" : "better", k: R(PCW.length)} : 0; save(); }
+  const X = P.plan[i]; if (!X || X.done || !flyingNow(m, i)) return; const now = Date.now(), V = m.vit;
+  if (!X.s1) { if (fracNow(m, i) < X.at) return; X.s1 = now;
+    if (X.dir === "worse") { const [t, hr, s] = PCW[X.k]; if (V) { V.hr += hr; V.s += s; } qaAsk(m, "pc", "Patient condition change", t, [["Line up a diversion airport now", "prep"], ["Speed up: request direct routing", "speed"], ["Carry on and keep me updated", "watch"]], 120, true, {i, stage: 1}); X.s2 = now + (6 + R(6)) * 60000; }
+    else { const G = (m.gnd || []).find(g => g.apt === m.legs[m.legs.length - 1].b && g.dir === "to"), H = HOSP[m.ac] || [], alt = G ? H.find(h => h[0] !== G.hosp && /T|C|X/.test(h[1])) : null; if (V) { V.hr -= 8; V.s += 1; }
+      if (alt && Math.random() < .6) { X.alt = alt[0]; qaAsk(m, "pc", "Patient improving", `Good news from the back: the patient is much more comfortable and talking to us. They're well enough to go straight to ${alt[0]} for specialist care, rather than ${G.hosp}.`, [[`Go straight to ${alt[0]}`, "spec"], [`Stick with ${G.hosp}`, "keep"]], 150, false, {i, stage: 3}); }
+      else qaAsk(m, "pc", "Patient improving", "Good news from the back: the patient has settled and their observations have been stable for half an hour. No need to rush.", [["Back to normal cruise speed (saves fuel)", "eco"], ["Keep the planned profile", "keep"]], 150, false, {i, stage: 4}); X.done = true; }
+    save(); return; }
+  if (X.s2 && !X.done && now >= X.s2) { X.done = true; const L2 = m.legs[i];
+    if (Math.random() < .55) { if (V) { V.hr += 10; V.s -= 3; } const alt = X.alt || nearestAlt(m, i); X.alt = alt; qaAsk(m, "pc", "Patient getting worse", pick(PCE), [...(alt && alt !== L2.b ? [[`Divert to ${alt}${X.prep ? " (already lined up)" : ""}`, "divert"]] : []), [`Speed up and press on to ${L2.b}`, "speed"], ["Carry on as planned", "carry"]], 90, true, {i, stage: 2}); }
+    else { if (V) { V.hr -= 12; V.s += 2; } qaAsk(m, "pc", "Patient settling", `Panic over: it's settled with treatment and the numbers are back where they were. Carry on to ${L2.b}.`, [["Copy, continuing", "ok"], ["Keep the faster profile anyway", "keep"]], 120, false, {i, stage: 5}); }
+    save(); }
+}
+QAH.pc = (m, key, q, secs) => {
+  const P = m.pc, X = P.plan[q.i], L = m.legs[q.i], log = (t, s) => { P.log.push({t: Date.now(), text: t, s}); P.sc += s; };
+  const speed = () => { if (X.fast) return; X.fast = true; const cut = Math.round(L.blk * .06); L.arr -= cut * 60000; L.blk -= cut; shiftLegs(m, q.i + 1, -cut * 60000); (m.xcost = m.xcost || []).push({cat: "Fuel", label: `${L.cs}: higher cruise speed for the patient`, gbp: 140 + R(6) * 20}); opsSay(`ATC: ${L.cs}, cleared direct ${L.b}, no speed restriction.`); };
+  const fast = secs <= 30 ? 1 : 0;
+  if (q.stage === 1) { if (key === "prep") { X.prep = true; X.alt = nearestAlt(m, q.i); opsSay(`Ember Ops: ${L.cs}, ${X.alt} is lined up as your diversion: ambulance on standby there.`); log(`Condition changed: diversion to ${X.alt} lined up.`, 2 + fast); } else if (key === "speed") { speed(); log("Condition changed: sped up for the patient.", 1 + fast); } else if (key === "watch") log("Condition changed: carried on and monitored.", 0); else log("Condition changed: no answer from the flight deck.", -4); }
+  else if (q.stage === 2) { if (key === "divert") { divertTo(m, q.i, X.alt || nearestAlt(m, q.i), "patient getting worse"); opsSay(`Ember Ops: ${L.cs} diverting to ${X.alt}, ambulance ${X.prep ? "already waiting" : "requested"}.`); log(`Patient got worse: diverted to ${X.alt}${X.prep ? ", which was already lined up" : ""}.`, X.prep ? 5 : 3); }
+    else if (key === "speed") { speed(); log("Patient got worse: pressed on at higher speed.", X.fast ? 1 : 2); } else { if (m.vit) { m.vit.s -= 3; m.vit.hr += 10; } log(key ? "Patient got worse: carried on as planned." : "Patient got worse: no answer from the flight deck.", key ? -6 : -8); } }
+  else if (q.stage === 3) { if (key === "spec") { const G = (m.gnd || []).find(g => g.apt === m.legs[m.legs.length - 1].b && g.dir === "to"); if (G) { G.hosp = X.alt; G.mins += 10; } log(`Patient improved: taken straight to ${X.alt}, saving a second transfer.`, 3); } else log("Patient improved: kept the planned hospital.", 0); }
+  else if (q.stage === 4) { if (key === "eco") { (m.xcost = m.xcost || []).push({cat: "Fuel", label: `${L.cs}: economy cruise once the patient settled`, gbp: -(120 + R(5) * 20)}); log("Patient settled: back to economy cruise.", 1); } else log("Patient settled: kept the planned profile.", 0); }
+  else if (q.stage === 5) { log(key === "keep" ? "Patient settled again: kept the faster profile." : "Patient settled again with treatment.", key === "keep" ? 0 : 1); }
+};
+function pcHTML(m) {
+  if (!m.pc || !m.pc.log.length) return ""; const tz = tzOf(m);
+  return `<div class="sub"><h3>Patient condition in flight</h3>${m.pc.log.map(e => `<p class="opsn${e.s < 0 ? " warn" : ""}">${tLocal(new Date(e.t), tz)} · ${esc(e.text)}</p>`).join("")}</div>`;
+}
+
+// ---------- 6. Ember Medical: organ retrieval team pickups ----------
+function orgPickup(m, A) {
+  const L0 = m.legs[0], L1 = m.legs[1], b = L0.a, d = L0.b, D = nm(b, d), P = pools(A);
+  const cand = [...new Set([...(P.spec || []), ...(P.dom || []), ...(P.reg || [])])].filter(k => AP[k] && k !== b && k !== d && rwOK(k) && nm(b, k) >= 40 && nm(b, k) + nm(k, d) <= D * 1.45 + 60);
+  if (!cand.length) return false; const T = pick(cand), hosp = `${pick(["the transplant centre", "the regional transplant unit", "the cardiothoracic transplant team", "the liver transplant unit"])} in ${where(T)}`;
+  const b1 = block(b, T), wait = 25 + 5 * R(4), b2 = block(T, d), used = new Set(m.legs.map(x => x.cs));
+  const A1 = {...L0, b: T, blk: b1, arr: L0.dep + b1 * 60000, fl: cruise(b, T), d: Math.round(nm(b, T)), ppl: [], why: `Positioning to ${where(T)} to collect the organ retrieval team from ${hosp}`};
+  const A2 = {...L0, a: T, dep: A1.arr + wait * 60000, blk: b2, fl: cruise(T, d), d: Math.round(nm(T, d)), why: `Retrieval team from ${where(T)} flown to ${where(d)} for a donor ${m.organ || organOf(m)}`, cs: randCS(A, used)}; A2.arr = A2.dep + b2 * 60000;
+  const g0 = L1.dep - L0.arr, N = {...L1, dep: A2.arr + g0}; N.arr = N.dep + N.blk * 60000;
+  m.legs = [A1, A2, N]; m.cs = m.legs.map(x => x.cs);
+  const late = Math.random() < .3 ? 10 + 5 * R(5) : 0;
+  m.teamPick = {apt: T, hosp, ready: A1.arr + (wait - 15) * 60000, late, donor: d, theatre: A2.arr + 40 * 60000};
+  m.gnd = [{apt: T, dir: "from", hosp: `Retrieval team by car from ${hosp}`, kind: "awayorg", mode: "Transplant team car, no escort", mins: 20 + 5 * R(4)}, ...(m.gnd || [])];
+  m.notes.push(`Retrieval team pickup at ${T}: the team expects to be at the aircraft about ${tLocal(new Date(m.teamPick.ready), AP[T].tz)}. Donor theatre at ${d} is booked for about ${tLocal(new Date(m.teamPick.theatre), AP[d].tz)}. The organ clock starts when you land at ${d}.`);
+  m.slots = []; m.legs.forEach((L, i) => { if (SLOTS.has(L.a)) m.slots.push({i, apt: L.a, w: "dep", t: L.dep}); if (SLOTS.has(L.b)) m.slots.push({i, apt: L.b, w: "arr", t: L.arr}); });
+  return true;
+}
+{ const _of = organFlown; organFlown = function (m, i) { if (m && m.teamPick) { if (i === 0) return; if (i === 1) { if (!m.clamp) m.clamp = Date.now(); return; } } return _of(m, i); }; }
+function teamHTML(m) {
+  const T = m.teamPick; if (!T || !["offer", "active"].includes(m.status)) return ""; const at = m.flown && m.flown[0], gone = m.flown && m.flown[1];
+  if (gone) return ""; const ready = T.ready + (at && T.late ? T.late * 60000 : 0);
+  return `<div class="sub"><h3>Retrieval team pickup · ${T.apt}</h3><p class="opsn">${esc(T.hosp[0].toUpperCase() + T.hosp.slice(1))}: team at the aircraft <b>${tLocal(new Date(ready), AP[T.apt].tz)}</b>${at && T.late ? ` (${T.late} min late in traffic)` : ""}. Donor theatre at ${T.donor}: <b>${tLocal(new Date(T.theatre), AP[T.donor].tz)}</b> · <span class="qcount" data-due="${T.theatre}"></span></p></div>`;
+}
+setInterval(() => { try { document.querySelectorAll("[data-due]").forEach(e => { const l = +e.dataset.due - Date.now(), a = Math.abs(l), h = Math.floor(a / 3600000), mm = Math.floor(a % 3600000 / 60000), ss = Math.floor(a % 60000 / 1000); e.textContent = `${l < 0 ? "overdue by " : ""}${h ? h + ":" + String(mm).padStart(2, "0") : mm}:${String(ss).padStart(2, "0")}${l >= 0 ? " to go" : ""}`; e.classList.toggle("late", l < 0); }); } catch (e) {} }, 1000);
+
+// ---------- 7. Ember Aviation: jet cards ----------
+const jc = () => { ST.jc = ST.jc || {cards: [], seq: 0}; if (!ST.jc.seeded) { ST.jc.seeded = 1; for (let k = 0; k < 3; k++) jcNew(); } return ST.jc; };
+function jcNew(hrs, rate, n) { const J = ST.jc, p = person(null, 34, 72), c = {id: ++J.seq, n: n || `${p.t} ${p.n}`, hrs: hrs || pick([25, 25, 50, 50, 100]), used: 0, rate: rate || pick([8600, 9200, 9800]), sat: 80, t: Date.now(), trips: 0}; J.cards.push(c); return c; }
+const jcCard = id => jc().cards.find(c => c.id === id);
+const jcLive = () => jc().cards.filter(c => !c.done && c.used < c.hrs);
+function jcApply(m, c) {
+  const old = m.client, p0 = m.legs[0].ppl[0]; if (p0) { const [t, ...n] = c.n.split(" "); p0.t = t; p0.n = n.join(" "); }
+  m.legs.forEach(L => { if (old) L.why = L.why.split(old).join(c.n); }); m.client = c.n; m.jc = c.id; m.label = "Jet card booking"; delete m.regular; delete m.prefs; delete m.quote;
+  m.notes.push(`Jet card holder ${c.n}: ${Math.round((c.hrs - c.used) * 10) / 10} prepaid hours left at ${money(c.rate, "GBP")} an hour. Card holders are promised an aircraft at short notice: turning this down will cost goodwill.`);
+}
+function jcTick() {
+  const J = jc(); let ch = false;
+  ST.log.forEach(m => { if (!m.jc || m.jcScored) return; const c = jcCard(m.jc); if (!c) { m.jcScored = 1; return; }
+    if (m.status === "done") { const h = m.legs.reduce((a, L) => a + L.blk, 0) / 60, st = m.outcome && m.outcome.stars; c.used = Math.round((c.used + h) * 10) / 10; c.trips++; c.sat += ((m.delays || 0) > 20 ? -6 : 4) + (st >= 4 ? 2 : st && st <= 2 ? -6 : 0); m.jcScored = 1; ch = true; }
+    else if (["declined", "missed"].includes(m.status)) { c.sat -= m.status === "missed" ? 20 : 15; m.jcScored = 1; ch = true; toast(`${c.n} is unhappy: their jet card booking wasn't flown.`); }
+    else if (["abandoned", "cancelled"].includes(m.status)) { c.sat -= 10; m.jcScored = 1; ch = true; }
+    c.sat = Math.max(0, Math.min(100, c.sat)); });
+  J.cards.forEach(c => { if (c.done) return;
+    if (c.sat < 35) { c.done = "left"; ch = true; addNews("ember", `${c.n} cancels their Ember Aviation jet card`, `Satisfaction had fallen to ${Math.round(c.sat)}. ${Math.max(0, Math.round(c.hrs - c.used))} unused hours were refunded.`); }
+    else if (c.used >= c.hrs) { ch = true; if (Math.random() < c.sat / 100) { const add = pick([25, 50, 50, 100]); c.hrs += add; addNews("ember", `${c.n} renews their Ember Aviation jet card`, `Another ${add} hours at ${money(c.rate, "GBP")} an hour, after ${c.trips} trips.`); } else { c.done = "used"; addNews("ember", `${c.n}'s jet card runs out`, `All ${c.hrs} hours flown over ${c.trips} trips; they did not renew.`); } } });
+  if (!J.prospect && jcLive().length < 7 && (!J.lastPros || Date.now() - J.lastPros > 18 * 3600000)) { const p = person(null, 34, 70); J.prospect = {n: `${p.t} ${p.n}`, hrs: pick([25, 50, 50, 100]), t: Date.now()}; J.lastPros = Date.now(); ch = true; }
+  if (ch) { save(); if (ST.tab === "grp") renderJC(); }
+}
+const JCRATE = [[8600, .85], [9400, .6], [10200, .35]];
+function jcPitch(k) { const J = jc(), P = J.prospect; if (!P) return; const [rate, p] = JCRATE[k]; J.prospect = null;
+  if (Math.random() < p) { const c = jcNew(P.hrs, rate, P.n); addNews("ember", `${c.n} buys an Ember Aviation jet card`, `${c.hrs} prepaid hours at ${money(rate, "GBP")} an hour, worth ${money(c.hrs * rate, "GBP")}.`); toast(`${c.n} signed for a ${c.hrs}-hour jet card.`); }
+  else toast(`${P.n} decided not to buy a jet card at ${money(rate, "GBP")} an hour.`);
+  save(); renderJC(); }
+function renderJC() {
+  let el = $("jcBox"); if (!el) { const p = $("pane-grp"); if (!p) return; const s = document.createElement("section"); s.className = "log glass"; s.setAttribute("aria-label", "Ember Aviation jet cards"); s.innerHTML = `<div class="logtop"><h2>Ember Aviation jet cards</h2><span class="why">Prepaid hours, guaranteed aircraft at short notice</span></div><div id="jcBox"></div>`; p.appendChild(s); el = $("jcBox"); }
+  const J = jc(), L = J.cards.slice().sort((a, b) => !!a.done - !!b.done || b.t - a.t);
+  el.innerHTML = `<div class="scroll"><table><thead><tr><th>Card holder</th><th class="n">Hours</th><th class="n">Left</th><th class="n">Rate</th><th class="n">Trips</th><th class="n">Satisfaction</th><th>Status</th></tr></thead><tbody>${L.map(c => `<tr><td><b>${esc(c.n)}</b></td><td class="n num">${c.hrs}</td><td class="n num">${Math.max(0, Math.round((c.hrs - c.used) * 10) / 10)}</td><td class="n num">${money(c.rate, "GBP")}</td><td class="n num">${c.trips}</td><td class="n num" style="color:${c.sat < 50 ? "var(--red)" : c.sat < 70 ? "#C77700" : "inherit"}">${Math.round(c.sat)}</td><td>${c.done === "left" ? "Cancelled" : c.done === "used" ? "Used up" : "Active"}</td></tr>`).join("")}</tbody></table></div>
+    ${J.prospect ? `<h3 class="fsub">Sales lead</h3><p class="why">${esc(J.prospect.n)} is interested in a ${J.prospect.hrs}-hour card. Offer an hourly rate:</p><div class="qrow">${JCRATE.map(([r, p], k) => `<button class="ghost" data-jcpitch="${k}">${money(r, "GBP")} an hour<small>${Math.round(p * 100)}% chance</small></button>`).join("")}</div>` : `<p class="why">No sales lead right now: a new prospect comes along about once a day.</p>`}
+    <p class="why">Card holders book Ember Aviation at short notice (8 minutes to accept). Each declined or missed booking costs goodwill; below 35 they cancel. When their hours run out they renew if they're happy.</p>`;
+}
+{ const _rg = renderGroup; renderGroup = function () { const r = _rg.apply(this, arguments); try { renderJC(); } catch (e) { console.error(e); } return r; }; }
+{ const _q = quoteHTML; quoteHTML = function (m) { return m && m.jc ? "" : _q(m); }; }
+{ const _f = finance; finance = function (m) { const F = _f(m); try { if (m && m.jc) { const c = jcCard(m.jc), A = AC.find(a => a.reg === m.ac) || ac(); if (c) { F.rev = F.rev.filter(x => !x.label.startsWith(A.payer) && !x.label.startsWith("Agreed quote")); F.rev.unshift({label: `Jet card ${c.n}: ${F.bh.toFixed(1)} prepaid hours at ${money(c.rate / FX[F.cur], F.cur)}`, v: F.bh * c.rate / FX[F.cur]});
+        F.revenue = F.rev.reduce((a, x) => a + x.v, 0); F.margin = F.revenue - F.cost; F.pct = F.revenue ? F.margin / F.revenue * 100 : 0; F.gbp = {cost: F.cost * FX[F.cur], revenue: F.revenue * FX[F.cur], margin: F.margin * FX[F.cur]}; } } } catch (e) {} return F; }; }
+
+// ---------- 12. seasonal liveries ----------
+const mdNow = () => fmt(new Date(), "Europe/London", {month: "2-digit"}) + "-" + fmt(new Date(), "Europe/London", {day: "2-digit"});
+function inSeason(u) { const d = mdNow(); return u.from <= u.to ? d >= u.from && d <= u.to : d >= u.from || d <= u.to; }
+function seasonTxt(u) { const f = s => { const [mo, da] = s.split("-").map(Number); return `${da} ${"January February March April May June July August September October November December".split(" ")[mo - 1]}`; }; return `${u.name}: available ${f(u.from)} to ${f(u.to)} each year`; }
+function seasonTick() {
+  if (!LIV || !LIV.liveries) return; const out = LIV.liveries.filter(l => l.unlock && l.unlock.type === "season" && !inSeason(l.unlock)); if (!out.length) return;
+  LIV.liveries = LIV.liveries.filter(l => !out.includes(l)); LIVLOCK = LIVLOCK.concat(out.filter(l => !LIVLOCK.some(x => lk(x) === lk(l)))); renderLiveries();
+}
+setInterval(() => { try { seasonTick(); } catch (e) {} }, 300000);
+
+// ---------- hooks ----------
+if (!DTYPES.defence.some(t => t[0] === "state")) DTYPES.defence.push(["state", "State visit", 0], ["qra", "QRA launch", 0]);
+if (!DTYPES.aviation.some(t => t[0] === "jc")) DTYPES.aviation.push(["jc", "Jet card booking", 0]);
+Object.assign(LABEL, {state: "State visit", qra: "QRA launch", jc: "Jet card booking"}); Object.assign(COL, {state: "#5C6B4A", qra: "#B3261E", jc: "#C8A058"});
+{ const _b = build; build = function (type, call, A_, retry) { const A = A_ || ac();
+    try {
+      if (A.div === "defence" && (type === "state" || (type === "any" && Math.random() < .08) || (type === "gov" && Math.random() < .12))) { const m = buildStateVisit(call, A); if (m) return post(m, A); if (type === "state") type = "gov"; }
+      if (A.div === "defence" && type === "qra") return qraFix(post(buildQRA(call, A), A));
+      if (A.div === "aviation" && (type === "jc" || ((type === "any" || type === "vip") && Math.random() < .3)) && jcLive().length) { const c = pick(jcLive()), m = _b("vip", call, A_, retry); jcApply(m, c); return m; }
+      if (type === "jc") type = "vip";
+    } catch (e) { console.error(e); }
+    const m = _b(type, call, A_, retry);
+    try { if (!A.div && m.type === "org" && !m.link && !m.teamPick && m.legs.length === 2 && m.legs[0].a === A.base && Math.random() < .55) orgPickup(m, A); } catch (e) { console.error(e); }
+    return m; }; }
+{ const _o = offer; offer = function (m) { const r = _o(m); try { if (m.jc) { m.expires = Date.now() + 8 * 60000; save(); tickCountdown(); } if (m.qra) m.qra.deadline = (m.offeredAt || Date.now()) + 30 * 60000; } catch (e) {} return r; }; }
+{ const _ld = legDone; legDone = function (m, i) { const r = _ld(m, i); try {
+      if (m.qra && i === 0 && !m.qra.off) qraOff(m, Math.max(m.acceptedAt || 0, Date.now() - m.legs[0].blk * 60000));
+      if (m.sv && i < m.legs.length - 1 && Math.random() < .7) { const N = m.legs[i + 1], at = Date.now() + (6 + R(15)) * 60000; if (N.dep - at > 25 * 60000) { m.sv.pend = {i, at}; save(); } }
+      if (m.teamPick && i === 0) { const T = m.teamPick; if (T.late) { shiftFrom(m, 1, T.late); opsSay(`Ember Ops: the retrieval team from ${T.hosp} is stuck in traffic, about ${T.late} minutes late. ${m.legs[1].cs} now departs ${tLocal(new Date(m.legs[1].dep), AP[T.apt].tz)}.`); } else opsSay(`Ember Ops: the retrieval team is at the aircraft at ${T.apt} with the perfusion kit. Load up and go.`); }
+    } catch (e) { console.error(e); } return r; }; }
+{ const _rh = realismHTML; realismHTML = function (m) { let x = ""; try { x = qraHTML(m) + svHTML(m) + teamHTML(m) + pcHTML(m); } catch (e) { console.error(e); } return x + _rh(m); }; }
+{ const _oe = outcomeExtra; outcomeExtra = function (m, o) { const r = _oe(m, o); try {
+    if (m.sv && m.status === "done") { const s = m.sv.sat; o.score += Math.round((s - 75) / 3); o.notes.push(`The private office rated the state visit ${Math.round(s)}/100${m.sv.log.length ? ` after ${m.sv.log.length} change${m.sv.log.length > 1 ? "s" : ""} to the programme` : ""}.`); }
+    if (m.qra && m.qra.off) { if (m.qra.ok) { o.score += 8; o.notes.push(`Airborne ${m.qra.min} minutes after the launch call, inside the 30-minute target.`); } else { o.score -= Math.min(20, m.qra.min - 30); o.notes.push(`Airborne ${m.qra.min} minutes after the launch call: ${m.qra.min - 30} minutes over the target.`); } }
+    if (m.pc && m.pc.log.length) { o.score += m.pc.sc; const b = m.pc.log.filter(e => e.s >= 2).map(e => e.text), w = m.pc.log.filter(e => e.s < 0).map(e => e.text); if (b.length) o.notes.push(`The medical team praised the decisions in flight: ${b[b.length - 1].toLowerCase()}`); if (w.length) o.notes.push(`The medical team raised a concern: ${w[w.length - 1].toLowerCase()}`); }
+    if (m.teamPick && m.status === "done") o.notes.push(`The retrieval team was collected from ${m.teamPick.apt}${m.teamPick.late ? `, ${m.teamPick.late} minutes late after traffic` : ""}.`);
+  } catch (e) {} return r; }; }
+{ const _ce = cardExtras; cardExtras = function (m) { const r = _ce(m); try { const nx = $("card").querySelector(":scope > .needs"); if (!nx || !m) return r; const add = [];
+      if (m.qra && !m.qra.off && ["offer", "active"].includes(m.status)) add.push(`QRA: airborne by ${tLocal(new Date(m.qra.deadline), tzOf(m))} · <span class="qcount qraLeft"></span>`);
+      if (m.type === "org" && m.clamp && !m.delivered && m.status === "active") { const lim = (ISCH[organOf(m)] || 8) * 3600000, left = lim - (Date.now() - m.clamp); add.push(`Organ clock: <span class="qcount" data-due="${m.clamp + lim}"></span>`); }
+      if (m.teamPick && m.status === "active" && !(m.flown && m.flown[1])) add.push(`Donor theatre at ${m.teamPick.donor} ${tLocal(new Date(m.teamPick.theatre), AP[m.teamPick.donor].tz)} · <span class="qcount" data-due="${m.teamPick.theatre}"></span>`);
+      if (m.sv && m.status === "active") add.push(`State visit: private office satisfaction ${Math.round(m.sv.sat)}/100`);
+      if (add.length) nx.querySelector(".nxt").insertAdjacentHTML("afterend", add.map(t => `<p class="nxt">${t}</p>`).join("")); } catch (e) { console.error(e); } return r; }; }
+{ const _rc = renderChips; renderChips = function () { const r = _rc.apply(this, arguments); try { renderQRA(); } catch (e) {} return r; }; }
+{ const _sn = scheduleNext; scheduleNext = function (from) { const r = _sn(from); try { const Q = qra(); if (Q.on) { ST.auto.next = Math.max(ST.auto.next, Q.until + 60000); save(); } } catch (e) {} return r; }; }
+document.addEventListener("click", e => { let b; const g = s => e.target.closest(s);
+  if ((b = g("[data-qa]"))) { qaAnswer(+b.dataset.qa); return; }
+  if ((b = g("[data-qra]"))) { if (b.dataset.qra === "end") qraEnd(); else qraStart(+b.dataset.qra); return; }
+  if ((b = g("[data-qraoff]"))) { const m = curMission(); if (m && m.qra && m.status === "active") qraOff(m); return; }
+  if ((b = g("[data-jcpitch]"))) { jcPitch(+b.dataset.jcpitch); return; } });
+setInterval(() => { try { qraTick(); pcTick(); const m = ST.active ? byId(ST.active) : null; if (m && m.sv && m.sv.pend && Date.now() >= m.sv.pend.at && !QA.q && !IC.q && !DT.q && !MD.q && legNow(m) === m.sv.pend.i + 1 && !flyingNow(m, m.sv.pend.i + 1)) svChange(m); } catch (e) { console.error(e); } }, 5000);
+setInterval(() => { try { jcTick(); } catch (e) {} }, 30000);
+setTimeout(() => { try { renderQRA(); jc(); } catch (e) {} }, 1500);
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.59.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.60");
+const APPVER = () => (window.NL_APPVERSION || "1.60.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.61");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

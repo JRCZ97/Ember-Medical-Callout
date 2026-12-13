@@ -3,6 +3,16 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.61 (13 Dec 2026)
+- Ember Defence state visits: a head of government tours two or three foreign cities, with one night stop. While you're on the ground between legs the private office changes the programme: overruns, early departures, an extra stop, a cancelled stop or extra passengers. Your answers set their satisfaction score, which counts towards the mission grade
+- Ember Defence quick-reaction standby (QRA): book a 2, 4 or 8-hour shift from the Standby section. A launch call can come at any time: you get 5 minutes to accept and 30 minutes to get airborne. Take-off is detected from the simulator, or there's an "Airborne now" button. Other call-outs are held during the shift
+- Ember Medical: the patient's condition can change in flight, for better or worse. For worse, line up a diversion, speed up or carry on, then a follow-up a few minutes later either settles or escalates. For better, go straight to a specialist hospital or back to economy cruise. Each decision counts towards the outcome
+- Organ transports can now include a retrieval-team pickup at a second airport on the way to the donor. The team is sometimes late in traffic. A live countdown shows the time to donor theatre, and the organ clock now counts down to the second, including in the collapsed card
+- Ember Aviation jet cards: clients buy prepaid hours and book at short notice, with 8 minutes to accept. Declined or missed bookings cost goodwill, and holders renew when happy or cancel when not. A Jet cards panel on the Group tab shows every card, with a daily sales lead you can pitch at three hourly rates
+- Seasonal liveries: Christmas (G-EMED, 1 December to 6 January), the Ember Group anniversary (G-EMLN, 10 to 17 December) and a charity appeal (G-EMNW, September). Each one appears in the Liveries tab and installs automatically while in season, then locks again until the next year
+- All new cabin and private-office questions use the same notification, chime and tab badge as the other cabin asks, and show in the collapsed card
+- Fixed "1 passengers" on VIP charters
+
 ## 0.60 (13 Dec 2026)
 - Ember Defence Ireland now carries the military-style serial 296 in place of EI-EDF, in the app and on its livery. The livery manager replaces the old EI-EDF folder automatically
 

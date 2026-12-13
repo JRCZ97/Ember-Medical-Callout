@@ -259,6 +259,72 @@
       "key": "G-EMED-BRAILLE"
     },
     {
+      "id": "Ember Group G-EMED - Christmas",
+      "key": "G-EMED-CHRISTMAS",
+      "reg": "G-EMED",
+      "name": "Spirit of Christmas \u00b7 festive red, green and gold with snowflakes",
+      "kind": "special",
+      "file": "liveries/packs/G-EMED-CHRISTMAS.zip",
+      "size": 20452147,
+      "sha256": "0c1de39a40a371a2b9b335d061bf9b1019935bb5a4c67c72db0f489b42f321e8",
+      "files": 21,
+      "preview": "liveries/previews/G-EMED-CHRISTMAS.jpg",
+      "added": "2026-12-13",
+      "updated": "2026-12-13",
+      "version": 1,
+      "notes": "Seasonal livery: available 1 December to 6 January each year.",
+      "unlock": {
+        "type": "season",
+        "name": "Christmas",
+        "from": "12-01",
+        "to": "01-06"
+      }
+    },
+    {
+      "id": "Ember Group G-EMLN - Anniversary",
+      "key": "G-EMLN-ANNIVERSARY",
+      "reg": "G-EMLN",
+      "name": "Spirit of Ember \u00b7 navy and gold anniversary edition with stars",
+      "kind": "special",
+      "file": "liveries/packs/G-EMLN-ANNIVERSARY.zip",
+      "size": 19751919,
+      "sha256": "d16793f6996d9c0227372758c2235731564fcf9fa0c08e4abf23a0a3f37b3edd",
+      "files": 21,
+      "preview": "liveries/previews/G-EMLN-ANNIVERSARY.jpg",
+      "added": "2026-12-13",
+      "updated": "2026-12-13",
+      "version": 1,
+      "notes": "Seasonal livery: available 10 to 17 December each year, the week Ember Group Services launched.",
+      "unlock": {
+        "type": "season",
+        "name": "Ember Group anniversary",
+        "from": "12-10",
+        "to": "12-17"
+      }
+    },
+    {
+      "id": "Ember Group G-EMNW - Charity Appeal",
+      "key": "G-EMNW-CHARITY",
+      "reg": "G-EMNW",
+      "name": "Spirit of Giving \u00b7 purple and pink charity appeal with hearts",
+      "kind": "special",
+      "file": "liveries/packs/G-EMNW-CHARITY.zip",
+      "size": 20133536,
+      "sha256": "0cdceab85a26853c9d57cf13ea33d5078d15b79cb3001d23f529de2359fa4dc2",
+      "files": 21,
+      "preview": "liveries/previews/G-EMNW-CHARITY.jpg",
+      "added": "2026-12-13",
+      "updated": "2026-12-13",
+      "version": 1,
+      "notes": "Seasonal livery: available through September each year for the air ambulance charity appeal.",
+      "unlock": {
+        "type": "season",
+        "name": "Charity appeal",
+        "from": "09-01",
+        "to": "09-30"
+      }
+    },
+    {
       "id": "Ember Group C-GEMA - Across the Americas",
       "key": "MS-ACROSS-THE-AMERICAS",
       "reg": "C-GEMA",
@@ -1458,5 +1524,5 @@
       "notes": "Nose stripes lowered another 1 px on each side"
     }
   ],
-  "updated": "2026-12-13T14:24:51Z"
+  "updated": "2026-12-13T15:58:12Z"
 }
