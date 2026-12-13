@@ -1281,6 +1281,22 @@
       "notes": "Now includes the full set of cabin and detail textures"
     },
     {
+      "id": "Ember Group EI-EDF - Defence Ireland",
+      "key": "EI-EDF",
+      "reg": "EI-EDF",
+      "name": "Ember Defence Ireland \u00b7 white with a green and orange cheatline",
+      "kind": "group",
+      "file": "liveries/packs/EI-EDF.zip",
+      "size": 17693000,
+      "sha256": "b46bd5b9f96f528209ec4c3d598e2f6174d616c6a3a38e7b2ae0b2066ab7271f",
+      "files": 21,
+      "preview": "liveries/previews/EI-EDF.jpg",
+      "added": "2026-12-13",
+      "updated": "2026-12-13",
+      "version": 1,
+      "notes": "First release"
+    },
+    {
       "id": "Ember Group G-EAVI",
       "key": "G-EAVI",
       "reg": "G-EAVI",
@@ -1441,5 +1457,5 @@
       "notes": "Nose stripes lowered another 1 px on each side"
     }
   ],
-  "updated": "2026-12-13T12:25:02Z"
+  "updated": "2026-12-13T14:20:54Z"
 }

@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.59 (13 Dec 2026)
+- New Ember Defence aircraft: EI-EDF, Ember Defence Ireland, based at Dublin (EIDW), with an Irish crew roster. Head of government flights carry the Taoiseach, Tánaiste, Minister for Foreign Affairs, Minister for Defence or the President
+- New livery for EI-EDF in the livery manager: white with a bold green and thin orange cheatline running to a point at the nose, a swept tricolour and black registration on the fin, green, white and orange roundels on the engines, and matching winglet stripes
+
 ## 0.58 (13 Dec 2026)
 - The Mission and Time bar, the call-out / On task card and the Live flight panel each have a "Show less" button. Collapsed, the bar shows a one-line summary; the card keeps the callsigns, the current leg (route, times, people on board) and everything that needs an answer (cabin and medical calls, closures, clearances, quotes, client requests, checklist items, warnings); Live flight keeps the status, flight data tiles and a short chat strip. The choice is remembered
 - Cabin intercom, patient deterioration, equipment failures and medical director calls now also send a system notification with a chime, put an orange dot on the Call-out tab, flash the window title, appear inside the On task card with answer buttons, and remind you every 45 seconds until answered

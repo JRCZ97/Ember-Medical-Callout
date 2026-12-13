@@ -5122,7 +5122,9 @@ const ensureApts = () => XAPT.forEach(([i, n, c, k, la, lo, tz, rw]) => { if (!A
 [{div: "aviation", reg: "G-EAVE", name: "Ember Aviation", ab: "AE", base: "EGPH", tz: "Europe/London", home: ["United Kingdom"], icao: "EMA", cs: [4901, 4999], cs1: [4901, 4999], pos: [4990, 4999], sn: "634", selcal: "DL-GR", hex: "43C2D2", lead: ["Ms", "Fiona", "MacLeod"], hosp: "Ember Aviation FBO, Edinburgh", payer: "Ember Aviation charter clients", spirit: "Ember Aviation"},
  {div: "defence", reg: "G-EDEG", name: "Ember Defence", ab: "DG", base: "EGPK", tz: "Europe/London", home: ["United Kingdom"], icao: "EMA", cs: [5201, 5299], cs1: [5201, 5249], pos: [5290, 5299], sn: "635", selcal: "EM-HJ", hex: "43C2D9", lead: ["Ms", "Rachel", "Okafor"], hosp: "Ember Defence, Prestwick", payer: "Ministry of Defence support contract", spirit: "Ember Defence"},
  {div: "defence", reg: "LN-EDN", name: "Ember Defence Norway", ab: "DN", base: "ENRY", tz: "Europe/Oslo", home: ["Norway"], icao: "EMA", cs: [5301, 5399], cs1: [5301, 5349], pos: [5390, 5399], sn: "636", selcal: "FJ-KQ", hex: "4787D1", lead: ["Mr", "Sindre", "Haugen"], hosp: "Ember Defence Norway, Rygge", payer: "Norwegian defence support contract", spirit: "Ember Defence", cur: "NOK",
-  names: {M: ["Lars", "Ole", "Magnus", "Henrik", "Sindre", "Even", "Jonas", "Anders", "Erik", "Kristian"], F: ["Ingrid", "Kari", "Ingvild", "Nora", "Silje", "Maren", "Ida", "Sofie", "Thea", "Hanne"], S: ["Hansen", "Johansen", "Olsen", "Larsen", "Andersen", "Berg", "Haugen", "Bakken", "Solberg", "Lie", "Nilsen", "Pedersen", "Dahl", "Strand"]}}].forEach(d => { if (!AC.some(a => a.reg === d.reg)) AC.push(d); });
+  names: {M: ["Lars", "Ole", "Magnus", "Henrik", "Sindre", "Even", "Jonas", "Anders", "Erik", "Kristian"], F: ["Ingrid", "Kari", "Ingvild", "Nora", "Silje", "Maren", "Ida", "Sofie", "Thea", "Hanne"], S: ["Hansen", "Johansen", "Olsen", "Larsen", "Andersen", "Berg", "Haugen", "Bakken", "Solberg", "Lie", "Nilsen", "Pedersen", "Dahl", "Strand"]}},
+ {div: "defence", reg: "EI-EDF", name: "Ember Defence Ireland", ab: "DI", base: "EIDW", tz: "Europe/Dublin", home: ["Ireland"], icao: "EMA", cs: [5401, 5499], cs1: [5401, 5449], pos: [5490, 5499], sn: "637", selcal: "GK-MP", hex: "4CA9E1", lead: ["Ms", "Aoife", "Brennan"], hosp: "Ember Defence Ireland, Dublin", payer: "Irish defence support contract", spirit: "Ember Defence", cur: "EUR",
+  names: {M: ["Conor", "Seán", "Ciarán", "Darragh", "Eoin", "Cian", "Niall", "Pádraig", "Diarmuid", "Rory"], F: ["Aoife", "Siobhán", "Niamh", "Caoimhe", "Róisín", "Orla", "Clodagh", "Sinéad", "Gráinne", "Éabha"], S: ["Murphy", "Kelly", "O'Sullivan", "Walsh", "O'Brien", "Byrne", "Ryan", "O'Connor", "Doyle", "McCarthy", "Brennan", "Gallagher", "Kennedy", "Lynch"]}}].forEach(d => { if (!AC.some(a => a.reg === d.reg)) AC.push(d); });
 Object.assign(GCOST, {"Animal transport vehicle": 320, "Armoured convoy from the embassy": 0, "Embassy minibus with escort": 0});
 const appOf = A => (A && A.div) || "medical";
 
@@ -5187,7 +5189,7 @@ function equipTick() {
 }
 
 // ---------- 5. heavy maintenance and ageing ----------
-const builtYr = reg => { const A = AC.find(a => a.reg === reg); return A && (A.special || A.second || /^(G-EAVE|G-EDEG|LN-EDN)$/.test(reg)) ? 2025 : 2015 + Math.floor(seedRand("built" + reg)() * 9); };
+const builtYr = reg => { const A = AC.find(a => a.reg === reg); return A && (A.special || A.second || /^(G-EAVE|G-EDEG|LN-EDN|EI-EDF)$/.test(reg)) ? 2025 : 2015 + Math.floor(seedRand("built" + reg)() * 9); };
 const ageOf = reg => Math.max(0, new Date().getUTCFullYear() - builtYr(reg));
 const ageFac = reg => Math.round((1 + .03 * ageOf(reg)) * 100) / 100;
 const HEAVY_Y = 3 * 365 * 864e5;
@@ -5288,6 +5290,7 @@ setTimeout(() => { try { applyApp(); renderChips(); } catch (e) {} }, 1500);
 // ==================== 0.55: heads of government and senior officials on Ember Defence ====================
 const VIPGOV = {
   "United Kingdom": [["the Prime Minister", "Prime Minister"], ["the Deputy Prime Minister", "Deputy Prime Minister"], ["the Foreign Secretary", "Foreign Secretary"], ["the Defence Secretary", "Defence Secretary"], ["the Chancellor", "Chancellor of the Exchequer"], ["a visiting President", "President"], ["a visiting Vice President", "Vice President"]],
+  "Ireland": [["the Taoiseach", "Taoiseach"], ["the Tánaiste", "Tánaiste"], ["the Minister for Foreign Affairs", "Minister for Foreign Affairs"], ["the Minister for Defence", "Minister for Defence"], ["the President", "President"], ["a visiting Vice President", "Vice President"]],
   "Norway": [["the Prime Minister", "Prime Minister"], ["the Foreign Minister", "Foreign Minister"], ["the Minister of Defence", "Minister of Defence"], ["a visiting President", "President"], ["a visiting Vice President", "Vice President"]]
 };
 const VIPEVENT = [["a G20 summit", 1440], ["a state visit", 1800], ["a state funeral", 600], ["a trade mission", 900], ["peace talks", 1200], ["a climate conference", 1440], ["a visit to flood-hit communities", 360], ["a bilateral meeting", 480], ["a memorial service", 300], ["a NATO leaders' meeting", 900], ["an investment forum", 720], ["a Commonwealth gathering", 1440], ["a visit to troops stationed nearby", 360], ["an election observation mission", 1800], ["an earthquake relief visit", 420], ["a university address", 300]];
@@ -5304,7 +5307,7 @@ function buildVIPGov(call, A) {
   const lead = {...person(null, 45, 72), role}, pro = Array.from({length: 2 + R(2)}, () => ({...person(null, 30, 50), role: "Protection officer"})), aides = Array.from({length: 3 + R(4)}, () => ({...person(null, 26, 60), role: pick(["Private secretary", "Press officer", "Policy adviser", "Diplomat", "Personal assistant", "Interpreter"])})), cab = {...person(null, 24, 45), role: "Cabin host"};
   const pax = [lead, ...pro, ...aides, cab], ground = mins + 15 * R(9);
   const m = mkMission(A, call, [[A.base, a, pax, `${who[0].toUpperCase() + who.slice(1)} flown to ${where(a)} for ${ev} (${pax.length - 1} in the party)`, ground], [a, A.base, pax, `${who[0].toUpperCase() + who.slice(1)} returns from ${where(a)}`, 0]], "gov", Math.random() < .3 ? 1 : 2);
-  m.div = A.div; m.client = nat === "Norway" ? "Office of the Prime Minister, Oslo" : "Government travel office, London"; m.ref = m.ref.replace(/^EMM/, "EMD"); m.label = "Head of government";
+  m.div = A.div; m.client = nat === "Norway" ? "Office of the Prime Minister, Oslo" : nat === "Ireland" ? "Department of the Taoiseach, Dublin" : "Government travel office, London"; m.ref = m.ref.replace(/^EMM/, "EMD"); m.label = "Head of government";
   m.vipgov = {who, role, ev, apt: a};
   m.notes.push(`Very important passenger: ${who}. Protection team on board, no other passengers, and an exact on-blocks time at ${a}: the welcome party and motorcade are waiting. Ground time about ${hm(ground)}.`);
   return m;
@@ -5413,7 +5416,7 @@ function buildExercise(call, A) {
   for (let t = 0; t < 60 && stops.length < 3 + R(2); t++) { const k = pick(pool); if (!k || seen.has(AP[k].k)) continue; seen.add(AP[k].k); stops.push(k); }
   if (stops.length < 3) return null; const name = pick(EXN), team = Array.from({length: 7 + R(4)}, (_, j) => ({...person(null, 28, 55), role: j ? pick(["Staff officer", "Signals officer", "Logistics officer", "Planner", "Intelligence officer"]) : "Exercise commander"}));
   const route = [A.base, ...stops, A.base], steps = route.slice(0, -1).map((a, j) => [a, route[j + 1], j < route.length - 2 ? team : team, j === 0 ? `Exercise ${name}: headquarters team to ${where(route[1])}` : j < route.length - 2 ? `Exercise ${name}: headquarters moves on to ${where(route[j + 1])}` : `Exercise ${name} ends: headquarters team home to ${where(A.base)}`, j < route.length - 2 ? 1200 + 60 * R(6) : 0]);
-  const m = mkMission(A, call, steps, "mil", 2); m.div = A.div; m.client = home === "Norway" ? "Norwegian defence support contract" : "Ministry of Defence support contract"; m.ref = m.ref.replace(/^EMM/, "EMD"); m.label = `Exercise ${name}`; m.exercise = name;
+  const m = mkMission(A, call, steps, "mil", 2); m.div = A.div; m.client = home === "Norway" ? "Norwegian defence support contract" : home === "Ireland" ? "Irish defence support contract" : "Ministry of Defence support contract"; m.ref = m.ref.replace(/^EMM/, "EMD"); m.label = `Exercise ${name}`; m.exercise = name;
   const pair = AC.find(a => a.div === "defence" && a.reg !== A.reg && (a.home || [])[0] === home && !(ST.fl[a.reg] || {}).mx);
   if (pair && Math.random() < .4) m.pair = {reg: pair.reg};
   m.notes.push(`Exercise ${name}: ${stops.length} stops over about ${Math.ceil(steps.reduce((a, s) => a + s[4], 0) / 1440)} days. The headquarters team stays with the aircraft throughout.`);
@@ -5513,7 +5516,7 @@ function newsSecOK(n) { if (ST.newsAll) return true; const s = newsSec(n); retur
 { const _post = post; post = function (m, A) { const r = _post(m, A); try {
     if (m.div === "aviation" && m.regular == null && Math.random() < .4) { m.regular = R(REGULARS.length); m.prefs = []; const p0 = m.legs[0].ppl[0]; if (p0) { const [t, ...n] = REGULARS[m.regular][0].split(" "); p0.t = t; p0.n = n.join(" "); } }
     dipSetup(m, A || AC.find(a => a.reg === m.ac));
-    if (m.vipgov) { const cs = /^Prime Minister$/.test(m.vipgov.role) ? "EMA01" : "EMA02"; m.legs.forEach(L => L.cs = cs); m.cs = cs; m.notes.push(`Special callsign ${cs} ("Ember ${cs === "EMA01" ? "Zero One" : "Zero Two"}") for the principal's flights.`); }
+    if (m.vipgov) { const cs = /^(Prime Minister|Taoiseach)$/.test(m.vipgov.role) ? "EMA01" : "EMA02"; m.legs.forEach(L => L.cs = cs); m.cs = cs; m.notes.push(`Special callsign ${cs} ("Ember ${cs === "EMA01" ? "Zero One" : "Zero Two"}") for the principal's flights.`); }
     if (m.pair) { m.legs.forEach(L => L.cs = "EMA1"); m.cs = "EMA1"; }
   } catch (e) { console.error(e); } return r; }; }
 { const _rh = realismHTML; realismHTML = function (m) { const h = _rh(m); let x = quoteHTML(m) + prefsHTML(m) + dipHTML(m);
@@ -5867,8 +5870,8 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-cmin
 setTimeout(applyCollapse, 1200);
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.57.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.58");
+const APPVER = () => (window.NL_APPVERSION || "1.58.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.59");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
