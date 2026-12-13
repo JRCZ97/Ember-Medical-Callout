@@ -3,6 +3,18 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.66 (13 Dec 2026)
+- New section: Ember Air Ambulance, the helicopter emergency medical service, with its own "Air Ambulance" button in the section switcher and a HEMS desk
+- Two AW139s: G-EMHA (North West Air Ambulance) based at Manchester Barton, EGCB, and LN-EMH (Luftambulanse Sør-Norge) based at Sandefjord Torp, ENTO. Both fly as Helimed (EMH71 and EMH72)
+- Call-out types:
+  - Scene responses: airborne 4 to 8 minutes after the call, land at a named landing site, then fly the patient to the nearest suitable hospital helipad (trauma, cardiac, children's or burns). Sometimes the patient goes by road and you return empty
+  - Hospital transfers: helipad to helipad
+  - Search support for missing people
+- 18 hospital helipads and 28 landing sites around the North West and the Lake District, and 13 helipads and 30 landing sites across southern Norway. Coordinates are approximate, within a few hundred metres
+- Helicopter flight times (about 140 kt), AW139 fuel figures in the EFB, and helicopter costs and contract revenue. Call-outs must be answered within 3 minutes for Priority 1 or 8 minutes otherwise
+- Helicopters are left out of Falcon-only features: runway checks, airport weather holds, turnaround planning, and cover from the Falcon relief jets
+- The Group tab, ranks and postcards include the new section
+
 ## 0.65 (13 Dec 2026)
 - Fixed: since 0.62, starting the app could overwrite your save with a blank one, which reset pilot names, flights and everything else. One-off fixes ran and saved before the stored save had loaded. Nothing is saved now until your save has loaded, and one-off fixes run on your real save
 - If a save can't be read, the app no longer overwrites it: it tells you and saves nothing that session

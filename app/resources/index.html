@@ -1104,7 +1104,7 @@ function renderCard(m) {
     const stop = `<div class="stop"><span class="code">${s}</span><small>${esc(AP[s].c)}</small></div>`;
     if (i === stops.length - 1) return stop;
     const L = m.legs[i], nx = m.legs[i + 1], rest = !!nx && nx.dep - L.arr > 5 * 3600000;
-    return stop + `<div class="hop${rest ? " rest" : ""}"><span class="num">${L.d} nm · ${hm(L.blk)} · FL${String(L.fl).padStart(3, "0")}</span><i></i><span>${L.cs}${rest ? " · crew rest after" : ""}</span></div>`;
+    return stop + `<div class="hop${rest ? " rest" : ""}"><span class="num">${L.d} nm · ${hm(L.blk)}${L.heli ? "" : ` · FL${String(L.fl).padStart(3, "0")}`}</span><i></i><span>${L.cs}${rest ? " · crew rest after" : ""}</span></div>`;
   }).join("");
   const live = m.status === "active";
   const rows = m.legs.map((L, li) => `<tr><td><span class="code">${L.cs}</span>${live ? `<div style="margin-top:6px"><button class="flown" data-flown="${li}" aria-pressed="${!!(m.flown && m.flown[li])}">${m.flown && m.flown[li] ? "Flown ✓" : "Mark flown"}</button></div>` : ""}</td><td><span class="code">${L.a}</span><div class="why">${esc(AP[L.a].n)}</div></td><td><span class="code">${L.b}</span><div class="why">${esc(AP[L.b].n)}</div></td>
@@ -1160,7 +1160,7 @@ function opsHTML(m) {
   Object.entries(m.fuel || {}).forEach(([i, f]) => { if (f.burn != null) out.push(`<p class="opsn${Math.abs(f.diff) > 15 ? " warn" : ""}">Fuel ${m.legs[i] ? m.legs[i].cs : ""}: used ${fmtN(f.burn)} kg against ${fmtN(f.plan)} kg planned (${f.diff > 0 ? "+" : ""}${f.diff}%)</p>`); });
   if (m.fromNet) out.push(`<p class="opsn">Taken from the Ember network: shared by ${esc(m.fromNet.pilot)}.</p>`);
   if (m.takenBy) out.push(`<p class="opsn">Taken by ${esc(m.takenBy)} on the Ember network.</p>`);
-  if (m.div) out.push(`<p class="opsn">${m.div === "defence" ? "Ember Defence" : "Ember Aviation"} · client: <b>${esc(m.client || "")}</b></p>`);
+  if (m.div) out.push(`<p class="opsn">${(typeof SECN !== "undefined" && SECN[m.div]) || (m.div === "defence" ? "Ember Defence" : "Ember Aviation")} · client: <b>${esc(m.client || "")}</b></p>`);
   if (m.cover) out.push(`<p class="opsn warn">${m.cover.from} unavailable (${esc(m.cover.why)}). Tasked to ${m.ac} instead.</p>`);
   if (tail !== m.ac) out.push(`<p class="opsn">Operated by relief aircraft <b>${tail}</b> while ${m.ac} is in maintenance${ST.fl[m.ac] && ST.fl[m.ac].mx ? ` (${esc(ST.fl[m.ac].mx.reason.toLowerCase())})` : ""}.</p>`);
   if (m.crew) out.push(`<p class="opsn">Flight crew: Captain ${esc(crewName(m.crew.cpt))}, First Officer ${esc(crewName(m.crew.fo))}${(ST.fl[tail] && ST.fl[tail].mel.length) ? ` · MEL: ${esc(ST.fl[tail].mel.join("; "))}` : ""}</p>`);
@@ -1594,6 +1594,7 @@ function mxStart(reg, kind, reason, hours) {
 }
 const RELIEF_CHANCE = .65;   // relief aircraft are only sometimes sent; otherwise neighbouring bases cover
 function assignRelief(st) {
+  if ((AC.find(a => a.reg === st) || {}).div === "heli") { ST.fl[st].coveredBy = null; return; }   // the Falcon relief jets don't cover helicopters
   if (Math.random() > RELIEF_CHANCE) { ST.fl[st].coveredBy = null; return; }
   const r = RELIEF.find(x => reliefCovers(x, st) && !ST.fl[x.reg].mx && !ST.fl[x.reg].cover);
   if (r) { ST.fl[r.reg].cover = st; ST.fl[st].coveredBy = r.reg; ST.loc = ST.loc || {}; ST.loc[r.reg] = AC.find(a => a.reg === st).base; }
@@ -4165,7 +4166,7 @@ function ofpHTML(m) {
   if (!["offer", "active"].includes(m.status)) return ""; const i = Math.max(0, m.legs.findIndex((_, j) => !(m.flown && m.flown[j]))), L = m.legs[i]; if (!L) return "";
   const F = fuelFor(L), pts = ofpPoints(m, i), O = m.ocean && m.ocean[i], T = m.turb && m.turb[i], tz = AP[L.b].tz, gsKt = L.d / Math.max(.3, (L.blk - 12) / 60);
   return `<div class="sub" id="ofp"><h3>Flight plan · ${esc(L.cs)} ${L.a}–${L.b}</h3>
-    <p class="why">FL${L.fl} · ${fmtN(L.d)} nm · about ${Math.round(gsKt)} kt ground speed · alternate ${F.alt || "–"}${O && O.alt ? ` · en-route alternate ${O.alt}` : ""}${O ? ` · ${esc(O.fir)}, ${esc(O.track)}` : ""}</p>
+    <p class="why">${L.heli ? "1,500 ft" : `FL${L.fl}`} · ${fmtN(L.d)} nm · about ${Math.round(gsKt)} kt ground speed · alternate ${F.alt || "–"}${O && O.alt ? ` · en-route alternate ${O.alt}` : ""}${O ? ` · ${esc(O.fir)}, ${esc(O.track)}` : ""}</p>
     <div class="scroll"><table><thead><tr><th>Waypoint</th><th class="n">Dist</th><th class="n">ETA (UTC)</th><th class="n">ETA local</th>${O ? "<th>Report</th>" : ""}</tr></thead><tbody>
     ${pts.map((p, k) => { const eta = L.dep + 6 * 60000 + (p.d / gsKt) * 3600000, rk = O ? O.rep.findIndex(r => r.id === p.id) : -1, st = rk >= 0 && O.st ? O.st[rk] || {} : {};
       return `<tr><td><b>${esc(p.id)}</b></td><td class="n num">${fmtN(p.d)}</td><td class="n num" data-ofpeta="${k}" data-la="${p.la}" data-lo="${p.lo}">${new Date(eta).toISOString().slice(11, 16)}</td><td class="n num" data-ofploc="${k}">${tLocal(new Date(eta), tz)}</td>${O ? `<td>${rk < 0 ? "" : st.ok ? "✓ reported" : st.miss ? `<b style="color:var(--red)">missed</b>` : st.due ? `<button class="btn accept" data-posrep="${rk}" style="min-height:34px;padding:4px 10px">Report now</button>` : "compulsory"}</td>` : ""}</tr>`; }).join("")}</tbody></table></div>
@@ -5450,7 +5451,7 @@ function xferTick() { Object.entries(ST.xfer || {}).forEach(([reg, x]) => { if (
 
 // ---------- 12. section ranks and awards ----------
 const SECRANK = {medical: [["Flight Officer", 0], ["Medevac Captain", 100], ["Senior Medevac Captain", 300], ["Chief Pilot, Ember Medical", 1000]], aviation: [["Charter First Officer", 0], ["Charter Captain", 50], ["Senior Charter Captain", 200], ["Chief Pilot, Ember Aviation", 600]], defence: [["Line Pilot", 0], ["Mission Captain", 50], ["Senior Mission Captain", 200], ["Chief Pilot, Ember Defence", 600]]};
-function secHours(pid) { const o = {medical: 0, aviation: 0, defence: 0}; ST.log.forEach(m => { if (m.status !== "done" || (m.pilot || "p1") !== (pid || ST.pilot) || (ST.statsFrom && !m.imp && (m.doneAt || m.call) < ST.statsFrom)) return; o[secOf(m)] += m.legs.reduce((a, L) => a + L.blk, 0) / 60; }); return o; }
+function secHours(pid) { const o = {medical: 0, aviation: 0, defence: 0, heli: 0}; ST.log.forEach(m => { if (m.status !== "done" || (m.pilot || "p1") !== (pid || ST.pilot) || (ST.statsFrom && !m.imp && (m.doneAt || m.call) < ST.statsFrom)) return; o[secOf(m)] += m.legs.reduce((a, L) => a + L.blk, 0) / 60; }); return o; }
 const secRank = (sec, h) => { const L = SECRANK[sec]; let k = 0; L.forEach((r, i) => { if (h >= r[1]) k = i; }); return {name: L[k][0], next: L[k + 1]}; };
 { const _aw = awardsFor; awardsFor = function (year) { const A = _aw(year); if (!A) return A; try {
     const M = ST.log.filter(m => m.status === "done" && new Date(m.call).getUTCFullYear() === year), byP = sec => { const c = {}; M.filter(m => secOf(m) === sec).forEach(m => { const p = m.pilot || "p1"; c[p] = (c[p] || 0) + m.legs.reduce((a, L) => a + L.blk, 0) / 60; }); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]; };
@@ -5468,7 +5469,7 @@ function secStats(sec) {
   return {n: ACs.length, air, mx, free: ACs.length - air - mx, missions: M.length, rev, cost, duty};
 }
 function renderGroup() {
-  const el = $("grpBox"); if (!el) return; const secs = ["medical", "aviation", "defence"], S = Object.fromEntries(secs.map(s => [s, secStats(s)]));
+  const el = $("grpBox"); if (!el) return; const secs = ["medical", "aviation", "defence", "heli"], S = Object.fromEntries(secs.map(s => [s, secStats(s)]));
   const pilotsAll = []; for (const k in ST.crews) (ST.crews[k] || []).forEach(c => { if (/Captain|First Officer/.test(c.role)) pilotsAll.push([k, c]); });
   el.innerHTML = `<div class="grpg">${secs.map(s => { const x = S[s]; return `<div class="grpc" data-sec="${s}"><b>${SECN[s]}</b><div class="ldstats">${[["Aircraft", x.n], ["Flying", x.air], ["In the hangar", x.mx], ["Crew on duty", x.duty]].map(([k, v]) => `<div class="tile"><small>${k}</small><b>${v}</b></div>`).join("")}</div>
       <p class="why">This month: ${x.missions} mission${x.missions === 1 ? "" : "s"} · revenue ${money(x.rev, "GBP")} · costs ${money(x.cost, "GBP")} · <b style="color:${x.rev - x.cost >= 0 ? "#1E9E4A" : "var(--red)"}">${x.rev - x.cost >= 0 ? "profit" : "loss"} ${money(Math.abs(x.rev - x.cost), "GBP")}</b></p></div>`; }).join("")}</div>
@@ -5482,13 +5483,13 @@ function renderGroup() {
     ${Object.keys(ST.xfer || {}).length ? `<p class="why">In the paint shop: ${Object.entries(ST.xfer).map(([r, x]) => `${r} for ${SECN[x.to]}, ready ${dLocal(new Date(x.until), "Europe/London")}`).join(" · ")}</p>` : ""}`;
 }
 { const tb = $("tab-hq"); if (tb && !$("tab-grp")) tb.insertAdjacentHTML("afterend", `<button role="tab" id="tab-grp" aria-selected="false" aria-controls="pane-grp" data-tab="grp">Group</button>`);
-  const pn = $("pane-hq"); if (pn && !$("pane-grp")) pn.insertAdjacentHTML("afterend", `<div class="pane" id="pane-grp" role="tabpanel" aria-labelledby="tab-grp" hidden><section class="log glass" aria-label="Ember Group"><div class="logtop"><h2>Ember Group dashboard</h2><span class="why">All three sections at a glance</span></div><div id="grpBox"></div></section></div>`); }
+  const pn = $("pane-hq"); if (pn && !$("pane-grp")) pn.insertAdjacentHTML("afterend", `<div class="pane" id="pane-grp" role="tabpanel" aria-labelledby="tab-grp" hidden><section class="log glass" aria-label="Ember Group"><div class="logtop"><h2>Ember Group dashboard</h2><span class="why">Every section at a glance</span></div><div id="grpBox"></div></section></div>`); }
 
 // ---------- 12 (career): section ranks and clearances ----------
 function renderSections() {
   let el = $("secBox"); if (!el) { const car = $("pane-car"); if (!car) return; const s = document.createElement("section"); s.className = "log glass"; s.setAttribute("aria-label", "Section ranks and clearances"); s.innerHTML = `<div class="logtop"><h2>Section ranks and security clearance</h2></div><div id="secBox"></div>`; car.prepend(s); el = $("secBox"); }
   const H = secHours(), c = clear();
-  el.innerHTML = `<div class="ldstats">${["medical", "aviation", "defence"].map(s => { const r = secRank(s, H[s]); return `<div class="tile"><small>${SECN[s]}</small><b>${esc(r.name)}</b><small>${Math.round(H[s])} h${r.next ? ` · ${r.next[0]} at ${r.next[1]} h` : ""}</small></div>`; }).join("")}</div>
+  el.innerHTML = `<div class="ldstats">${["medical", "aviation", "defence", "heli"].map(s => { const r = secRank(s, H[s]); return `<div class="tile"><small>${SECN[s]}</small><b>${esc(r.name)}</b><small>${Math.round(H[s])} h${r.next ? ` · ${r.next[0]} at ${r.next[1]} h` : ""}</small></div>`; }).join("")}</div>
     <p class="why">Clearance: <b>${CLV[c.lvl]}</b>${c.apply ? ` · ${CLV[c.apply.lvl]} being processed, due ${dLocal(new Date(c.apply.until), "Europe/London")}` : ""}. Ember Defence needs a Baseline check for logistics and exercises, Security Check for government flights and evacuations, and Developed Vetting for heads of government.</p>
     ${c.apply ? "" : [2, 3].filter(l => l > c.lvl).map(l => `<button class="ghost" data-clear="${l}">Apply for ${CLV[l]} (${CLDAYS[l]} days)</button>`).join(" ")}`;
 }
@@ -5714,7 +5715,7 @@ function insHTML() { const I = incidents().filter(x => Date.now() - x.t < 365 * 
 
 // ---------- 9. mission postcards ----------
 async function postcard(m) {
-  const W = 1200, H = 630, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d"), sec = secOf(m), tint = {medical: "#17A398", aviation: "#B08A45", defence: "#5E7A5A"}[sec];
+  const W = 1200, H = 630, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d"), sec = secOf(m), tint = {medical: "#17A398", aviation: "#B08A45", defence: "#5E7A5A", heli: "#1F55C2"}[sec];
   const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#101B3B"); bg.addColorStop(1, "#1E2E63"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
   const apts = [m.legs[0].a, ...m.legs.map(L => L.b)].filter(k => AP[k]), la = apts.map(k => AP[k].la), lo = apts.map(k => AP[k].lo);
   const box = {x: 40, y: 120, w: 700, h: 460}, la0 = Math.min(...la), la1 = Math.max(...la), lo0 = Math.min(...lo), lo1 = Math.max(...lo), sp = Math.max(la1 - la0, (lo1 - lo0) * .6, 2) * 1.25, cla = (la0 + la1) / 2, clo = (lo0 + lo1) / 2;
@@ -6300,9 +6301,186 @@ document.addEventListener("click", e => { if (e.target.closest("#go")) GO_DEST =
     return m; }; }
 setTimeout(destShow, 1500);
 
+// ==================== 0.66: Ember Air Ambulance, the helicopter (HEMS) section ====================
+// Helipads and scene landing sites are added to the airport list with a 1 m "runway", so the Falcon 8X never picks them.
+// Coordinates are approximate (within a few hundred metres) and good enough to land on in the simulator.
+const HSITES = [
+  // [id, name, town, country, lat, lon, tz, kind H=hospital S=scene, tags (T trauma, C cardiac, K children, B burns, G general), region]
+  ["HRPRE", "Royal Preston Hospital helipad", "Preston", "United Kingdom", 53.7925, -2.7006, "Europe/London", "H", "TG", "nw"],
+  ["HSALF", "Salford Royal Hospital helipad", "Salford", "United Kingdom", 53.4876, -2.3216, "Europe/London", "H", "TG", "nw"],
+  ["HMRI", "Manchester Royal Infirmary helipad", "Manchester", "United Kingdom", 53.4627, -2.2257, "Europe/London", "H", "GCK", "nw"],
+  ["HAINT", "Aintree University Hospital helipad", "Liverpool", "United Kingdom", 53.4683, -2.9328, "Europe/London", "H", "TG", "nw"],
+  ["HALDR", "Alder Hey Children's Hospital helipad", "Liverpool", "United Kingdom", 53.4196, -2.8978, "Europe/London", "H", "K", "nw"],
+  ["HSTOK", "Royal Stoke University Hospital helipad", "Stoke-on-Trent", "United Kingdom", 53.0034, -2.2134, "Europe/London", "H", "TG", "nw"],
+  ["HWYTH", "Wythenshawe Hospital helipad", "Manchester", "United Kingdom", 53.3876, -2.2933, "Europe/London", "H", "CBG", "nw"],
+  ["HBLAC", "Royal Blackburn Teaching Hospital helipad", "Blackburn", "United Kingdom", 53.7335, -2.4706, "Europe/London", "H", "G", "nw"],
+  ["HBOLT", "Royal Bolton Hospital helipad", "Bolton", "United Kingdom", 53.5555, -2.4371, "Europe/London", "H", "G", "nw"],
+  ["HLANC", "Royal Lancaster Infirmary helipad", "Lancaster", "United Kingdom", 54.0453, -2.7993, "Europe/London", "H", "G", "nw"],
+  ["HFURN", "Furness General Hospital helipad", "Barrow-in-Furness", "United Kingdom", 54.1369, -3.2065, "Europe/London", "H", "G", "nw"],
+  ["HCARL", "Cumberland Infirmary helipad", "Carlisle", "United Kingdom", 54.8946, -2.9550, "Europe/London", "H", "G", "nw"],
+  ["HWCUM", "West Cumberland Hospital helipad", "Whitehaven", "United Kingdom", 54.5296, -3.5638, "Europe/London", "H", "G", "nw"],
+  ["HBPOO", "Blackpool Victoria Hospital helipad", "Blackpool", "United Kingdom", 53.8209, -3.0131, "Europe/London", "H", "GC", "nw"],
+  ["HCHES", "Countess of Chester Hospital helipad", "Chester", "United Kingdom", 53.2118, -2.8995, "Europe/London", "H", "G", "nw"],
+  ["HARRO", "Arrowe Park Hospital helipad", "Wirral", "United Kingdom", 53.3699, -3.0962, "Europe/London", "H", "G", "nw"],
+  ["HLEIG", "Leighton Hospital helipad", "Crewe", "United Kingdom", 53.1177, -2.4744, "Europe/London", "H", "G", "nw"],
+  ["HSTEP", "Stepping Hill Hospital helipad", "Stockport", "United Kingdom", 53.3818, -2.1348, "Europe/London", "H", "G", "nw"],
+  ["SKESW", "Landing site, Keswick", "Keswick", "United Kingdom", 54.6006, -3.1347, "Europe/London", "S", "", "nw"],
+  ["SAMBL", "Landing site, Ambleside", "Ambleside", "United Kingdom", 54.4318, -2.9630, "Europe/London", "S", "", "nw"],
+  ["SCONI", "Landing site, Coniston", "Coniston", "United Kingdom", 54.3685, -3.0748, "Europe/London", "S", "", "nw"],
+  ["SLANG", "Landing site, Great Langdale", "Great Langdale", "United Kingdom", 54.4460, -3.0800, "Europe/London", "S", "", "nw"],
+  ["SWASD", "Landing site, Wasdale Head", "Wasdale", "United Kingdom", 54.4660, -3.2440, "Europe/London", "S", "", "nw"],
+  ["SKEND", "Landing site, Kendal", "Kendal", "United Kingdom", 54.3280, -2.7450, "Europe/London", "S", "", "nw"],
+  ["SPENR", "Landing site, Penrith", "Penrith", "United Kingdom", 54.6641, -2.7524, "Europe/London", "S", "", "nw"],
+  ["SSHAP", "Landing site, Shap (A6)", "Shap", "United Kingdom", 54.5310, -2.6800, "Europe/London", "S", "", "nw"],
+  ["STEBA", "Landing site, M6 at Tebay", "Tebay", "United Kingdom", 54.4300, -2.5900, "Europe/London", "S", "", "nw"],
+  ["SBUXT", "Landing site, Buxton", "Buxton", "United Kingdom", 53.2590, -1.9110, "Europe/London", "S", "", "nw"],
+  ["SEDAL", "Landing site, Edale", "Edale", "United Kingdom", 53.3660, -1.8160, "Europe/London", "S", "", "nw"],
+  ["SSNAK", "Landing site, Snake Pass (A57)", "Glossop", "United Kingdom", 53.4330, -1.8670, "Europe/London", "S", "", "nw"],
+  ["SSADD", "Landing site, Saddleworth Moor (A635)", "Saddleworth", "United Kingdom", 53.5330, -1.9370, "Europe/London", "S", "", "nw"],
+  ["SHEBD", "Landing site, Hebden Bridge", "Hebden Bridge", "United Kingdom", 53.7420, -2.0110, "Europe/London", "S", "", "nw"],
+  ["SCLIT", "Landing site, Clitheroe", "Clitheroe", "United Kingdom", 53.8710, -2.3930, "Europe/London", "S", "", "nw"],
+  ["SSETT", "Landing site, Settle", "Settle", "United Kingdom", 54.0690, -2.2780, "Europe/London", "S", "", "nw"],
+  ["SKLON", "Landing site, Kirkby Lonsdale", "Kirkby Lonsdale", "United Kingdom", 54.2020, -2.6020, "Europe/London", "S", "", "nw"],
+  ["SSOUT", "Landing site, Southport", "Southport", "United Kingdom", 53.6470, -3.0050, "Europe/London", "S", "", "nw"],
+  ["SORMS", "Landing site, Ormskirk", "Ormskirk", "United Kingdom", 53.5670, -2.8810, "Europe/London", "S", "", "nw"],
+  ["SWIGA", "Landing site, Wigan", "Wigan", "United Kingdom", 53.5450, -2.6320, "Europe/London", "S", "", "nw"],
+  ["SBURN", "Landing site, Burnley", "Burnley", "United Kingdom", 53.7890, -2.2480, "Europe/London", "S", "", "nw"],
+  ["SLEEK", "Landing site, Leek", "Leek", "United Kingdom", 53.1050, -2.0250, "Europe/London", "S", "", "nw"],
+  ["SMACC", "Landing site, Macclesfield", "Macclesfield", "United Kingdom", 53.2610, -2.1250, "Europe/London", "S", "", "nw"],
+  ["SNWIC", "Landing site, Northwich", "Northwich", "United Kingdom", 53.2590, -2.5170, "Europe/London", "S", "", "nw"],
+  ["SFLEE", "Landing site, Fleetwood", "Fleetwood", "United Kingdom", 53.9250, -3.0100, "Europe/London", "S", "", "nw"],
+  ["SULVE", "Landing site, Ulverston", "Ulverston", "United Kingdom", 54.1930, -3.0920, "Europe/London", "S", "", "nw"],
+  ["SHOLM", "Landing site, Holmfirth", "Holmfirth", "United Kingdom", 53.5700, -1.7870, "Europe/London", "S", "", "nw"],
+  ["HULLV", "Oslo universitetssykehus Ullevål helipad", "Oslo", "Norway", 59.9365, 10.7358, "Europe/Oslo", "H", "TG", "no"],
+  ["HRIKS", "Rikshospitalet helipad", "Oslo", "Norway", 59.9497, 10.7135, "Europe/Oslo", "H", "CK", "no"],
+  ["HTONS", "Sykehuset i Vestfold helipad", "Tønsberg", "Norway", 59.2763, 10.4089, "Europe/Oslo", "H", "G", "no"],
+  ["HSKIE", "Sykehuset Telemark helipad", "Skien", "Norway", 59.1944, 9.6166, "Europe/Oslo", "H", "G", "no"],
+  ["HKRSA", "Sørlandet sykehus Kristiansand helipad", "Kristiansand", "Norway", 58.1617, 8.0196, "Europe/Oslo", "H", "GT", "no"],
+  ["HAREN", "Sørlandet sykehus Arendal helipad", "Arendal", "Norway", 58.4422, 8.7476, "Europe/Oslo", "H", "G", "no"],
+  ["HKALN", "Sykehuset Østfold Kalnes helipad", "Sarpsborg", "Norway", 59.3094, 11.1552, "Europe/Oslo", "H", "G", "no"],
+  ["HDRAM", "Drammen sykehus helipad", "Drammen", "Norway", 59.7483, 10.1720, "Europe/Oslo", "H", "G", "no"],
+  ["HAHUS", "Akershus universitetssykehus helipad", "Lørenskog", "Norway", 59.9296, 10.9558, "Europe/Oslo", "H", "G", "no"],
+  ["HKONG", "Kongsberg sykehus helipad", "Kongsberg", "Norway", 59.6738, 9.6367, "Europe/Oslo", "H", "G", "no"],
+  ["HNOTO", "Notodden sykehus helipad", "Notodden", "Norway", 59.5602, 9.2585, "Europe/Oslo", "H", "G", "no"],
+  ["HHAUK", "Haukeland universitetssjukehus helipad", "Bergen", "Norway", 60.3735, 5.3577, "Europe/Oslo", "H", "TB", "no"],
+  ["HSTAV", "Stavanger universitetssjukehus helipad", "Stavanger", "Norway", 58.9527, 5.7334, "Europe/Oslo", "H", "T", "no"],
+  ["SRJUK", "Landing site, Rjukan", "Rjukan", "Norway", 59.8781, 8.5931, "Europe/Oslo", "S", "", "no"],
+  ["SGAUS", "Landing site, Gaustatoppen", "Gaustatoppen", "Norway", 59.8536, 8.6497, "Europe/Oslo", "S", "", "no"],
+  ["SKRAG", "Landing site, Kragerø", "Kragerø", "Norway", 58.8697, 9.4146, "Europe/Oslo", "S", "", "no"],
+  ["SRISO", "Landing site, Risør", "Risør", "Norway", 58.7206, 9.2340, "Europe/Oslo", "S", "", "no"],
+  ["SLARV", "Landing site, Larvik", "Larvik", "Norway", 59.0533, 10.0270, "Europe/Oslo", "S", "", "no"],
+  ["SHORT", "Landing site, Horten", "Horten", "Norway", 59.4172, 10.4847, "Europe/Oslo", "S", "", "no"],
+  ["SDROB", "Landing site, Drøbak", "Drøbak", "Norway", 59.6630, 10.6290, "Europe/Oslo", "S", "", "no"],
+  ["SHONE", "Landing site, Hønefoss", "Hønefoss", "Norway", 60.1680, 10.2564, "Europe/Oslo", "S", "", "no"],
+  ["SGEIL", "Landing site, Geilo", "Geilo", "Norway", 60.5340, 8.2060, "Europe/Oslo", "S", "", "no"],
+  ["SGOL", "Landing site, Gol", "Gol", "Norway", 60.7000, 8.9420, "Europe/Oslo", "S", "", "no"],
+  ["SHOVD", "Landing site, Hovden", "Hovden", "Norway", 59.5540, 7.3560, "Europe/Oslo", "S", "", "no"],
+  ["SRAUL", "Landing site, Rauland", "Rauland", "Norway", 59.7000, 8.0450, "Europe/Oslo", "S", "", "no"],
+  ["SVRAD", "Landing site, Vrådal", "Vrådal", "Norway", 59.3360, 8.4710, "Europe/Oslo", "S", "", "no"],
+  ["SGRIM", "Landing site, Grimstad", "Grimstad", "Norway", 58.3405, 8.5934, "Europe/Oslo", "S", "", "no"],
+  ["SLILL", "Landing site, Lillesand", "Lillesand", "Norway", 58.2490, 8.3770, "Europe/Oslo", "S", "", "no"],
+  ["SMAND", "Landing site, Mandal", "Mandal", "Norway", 58.0293, 7.4610, "Europe/Oslo", "S", "", "no"],
+  ["SEVJE", "Landing site, Evje", "Evje", "Norway", 58.5830, 7.8010, "Europe/Oslo", "S", "", "no"],
+  ["SHALD", "Landing site, Halden", "Halden", "Norway", 59.1243, 11.3875, "Europe/Oslo", "S", "", "no"],
+  ["SFRED", "Landing site, Fredrikstad", "Fredrikstad", "Norway", 59.2181, 10.9298, "Europe/Oslo", "S", "", "no"],
+  ["STJOM", "Landing site, Verdens Ende, Tjøme", "Tjøme", "Norway", 59.0710, 10.4110, "Europe/Oslo", "S", "", "no"],
+  ["SBOTE", "Landing site, Bø i Telemark", "Bø", "Norway", 59.4110, 9.0690, "Europe/Oslo", "S", "", "no"],
+  ["SSELJ", "Landing site, Seljord", "Seljord", "Norway", 59.4840, 8.6300, "Europe/Oslo", "S", "", "no"],
+  ["SHAUK", "Landing site, Haukeliseter", "Haukeli", "Norway", 59.8130, 7.2000, "Europe/Oslo", "S", "", "no"],
+  ["SNORE", "Landing site, Norefjell", "Norefjell", "Norway", 60.2000, 9.5400, "Europe/Oslo", "S", "", "no"],
+  ["SHVAL", "Landing site, Hvaler", "Hvaler", "Norway", 59.0670, 11.0000, "Europe/Oslo", "S", "", "no"],
+  ["STVED", "Landing site, Tvedestrand", "Tvedestrand", "Norway", 58.6220, 8.9310, "Europe/Oslo", "S", "", "no"],
+  ["SFLA", "Landing site, Flå", "Flå", "Norway", 60.4280, 9.4630, "Europe/Oslo", "S", "", "no"],
+  ["SBAMB", "Landing site, E18 at Bamble", "Bamble", "Norway", 59.0300, 9.6900, "Europe/Oslo", "S", "", "no"]
+];
+const HSITE = Object.fromEntries(HSITES.map(s => [s[0], s]));
+if (!AIRPORTS.some(a => a[0] === "EGCB")) AIRPORTS.push(["EGCB", "Manchester Barton (City Airport)", "Manchester", "United Kingdom", 53.4717, -2.3897, "Europe/London", 621]);
+HSITES.forEach(s => { if (!AIRPORTS.some(a => a[0] === s[0])) AIRPORTS.push([s[0], s[1], s[2], s[3], s[4], s[5], s[6], 1]); });
+const isHeliSite = k => !!HSITE[k];
+
+const HELIFLEET = [
+  {div: "heli", type: "AW139", reg: "G-EMHA", name: "North West Air Ambulance", ab: "HM", base: "EGCB", tz: "Europe/London", home: ["United Kingdom"], icao: "EMH", hcs: "EMH71", region: "nw", cs: [71, 71], cs1: [71, 71], pos: [71, 71], sn: "41702", selcal: "HM-AK", hex: "40767A", lead: ["Dr", "Rachel", "Ainsworth"], hosp: "Royal Preston Hospital", payer: "North West ambulance service HEMS contract", spirit: "Ember Air Ambulance", cur: "GBP", reg_: [], spec: [], far: []},
+  {div: "heli", type: "AW139", reg: "LN-EMH", name: "Luftambulanse Sør-Norge", ab: "HO", base: "ENTO", tz: "Europe/Oslo", home: ["Norway"], icao: "EMH", hcs: "EMH72", region: "no", cs: [72, 72], cs1: [72, 72], pos: [72, 72], sn: "41738", selcal: "HO-BL", hex: "47A3D7", lead: ["Dr", "Ingrid", "Haugland"], hosp: "Oslo universitetssykehus Ullevål", payer: "Norwegian air ambulance contract", spirit: "Ember Air Ambulance", cur: "NOK", reg_: [], spec: [], far: [],
+    names: {M: ["Lars", "Ole", "Magnus", "Henrik", "Sindre", "Even", "Jonas", "Anders", "Erik", "Kristian"], F: ["Ingrid", "Kari", "Ingvild", "Nora", "Silje", "Maren", "Ida", "Sofie", "Thea", "Hanne"], S: ["Hansen", "Johansen", "Olsen", "Larsen", "Andersen", "Berg", "Haugen", "Bakken", "Solberg", "Lie", "Nilsen", "Pedersen", "Dahl", "Strand"]}}
+];
+HELIFLEET.forEach(h => { if (!AC.some(a => a.reg === h.reg)) AC.push(h); });
+APPS.heli = {n: "Ember Air Ambulance", word: "AIR AMBULANCE", call: "HEMS desk", tag: "helicopter emergency medical service", tint: "#1F55C2", rgb: "31,85,194"};
+SECN.heli = "Ember Air Ambulance"; TELS.EMH = "Helimed";
+SECRANK.heli = [["HEMS First Officer", 0], ["HEMS Captain", 50], ["Senior HEMS Captain", 200], ["Chief Pilot, Ember Air Ambulance", 600]];
+DTYPES.heli = [["any", "Any call-out", 1], ["hems", "Scene response", 0], ["ift", "Hospital transfer", 0], ["search", "Search support", 0]];
+Object.assign(LABEL, {hems: "HEMS scene response", ift: "Helicopter hospital transfer", search: "Search support"}); Object.assign(COL, {hems: "#1F55C2", ift: "#5A6582", search: "#C77700"});
+{ const sw = document.querySelector(".appsw > div"); if (sw && !sw.querySelector('[data-app="heli"]')) sw.insertAdjacentHTML("beforeend", `<button data-app="heli" aria-pressed="false">Air Ambulance</button>`); }
+document.head.insertAdjacentHTML("beforeend", `<style>.appsw > div{flex-wrap:wrap}.appsw > div > button{flex:1 1 40%}.grpc[data-sec="heli"]{border-top:4px solid #1F55C2}</style>`);
+
+const HINC = {
+  nw: [["a road traffic collision: car against a tree", "T"], ["a motorcyclist thrown from a bike", "T"], ["a walker fallen on the fellside", "T"], ["a climber fallen from a crag", "T"], ["a cardiac arrest at home", "C"], ["a farm accident involving a tractor", "T"], ["a horse-riding fall", "T"], ["a mountain biker crashed on a trail", "T"], ["a child struck by a car", "K"], ["a fall from height on a building site", "T"], ["a cyclist hit by a lorry", "T"], ["a swimmer pulled from the water", "G"], ["a house fire with a burns casualty", "B"]],
+  no: [["a road traffic collision on the E18", "T"], ["a skier injured off-piste", "T"], ["a snowmobile accident", "T"], ["a boat accident in the skerries", "T"], ["a cardiac arrest at a cabin", "C"], ["a hiker fallen on a mountain path", "T"], ["a child injured on a farm", "K"], ["a fall from a roof while clearing snow", "T"], ["a motorcyclist off the road", "T"], ["a cyclist hit by a car", "T"], ["a burns casualty from a cabin fire", "B"], ["a person pulled from icy water", "G"]]
+};
+const HIFT = [["a head injury needing emergency neurosurgery", "T"], ["a heart attack needing primary angioplasty", "C"], ["a seriously ill child needing paediatric intensive care", "K"], ["a stroke needing clot retrieval", "T"], ["severe burns needing a specialist burns unit", "B"], ["a ruptured aortic aneurysm needing vascular surgery", "T"], ["a patient on a ventilator needing an intensive care bed", "G"]];
+const HSEARCH = ["a missing walker overdue on the hills", "a vulnerable person missing from home", "an overdue kayaker", "a missing child near woodland", "a lost mountain biker after dark"];
+const hMin = (a, b) => Math.round(6 + nm(a, b) / 140 * 60);
+const hSites = (A, kind, tag) => HSITES.filter(s => s[9] === A.region && s[7] === kind && (!tag || s[8].includes(tag))).map(s => s[0]);
+function hNear(from, L) { return L.slice().sort((x, y) => nm(from, x) - nm(from, y)); }
+function heliMission(A, call, type, pri, steps, label, why0) {
+  const used = new Set(), t0 = +call + (pri === 1 ? 4 + R(5) : 25 + 5 * R(5)) * 60000; let t = r5(new Date(t0)), legs = [];
+  if (pri === 1) t = new Date(t0);
+  steps.forEach(([a, b, ppl, why, ground]) => { const blk = hMin(a, b), dep = +t, arr = dep + blk * 60000; legs.push({a, b, dep, arr, blk, fl: 15, d: Math.round(nm(a, b)), ppl, why, cs: A.hcs, heli: true}); t = new Date(arr + (ground || 0) * 60000); });
+  const day = dLocal(new Date(legs[0].dep), A.tz), ref = nextRef(A, call).replace(/^EMM/, "EMH");
+  return {id: Date.now() + R(1e5), ref, ac: A.reg, div: "heli", type, pri, label, night: isNight(A.base, +call), call: +call, day, legs, gnd: [], notes: why0 ? [why0] : [], cs: legs.map(L => L.cs), client: A.payer};
+}
+function buildHeli(type, call, A) {
+  if (!DTYPES.heli.some(t => t[0] === type) || type === "any") type = wpick(["hems", "ift", "search"], [62, 30, 8]);
+  const b = A.base, team = () => [{...person(null, 32, 58), role: "HEMS doctor"}, {...person(null, 28, 55), role: "Critical care paramedic"}];
+  if (type === "hems") {
+    const sc = pick(hSites(A, "S").filter(k => nm(b, k) <= 120)), [what, need] = pick(HINC[A.region] || HINC.nw), crew = team();
+    const pt = need === "K" ? {...person(null, 3, 14), role: "Child patient"} : {...person(null, 16, 88), role: "Patient"}; if (pt.role === "Child patient") pt.t = pt.t === "Mr" ? "Master" : "Miss";
+    const H = hNear(sc, hSites(A, "H", need).length ? hSites(A, "H", need) : hSites(A, "H", "T"))[0], road = Math.random() < .18;
+    const steps = road ? [[b, sc, crew, `HEMS: ${what} at ${AP[sc].c}`, 25 + 5 * R(4)], [sc, b, crew, `Return to base: the patient went to hospital by road with the HEMS doctor's treatment plan`, 0]]
+      : [[b, sc, crew, `HEMS: ${what} at ${AP[sc].c}`, 20 + 5 * R(4)], [sc, H, [pt, ...crew], `${pt.role} flown from the scene at ${AP[sc].c} to ${AP[H].n.replace(" helipad", "")}`, 12 + 3 * R(3)], [H, b, crew, "Return to base", 0]];
+    const m = heliMission(A, call, "hems", 1, steps, "HEMS scene response", `Dispatched to ${what} at ${AP[sc].c}. Land at the scene landing site, then on to the nearest suitable hospital helipad.`);
+    if (road) m.notes.push("After assessment on scene the patient is going by road with a doctor escort: return to base empty."); return m;
+  }
+  if (type === "ift") {
+    const [what, need] = pick(HIFT), spec = hSites(A, "H", need).length ? hSites(A, "H", need) : hSites(A, "H", "T"), from = pick(hSites(A, "H").filter(k => !spec.includes(k) && nm(b, k) <= 120)) || pick(hSites(A, "H"));
+    const to = hNear(from, spec.filter(k => k !== from))[0] || pick(spec), crew = team(), pt = need === "K" ? {...person(null, 2, 14), role: "Child patient"} : {...person(null, 18, 86), role: "Patient"};
+    const pri = /angioplasty|neurosurgery|aneurysm|clot/.test(what) ? 1 : 2;
+    return heliMission(A, call, "ift", pri, [[b, from, crew, `Hospital transfer: collect a patient with ${what} from ${AP[from].n.replace(" helipad", "")}`, 25 + 5 * R(4)], [from, to, [pt, ...crew], `Patient with ${what} flown to ${AP[to].n.replace(" helipad", "")}`, 12 + 3 * R(3)], [to, b, crew, "Return to base", 0]], "Helicopter hospital transfer", `Inter-hospital transfer: ${what}.`);
+  }
+  const sc = pick(hSites(A, "S").filter(k => nm(b, k) <= 100)), what = pick(HSEARCH), found = Math.random() < .55, H = hNear(sc, hSites(A, "H", "T"))[0];
+  const crew = [{...person(null, 28, 55), role: "Critical care paramedic"}, {...person(null, 30, 55), role: "Search coordinator"}];
+  const steps = found ? [[b, sc, crew, `Search support: ${what} near ${AP[sc].c}, search with the camera and night-vision kit`, 30 + 5 * R(4)], [sc, H, [{...person(null, 16, 80), role: "Patient"}, ...crew], `Casualty found and flown to ${AP[H].n.replace(" helipad", "")}`, 12], [H, b, crew, "Return to base", 0]]
+    : [[b, sc, crew, `Search support: ${what} near ${AP[sc].c}, search with the camera and night-vision kit`, 0], [sc, b, crew, "Search stood down: the person was found safe by the ground teams. Return to base", 0]];
+  return heliMission(A, call, "search", 2, steps, "Search support", `Search support for the police and mountain rescue: ${what}. Fly a search around the landing site before landing.`);
+}
+
+// ---------- hooks ----------
+{ const _b = build; build = function (type, call, A_, retry) { const A = A_ || ac(); if (A && A.div === "heli") return buildHeli(type, call, A); return _b(type, call, A_, retry); }; }
+{ const _w = wxCheck; wxCheck = function (m) { if (m && m.div === "heli") return; return _w.apply(this, arguments); }; }
+{ const _ff = fuelFor; fuelFor = function (L, extra) { if (!L || !L.heli) return _ff(L, extra);
+    const taxi = 30, trip = Math.round(L.blk / 60 * 520 / 10) * 10, cont = 30, alt = null, altF = 0, fin = 180, ext = extra || 0, block_ = taxi + trip + cont + fin + ext, pay = L.ppl.length * 90 + 350, zfw = 4500 + pay, tow = zfw + block_ - taxi, lw = tow - trip;
+    return {taxi, trip, cont, alt, altF, fin, ext, block: block_, zfw, tow, lw}; }; }
+{ const _f = finance; finance = function (m) { const A = m && AC.find(a => a.reg === m.ac); if (!m || m.div !== "heli" || !A) return _f(m);
+    const cur = A.cur || "GBP", loc = v => v / FX[cur], L = (m.status === "abandoned" || m.status === "cancelled" ? m.legs.filter((_, i) => m.flown && m.flown[i]) : m.legs), lines = [], add = (cat, label, gbp) => { if (gbp) lines.push({cat, label, v: loc(gbp)}); };
+    const bh = L.reduce((a, x) => a + x.blk, 0) / 60, kg = Math.round(bh * 520 / 10) * 10;
+    add("Fuel", `Jet A-1, about ${kg.toLocaleString("en-GB")} kg`, kg * .95);
+    L.forEach(x => { if (!isHeliSite(x.b) && x.b !== A.base) add("Airport", `Landing at ${x.b}`, 60); });
+    const duty = L.length ? Math.max(2, (L[L.length - 1].arr - L[0].dep) / 3600000 + 1) : 0;
+    add("Crew", `Pilots, ${duty.toFixed(1)} h`, duty * 160); add("Crew", `HEMS doctor and paramedic, ${duty.toFixed(1)} h`, duty * 140);
+    add("Aircraft", `Maintenance reserve, ${bh.toFixed(1)} flight hours`, bh * 1150); add("Aircraft", `Insurance and ownership, ${bh.toFixed(1)} flight hours`, bh * 1400);
+    if (L.some(x => hasPatient(x))) add("Medical", "Drugs, blood products and consumables", 220);
+    (m.xcost || []).forEach(x => add(x.cat, x.label, x.gbp));
+    const cost = lines.reduce((a, x) => a + x.v, 0), rev = [], addR = (label, gbp) => { if (gbp) rev.push({label, v: loc(gbp)}); };
+    if (m.ferry) {} else { addR(`${A.payer}: ${bh.toFixed(1)} flight hours at ${money(loc(4600), cur)}`, bh * 4600); addR(`Activation fee${m.pri === 1 ? " (Priority 1)" : ""}`, L.length ? (m.pri === 1 ? 1400 : 900) : 0); }
+    const revenue = rev.reduce((a, x) => a + x.v, 0), margin = revenue - cost;
+    return {cur, lines, cost, rev, revenue, margin, pct: revenue ? margin / revenue * 100 : 0, bh, gbp: {cost: cost * FX[cur], revenue: revenue * FX[cur], margin: margin * FX[cur]}, estimate: !["done", "abandoned"].includes(m.status)}; }; }
+POSTLOAD.push(() => { try { ["G-EMHA", "LN-EMH"].forEach(r => { const f = ST.fl && ST.fl[r]; if (f && f.coveredBy) { const x = ST.fl[f.coveredBy]; if (x) x.cover = null; f.coveredBy = null; } }); } catch (e) {} });
+{ const _tp = turnPlan; turnPlan = function (m, i) { if (m && m.div === "heli") return null; return _tp(m, i); }; }
+{ const _o = offer; offer = function (m) { const r = _o(m); try { if (m && m.div === "heli") { m.expires = Date.now() + (m.pri === 1 ? 3 : 8) * 60000; save(); tickCountdown(); } } catch (e) {} return r; }; }
+{ const _rc = renderChips; renderChips = function () { const r = _rc.apply(this, arguments); try { const A = ac(); if (A.div === "heli") $("subTitle").textContent = `${A.reg} · ${A.name} · ${A.type} · ${APPS.heli.tag}`; } catch (e) {} return r; }; }
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.64.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.65");
+const APPVER = () => (window.NL_APPVERSION || "1.65.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.66");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
