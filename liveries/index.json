@@ -1431,15 +1431,15 @@
       "name": "Ember Defence Norway \u00b7 white with a red and blue cheatline",
       "kind": "group",
       "file": "liveries/packs/LN-EDN.zip",
-      "size": 17667256,
-      "sha256": "809bf0d25d5c2e65afcec42df8d5e4f1023ec6562ef28e8b43a53c89b34d728e",
+      "size": 17705767,
+      "sha256": "17866534a09e9f2ad227db58bce540d1eca42a67cc7bcc1a0912d10d69475d0e",
       "files": 21,
       "preview": "liveries/previews/LN-EDN.jpg",
       "added": "2026-12-12",
       "updated": "2026-12-13",
-      "version": 8,
-      "notes": "Right-side nose stripe lowered and slimmed to meet the fuselage line; left side nudged up; winglet stripes turned the other way to sit level"
+      "version": 9,
+      "notes": "Nose stripes fine-tuned to meet the fuselage line and redrawn smooth (no jagged edges); winglet stripes levelled a little more"
     }
   ],
-  "updated": "2026-12-13T00:39:06Z"
+  "updated": "2026-12-13T12:03:41Z"
 }
