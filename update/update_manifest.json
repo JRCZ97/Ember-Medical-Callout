@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.58.0",
-  "displayVersion": "0.59",
+  "version": "1.59.0",
+  "displayVersion": "0.60",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.59: Ember Defence Ireland EI-EDF",
+  "notes": "0.60: Ember Defence Ireland now serial 296",
   "released": "2026-12-13"
 }

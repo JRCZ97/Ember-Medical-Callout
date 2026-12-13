@@ -5123,7 +5123,7 @@ const ensureApts = () => XAPT.forEach(([i, n, c, k, la, lo, tz, rw]) => { if (!A
  {div: "defence", reg: "G-EDEG", name: "Ember Defence", ab: "DG", base: "EGPK", tz: "Europe/London", home: ["United Kingdom"], icao: "EMA", cs: [5201, 5299], cs1: [5201, 5249], pos: [5290, 5299], sn: "635", selcal: "EM-HJ", hex: "43C2D9", lead: ["Ms", "Rachel", "Okafor"], hosp: "Ember Defence, Prestwick", payer: "Ministry of Defence support contract", spirit: "Ember Defence"},
  {div: "defence", reg: "LN-EDN", name: "Ember Defence Norway", ab: "DN", base: "ENRY", tz: "Europe/Oslo", home: ["Norway"], icao: "EMA", cs: [5301, 5399], cs1: [5301, 5349], pos: [5390, 5399], sn: "636", selcal: "FJ-KQ", hex: "4787D1", lead: ["Mr", "Sindre", "Haugen"], hosp: "Ember Defence Norway, Rygge", payer: "Norwegian defence support contract", spirit: "Ember Defence", cur: "NOK",
   names: {M: ["Lars", "Ole", "Magnus", "Henrik", "Sindre", "Even", "Jonas", "Anders", "Erik", "Kristian"], F: ["Ingrid", "Kari", "Ingvild", "Nora", "Silje", "Maren", "Ida", "Sofie", "Thea", "Hanne"], S: ["Hansen", "Johansen", "Olsen", "Larsen", "Andersen", "Berg", "Haugen", "Bakken", "Solberg", "Lie", "Nilsen", "Pedersen", "Dahl", "Strand"]}},
- {div: "defence", reg: "EI-EDF", name: "Ember Defence Ireland", ab: "DI", base: "EIDW", tz: "Europe/Dublin", home: ["Ireland"], icao: "EMA", cs: [5401, 5499], cs1: [5401, 5449], pos: [5490, 5499], sn: "637", selcal: "GK-MP", hex: "4CA9E1", lead: ["Ms", "Aoife", "Brennan"], hosp: "Ember Defence Ireland, Dublin", payer: "Irish defence support contract", spirit: "Ember Defence", cur: "EUR",
+ {div: "defence", reg: "296", name: "Ember Defence Ireland", ab: "DI", base: "EIDW", tz: "Europe/Dublin", home: ["Ireland"], icao: "EMA", cs: [5401, 5499], cs1: [5401, 5449], pos: [5490, 5499], sn: "637", selcal: "GK-MP", hex: "4CA9E1", lead: ["Ms", "Aoife", "Brennan"], hosp: "Ember Defence Ireland, Dublin", payer: "Irish defence support contract", spirit: "Ember Defence", cur: "EUR",
   names: {M: ["Conor", "Seán", "Ciarán", "Darragh", "Eoin", "Cian", "Niall", "Pádraig", "Diarmuid", "Rory"], F: ["Aoife", "Siobhán", "Niamh", "Caoimhe", "Róisín", "Orla", "Clodagh", "Sinéad", "Gráinne", "Éabha"], S: ["Murphy", "Kelly", "O'Sullivan", "Walsh", "O'Brien", "Byrne", "Ryan", "O'Connor", "Doyle", "McCarthy", "Brennan", "Gallagher", "Kennedy", "Lynch"]}}].forEach(d => { if (!AC.some(a => a.reg === d.reg)) AC.push(d); });
 Object.assign(GCOST, {"Animal transport vehicle": 320, "Armoured convoy from the embassy": 0, "Embassy minibus with escort": 0});
 const appOf = A => (A && A.div) || "medical";
@@ -5189,7 +5189,7 @@ function equipTick() {
 }
 
 // ---------- 5. heavy maintenance and ageing ----------
-const builtYr = reg => { const A = AC.find(a => a.reg === reg); return A && (A.special || A.second || /^(G-EAVE|G-EDEG|LN-EDN|EI-EDF)$/.test(reg)) ? 2025 : 2015 + Math.floor(seedRand("built" + reg)() * 9); };
+const builtYr = reg => { const A = AC.find(a => a.reg === reg); return A && (A.special || A.second || /^(G-EAVE|G-EDEG|LN-EDN|296)$/.test(reg)) ? 2025 : 2015 + Math.floor(seedRand("built" + reg)() * 9); };
 const ageOf = reg => Math.max(0, new Date().getUTCFullYear() - builtYr(reg));
 const ageFac = reg => Math.round((1 + .03 * ageOf(reg)) * 100) / 100;
 const HEAVY_Y = 3 * 365 * 864e5;
@@ -5870,8 +5870,8 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-cmin
 setTimeout(applyCollapse, 1200);
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.58.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.59");
+const APPVER = () => (window.NL_APPVERSION || "1.59.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.60");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

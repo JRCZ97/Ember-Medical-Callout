@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.60 (13 Dec 2026)
+- Ember Defence Ireland now carries the military-style serial 296 in place of EI-EDF, in the app and on its livery. The livery manager replaces the old EI-EDF folder automatically
+
 ## 0.59 (13 Dec 2026)
 - New Ember Defence aircraft: EI-EDF, Ember Defence Ireland, based at Dublin (EIDW), with an Irish crew roster. Head of government flights carry the Taoiseach, Tánaiste, Minister for Foreign Affairs, Minister for Defence or the President
 - New livery for EI-EDF in the livery manager: white with a bold green and thin orange cheatline running to a point at the nose, a swept tricolour and black registration on the fin, green, white and orange roundels on the engines, and matching winglet stripes
