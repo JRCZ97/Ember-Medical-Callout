@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.54.0",
-  "displayVersion": "0.55",
+  "version": "1.55.0",
+  "displayVersion": "0.56",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.55: heads of government on Ember Defence; section marks",
+  "notes": "0.56: quotes, empty legs, regulars, events, clearances, diplomatic clearances, exercises, formation callsigns, group dashboard, loans, transfers, section ranks, fit check, section maps and news",
   "released": "2026-12-13"
 }

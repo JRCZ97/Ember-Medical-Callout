@@ -3,6 +3,23 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.56 (13 Dec 2026)
+Ember Aviation
+- Quotes: price a charter at five levels over cost and see the chance the client signs. Too high and they go elsewhere; the agreed price becomes the revenue
+- Empty legs: positioning flights can sell seats at short notice; the passengers join the leg and the seats show up in Finances
+- Regular clients: eight named regulars with their own requests (seats, catering, pets, ground cars). Arrange everything before departure or their satisfaction drops; a table in Finances tracks them
+- More event seasons: Davos, Cannes, Royal Ascot, Art Basel, the British Grand Prix, The Open, the Ryder Cup, the Abu Dhabi Grand Prix and the Super Bowl
+Ember Defence
+- Security clearance: Baseline, Security Check and Developed Vetting. Apply from the Career tab (3 or 7 days); flying a tasking without the right level triggers a review
+- Diplomatic clearances on every foreign leg, with slow-approving countries and the odd refused overflight that needs a reroute
+- Exercises: multi-day headquarters moves around Europe, sometimes flown in formation with the other UK aircraft as Ember One and Ember Two
+- Head of government flights use special callsigns: EMA01 for a Prime Minister, EMA02 for other principals
+The group
+- New Group tab: all three sections side by side (aircraft, flying, in the hangar, crew on duty, this month's money), pilot loans between sections, and aircraft transfers with a repaint
+- Section ranks in the Career tab, and section awards at the awards night
+- Livery fit check in the Liveries tab: load a screenshot, click a stripe joint and get the offset in pixels
+- The Fleet and Ember HQ maps and fleet cards show only the current section's aircraft; News shows the current section by default, with a button for all sections
+
 ## 0.55 (13 Dec 2026)
 - Ember Defence: new "Head of government" tasking. Fly a Prime Minister, Deputy Prime Minister, Foreign Secretary, Defence Secretary, Chancellor, or a visiting President or Vice President (Norway: Prime Minister, Foreign Minister, Minister of Defence) to summits, state visits, funerals, trade missions, peace talks, conferences, troop visits and disaster visits in cities and towns around the world, anywhere a Falcon 8X can land within range. A protection team and aides travel with them, and the on-blocks time matters. These also turn up in "Government flight" and "Any tasking"
 - The empty call-out card in Ember Aviation and Ember Defence now shows their own feather mark (gold and green) instead of Ember Medical's
