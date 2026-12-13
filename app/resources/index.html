@@ -54,6 +54,9 @@ body[data-app="aviation"] .logo img:not([data-for]),body[data-app="defence"] .lo
 .appsw button{flex:1;border:0;background:transparent;border-radius:10px;padding:8px 4px;font:inherit;font-size:13.5px;font-weight:600;color:var(--mute);cursor:pointer;min-height:36px}.appsw button[aria-pressed="true"]{background:var(--glass2,#fff);color:var(--tint);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .qrow{display:flex;flex-wrap:wrap;gap:8px}.qrow button{display:flex;flex-direction:column;align-items:center;min-height:52px;padding:6px 14px}.qrow small{font-size:11px;opacity:.75}
 .grpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.grpc{border-radius:16px;padding:12px;background:var(--fill)}.grpc[data-sec="medical"]{border-top:4px solid #17A398}.grpc[data-sec="aviation"]{border-top:4px solid #B08A45}.grpc[data-sec="defence"]{border-top:4px solid #5E7A5A}
+.abn{border:2px solid #FF9500;border-radius:14px;padding:10px;margin-bottom:10px;background:rgba(255,149,0,.08)}.abn.done{border-color:#34C759;background:rgba(52,199,89,.06)}.abn .dstep{display:block;width:100%;text-align:left;margin:4px 0}
+.ppg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.pps{border:2px dashed var(--tint);border-radius:12px;padding:6px 8px;transform:rotate(-1.5deg)}.pps:nth-child(2n){transform:rotate(1.2deg)}.pps b{display:block;font-size:17px;color:var(--tint)}.pps small{display:block;font-size:11px}.pps i{font-size:10px;opacity:.7}
+.ppb{display:inline-block;border-radius:10px;padding:2px 8px;background:var(--fill);opacity:.5;font-size:12px;margin:2px}.ppb.on{opacity:1;background:var(--tintsoft);color:var(--tint);font-weight:700}
 </style>
 </head>
 <body>
@@ -5541,9 +5544,273 @@ document.addEventListener("change", e => { if (e.target.id === "fitFile" && e.ta
 { const _rn = renderNews; renderNews = function () { const r = _rn.apply(this, arguments); try { const f = $("newsFilt"); if (f && !f.querySelector("[data-newsall]")) f.insertAdjacentHTML("beforeend", `<button data-newsall aria-pressed="${!!ST.newsAll}">${ST.newsAll ? "All sections" : SECN[curApp()] + " only"}</button>`); } catch (e) {} return r; }; }
 setInterval(() => { try { emptyTick(); clearTick(); loanTick(); xferTick(); if (ST.tab === "grp") renderGroup(); } catch (e) {} }, 7000);
 
+
+// ==================== 0.57: SimBrief per leg, abnormal checklists, airspace closures, flight replays, section tenders, storylines, insurance and incidents, postcards, airport passport, weekly challenge, on this day ====================
+
+// ---------- 1. SimBrief plan per leg ----------
+async function sbImport(m, i, quiet) {
+  const u = String((ST.sim || {}).sb || ($("sbUser") || {}).value || "").trim(); if (!u) { if (!quiet) toast("Add your SimBrief username or Pilot ID in Settings first."); return; }
+  try {
+    const j = await getJSON(`https://www.simbrief.com/api/xml.fetcher.php?${/^\d+$/.test(u) ? "userid" : "username"}=${encodeURIComponent(u)}&json=1`), L = m.legs[i];
+    const o = (j.origin || {}).icao_code, d = (j.destination || {}).icao_code, F = j.fuel || {}, kg = v => { const x = +v; return (j.params || {}).units === "lbs" ? Math.round(x * .4536) : Math.round(x); };
+    if (o !== L.a || d !== L.b) { if (!quiet) toast(`Your latest SimBrief plan is ${o}–${d}, not ${L.a}–${L.b}. Generate this leg in SimBrief first.`); return; }
+    L.sb = {ramp: kg(F.plan_ramp), trip: kg(F.enroute_burn), cont: kg(F.contingency), altF: kg(F.alternate_burn), fin: kg(F.reserve), taxi: kg(F.taxi), extra: kg(F.extra), alt: (j.alternate || {}).icao_code || null,
+      fl: +((j.general || {}).initial_altitude || 0), ete: Math.round(+((j.times || {}).est_time_enroute || 0) / 60), route: (j.general || {}).route || "", t: Date.now()};
+    if (L.sb.ete > 20) { const blk = L.sb.ete + 10, dd = (blk - L.blk) * 60000; L.blk = blk; L.arr = L.dep + blk * 60000; if (dd) shiftLegs(m, i + 1, dd); }
+    if (L.sb.fl) L.fl = Math.round(L.sb.fl / 100);
+    m.notes.push(`SimBrief plan imported for ${L.cs} ${L.a}–${L.b}: ${fmtN(L.sb.ramp)} kg ramp fuel, FL${Math.round(L.sb.fl / 100)}, alternate ${L.sb.alt || "none"}.`); save(); if (CUR === m) renderCard(m); if (ST.tab === "efb") renderEFB(); toast(`SimBrief plan for ${L.a}–${L.b} imported.`);
+  } catch (e) { if (!quiet) toast("Couldn't reach SimBrief. Check the username and that a plan has been generated."); }
+}
+{ const _ff = fuelFor; fuelFor = function (L, extra) { const r = _ff(L, extra); const S = L && L.sb; if (!S || !S.ramp) return r;
+    const block_ = S.ramp, trip = S.trip || r.trip, taxi = S.taxi || r.taxi, tow = r.zfw + block_ - taxi;
+    return {...r, taxi, trip, cont: S.cont || r.cont, alt: S.alt || r.alt, altF: S.altF || r.altF, fin: S.fin || r.fin, ext: S.extra || 0, block: block_, tow, lw: tow - trip, simbrief: true}; }; }
+{ const _af = altFor; altFor = function (k, avoid) { const m = curMission(); if (m && !avoid) { const L = m.legs.find(x => x.b === k && x.sb && x.sb.alt); if (L && AP[L.sb.alt]) return L.sb.alt; } return _af(k, avoid); }; }
+setInterval(() => { try { if (!SB || !ST.active) return; const m = byId(ST.active), i = m ? legNow(m) : -1, L = m && m.legs[i]; if (L && !L.sb && SB.orig === L.a && SB.dest === L.b && !L.sbTried) { L.sbTried = true; sbImport(m, i, true); } } catch (e) {} }, 20000);
+
+// ---------- 2. abnormal checklists ----------
+Object.assign(DEFX, {
+  eng: {name: "Engine failure (No. 3)", text: "ENG 3 FAIL warning: N1 and N2 running down, no fire indication.", steps: ["Thrust levers: confirm the failed engine (No. 3)", "ENG 3 fuel shut-off: CLOSE", "Check no fire: ENG 3 FIRE light out", "Drift down to FL350 on two engines", "Tell ATC: PAN PAN, engine failure", "Plan a landing at the nearest suitable airport"], below: 350, mins: 12, best: "divert", w: 10, mx: ["Engine change (No. 3)", 30]},
+  hyd: {name: "Hydraulic system B failure", text: "HYD B LO PRESS caution: system B pressure zero.", steps: ["HYD B pump: OFF", "Check system A and standby pressure", "Brakes on system A: expect longer landing distance", "Flaps limited to 20°: recompute landing distance", "Plan a long runway"], best: "divert", w: 14, mx: ["Hydraulic pump replacement", 8]},
+  bird: {name: "Bird strike", text: "Loud bang on the climb-out: bird strike on the nose and No. 2 engine.", steps: ["Check engine parameters: N1, ITT, vibration", "Windshield: check for cracks", "Stay below 250 kt below FL100", "Tell ATC and the medical team", "Decide: continue or return for inspection"], best: "divert", w: 18, mx: ["Bird strike inspection", 6]},
+  imb: {name: "Fuel imbalance", text: "FUEL IMBAL caution: left wing 400 kg lighter than right.", steps: ["Check for a leak: compare fuel used against fuel on board", "Crossfeed: OPEN", "Monitor until balanced within 100 kg", "Crossfeed: CLOSE"], best: "continue", w: 22, mx: ["Fuel quantity sensor check", 4]},
+  aice: {name: "Wing anti-ice failure", text: "WING A/I FAIL caution in icing conditions.", steps: ["Exit icing conditions: request a level change", "Avoid holding in cloud", "Add 10 kt to approach speed", "Recompute landing distance"], best: "continue", w: 16, mx: ["Anti-ice valve replacement", 5]},
+  gear: {name: "Landing gear unsafe indication", text: "Gear selected down: left main shows red, no green.", steps: ["Recycle the gear: UP, then DOWN", "Check the circuit breaker", "Alternate gear extension", "Low pass for a visual check by the tower", "Brief the medical team for a possible gear collapse"], best: "continue", w: 8, mx: ["Gear downlock switch replacement", 6]}});
+function abnHTML(m) {
+  const D = m && m.defect; let h = "";
+  if (D) { const X = DEFX[D.k], inOrder = D.done.every((s, n) => s === n);
+    h += `<div class="abn${D.closed ? " done" : ""}"><b>ABNORMAL · ${esc(X.name)}</b><p>${esc(X.text)}</p>${X.steps.map((s_, n) => `<button class="dstep" data-defstep="${n}" aria-pressed="${D.done.includes(n)}"${D.closed ? " disabled" : ""}>${D.done.includes(n) ? "✓" : n + 1}. ${esc(s_)}</button>`).join("")}
+      <p class="why">${D.done.length}/${X.steps.length} items · ${D.done.length ? (inOrder ? "in order" : "out of order") : "work through the items in order"} · started ${tLocal(new Date(D.t), ac().tz)}</p></div>`; }
+  h += `<details><summary>Abnormal checklist library</summary>${Object.values(DEFX).map(X => `<p class="why"><b>${esc(X.name)}</b>: ${X.steps.map((s_, n) => `${n + 1}. ${esc(s_)}`).join(" · ")}</p>`).join("")}</details>`;
+  return h;
+}
+{ const _re = renderEFB; renderEFB = function () { const r = _re(); try { const el = $("efbBox"), m = curMission(); if (el) el.insertAdjacentHTML("afterbegin", abnHTML(m)); } catch (e) {} return r; }; }
+{ const _dt = defectTick; defectTick = function () { const m0 = ST.active ? byId(ST.active) : null, had = !!(m0 && m0.defect); const r = _dt(); try { const m = ST.active ? byId(ST.active) : null; if (m && m.defect && !had) { showTab("efb"); toast(`ABNORMAL: ${DEFX[m.defect.k].name}. Checklist open in the EFB.`); } } catch (e) {} return r; }; }
+{ const _ds = defectStep; defectStep = function (n) { const r = _ds(n); try { if (ST.tab === "efb") renderEFB(); } catch (e) {} return r; }; }
+
+// ---------- 3. airspace closures ----------
+const CLOSURES = [
+  {kind: "ash", name: "Volcanic ash from Iceland", c: [64.6, -17.5], r: 420, h: [18, 72]}, {kind: "ash", name: "Volcanic ash from Mount Etna", c: [37.75, 15.0], r: 160, h: [8, 36]},
+  {kind: "strike", name: "French air traffic control strike", cty: "France", add: 45, h: [12, 30]}, {kind: "strike", name: "Italian air traffic control strike", cty: "Italy", add: 35, h: [8, 24]}, {kind: "strike", name: "Greek air traffic control strike", cty: "Greece", add: 30, h: [8, 24]},
+  {kind: "mil", name: "Military exercise over the North Sea", c: [56.5, 3.0], r: 140, h: [4, 12]}, {kind: "mil", name: "Military exercise over the Baltic", c: [56.0, 18.5], r: 160, h: [4, 12]}, {kind: "mil", name: "Military exercise in northern Norway", c: [68.5, 17.0], r: 150, h: [6, 18]},
+  {kind: "drone", name: "Drone sighting", apts: ["EGKK", "EGLL", "EGSS", "EGCC", "EIDW", "EDDF", "LFPG", "EHAM", "ENGM", "LEMD", "LIRF", "EGPH", "KJFK", "KLAX", "YSSY"], h: [1, 4]}];
+const closures = () => (ST.closures || []).filter(c => Date.now() < c.until);
+function closureTick() {
+  ST.closures = closures(); const day = Math.floor(Date.now() / 216e5); if (ST.clDay === day) return; ST.clDay = day;
+  if (Math.random() > .22 || ST.closures.length >= 2) { save(); return; }
+  const T = pick(CLOSURES), hrs = T.h[0] + Math.random() * (T.h[1] - T.h[0]), c = {...T, id: Date.now(), from: Date.now(), until: Date.now() + hrs * 3600000};
+  if (T.apts) { c.apt = pick(T.apts.filter(k => AP[k])); c.name = `${T.name} at ${AP[c.apt] ? AP[c.apt].c : c.apt}`; }
+  ST.closures.push(c); addNews("weather", c.name, `${c.kind === "ash" ? "Airspace within about " + c.r + " nm of the ash cloud is closed" : c.kind === "strike" ? `Flights to, from and over ${c.cty} face long delays and reroutes` : c.kind === "mil" ? "Restricted airspace is active" : `${c.apt} is closed to all traffic`} until about ${tLocal(new Date(c.until), "Europe/London")} ${dLocal(new Date(c.until), "Europe/London")} (UK time). Ember Ops is replanning affected missions.`); save();
+}
+function legHits(L) {
+  const out = []; closures().forEach(c => {
+    if (c.apt && (L.a === c.apt || L.b === c.apt)) out.push([c, "apt"]);
+    else if (c.cty && AP[L.a] && AP[L.b] && (AP[L.a].k === c.cty || AP[L.b].k === c.cty || [.25, .5, .75].some(f => { const p = gcPoint(AP[L.a].la, AP[L.a].lo, AP[L.b].la, AP[L.b].lo, f); let best = null, bd = 1e9; for (const k in AP) { const q = AP[k]; const d = Math.abs(q.la - p[0]) + Math.abs(q.lo - p[1]); if (d < bd) { bd = d; best = q.k; } } return best === c.cty; }))) out.push([c, "cty"]);
+    else if (c.c && AP[L.a] && AP[L.b]) { const inA = dist(c.c[0], c.c[1], AP[L.a].la, AP[L.a].lo) < c.r, inB = dist(c.c[0], c.c[1], AP[L.b].la, AP[L.b].lo) < c.r, thru = [.2, .4, .6, .8].some(f => { const p = gcPoint(AP[L.a].la, AP[L.a].lo, AP[L.b].la, AP[L.b].lo, f); return dist(c.c[0], c.c[1], p[0], p[1]) < c.r; }); if (inA || inB) out.push([c, "apt"]); else if (thru) out.push([c, "area"]); } });
+  return out;
+}
+function closHTML(m) {
+  if (!["offer", "active"].includes(m.status)) return ""; let x = "";
+  m.legs.forEach((L, i) => { if (m.flown && m.flown[i]) return; legHits(L).forEach(([c, how]) => { const key = c.id + ":" + i; if ((m.clDone || {})[key]) return;
+    const add = how === "cty" ? c.add : how === "area" ? Math.round(c.r * .5 / 7.5) : 0;
+    x += `<p class="opsn warn">${esc(c.name)} until ${tLocal(new Date(c.until), AP[L.a] ? AP[L.a].tz : "UTC")}: ${how === "apt" ? `${L.a === c.apt || (c.c && dist(c.c[0], c.c[1], AP[L.a].la, AP[L.a].lo) < c.r) ? L.a : L.b} is closed.` : how === "cty" ? `expect delays and a reroute (+${add} min).` : `${L.cs} routes through the closed area (+${add} min to go round).`}
+      ${how === "apt" ? `<button class="ghost" data-clwait="${key}" style="min-height:30px">Wait for it to reopen</button> <button class="ghost" data-cldiv="${key}" style="min-height:30px">Divert to the nearest open airport</button>` : `<button class="ghost" data-clre="${key}" data-add="${add}" style="min-height:30px">Reroute (+${add} min)</button>`}</p>`; }); });
+  return x ? `<div class="sub"><h3>Airspace and airport closures</h3>${x}</div>` : "";
+}
+function closAct(kind, key, add) {
+  const m = curMission(); if (!m) return; const [cid, si] = key.split(":"), i = +si, L = m.legs[i], c = closures().find(q => String(q.id) === cid); if (!L || !c) return; (m.clDone = m.clDone || {})[key] = kind;
+  if (kind === "re") { L.blk += add; L.arr += add * 60000; shiftLegs(m, i + 1, add * 60000); m.notes.push(`${L.cs} rerouted for ${c.name}: +${add} min.`); }
+  if (kind === "wait") { const dd = Math.max(0, c.until + 15 * 60000 - L.dep); L.dep += dd; L.arr += dd; shiftLegs(m, i + 1, dd); m.notes.push(`${L.cs} held for ${c.name}: departs ${tLocal(new Date(L.dep), AP[L.a].tz)}.`); }
+  if (kind === "div") { const closed = k => (c.apt === k) || (c.c && AP[k] && dist(c.c[0], c.c[1], AP[k].la, AP[k].lo) < c.r); const bad = closed(L.b) ? L.b : null;
+    if (bad) { let best = null, bd = 1e9; for (const k in AP) { if (!rwOK(k) || closed(k) || k === L.a) continue; const d = nm(bad, k); if (d < bd) { bd = d; best = k; } } if (best) { divertTo(m, i, best, c.name); m.notes.push(`${L.cs} now lands at ${best} instead of ${bad} (${c.name}); onward by road.`); } }
+    else { const dd = Math.max(0, c.until + 15 * 60000 - L.dep); L.dep += dd; L.arr += dd; shiftLegs(m, i + 1, dd); } }
+  save(); renderCard(m);
+}
+
+// ---------- 4. flight replays (Google Earth KML) ----------
+function trkTick() { const m = ST.active ? byId(ST.active) : null, v = XP.v; if (!m || !XP.ok || v.lat == null) return; const i = legNow(m); m.trk = m.trk || {}; const T = (m.trk[i] = m.trk[i] || []), last = T[T.length - 1], now = Date.now();
+  if (last && now - last[3] < (v.gnd ? 15000 : 4000)) return; T.push([+v.lon.toFixed(5), +v.lat.toFixed(5), Math.round(v.alt || 0), now]); if (T.length > 3000) T.splice(1, 1); }
+function kmlFor(m) {
+  const esc_ = s => String(s).replace(/[<&>]/g, c => ({"<": "&lt;", "&": "&amp;", ">": "&gt;"})[c]); let pm = "";
+  Object.entries(m.trk || {}).forEach(([i, T]) => { const L = m.legs[+i]; if (!L || T.length < 2) return;
+    pm += `<Placemark><name>${esc_(L.cs)} ${L.a}–${L.b}</name><styleUrl>#trk</styleUrl><gx:Track><altitudeMode>absolute</altitudeMode>${T.map(p => `<when>${new Date(p[3]).toISOString()}</when>`).join("")}${T.map(p => `<gx:coord>${p[0]} ${p[1]} ${p[2]}</gx:coord>`).join("")}</gx:Track></Placemark>`;
+    pm += `<Placemark><name>${esc_(L.cs)} path</name><styleUrl>#line</styleUrl><LineString><extrude>1</extrude><altitudeMode>absolute</altitudeMode><coordinates>${T.map(p => `${p[0]},${p[1]},${p[2]}`).join(" ")}</coordinates></LineString></Placemark>`; });
+  (ST.landings || []).filter(x => m.acceptedAt && x.t >= m.acceptedAt && x.t <= (m.doneAt || Date.now()) && x.lat != null).forEach(x => { pm += `<Placemark><name>Touchdown ${x.fpm} fpm${x.apt ? " at " + x.apt : ""}</name><Point><coordinates>${x.lon},${x.lat},0</coordinates></Point></Placemark>`; });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2"><Document><name>${esc_(m.legs.map(L => L.cs).join("/"))} · ${esc_(m.tail || m.ac)}</name><Style id="trk"><LineStyle><color>ff9a8f17</color><width>4</width></LineStyle><IconStyle><Icon><href>http://maps.google.com/mapfiles/kml/shapes/airports.png</href></Icon></IconStyle></Style><Style id="line"><LineStyle><color>cc3c1e14</color><width>2</width></LineStyle><PolyStyle><color>40987a17</color></PolyStyle></Style>${pm}</Document></kml>`;
+}
+async function saveText(text, name, folder, mime) {
+  name = name.replace(/[\\/:*?"<>|]/g, "-");
+  if (!DESK) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type: mime || "text/plain"})); a.download = name; a.click(); return name; }
+  const docs = (await Neutralino.os.getPath("documents")).replace(/\\/g, "/"), mk = d => Neutralino.filesystem.createDirectory(d).catch(() => {}), dir = `${docs}/Ember Medical/${folder}`;
+  await mk(`${docs}/Ember Medical`); await mk(dir); if (typeof text === "string") await Neutralino.filesystem.writeFile(`${dir}/${name}`, text); else await Neutralino.filesystem.writeBinaryFile(`${dir}/${name}`, text);
+  try { await Neutralino.os.open(`${dir}/${name}`); } catch (e) {} return `${dir}/${name}`;
+}
+async function kmlSave(id) { const m = byId(+id) || ST.log.find(x => String(x.id) === String(id)); if (!m) return; if (!m.trk || !Object.values(m.trk).some(T => T.length > 1)) { toast("No track was recorded for this flight (the simulator wasn't connected)."); return; }
+  const p = await saveText(kmlFor(m), `${m.legs.map(L => L.cs).join("-")} ${m.legs[0].a}-${m.legs[m.legs.length - 1].b}.kml`, "Replays", "application/vnd.google-earth.kml+xml"); toast(`Replay saved: ${p}`); }
+
+// ---------- 5. section tenders (Aviation and Defence) ----------
+const STEN = {aviation: [["Northern Lights Hotels: guest travel framework", "Rival bidders: Jetvista, Sterling Air Charter"], ["Meridian Sports Management: team and talent travel", "Rival bidders: Skyline Executive, Velocity Jets"], ["Atlas Energy: crew-change and executive shuttles", "Rival bidders: NorthJet, Aurora Business Aviation"]],
+  defence: [["Government VIP transport framework", "Rival bidders: Sentinel Air, Crown Aviation Services"], ["Alliance liaison flights contract", "Rival bidders: Aegis Air Support, Meridian Defence Aviation"], ["Defence medical repatriation standby", "Rival bidders: Sentinel Air, Lionheart Aeromedical"]]};
+const sqKey = () => { const d = new Date(); return `${d.getUTCFullYear()}Q${Math.floor(d.getUTCMonth() / 3) + 1}`; };
+function stender(sec) { ST.sten = ST.sten || {}; const S = (ST.sten[sec] = ST.sten[sec] || {}); if (S.q !== sqKey()) { const [n, r] = STEN[sec][seedRand(sec + sqKey())() * STEN[sec].length | 0]; S.q = sqKey(); S.open = {name: n, rivals: r, closes: Date.now() + 2 * 864e5}; S.bid = null; } return S; }
+function stenWin(sec) { const S = stender(sec), w = S.won; return w && Date.now() < w.until ? w : null; }
+function stenBid(sec, price, svc) { const S = stender(sec); if (S.bid) return; S.bid = {price, svc, t: Date.now()}; save(); toast("Bid submitted: the result comes when the tender closes."); renderGroup(); }
+function stenTick() { ["aviation", "defence"].forEach(sec => { const S = stender(sec); if (!S.bid || S.bid.res || Date.now() < S.open.closes) return;
+  const rec = (() => { try { const r_ = record(); return r_.good; } catch (e) { return .7; } })(), p = Math.max(.05, Math.min(.92, .3 + (-S.bid.price) * 2.2 + [0, .08, .16][S.bid.svc] + (rec - .6) * .6));
+  S.bid.res = Math.random() < p ? "won" : "lost"; if (S.bid.res === "won") S.won = {name: S.open.name, until: Date.now() + 365 * 864e5, price: S.bid.price, svc: S.bid.svc}; else S.lost = {name: S.open.name, until: Date.now() + 90 * 864e5};
+  addNews("group", `${SECN[sec]} ${S.bid.res === "won" ? "wins" : "loses"} the ${S.open.name}`, S.bid.res === "won" ? `A twelve-month contract: steadier work for ${SECN[sec]} at the bid price.` : `${S.open.rivals.replace("Rival bidders: ", "")} took the work. ${SECN[sec]} call-outs will be fewer for a while.`); save(); }); }
+const secRateMult = sec => { const w = stenWin(sec); return w ? 1 + w.price : 1; };
+function stenHTML(sec) { const S = stender(sec), w = stenWin(sec);
+  return `<div class="ctr"><b>${SECN[sec]} tender · ${esc(S.open.name)}</b><p class="why">${esc(S.open.rivals)} · closes ${dLocal(new Date(S.open.closes), "Europe/London")}${w ? ` · current contract: ${esc(w.name)} until ${dLocal(new Date(w.until), "Europe/London")}` : S.lost && Date.now() < S.lost.until ? " · last tender lost: fewer call-outs for now" : ""}</p>
+    ${S.bid ? `<p class="why">Bid: ${S.bid.price > 0 ? "+" : ""}${Math.round(S.bid.price * 100)}% on standard rates, ${["standard", "enhanced", "premium"][S.bid.svc]} service${S.bid.res ? ` · <b>${S.bid.res === "won" ? "won" : "lost"}</b>` : " · awaiting result"}.</p>`
+      : `<p class="why">Price: <select data-stp="${sec}"><option value="-0.15">15% below standard</option><option value="-0.08">8% below</option><option value="0" selected>standard</option><option value="0.08">8% above</option></select> Service: <select data-sts="${sec}"><option value="0">standard (aircraft within 3 h)</option><option value="1">enhanced (within 90 min)</option><option value="2">premium (within 45 min)</option></select> <button class="ghost" data-stbid="${sec}">Submit bid</button></p>`}</div>`; }
+{ const _sn = scheduleNext; scheduleNext = function (from) { const r = _sn(from); try { const sec = curApp(); if (sec !== "medical" && ST.auto && ST.auto.next) { const w = stenWin(sec), S = (ST.sten || {})[sec], lost = S && S.lost && Date.now() < S.lost.until; const f = w ? .75 : lost ? 1.3 : 1; ST.auto.next = from + (ST.auto.next - from) * f * storyFreq(sec); } else if (ST.auto && ST.auto.next) ST.auto.next = from + (ST.auto.next - from) * storyFreq("medical"); } catch (e) {} return r; }; }
+
+// ---------- 6. storylines ----------
+const STORIES = [
+  {id: "flu", name: "Winter flu surge", months: [11, 12, 1, 2], weeks: 3, sec: "medical", f: .7, ch: ["Hospitals warn of a winter flu surge", "Intensive care beds run short; patients moved between regions", "Flu surge peaks: Ember flies record numbers of transfers", "Flu surge eases as cases fall"], why: "Flu surge: intensive care beds are full locally"},
+  {id: "heat", name: "Summer heatwave", months: [6, 7, 8], weeks: 2, sec: "medical", f: .8, ch: ["Heatwave warnings across Europe", "Heat brings density-altitude limits at southern airports", "Heatwave breaks with thunderstorms"], why: "Heatwave: heatstroke and dehydration cases"},
+  {id: "airshow", name: "Air show season", months: [5, 6, 7, 8, 9], weeks: 4, sec: "aviation", f: .75, ch: ["Air show season opens", "Air show crowds bring charter demand", "Air show season winds down"], why: "Air show season"},
+  {id: "summit", name: "Summit season", months: [3, 4, 5, 9, 10, 11], weeks: 3, sec: "defence", f: .7, ch: ["A run of international summits begins", "Ember Defence busy with delegation flights", "Summit season ends"], why: "Summit season"},
+  {id: "strike", name: "Pilot strike threat", months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], weeks: 2, sec: "group", f: 1, ch: ["Ember pilots' union balloting over rosters", "Strike vote result due", "Pilot dispute settled"], why: ""}];
+const story = () => { const S = ST.story; return S && Date.now() < S.end ? S : null; };
+function storyFreq(sec) { const S = story(); if (!S) return 1; const T = STORIES.find(x => x.id === S.id); if (S.id === "strike" && S.strike && Date.now() < S.strike) return 2.2; return T && T.sec === sec ? T.f : 1; }
+function storyTick2() {
+  const now = Date.now(), S = story();
+  if (!S) { const day = Math.floor(now / 864e5); if (ST.stDay === day) return; ST.stDay = day; if ((ST.storyLast || 0) > now - 21 * 864e5 || Math.random() > 1 / 7) { save(); return; }
+    const mo = new Date().getUTCMonth() + 1, T = pick(STORIES.filter(x => x.months.includes(mo))); if (!T) return; ST.story = {id: T.id, start: now, end: now + T.weeks * 7 * 864e5, ch: 0}; ST.storyLast = now; addNews(T.sec === "defence" || T.sec === "aviation" ? "group" : "ember", T.ch[0], `${T.name} begins. ${T.id === "strike" ? "The union says rosters have been too tight; Ember management has until the ballot result to respond (see the Group tab)." : "Expect " + (T.f < 1 ? "more" : "different") + " work for " + (SECN[T.sec] || "the group") + " over the next few weeks."}`); save(); return; }
+  const T = STORIES.find(x => x.id === S.id), span = (S.end - S.start) / (T.ch.length - 1), k = Math.min(T.ch.length - 1, Math.floor((now - S.start) / span));
+  if (k > S.ch) { S.ch = k; if (T.id === "strike" && k === 1 && !S.deal) { if (Math.random() < .45) { S.strike = now + 3 * 864e5; addNews("staff", "Ember pilots walk out for three days", "Fewer crews are available: call-outs slow right down until the strike ends."); } else addNews("staff", T.ch[1], "The ballot fell short of a strike. Talks continue."); } else addNews(T.sec === "medical" ? "ember" : "group", T.ch[k], `${T.name}: ${k === T.ch.length - 1 ? "it's over for now." : "the story continues."}`); save(); }
+}
+function storyHTML() { const S = story(); if (!S) return `<p class="why">No storyline running. Storylines start now and then: a flu surge, a heatwave, air show or summit season, or a pilot dispute.</p>`; const T = STORIES.find(x => x.id === S.id);
+  return `<div class="ctr"><b>${esc(T.name)}</b><p class="why">Until ${dLocal(new Date(S.end), "Europe/London")} · ${T.ch.slice(0, S.ch + 1).map(esc).join(" → ")}</p>${T.id === "strike" && !S.deal && !S.strike ? `<p class="why">Settle now with a 4% pay rise (${money(120000, "GBP")} this year), or hold firm and risk a three-day walk-out. <button class="ghost" data-stdeal="1">Settle</button></p>` : S.deal ? `<p class="why">Settled with a pay rise.</p>` : S.strike && Date.now() < S.strike ? `<p class="opsn warn">Strike in progress until ${dLocal(new Date(S.strike), "Europe/London")}.</p>` : ""}</div>`; }
+{ const _post = post; post = function (m, A) { const r = _post(m, A); try { const S = story(), T = S && STORIES.find(x => x.id === S.id); if (T && T.why && secOf(m) === T.sec && Math.random() < .5) { m.story = T.id; m.legs[0].why += ` (${T.why})`; } } catch (e) {} return r; }; }
+
+// ---------- 8. insurance and incidents ----------
+const incidents = () => (ST.inc = ST.inc || []);
+const premFac = () => { const n = incidents().filter(x => Date.now() - x.t < 365 * 864e5).length; return n ? 1 + .12 * n : .92; };
+function incident(m, kind, txt, cost, hrs) { const reg = m.tail || m.ac, x = {t: Date.now(), reg, kind, txt, cost, mid: m.id, report: Date.now() + 7 * 864e5}; incidents().push(x); addAdj(`Insurance excess: ${txt} (${reg})`, -Math.min(cost, 5000), "aircraft"); if (hrs) mxStart(reg, "defect", txt, hrs);
+  addNews("staff", `Incident: ${txt}, ${reg}`, `${txt} on ${reg}. The insurer will cover the repair (${money(cost, "GBP")}) after a ${money(5000, "GBP")} excess. Ember's safety team has opened an investigation; findings in about a week.`); save(); }
+function incTick() { incidents().forEach(x => { if (!x.done && Date.now() >= x.report) { x.done = true; addNews("staff", `Investigation closed: ${x.txt}`, pick([`Finding: ${x.kind === "hard" ? "an unstable approach continued below 500 ft; crews reminded to go around" : x.kind === "bird" ? "no crew error; bird activity notified to the airport" : "ground handling procedures not followed; the handler has been retrained"}.`, `No blame found. ${x.kind === "hard" ? "Approach briefings updated." : "Procedures reviewed."}`])); save(); } }); }
+{ const _af = afterFlight; afterFlight = function (m) { const r = _af(m); try { if (m.status !== "done" || m.incChecked) return r; m.incChecked = true;
+    const hard = (ST.landings || []).some(x => m.acceptedAt && x.t >= m.acceptedAt && Math.abs(x.fpm) >= 600); if (hard) incident(m, "hard", "Hard landing", 18000 + R(20000), 0);
+    if (Math.random() < .012 * m.legs.length) incident(m, "bird", "Bird strike on approach", 9000 + R(25000), 6);
+    if (Math.random() < .006 * m.legs.length) incident(m, "ground", "Ground damage from a catering truck", 6000 + R(18000), 10); } catch (e) {} return r; }; }
+function insHTML() { const I = incidents().filter(x => Date.now() - x.t < 365 * 864e5);
+  return `<p class="why">Insurance premium: <b>${premFac() < 1 ? "8% safety discount" : `+${Math.round((premFac() - 1) * 100)}%`}</b> based on ${I.length} incident${I.length === 1 ? "" : "s"} in the last 12 months. Each claim costs a ${money(5000, "GBP")} excess.</p>${I.length ? `<div class="scroll"><table><thead><tr><th>Date</th><th>Aircraft</th><th>Incident</th><th class="n">Repair</th><th>Investigation</th></tr></thead><tbody>${I.slice().reverse().map(x => `<tr><td>${dLocal(new Date(x.t), "Europe/London")}</td><td>${x.reg}</td><td>${esc(x.txt)}</td><td class="n num">${money(x.cost, "GBP")}</td><td>${x.done ? "Closed" : "Open"}</td></tr>`).join("")}</tbody></table></div>` : ""}`; }
+
+// ---------- 9. mission postcards ----------
+async function postcard(m) {
+  const W = 1200, H = 630, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d"), sec = secOf(m), tint = {medical: "#17A398", aviation: "#B08A45", defence: "#5E7A5A"}[sec];
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#101B3B"); bg.addColorStop(1, "#1E2E63"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const apts = [m.legs[0].a, ...m.legs.map(L => L.b)].filter(k => AP[k]), la = apts.map(k => AP[k].la), lo = apts.map(k => AP[k].lo);
+  const box = {x: 40, y: 120, w: 700, h: 460}, la0 = Math.min(...la), la1 = Math.max(...la), lo0 = Math.min(...lo), lo1 = Math.max(...lo), sp = Math.max(la1 - la0, (lo1 - lo0) * .6, 2) * 1.25, cla = (la0 + la1) / 2, clo = (lo0 + lo1) / 2;
+  const P = (a, b) => [box.x + box.w / 2 + (b - clo) / (sp / .6) * box.w, box.y + box.h / 2 - (a - cla) / sp * box.h];
+  g.strokeStyle = "rgba(255,255,255,.06)"; for (let k = -90; k <= 90; k += 5) { const [, y] = P(k, clo); if (y > box.y && y < box.y + box.h) { g.beginPath(); g.moveTo(box.x, y); g.lineTo(box.x + box.w, y); g.stroke(); } } for (let k = -180; k <= 180; k += 5) { const [x] = P(cla, k); if (x > box.x && x < box.x + box.w) { g.beginPath(); g.moveTo(x, box.y); g.lineTo(x, box.y + box.h); g.stroke(); } }
+  const trk = Object.values(m.trk || {}); g.lineWidth = 4; g.strokeStyle = tint;
+  m.legs.forEach((L, i) => { const T = (m.trk || {})[i]; g.beginPath(); if (T && T.length > 1) T.forEach((p, n) => { const [x, y] = P(p[1], p[0]); n ? g.lineTo(x, y) : g.moveTo(x, y); }); else for (let f = 0; f <= 1.0001; f += .05) { const p = gcPoint(AP[L.a].la, AP[L.a].lo, AP[L.b].la, AP[L.b].lo, f), [x, y] = P(p[0], p[1]); f ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); });
+  g.font = "600 20px Barlow, Inter, sans-serif"; apts.forEach(k => { const [x, y] = P(AP[k].la, AP[k].lo); g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.fillText(k, x + 12, y - 8); });
+  g.fillStyle = tint; g.fillRect(0, 0, W, 8); g.fillStyle = "#fff"; g.font = "700 46px Barlow, Inter, sans-serif"; g.fillText(m.legs.map(L => L.cs).join(" / "), 40, 75);
+  g.font = "500 22px Barlow, Inter, sans-serif"; g.fillStyle = "rgba(255,255,255,.75)"; g.fillText(`${SECN[sec]} · ${m.label || LABEL[m.type] || ""}`, 40, 105);
+  const lands = (ST.landings || []).filter(x => m.acceptedAt && x.t >= m.acceptedAt && x.t <= (m.doneAt || Date.now())), nmT = m.legs.reduce((a, L) => a + L.d, 0), blk = m.legs.reduce((a, L) => a + L.blk, 0);
+  const rows = [["Aircraft", m.tail || m.ac], ["Route", apts.join(" – ")], ["Distance", `${fmtN(nmT)} nm`], ["Block time", hm(blk)], ["Landing", lands.length ? lands.map(x => `${x.fpm} fpm`).join(", ") : "–"], ["Pilot", pilotName(m.pilot || ST.pilot)], ["Date", dLocal(new Date(m.doneAt || m.call), "Europe/London")]];
+  rows.forEach(([k, v], n) => { g.fillStyle = "rgba(255,255,255,.55)"; g.font = "500 18px Barlow, Inter, sans-serif"; g.fillText(k.toUpperCase(), 780, 150 + n * 62); g.fillStyle = "#fff"; g.font = "600 26px Barlow, Inter, sans-serif"; g.fillText(String(v).slice(0, 30), 780, 178 + n * 62); });
+  try { const im = new Image(); im.src = appMark ? (secOf(m) === "medical" ? MARK : MARKS[secOf(m)]) : MARK; await im.decode(); g.drawImage(im, W - 120, 24, 84, 84); } catch (e) {}
+  const blob = await new Promise(r => cv.toBlob(r, "image/png")), buf = await blob.arrayBuffer(), name = `${m.legs.map(L => L.cs).join("-")} ${apts[0]}-${apts[apts.length - 1]}.png`;
+  m.postcard = true; save(); const p = await saveText(buf, name, "Postcards", "image/png");
+  const c = (typeof alertsCfg === "function") ? alertsCfg() : {}; if (DESK && /^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(c.discord || "")) { try { const q = s => `"${String(s).replace(/(["\\$`])/g, "\\$1")}"`; await Neutralino.os.execCommand(`curl -s -m 20 -F ${q("file=@" + p)} -F ${q("content=" + m.legs.map(L => L.cs).join("/") + " " + apts.join("–"))} ${q(c.discord)}`); toast("Postcard saved and posted to Discord."); return; } catch (e) {} }
+  toast(`Postcard saved: ${p}`);
+}
+
+// ---------- 10. airport passport ----------
+const contOf = k => { const p = AP[k]; if (!p) return null; const z = (p.tz || "").split("/")[0]; if (z === "Europe" || (z === "Atlantic" && p.lo > -30 && p.la > 35)) return "Europe"; if (z === "Africa" || (z === "Atlantic" && p.la <= 35)) return "Africa"; if (z === "Asia" || z === "Indian") return "Asia"; if (z === "Australia" || z === "Pacific") return "Oceania"; if (z === "America") return p.la < 12 && p.lo > -92 ? "South America" : "North America"; return "Other"; };
+function passport() { const S = {}; (ST.log || []).forEach(m => { if (m.status !== "done" || !mine(m)) return; m.legs.forEach((L, i) => { if (!m.flown || m.flown[i] === false) return; if (!S[L.b]) S[L.b] = {first: m.doneAt || m.call, n: 0}; S[L.b].n++; }); }); return S; }
+function renderPassport() {
+  let el = $("ppBox"); if (!el) { const car = $("pane-car"); if (!car) return; const s = document.createElement("section"); s.className = "log glass"; s.setAttribute("aria-label", "Airport passport"); s.innerHTML = `<div class="logtop"><h2>Airport passport</h2><span class="why">A stamp for every airport you land at</span></div><div id="ppMap" style="height:280px;border-radius:14px;margin-bottom:10px"></div><div id="ppBox"></div>`; car.appendChild(s); el = $("ppBox"); }
+  const S = passport(), ks = Object.keys(S).filter(k => AP[k]), ctys = new Set(ks.map(k => AP[k].k)), conts = new Set(ks.map(contOf).filter(c => c && c !== "Other"));
+  const B = [[ks.length >= 10, "10 airports"], [ks.length >= 25, "25 airports"], [ks.length >= 50, "50 airports"], [ks.length >= 100, "100 airports"], [ctys.size >= 5, "5 countries"], [ctys.size >= 15, "15 countries"], [ctys.size >= 30, "30 countries"], [conts.size >= 3, "3 continents"], [conts.size >= 6, "Every continent"]];
+  el.innerHTML = `<div class="ldstats">${[["Airports", ks.length], ["Countries", ctys.size], ["Continents", conts.size]].map(([k, v]) => `<div class="tile"><small>${k}</small><b>${v}</b></div>`).join("")}</div>
+    <p class="why">Badges: ${B.map(([ok, t]) => `<span class="ppb${ok ? " on" : ""}">${t}</span>`).join(" ")}</p>
+    <div class="ppg">${ks.sort((a, b) => S[a].first - S[b].first).map(k => `<div class="pps" title="${esc(AP[k].n)}"><b>${k}</b><small>${esc(AP[k].c)}</small><i>${dLocal(new Date(S[k].first), "Europe/London").replace(/^\w+ /, "")}${S[k].n > 1 ? ` · ×${S[k].n}` : ""}</i></div>`).join("") || `<p class="why">No stamps yet: land somewhere to get your first.</p>`}</div>`;
+  try { if (typeof L !== "undefined") { if (!window.PPMAP) { window.PPMAP = L.map("ppMap", {worldCopyJump: true, attributionControl: false}).setView([45, 0], 2); if (L.maplibreGL) try { L.maplibreGL({style: `https://tiles.openfreemap.org/styles/${matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "positron"}`}).addTo(PPMAP); } catch (e) {} window.PPL = L.layerGroup().addTo(PPMAP); }
+    PPL.clearLayers(); ks.forEach(k => L.circleMarker([AP[k].la, AP[k].lo], {radius: 5, color: "#fff", weight: 1.5, fillColor: "#17A398", fillOpacity: 1}).bindTooltip(`${k} · ${AP[k].c}`).addTo(PPL)); setTimeout(() => PPMAP.invalidateSize(), 50); } } catch (e) {}
+}
+
+// ---------- 11. weekly challenge ----------
+const CHAL = [
+  {kind: "organ", title: "Tight organ run", a: "EGPE", b: "EGPB", t: 75, text: "A donor heart from Inverness to Sumburgh: on blocks within 75 minutes of the call."},
+  {kind: "xwind", title: "Crosswind landing", a: "EGPD", b: "EGPA", t: 90, text: "Aberdeen to Kirkwall in the winter westerlies: softest touchdown wins."},
+  {kind: "short", title: "Short runway", a: "LFMN", b: "LFMD", t: 60, text: "Nice to Cannes Mandelieu: stop on 1,600 m without drama; soft and on time wins."},
+  {kind: "mountain", title: "Mountain approach", a: "LSZH", b: "LSZS", t: 75, text: "Zurich to Samedan in the Engadin valley: a stable approach and a gentle landing."},
+  {kind: "island", title: "Island hop", a: "EGPO", b: "EGPI", t: 60, text: "Stornoway to Islay: Priority 1 patient, wheels down fast and smooth."},
+  {kind: "fjord", title: "Fjord approach", a: "ENBR", b: "ENSG", t: 60, text: "Bergen to Sogndal: steep terrain and a short strip; land it softly."},
+  {kind: "organ", title: "Kidney run", a: "EIDW", b: "EGAA", t: 70, text: "Dublin to Belfast International: a donor kidney within 70 minutes of the call."}];
+const isoWeek = () => { const d = new Date(), t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return `${t.getUTCFullYear()}W${Math.ceil(((t - y) / 864e5 + 1) / 7)}`; };
+const chalNow = () => { const C = CHAL.filter(c => AP[c.a] && AP[c.b]); return C[(seedRand("chal" + isoWeek())() * C.length) | 0]; };
+const CHB = {};
+function chalStart() { const C = chalNow(); if (!C) return; if (ST.offer || ST.active) { toast("Finish the current call-out first."); return; } const A = ac(), call = new Date();
+  const pt = C.kind === "organ" ? {...person(null, 25, 60), role: "Transplant surgeon"} : {...person(null, 30, 80), role: "Patient"}, team = [{...person(null, 32, 60), role: "Flight doctor"}];
+  const m = mkMission(A, call, [[C.a, C.b, [pt, ...team], `Weekly challenge: ${C.title}. ${C.text}`, 0]], C.kind === "organ" ? "pt" : "pt", 1); post(m, A); m.legs[0].dep = Date.now() + 10 * 60000; m.legs[0].arr = m.legs[0].dep + m.legs[0].blk * 60000;
+  m.label = `Weekly challenge · ${C.title}`; m.chal = {wk: isoWeek(), kind: C.kind, t: C.t}; m.notes.push(`Start the flight at ${C.a}. Your score is the outcome score, plus up to 30 for a soft landing and 20 for being on blocks within ${C.t} minutes of the call.`); offer(m); }
+function chalScore(m) { const lands = (ST.landings || []).filter(x => m.acceptedAt && x.t >= m.acceptedAt), L = lands[lands.length - 1]; let o = null; try { o = outcomeFor(m); } catch (e) {}
+  const fpm = L ? Math.abs(L.fpm) : 999, soft = Math.max(0, 30 - Math.max(0, fpm - 60) / 10), onT = m.doneAt && (m.doneAt - m.call) / 60000 <= m.chal.t ? 20 : 0; return Math.round(((o && o.score) || 50) + soft + onT); }
+{ const _af = afterFlight; afterFlight = function (m) { const r = _af(m); try { if (m.chal && m.status === "done" && m.chal.score == null) { m.chal.score = chalScore(m); const me = {s: m.chal.score, p: pilotName(m.pilot || ST.pilot), t: Date.now()}; (ST.chal = ST.chal || {})[m.chal.wk] = Math.max(ST.chal[m.chal.wk] || 0, me.s);
+      if (typeof netPub === "function") netPub(`challenge/${m.chal.wk}/${liveId()}`, me, true); toast(`Weekly challenge score: ${me.s}.`); save(); } } catch (e) {} return r; }; }
+{ const _ns = netSubscribe; netSubscribe = function (c) { const r = _ns(c); try { c.subscribe(`${NET_ROOT}/challenge/${isoWeek()}/+`); } catch (e) {} return r; }; }
+{ const _nm = netMsg; netMsg = function (topic, txt) { if (topic.startsWith(`${NET_ROOT}/challenge/`)) { const k = topic.split("/").pop(); try { if (txt) CHB[k] = JSON.parse(txt); else delete CHB[k]; } catch (e) {} if (ST.tab === "car") renderChallenge(); return true; } return _nm(topic, txt); }; }
+function renderChallenge() {
+  let el = $("chBox"); if (!el) { const car = $("pane-car"); if (!car) return; const s = document.createElement("section"); s.className = "log glass"; s.setAttribute("aria-label", "Weekly challenge"); s.innerHTML = `<div class="logtop"><h2>Weekly challenge</h2><span class="why">Same scenario for every linked copy of the app</span></div><div id="chBox"></div>`; car.prepend(s); el = $("chBox"); }
+  const C = chalNow(), me = (ST.chal || {})[isoWeek()], board = Object.values(CHB).concat(me != null && !Object.values(CHB).some(x => x.p === pilotName(ST.pilot)) ? [{s: me, p: pilotName(ST.pilot)}] : []).sort((a, b) => b.s - a.s);
+  el.innerHTML = C ? `<p><b>${esc(C.title)}</b> · ${C.a} → ${C.b}</p><p class="why">${esc(C.text)} Your best this week: <b>${me != null ? me : "–"}</b>.</p><button class="ghost" id="chGo">Start this week's challenge</button>
+    <div class="scroll"><table><thead><tr><th>#</th><th>Pilot</th><th class="n">Score</th></tr></thead><tbody>${board.map((x, n) => `<tr><td>${n + 1}</td><td>${esc(x.p)}</td><td class="n num">${x.s}</td></tr>`).join("") || `<tr><td colspan="3" class="why">No scores yet. Linked pilots' scores appear here (Settings › link with other pilots).</td></tr>`}</tbody></table></div>` : "";
+}
+
+// ---------- 12. on this day ----------
+const OTD = [
+  ["01-12", "2010", "an earthquake struck Haiti, and relief flights poured into Port-au-Prince for weeks", "MTPP", "Relief flight to Port-au-Prince with a surgical team and supplies", "defence"],
+  ["02-06", "2023", "earthquakes struck southern Turkey and northern Syria, and rescue teams were flown in from around the world", "LTAJ", "Search and rescue team and equipment to Gaziantep", "defence"],
+  ["02-26", "2011", "RAF Hercules aircraft flew stranded oil workers out of the Libyan desert", "HLLM", "Evacuation of stranded workers from Tripoli", "defence"],
+  ["03-11", "2011", "the Tōhoku earthquake and tsunami hit Japan, and international relief flights followed", "RJSS", "Medical relief team to Sendai", "defence"],
+  ["04-04", "1975", "Operation Babylift began flying orphaned children out of Saigon", "VVTS", "Medical flight with a neonatal team from Ho Chi Minh City", "medical"],
+  ["04-15", "2010", "ash from Eyjafjallajökull began closing most of Europe's airspace", "BIKF", "Volcanologists and kit to Keflavík", "aviation"],
+  ["05-24", "1991", "Operation Solomon airlifted more than 14,000 people from Addis Ababa to Israel in about 36 hours", "HAAB", "Evacuation flight from Addis Ababa", "defence"],
+  ["06-26", "1948", "the Berlin Airlift began, supplying a blockaded city entirely by air", "EDDB", "Supplies and medics to Berlin", "aviation"],
+  ["08-15", "2021", "the Kabul airlift began, moving more than 120,000 people in two weeks", "OAKB", "Evacuation flight from Kabul", "defence"],
+  ["10-08", "2005", "an earthquake struck Kashmir, and helicopters and transports flew relief for months", "OPIS", "Medical relief team to Islamabad", "defence"],
+  ["11-08", "2013", "Typhoon Haiyan hit the Philippines, and relief flights converged on Tacloban", "RPVA", "Relief flight to Tacloban", "defence"],
+  ["12-26", "2004", "the Indian Ocean tsunami struck, and relief flights reached Banda Aceh and Phuket", "VTSP", "Medical team and supplies to Phuket", "medical"]];
+function otdToday() { const d = new Date(), md = `${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`; return OTD.find(x => x[0] === md && AP[x[3]] && rwOK(x[3])); }
+function otdTick() { const X = otdToday(), day = new Date().toISOString().slice(0, 10); if (!X || ST.otdNews === day) return; ST.otdNews = day; addNews("group", `On this day in ${X[1]}`, `On this day in ${X[1]}, ${X[2]}. Watch for a commemorative ${SECN[X[5]]} mission today.`); save(); }
+function buildOTD(call, A) { const X = otdToday(), day = new Date().toISOString().slice(0, 10); if (!X || ST.otdFlown === day || appOf(A) !== X[5] || nm(A.base, X[3]) > 5600) return null;
+  const team = Array.from({length: 4 + R(4)}, (_, j) => ({...person(null, 28, 60), role: j ? "Team member" : "Team leader"}));
+  const m = mkMission(A, call, [[A.base, X[3], team, `On this day: ${X[4]}`, 180], [X[3], A.base, team.slice(0, 2), `Return from ${where(X[3])}`, 0]], X[5] === "defence" ? "gov" : X[5] === "aviation" ? "exec" : "pt", 1);
+  if (A.div) { m.div = A.div; m.client = A.div === "defence" ? "Government crisis response centre" : "Relief agency charter"; }
+  m.label = "On this day"; m.otd = X; m.notes.push(`On this day in ${X[1]}, ${X[2]}. This mission is loosely inspired by it.`); ST.otdFlown = day; return m; }
+{ const _b = build; build = function (type, call, A_, retry) { const A = A_ || ac(); if (Math.random() < .25) { try { const m = buildOTD(call, A); if (m) return post(m, A); } catch (e) {} } return _b(type, call, A_, retry); }; }
+
+// ---------- wiring ----------
+{ const _rh = realismHTML; realismHTML = function (m) { const h = _rh(m); let x = closHTML(m);
+    if (["offer", "active"].includes(m.status)) { const i = Math.min(m.legs.length - 1, legNow(m)), L = m.legs[i]; x += `<div class="sub"><p class="opsn">${L.sb ? `SimBrief plan for ${esc(L.cs)}: ${fmtN(L.sb.ramp)} kg ramp, FL${Math.round(L.sb.fl / 100)}, alternate ${L.sb.alt || "none"}, ${hm(L.sb.ete)} en route.` : `No SimBrief plan for ${esc(L.cs)} yet.`} <button class="ghost" data-sbimp="${i}" style="min-height:30px">${L.sb ? "Re-import" : "Import"} from SimBrief</button></p></div>`; }
+    if (m.status === "done") x += `<div class="sub"><p class="opsn"><button class="ghost" data-pcard="${m.id}" style="min-height:30px">Make a postcard</button> <button class="ghost" data-kml="${m.id}" style="min-height:30px">Replay in Google Earth</button></p></div>`;
+    return x + h; }; }
+{ const _fin = finance; finance = function (m) { const f = _fin(m); try { const k = premFac(); if (k !== 1) { const ins = f.lines.find(l => /^Insurance, finance/.test(l.label)); if (ins) { const d = ins.v * (k - 1); ins.v += d; ins.label += k > 1 ? ` (premium +${Math.round((k - 1) * 100)}% after incidents)` : " (8% safety discount)"; f.cost += d; } }
+    if (m.div && secRateMult(m.div) !== 1) { const r0 = f.rev[0]; if (r0 && !/quote/i.test(r0.label)) { const d = r0.v * (secRateMult(m.div) - 1); r0.v += d; r0.label += ` (${stenWin(m.div).name} rate)`; f.revenue += d; } }
+    f.margin = f.revenue - f.cost; f.pct = f.revenue ? f.margin / f.revenue * 100 : 0; f.gbp = {cost: f.cost * FX[f.cur], revenue: f.revenue * FX[f.cur], margin: f.margin * FX[f.cur]}; } catch (e) {} return f; }; }
+{ const _rg = renderGroup; renderGroup = function () { const r = _rg(); try { const el = $("grpBox"); if (el) el.insertAdjacentHTML("beforeend", `<h3 class="fsub">Tenders</h3>${stenHTML("aviation")}${stenHTML("defence")}<h3 class="fsub">Storyline</h3>${storyHTML()}<h3 class="fsub">Airspace and airport closures</h3>${closures().length ? closures().map(c => `<p class="why"><b>${esc(c.name)}</b> until ${tLocal(new Date(c.until), "Europe/London")} ${dLocal(new Date(c.until), "Europe/London")}</p>`).join("") : `<p class="why">None at the moment.</p>`}<h3 class="fsub">Insurance and safety</h3>${insHTML()}`); } catch (e) { console.error(e); } return r; }; }
+{ const _st = showTab; showTab = function (k) { const r = _st(k); try { if (k === "car") { renderChallenge(); renderPassport(); } } catch (e) {} return r; }; }
+document.addEventListener("click", e => { let b; const g = s => e.target.closest(s);
+  if ((b = g("[data-sbimp]"))) { const m = curMission(); if (m) sbImport(m, +b.dataset.sbimp); return; }
+  if ((b = g("[data-clwait]"))) { closAct("wait", b.dataset.clwait); return; } if ((b = g("[data-cldiv]"))) { closAct("div", b.dataset.cldiv); return; } if ((b = g("[data-clre]"))) { closAct("re", b.dataset.clre, +b.dataset.add); return; }
+  if ((b = g("[data-kml]"))) { kmlSave(b.dataset.kml); return; } if ((b = g("[data-pcard]"))) { const m = byId(+b.dataset.pcard); if (m) postcard(m); return; }
+  if ((b = g("[data-stbid]"))) { const s = b.dataset.stbid; stenBid(s, +document.querySelector(`[data-stp="${s}"]`).value, +document.querySelector(`[data-sts="${s}"]`).value); return; }
+  if (g("[data-stdeal]")) { const S = story(); if (S) { S.deal = true; addAdj("Pilot pay settlement (4%)", -120000, "staff"); addNews("staff", "Pilot dispute settled", "Ember management agreed a 4% pay rise and roster changes; the ballot was called off."); save(); renderGroup(); } return; }
+  if (g("#chGo")) { chalStart(); showTab("call"); return; } });
+setInterval(() => { try { trkTick(); } catch (e) {} }, 2000);
+setInterval(() => { try { closureTick(); stenTick(); storyTick2(); incTick(); otdTick(); } catch (e) { console.error(e); } }, 15000);
+
+window.__T = {AC, AP: () => AP, build, setApp, ST: () => ST, renderCard, showTab, byId, offer, closures, closureTick, legHits, kmlFor, postcard, passport, chalNow, chalStart, stender, stenBid, stenTick, storyTick2, story, incident, premFac, finance, DEFX, buildOTD, renderEFB, fuelFor, curMission: () => curMission()};
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.55.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.56");
+const APPVER = () => (window.NL_APPVERSION || "1.54.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.55");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

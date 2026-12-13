@@ -3,6 +3,6 @@
   "version": "1.55.0",
   "displayVersion": "0.56",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.56: quotes, empty legs, regulars, events, clearances, diplomatic clearances, exercises, formation callsigns, group dashboard, loans, transfers, section ranks, fit check, section maps and news",
+  "notes": "0.57: SimBrief per leg, abnormal checklists, closures, replays, tenders, storylines, insurance, postcards, passport, weekly challenge, on this day",
   "released": "2026-12-13"
 }
