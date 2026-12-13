@@ -2042,7 +2042,7 @@ function renderPilots() {
 // ---------- spoken calls ----------
 const DIG = {"0": "zero", "1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "niner"};
 const NATO = {A: "alpha", B: "bravo", C: "charlie", D: "delta", E: "echo", F: "foxtrot", G: "golf", H: "hotel", J: "juliett", K: "kilo", L: "lima", M: "mike", N: "november", P: "papa", R: "romeo", S: "sierra", T: "tango", U: "uniform", V: "victor", W: "whiskey", X: "x-ray", Y: "yankee"};
-const TELS = {EMV: "Ember Med", EMA: "Ember Aviation", EMD: "Ember Defence"};
+const TELS = {EMV: "Ember Med", EMA: "Ember", EMD: "Ember"};   // Ember Aviation and Ember Defence both fly as EMA, callsign "Ember"
 const spokenCS = cs => `${TELS[cs.slice(0, 3)] || "Ember"} ${cs.slice(3).split("").map(d => DIG[d] || NATO[d] || d).join(" ")}`;
 function say(txt) {
   if (!OPT().voice || !window.speechSynthesis) return;
@@ -2866,7 +2866,7 @@ function sideSums() { (window.SIDESECS || []).forEach(sc => { if (!sc.body.hidde
 const DIV = [
   {div: "aviation", reg: "G-EMBR", name: "Ember Aviation", ab: "EA", base: "EGCC", tz: "Europe/London", home: ["United Kingdom"], icao: "EMA", cs: [4701, 4799], cs1: [4701, 4799], pos: [4790, 4799], sn: "631", selcal: "AH-LP", hex: "43C2A9", lead: ["Mr", "Jamie", "Clarke"], hosp: "Ember Aviation FBO, Manchester", payer: "Ember Aviation charter clients", spirit: "Ember Aviation"},
   {div: "aviation", reg: "G-EAVI", name: "Ember Aviation", ab: "AV", base: "EGLF", tz: "Europe/London", home: ["United Kingdom"], icao: "EMA", cs: [4801, 4899], cs1: [4801, 4899], pos: [4890, 4899], sn: "632", selcal: "BJ-ER", hex: "43C2B1", lead: ["Mr", "Kristoffer", "Eriksen"], hosp: "Ember Aviation FBO, Farnborough", payer: "Ember Aviation charter clients", spirit: "Ember Aviation"},
-  {div: "defence", reg: "G-EDEF", name: "Ember Defence", ab: "DF", base: "EGVN", tz: "Europe/London", home: ["United Kingdom"], icao: "EMD", cs: [5101, 5199], cs1: [5101, 5149], pos: [5190, 5199], sn: "633", selcal: "CK-FS", hex: "43C2C4", lead: ["Mr", "Ahmed", "Shah"], hosp: "Ember Defence, RAF Brize Norton", payer: "Ministry of Defence support contract", spirit: "Ember Defence"}
+  {div: "defence", reg: "G-EDEF", name: "Ember Defence", ab: "DF", base: "EGVN", tz: "Europe/London", home: ["United Kingdom"], icao: "EMA", cs: [5101, 5199], cs1: [5101, 5149], pos: [5190, 5199], sn: "633", selcal: "CK-FS", hex: "43C2C4", lead: ["Mr", "Ahmed", "Shah"], hosp: "Ember Defence, RAF Brize Norton", payer: "Ministry of Defence support contract", spirit: "Ember Defence"}
 ];
 DIV.forEach(d => { if (!AC.some(a => a.reg === d.reg)) AC.push(d); });
 const isDiv = reg => { const a = AC.find(x => x.reg === reg); return !!(a && a.div); };
@@ -5107,8 +5107,8 @@ const XAPT = [["HSSK", "Khartoum International", "Khartoum", "Sudan", 15.5895, 3
 const ensureApts = () => XAPT.forEach(([i, n, c, k, la, lo, tz, rw]) => { if (!AP[i]) AP[i] = {i, n, c, k, la, lo, tz, rw}; });
 { const _fi = fleetInit; fleetInit = function () { try { ensureApts(); } catch (e) {} return _fi(); }; }
 [{div: "aviation", reg: "G-EAVE", name: "Ember Aviation", ab: "AE", base: "EGPH", tz: "Europe/London", home: ["United Kingdom"], icao: "EMA", cs: [4901, 4999], cs1: [4901, 4999], pos: [4990, 4999], sn: "634", selcal: "DL-GR", hex: "43C2D2", lead: ["Ms", "Fiona", "MacLeod"], hosp: "Ember Aviation FBO, Edinburgh", payer: "Ember Aviation charter clients", spirit: "Ember Aviation"},
- {div: "defence", reg: "G-EDEG", name: "Ember Defence", ab: "DG", base: "EGPK", tz: "Europe/London", home: ["United Kingdom"], icao: "EMD", cs: [5201, 5299], cs1: [5201, 5249], pos: [5290, 5299], sn: "635", selcal: "EM-HJ", hex: "43C2D9", lead: ["Ms", "Rachel", "Okafor"], hosp: "Ember Defence, Prestwick", payer: "Ministry of Defence support contract", spirit: "Ember Defence"},
- {div: "defence", reg: "LN-EDN", name: "Ember Defence Norway", ab: "DN", base: "ENRY", tz: "Europe/Oslo", home: ["Norway"], icao: "EMD", cs: [5301, 5399], cs1: [5301, 5349], pos: [5390, 5399], sn: "636", selcal: "FJ-KQ", hex: "4787D1", lead: ["Mr", "Sindre", "Haugen"], hosp: "Ember Defence Norway, Rygge", payer: "Norwegian defence support contract", spirit: "Ember Defence", cur: "NOK",
+ {div: "defence", reg: "G-EDEG", name: "Ember Defence", ab: "DG", base: "EGPK", tz: "Europe/London", home: ["United Kingdom"], icao: "EMA", cs: [5201, 5299], cs1: [5201, 5249], pos: [5290, 5299], sn: "635", selcal: "EM-HJ", hex: "43C2D9", lead: ["Ms", "Rachel", "Okafor"], hosp: "Ember Defence, Prestwick", payer: "Ministry of Defence support contract", spirit: "Ember Defence"},
+ {div: "defence", reg: "LN-EDN", name: "Ember Defence Norway", ab: "DN", base: "ENRY", tz: "Europe/Oslo", home: ["Norway"], icao: "EMA", cs: [5301, 5399], cs1: [5301, 5349], pos: [5390, 5399], sn: "636", selcal: "FJ-KQ", hex: "4787D1", lead: ["Mr", "Sindre", "Haugen"], hosp: "Ember Defence Norway, Rygge", payer: "Norwegian defence support contract", spirit: "Ember Defence", cur: "NOK",
   names: {M: ["Lars", "Ole", "Magnus", "Henrik", "Sindre", "Even", "Jonas", "Anders", "Erik", "Kristian"], F: ["Ingrid", "Kari", "Ingvild", "Nora", "Silje", "Maren", "Ida", "Sofie", "Thea", "Hanne"], S: ["Hansen", "Johansen", "Olsen", "Larsen", "Andersen", "Berg", "Haugen", "Bakken", "Solberg", "Lie", "Nilsen", "Pedersen", "Dahl", "Strand"]}}].forEach(d => { if (!AC.some(a => a.reg === d.reg)) AC.push(d); });
 Object.assign(GCOST, {"Animal transport vehicle": 320, "Armoured convoy from the embassy": 0, "Embassy minibus with escort": 0});
 const appOf = A => (A && A.div) || "medical";
@@ -5273,8 +5273,8 @@ setTimeout(() => { try { applyApp(); renderChips(); } catch (e) {} }, 1500);
 { const _fi = fleetInit; fleetInit = function () { const r = _fi.apply(this, arguments); setTimeout(() => { try { if (ST.reset051) return; ST.reset051 = 1; ST.statsFrom = Date.now(); ST.histOff = true; ST.awards = {}; ST.rankSeen = {}; ST.hoursSeen = {}; ST.fat = {}; ST.prof = {};
   addNews("ember", "Pilot records reset", "Every pilot's hours, missions, landings, rank and awards start again from zero. Past missions stay in the flight log but no longer count towards your career."); save(); renderCareer(); } catch (e) { console.error(e); } }, 1500); return r; }; }
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.52.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.53");
+const APPVER = () => (window.NL_APPVERSION || "1.53.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.54");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.54 (13 Dec 2026)
+- Ember Defence now flies under the EMA designator with the radio callsign "Ember", the same as Ember Aviation (for example EMA5123, "Ember five one two three"). Ember Aviation's callsign is now "Ember" too
+- LN-EDN livery update in the livery manager: nose stripe lined up with the fuselage line, winglet stripe higher, matching engine roundels and clean engines
+
 ## 0.53 (12 Dec 2026)
 - New Ember Defence aircraft: LN-EDN, Ember Defence Norway, based at Rygge (ENRY), with a Norwegian crew roster. It flies Ember Defence tasking anywhere the Falcon 8X can land
 - New livery for LN-EDN in the livery manager: the Norwegian flag swept across the fin and on both winglets, a blue rear fuselage with a red sweep, and a red, white and blue roundel
