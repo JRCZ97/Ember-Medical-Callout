@@ -3,6 +3,18 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.68 (13 Dec 2026)
+- Helipad closures: hospital pads sometimes close for building works, resurfacing, a lighting failure or snow on the rooftop (winter, Scotland and Norway). Jobs to a closed pad land at the hospital's alternate landing site about 1 km away, with a land ambulance waiting. Closures appear in the news and in the shift handover
+- HEMS crew shifts: each helicopter has one pilot, one HEMS doctor and one paramedic per 12-hour shift (07:00–19:00 and 19:00–07:00 local), and they're the people named on the job. A handover briefing appears at each shift change, covering the crew, aircraft state, MEL items, fuel, night-vision goggles, closed helipads and jobs in progress
+- Landing sites are now either lit for night use or daylight only, shown on every helicopter job. Arriving at an unlit site in the dark gives a warning to use night-vision goggles and the searchlight and to check the site first
+- ACMI: the subcharter list now includes real Falcon 8X registrations from public registers and spotting records (M-WAFA, M-KOLO, M-LEAD, M-ATEX, F-HSRI, F-OJMJ, 9M-ARZ, N8X, N744C, N318CL, N258X, N656FG, N672BC, N716CG) alongside LX-LXL. Subchartered aircraft can be chosen for planned 24-hour shift jobs too, and the shift subcharters some charters when Ember's own fleet is busy
+- Lessor reliability: shortly before departure, a subchartered aircraft can turn up late, go technical or run out of crew hours. Choose a short-notice swap (with a premium), switch to Ember's own jet, or wait. The client's satisfaction is affected
+- ACMI out: lease Ember Aviation and Ember Defence jets to other operators for 3, 7 or 14 days at about £13,500–£16,000 a day, paid up front. A leased jet can't take Ember call-outs. Early recall refunds the unused days plus a £15,000 break fee
+- One-way charters: many VIP charters now end at the destination. Afterwards the call-out card offers to sell the empty leg home at a discount (about 45% of the normal rate; buyers aren't guaranteed) or fly it back empty in one leg
+- Spares and logistics: a part that's out of stock can now be flown by helicopter (a parts run from the nearest Ember base with stock) or sent by road courier, priced by distance and longer when a sea crossing is involved, alongside the existing Falcon parts run
+- Live map on the Group tab: every Ember aircraft in all four sections, coloured by section, moving along its current leg (live from the simulator for your own flight), refreshed every 10 seconds
+- The Irish Defence aircraft 296 has moved to Casement Aerodrome, Baldonnel (EIME)
+
 ## 0.67 (13 Dec 2026)
 - Third AW139: G-EMHS, Ember Air Ambulance Scotland, at Glasgow City Heliport (EGEG), flying as EMH73. It has 13 Scottish hospital helipads (Queen Elizabeth, Royal Infirmary of Edinburgh, Aberdeen, Ninewells, Raigmore, Golden Jubilee and others) and 21 landing sites, from Glen Coe and Skye to the M74
 - Winch rescues: mountain jobs where you can't land, such as Scafell Pike, Helvellyn, Ben Nevis, the Cuillin, the Cairngorms, Preikestolen and Kjerag. Hover at 100 to 150 ft while the paramedic is winched down. A steady hover within half a mile for 45 seconds counts automatically when the simulator is connected, or press "Winch complete"

@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.66.0",
-  "displayVersion": "0.67",
+  "version": "1.67.0",
+  "displayVersion": "0.68",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.67: Scotland AW139, winch rescues, heli fuel planning, major incidents, blood and organ runs, ACMI, save safety",
+  "notes": "0.68: helipad closures, HEMS shifts and handovers, lit sites, ACMI pool and reliability, ACMI out, one-way charters, spares logistics, live group map, 296 at EIME",
   "released": "2026-12-13"
 }

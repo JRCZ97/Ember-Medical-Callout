@@ -6694,9 +6694,195 @@ setInterval(() => { try { if (!$("saveBan") || $("saveBan").hidden) goodPut(GOOD
 document.addEventListener("click", e => { let b; if ((b = e.target.closest("[data-snap]"))) { restoreSnap(b.dataset.snap); return; } if (e.target.closest("[data-snapno]")) { bannerHide(); ST.lastRunVer = DISPVER(); save(); goodPut(GOODKEY); return; } if (e.target.closest("[data-goodrestore]")) { const b2 = e.target.closest("[data-goodrestore]"); if (!b2.dataset.sure) { b2.dataset.sure = 1; b2.textContent = "Click again to restore"; return; } restoreSnap(GOODKEY); } });
 { const b = document.querySelector('[data-impopen]#bkLoad') || document.querySelector("#bkSave"); if (b) b.insertAdjacentHTML("afterend", `<button class="ghost" data-goodrestore="1">Restore last good save</button>`); }
 
+// ==================== 0.68: helipad closures, HEMS crew shifts, lit landing sites, ACMI pool and reliability, ACMI out, one-way charters and empty legs, spares logistics, live group map, 296 at Baldonnel ====================
+// ---------- Ireland: 296 moves to Casement Aerodrome, Baldonnel ----------
+if (!AIRPORTS.some(a => a[0] === "EIME")) AIRPORTS.push(["EIME", "Casement Aerodrome, Baldonnel", "Dublin", "Ireland", 53.3017, -6.4511, "Europe/Dublin", 1830]);
+{ const I = AC.find(a => a.reg === "296"); if (I) { I.base = "EIME"; I.hosp = "Ember Defence Ireland, Baldonnel"; } }
+POSTLOAD.push(() => { ST.loc = ST.loc || {}; if (!ST.mig068 && (!ST.loc["296"] || ST.loc["296"] === "EIDW")) ST.loc["296"] = "EIME"; ST.mig068 = 1; });
+
+// ---------- 1. hospital helipad closures, with an alternate landing site near every hospital ----------
+HSITES.filter(s => s[7] === "H").forEach(s => { const id = "X" + s[0].slice(1, 5), la = s[4] + .011, lo = s[5] + .006 * (s[0].charCodeAt(2) % 2 ? 1 : -1);
+  if (!AIRPORTS.some(a => a[0] === id)) AIRPORTS.push([id, `${s[1].replace(" helipad", "")} alternate landing site`, s[2], s[3], la, lo, s[6], 1]);
+  if (!HSITE[id]) { const z = [id, `${s[1].replace(" helipad", "")} alternate landing site`, s[2], s[3], la, lo, s[6], "A", "", s[9], s[0]]; HSITES.push(z); HSITE[id] = z; } });
+const altPad = k => "X" + k.slice(1, 5);
+const HCLOSE_WHY = ["building works next to the pad", "the rooftop pad is being resurfaced", "a lighting failure on the pad", "the lift to the pad is out of service", "a crane working near the approach path"];
+const hclose = () => (ST.hclose = ST.hclose || {});
+function hcloseTick() {
+  const C = hclose(), now = Date.now(); Object.keys(C).forEach(k => { if (C[k].until < now) delete C[k]; });
+  if (ST.hcloseT && now - ST.hcloseT < 3600000) return; ST.hcloseT = now;
+  HSITES.filter(s => s[7] === "H" && !C[s[0]]).forEach(s => { const winter = [11, 0, 1, 2].includes(new Date().getMonth()), snowy = winter && (s[9] === "no" || s[9].includes("sc")) && Math.random() < .025;
+    if (snowy || Math.random() < .006) { const why = snowy ? "snow covering the rooftop pad" : pick(HCLOSE_WHY), hrs = snowy ? 6 + R(18) : 24 * (1 + R(10)); C[s[0]] = {why, until: now + hrs * 3600000};
+      addNews("ember", `Helipad closed: ${s[1].replace(" helipad", "")}`, `Closed for ${why} until ${dLocal(new Date(now + hrs * 3600000), s[6])}. Ember Air Ambulance crews will land at the alternate site with an ambulance transfer.`); } });
+  save();
+}
+function hcloseApply(m) {
+  if (!m || m.div !== "heli") return m; const C = hclose(), A = AC.find(a => a.reg === m.ac), tz = A ? A.tz : "Europe/London";
+  m.legs.forEach((L, i) => { const k = L.b; if (!C[k] || !HSITE[k] || HSITE[k][7] !== "H") return; const X = altPad(k); if (!AP[X]) return;
+    const N = m.legs[i + 1]; L.b = X; L.d = Math.round(nm(L.a, X)); L.why += ` (pad at ${AP[k].n.replace(" helipad", "")} closed: ${C[k].why}; land at the alternate site)`; if (N && N.a === k) { N.a = X; N.d = Math.round(nm(X, N.b)); }
+    m.gnd.push({apt: X, dir: "to", hosp: AP[k].n.replace(" helipad", ""), kind: "away", mode: "Land ambulance from the alternate landing site", mins: 6 + R(6)});
+    m.notes.push(`Helipad closed at ${AP[k].n.replace(" helipad", "")} (${C[k].why}). Ember Ops has a land ambulance waiting at the alternate site ${X}, about 1 km away.`); });
+  return m;
+}
+
+// ---------- 3. lit and daylight-only landing sites ----------
+const siteLit = k => { const s = HSITE[k]; if (!s) return true; if (s[7] === "H" || s[7] === "A") return true; if (s[7] === "W") return false; const r = seedRand("lit" + k)(); return r < .42; };
+function siteHTML(m) {
+  if (m.div !== "heli") return ""; const S = [...new Set(m.legs.map(L => L.b).filter(k => HSITE[k] && ["S", "W", "A"].includes(HSITE[k][7])))]; if (!S.length) return "";
+  return `<div class="sub"><h3>Landing sites</h3>${S.map(k => { const i = m.legs.findIndex(L => L.b === k), night = isNight(k, m.legs[i].arr), lit = siteLit(k), W = HSITE[k][7] === "W";
+    return `<p class="opsn${night && !lit ? " warn" : ""}"><b>${k}</b> ${esc(AP[k].n)} · ${W ? "winch only, no landing" : lit ? "lit for night use (floodlights on request)" : "daylight only, unlit"}${night && !lit && !W ? " · arriving in the dark: use NVGs and the searchlight, and recce the site before landing" : ""}</p>`; }).join("")}</div>`;
+}
+
+// ---------- 2. HEMS crew shifts: one pilot, one doctor and one paramedic for 12 hours ----------
+const hShiftOf = (A, t) => { const h = +fmt(new Date(t), A.tz, {hour: "2-digit", hourCycle: "h23"}), day = h >= 7 && h < 19, d0 = new Date(t - (h < 7 ? 864e5 : 0)), key = `${fmt(d0, A.tz, {year: "numeric"})}-${fmt(d0, A.tz, {month: "2-digit"})}-${fmt(d0, A.tz, {day: "2-digit"})}${day ? "D" : "N"}`; return {key, day}; };
+function hShiftCrew(A, t) {
+  const S = hShiftOf(A, t), L = ST.crews[A.reg] || [], r = seedRand(A.reg + S.key), pk = role => { const X = L.filter(c => c.role === role); return X.length ? X[Math.floor(r() * X.length)] : null; };
+  const pilot = pk("Captain"), doc = pk("Flight doctor"), para = pk("Flight nurse");
+  return {key: S.key, day: S.day, pilot, doc, para, from: S.day ? "07:00" : "19:00", to: S.day ? "19:00" : "07:00"};
+}
+function hCrewApply(m) {
+  if (!m || m.div !== "heli") return m; const A = AC.find(a => a.reg === m.ac); if (!A) return m; const C = hShiftCrew(A, m.legs[0].dep);
+  m.hcrew = {key: C.key, pilot: C.pilot && C.pilot.id, doc: C.doc && C.doc.id, para: C.para && C.para.id};
+  m.legs.forEach(L => L.ppl.forEach(p => { const c = /doctor/i.test(p.role) ? C.doc : /paramedic/i.test(p.role) ? C.para : null; if (c) { p.t = /doctor/i.test(p.role) ? "Dr" : c.t; p.n = c.n; } }));
+  return m;
+}
+function hCrewHTML(m) {
+  if (m.div !== "heli" || !m.hcrew) return ""; const A = AC.find(a => a.reg === m.ac), C = hShiftCrew(A, m.legs[0].dep), nm_ = c => c ? `${c.t} ${c.n}` : "–";
+  return `<div class="sub"><h3>Crew on shift · ${C.day ? "day" : "night"} shift ${C.from}–${C.to}</h3><p class="opsn">Pilot ${esc(nm_(C.pilot))} · HEMS doctor Dr ${esc(C.doc ? C.doc.n : "–")} · Critical care paramedic ${esc(nm_(C.para))}</p></div>`;
+}
+function handoverCheck() {
+  const A = ac(); if (!A || A.div !== "heli") return; const C = hShiftCrew(A, Date.now()); ST.hshift = ST.hshift || {}; const prev = ST.hshift[A.reg]; if (prev === C.key) return; ST.hshift[A.reg] = C.key; save(); if (!prev) return;
+  const f = ST.fl[A.reg] || {}, cl = Object.entries(hclose()).filter(([k]) => HSITE[k] && HSITE[k][9].split("|").includes(A.region)), m = ST.active ? byId(ST.active) : null;
+  let el = $("hHand"); if (!el) { document.body.insertAdjacentHTML("beforeend", `<div id="hHand" role="dialog" aria-label="Shift handover" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:75;width:min(560px,94vw);background:var(--glass2,#fff);backdrop-filter:blur(18px);border:2px solid var(--tint);border-radius:18px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.35)"></div>`); el = $("hHand"); }
+  el.hidden = false; el.innerHTML = `<h2 style="margin:0 0 6px">Shift handover · ${A.reg} at ${A.base}</h2><p class="opsn"><b>${C.day ? "Day" : "Night"} shift ${C.from}–${C.to}</b>: pilot ${esc(C.pilot ? C.pilot.t + " " + C.pilot.n : "–")}, Dr ${esc(C.doc ? C.doc.n : "–")}, paramedic ${esc(C.para ? C.para.t + " " + C.para.n : "–")}.</p>
+    <p class="opsn">Aircraft: ${f.mx ? `<span style="color:var(--red)">${esc(f.mx.reason)}</span>` : "serviceable"}${(f.mel || []).length ? ` · MEL: ${esc(f.mel.join(", "))}` : ""} · fuel ${fmtN(HFUEL.load)} kg HEMS fit${C.day ? "" : " · NVGs checked and signed out"}.</p>
+    <p class="opsn">Helipads: ${cl.length ? cl.map(([k, x]) => `${esc(AP[k].n.replace(" helipad", ""))} closed (${esc(x.why)})`).join("; ") : "all open"}.</p>
+    <p class="opsn">${m ? `Job in progress: ${esc(m.label || LABEL[m.type])} ${m.legs.map(L => L.b).join("–")}.` : "No jobs outstanding."} Weather and NOTAMs briefed.</p><div class="qrow"><button class="btn accept" data-handok="1">Acknowledge handover</button></div>`;
+  if (OPT().voice) say(`Shift handover at ${A.base}.`); try { askAlert("Shift handover", `${C.day ? "Day" : "Night"} shift crew on duty at ${A.base}`, "hand" + C.key); } catch (e) {}
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-handok]")) { const el = $("hHand"); if (el) el.hidden = true; } });
+setInterval(() => { try { hcloseTick(); handoverCheck(); } catch (e) {} }, 30000);
+
+// ---------- 5. ACMI pool of real Falcon 8Xs, available on call-outs and in the 24-hour shift; lessor reliability ----------
+const ACMIPOOL = ["M-WAFA", "M-KOLO", "M-LEAD", "M-ATEX", "F-HSRI", "F-OJMJ", "9M-ARZ", "N8X", "N744C", "N318CL", "N258X", "N656FG", "N672BC", "N716CG"];   // Falcon 8Xs seen on public registers and spotting sites
+POSTLOAD.push(() => { const L = acmiList(); ACMIPOOL.forEach(r => { if (!L.some(x => x.reg === r)) L.push({reg: r, type: "Falcon 8X", op: "", rate: 6500, cs: ""}); }); L.forEach(x => { if (x.reg === "M-WAFA" && !x.type) x.type = "Falcon 8X"; }); });
+{ const _as = acmiSet; acmiSet = function (m, reg) { if (m && m.status === "plan") { m.status = "offer"; try { _as(m, reg); } finally { m.status = "plan"; } save(); renderCard(m); return; } return _as(m, reg); }; }
+{ const _ah = acmiHTML; acmiHTML = function (m) { if (m && m.status === "plan") { m.status = "offer"; try { return _ah(m); } finally { m.status = "plan"; } } return _ah(m); }; }
+{ const _sh = shift; shift = function () { const before = new Set(ST.log.map(m => m.id)); const r = _sh.apply(this, arguments);
+    try { const P = ST.log.filter(m => !before.has(m.id) && m.status === "plan" && m.div === "aviation"), L = acmiList();
+      P.forEach((m, k) => { if (k > 0 && L.length && Math.random() < .45) { const X = pick(L); m.status = "offer"; acmiSet(m, X.reg); m.status = "plan"; m.notes.push(`Ember's own fleet is busy at that time, so this charter is subchartered to ${X.reg} on ACMI terms.`); } }); save(); if (P.length) renderCard(P[0]); } catch (e) { console.error(e); }
+    return r; }; }
+const ACMIFAIL = [["late", "is running late from its previous trip"], ["defect", "has gone technical with a hydraulic leak"], ["crew", "has a crew member out of duty hours"]];
+function acmiTick() {
+  const now = Date.now(); [ST.active, ST.offer].concat(ST.log.filter(m => m.status === "plan").map(m => m.id)).forEach(id => { const m = byId(id); if (!m || !m.acmi || m.acmiChk || m.div !== "aviation") return; const L0 = m.legs[0]; if (L0.dep - now > 90 * 60000 || (m.flown && m.flown[0])) return;
+    m.acmiChk = 1; if (Math.random() > .18) { save(); return; } const [k, txt] = pick(ACMIFAIL), X = m.acmi.reg, cl = m.client || "The client";
+    if (m.status !== "active" || QA.q) { m.acmiIssue = {k, txt, t: now}; m.legs.forEach(L => { L.dep += 45 * 60000; L.arr += 45 * 60000; }); m.notes.push(`${X} ${txt}: departure slipped 45 minutes.`); save(); return; }
+    qaAsk(m, "acmi", "ACMI aircraft problem", `${X} ${txt}. ${cl} is waiting at the FBO. What do we do?`, [["Swap to another ACMI aircraft (short-notice premium)", "swap"], [`Use Ember's own ${m.ac}`, "own"], [k === "late" ? "Wait for it (about 60 minutes)" : "Wait for the lessor's engineers (about 2 hours)", "wait"]], 180, true, {k}); save(); });
+}
+QAH.acmi = (m, key, q) => { const X = m.acmi && m.acmi.reg, sat = d => { m.acmiSat = (m.acmiSat || 0) + d; };
+  if (key === "swap") { const alt = acmiList().filter(x => x.reg !== X); const N = pick(alt); if (N) { m.status = "offer"; acmiSet(m, N.reg); m.status = "active"; (m.xcost = m.xcost || []).push({cat: "Aircraft", label: `Short-notice ACMI swap premium (${N.reg})`, gbp: 4500}); shiftFrom(m, 0, 30); sat(-2); m.notes.push(`${X} replaced at short notice by ${N.reg}; 30 minutes late.`); } }
+  else if (key === "own") { m.status = "offer"; acmiSet(m, ""); m.status = "active"; shiftFrom(m, 0, 20); sat(0); m.notes.push(`${X} dropped out; Ember's own ${m.ac} flew the charter, 20 minutes late.`); }
+  else { const d = q.k === "late" ? 60 : 120; shiftFrom(m, 0, d); sat(q.k === "late" ? -6 : -12); m.notes.push(`Waited ${d} minutes for ${X}.`); }
+  m.acmiIssue = {k: q.k, t: Date.now(), done: key || "wait"}; };
+{ const _oe = outcomeExtra; outcomeExtra = function (m, o) { const r = _oe(m, o); try { if (m.acmiSat) { o.score += m.acmiSat; o.notes.push(`The client was ${m.acmiSat <= -10 ? "unhappy" : "a little put out"} about the subcharter aircraft problem.`); } } catch (e) {} return r; }; }
+setInterval(() => { try { acmiTick(); } catch (e) {} }, 15000);
+
+// ---------- 6. ACMI out: lease Ember's own jets to other operators ----------
+const LESSEES = ["Nordic Executive Air", "Alpine Jet Services", "Meridian Private Aviation", "Sapphire Air Charter", "Atlas Business Jets", "Solent Executive", "Baltic Wings Charter"];
+const leaseOf = reg => { const f = ST.fl[reg]; return f && f.lease && f.lease.until > Date.now() ? f.lease : null; };
+function leaseOut(reg, days) {
+  const A = AC.find(a => a.reg === reg), f = ST.fl[reg]; if (!A || !f) return; if (f.mx || leaseOf(reg)) { toast(`${reg} isn't available to lease.`); return; }
+  if ([ST.active, ST.offer].map(byId).some(m => m && (m.tail || m.ac) === reg)) { toast(`${reg} is on a job.`); return; }
+  const to = pick(LESSEES), rate = 13500 + 500 * R(6); f.lease = {to, from: Date.now(), until: Date.now() + days * 864e5, rate, days};
+  addAdj(`ACMI out: ${reg} leased to ${to} for ${days} days at ${money(rate, "GBP")} a day`, rate * days, "lease"); addNews("ember", `${reg} leased to ${to}`, `${days} days on ACMI terms (aircraft, crew, maintenance and insurance) at ${money(rate, "GBP")} a day, ${money(rate * days, "GBP")} in total.`);
+  save(); renderLeases(); renderChips(); toast(`${reg} leased to ${to} for ${days} days.`);
+}
+function leaseRecall(reg) { const f = ST.fl[reg], L = leaseOf(reg); if (!L) return; const left = Math.max(0, Math.ceil((L.until - Date.now()) / 864e5)), back = left * L.rate, fee = 15000;
+  addAdj(`ACMI out: ${reg} recalled early from ${L.to} (${left} unused days refunded, plus a ${money(fee, "GBP")} break fee)`, -(back + fee), "lease"); f.lease = null; save(); renderLeases(); renderChips(); toast(`${reg} recalled from ${L.to}.`); }
+function renderLeases() {
+  let el = $("leaseBox"); if (!el) { const p = $("pane-grp"); if (!p) return; const s = document.createElement("section"); s.className = "log glass"; s.setAttribute("aria-label", "ACMI out"); s.innerHTML = `<div class="logtop"><h2>Ember Aviation · ACMI out</h2><span class="why">Lease idle jets to other operators</span></div><div id="leaseBox"></div>`; p.appendChild(s); el = $("leaseBox"); }
+  const F = AC.filter(a => a.div === "aviation" || a.div === "defence");
+  el.innerHTML = `<div class="scroll"><table><thead><tr><th>Aircraft</th><th>Status</th><th></th></tr></thead><tbody>${F.map(a => { const L = leaseOf(a.reg), f = ST.fl[a.reg] || {};
+    return `<tr><td><b>${a.reg}</b><div class="why">${esc(a.name)} · ${a.base}</div></td><td>${L ? `Leased to <b>${esc(L.to)}</b> until ${dLocal(new Date(L.until), "Europe/London")} at ${money(L.rate, "GBP")} a day` : f.mx ? "In maintenance" : "Available"}</td><td>${L ? `<button class="ghost" data-recall="${a.reg}">Recall early</button>` : f.mx ? "" : `<button class="ghost" data-lease="${a.reg}|3">3 days</button><button class="ghost" data-lease="${a.reg}|7">7 days</button><button class="ghost" data-lease="${a.reg}|14">14 days</button>`}</td></tr>`; }).join("")}</tbody></table></div>
+    <p class="why">A leased jet earns about £13,500–£16,000 a day, paid up front. It can't take Ember call-outs until it comes back. Recalling it early refunds the unused days plus a £15,000 break fee.</p>`;
+}
+{ const _ss = stationState; stationState = function (st) { const L = leaseOf(st); if (L) return {ok: false, why: `leased to ${L.to} until ${dLocal(new Date(L.until), "Europe/London")}`}; return _ss(st); }; }
+{ const _fs = fleetStatus; fleetStatus = function (reg) { const L = leaseOf(reg); if (L) return ["mx", `Leased to ${L.to} until ${dLocal(new Date(L.until), "Europe/London")}`]; return _fs(reg); }; }
+
+// ---------- 7. one-way charters and empty legs home ----------
+{ const _b = build; build = function (type, call, A_, retry) { const m = _b(type, call, A_, retry); try { const A = A_ || ac();
+      if (m && A.div === "aviation" && !m.jc && m.legs.length === 2 && m.legs[1].b === A.base && /^Empty return/.test(m.legs[1].why) && Math.random() < .6) { m.legs.pop(); m.cs = m.legs.map(L => L.cs); m.oneWay = true; m.notes.push(`One-way charter: ${m.ac} ends the day at ${m.legs[0].b}. Afterwards, sell the empty leg home at a discount or fly it back.`); }
+      if (m && m.div === "heli") { hcloseApply(m); hCrewApply(m); } } catch (e) { console.error(e); } return m; }; }
+function emptyLegSell(reg) {
+  const A = AC.find(a => a.reg === reg), at = (ST.loc || {})[reg]; if (!A || !at || at === A.base) return; if (ST.active || ST.offer) { toast("Finish or clear the current call-out first."); return; }
+  if (Math.random() < .22) { toast(`No buyers for the empty leg ${at}–${A.base} in time: flying it home empty.`); ferryStart(reg); return; }
+  const n = 2 + R(5), pax = Array.from({length: n}, () => ({...person(null, 24, 70), role: "Empty-leg passenger"})), crewc = {...person(null, 24, 45), role: "Cabin host"};
+  const m = mkMission(A, new Date(), [[at, A.base, [...pax, crewc], `Empty-leg sale: ${n} passengers flying ${where(at)} to ${where(A.base)} at a discount`, 0]], "vip", 3);
+  m.div = A.div; m.ref = m.ref.replace(/^EMM/, "EMA"); m.label = "Empty-leg sale"; m.client = "Empty-leg passengers"; const F0 = m.legs[0].blk / 60; m.elSale = Math.round(F0 * 8900 * .45);
+  m.notes.push(`Empty leg home sold at about 45% of the normal charter rate: ${money(m.elSale, "GBP")}.`); offer(m); toast(`Empty leg ${at}–${A.base} sold to ${n} passengers.`);
+}
+{ const _f = finance; finance = function (m) { const F = _f(m); try { if (m && m.elSale) { const k = FX[F.cur]; F.rev = [{label: "Empty-leg seats sold at a discount", v: m.elSale / k}]; F.revenue = m.elSale / k; F.margin = F.revenue - F.cost; F.pct = F.revenue ? F.margin / F.revenue * 100 : 0; F.gbp = {cost: F.cost * k, revenue: m.elSale, margin: m.elSale - F.cost * k}; } } catch (e) {} return F; }; }
+{ const _an = awayNote; awayNote = function () { const r = _an(); try { const A = ac(), box = $("card") && $("card").querySelector(".awaynote"); if (box && A.div === "aviation" && !box.querySelector("[data-elsell]")) box.insertAdjacentHTML("beforeend", ` <button class="ghost" data-elsell="${A.reg}" style="min-height:34px">Sell the empty leg home</button>`); } catch (e) {} return r; }; }
+
+// ---------- 10. spares and logistics: helicopter parts runs and road couriers ----------
+function partSource(reg, part) {
+  const A = AC.find(a => a.reg === reg) || ac(), bases = AC.filter(a => a.reg !== reg && a.base !== A.base && AP[a.base] && (ST.parts || {})[a.reg] && ST.parts[a.reg][part] > 0).sort((x, y) => nm(A.base, x.base) - nm(A.base, y.base));
+  return bases[0] ? {reg: bases[0].reg, apt: bases[0].base} : {reg: null, apt: HUBS[tzZone(A.tz)]};
+}
+function roadQuote(from, to) { const miles = Math.round(nm(from, to) * 1.15 * 1.3), sea = AP[from] && AP[to] && AP[from].k !== AP[to].k, hrs = Math.round((1 + miles / 45 + (sea ? 14 : 0)) * 10) / 10; return {miles, hrs, gbp: Math.round(250 + miles * 1.8 + (sea ? 900 : 0))}; }
+function partsRoad(reg) {
+  const f = ST.fl[reg]; if (!f || !f.mx || !f.mx.waitPart) return; const st = isRelief(reg) ? (f.cover || reg) : reg, A = AC.find(a => a.reg === st) || ac(), S = partSource(st, f.mx.part), q = roadQuote(S.apt, A.base);
+  if (S.reg) stock(S.reg)[f.mx.part]--; f.mx.until = Date.now() + (q.hrs + 2) * 3600000; f.mx.waitPart = false; f.mx.partTxt = `${f.mx.part} coming by road courier from ${S.apt} (${fmtN(q.miles)} miles, about ${q.hrs} h)`;
+  addAdj(`Road courier: ${f.mx.part} from ${S.apt} to ${A.base} for ${reg}`, -q.gbp, "parts"); save(); try { renderBases(); renderFleet(); } catch (e) {} toast(`${f.mx.part} sent by road: about ${q.hrs} hours, ${money(q.gbp, "GBP")}.`);
+}
+function partsHeli(reg) {
+  const f = ST.fl[reg]; if (!f || !f.mx || !f.mx.waitPart) return; if (ST.active || ST.offer) { toast("Finish the current call-out first."); return; }
+  const st = isRelief(reg) ? (f.cover || reg) : reg, D = AC.find(a => a.reg === st) || ac(), S = partSource(st, f.mx.part);
+  const H = HELIFLEET.map(h => AC.find(a => a.reg === h.reg)).filter(h => h && !(ST.fl[h.reg] || {}).mx && !leaseOf(h.reg) && nm(h.base, S.apt) + nm(S.apt, D.base) + nm(D.base, h.base) <= 420).sort((x, y) => nm(x.base, S.apt) - nm(y.base, S.apt))[0];
+  if (!H) { toast("No helicopter is close enough for this parts run."); return; }
+  const crew = [{...person(null, 28, 55), role: "Engineer"}], steps = [[H.base, S.apt, crew, `Parts run: collect a ${f.mx.part.toLowerCase()} from ${S.reg ? `Ember's stores at ${S.apt}` : `the spares centre at ${where(S.apt)}`}`, 15], [S.apt, D.base, crew, `Parts run: ${f.mx.part.toLowerCase()} delivered to ${reg} at ${D.base}`, 15], [D.base, H.base, [], "Return to base", 0]].filter(s => s[0] !== s[1]);
+  const m = heliMission(H, new Date(), "ift", 2, steps, "Parts run (helicopter)", `Parts run for ${reg}: ${f.mx.part}. When you complete it, ${reg} is back in service within 2 hours.`);
+  m.parts = reg; if (S.reg) stock(S.reg)[f.mx.part]--; ST.ac = H.reg; try { setApp("heli"); } catch (e) {} offer(m); toast(`Parts run offered to ${H.reg}.`);
+}
+{ const _ph = partsHTML; partsHTML = function (A) { let h = _ph(A); try { const f = ST.fl[A.reg] || {}; if (f.mx && f.mx.waitPart) { const S = partSource(A.reg, f.mx.part), q = roadQuote(S.apt, A.base);
+      h = h.replace("</details>", `<p class="why">Or: <button class="ghost" data-partsheli="${A.reg}">Fly it by helicopter</button> <button class="ghost" data-partsroad="${A.reg}">Send by road from ${S.apt}: ${money(q.gbp, "GBP")}, about ${q.hrs} h</button></p></details>`); } } catch (e) {} return h; }; }
+
+// ---------- 8. one live map of every aircraft on the Group tab ----------
+let GMAP = null, GML = null;
+const SECCOL = {medical: "#17A398", aviation: "#B08A45", defence: "#5E7A5A", heli: "#1F55C2"};
+function acPos(reg) {
+  const m = [ST.active, ST.offer].map(byId).find(x => x && (x.tail || x.ac) === reg && x.status === "active"), now = Date.now();
+  if (m) { const i = legNow(m), L = m.legs[i]; if (L && AP[L.a] && AP[L.b]) { if (m.id === ST.active && XP.ok && XP.v.lat != null) return {la: XP.v.lat, lo: XP.v.lon, txt: `${L.cs} ${L.a}–${L.b} (live from the simulator)`, m};
+      const f = Math.max(0, Math.min(1, (now - L.dep) / Math.max(1, L.arr - L.dep))); if (f <= 0) return {la: AP[L.a].la, lo: AP[L.a].lo, txt: `${L.cs} on the ground at ${L.a}, departs ${tLocal(new Date(L.dep), tzOf(m))}`, m};
+      const p = gcPoint(AP[L.a].la, AP[L.a].lo, AP[L.b].la, AP[L.b].lo, f); return {la: p[0], lo: p[1], txt: `${L.cs} ${L.a}–${L.b}, ${Math.round(f * 100)}% of the way`, m}; } }
+  const at = locAny(reg), p = AP[at]; return p ? {la: p.la, lo: p.lo, txt: `${fleetStatus(reg)[1]} at ${at}`} : null;
+}
+function renderGroupMap() {
+  if (typeof L === "undefined") return; let box = $("gmapSec"); if (!box) { const p = $("pane-grp"); if (!p) return; p.insertAdjacentHTML("afterbegin", `<section class="log glass" id="gmapSec" aria-label="Live group map"><div class="logtop"><h2>Live map · every Ember aircraft</h2><span class="why"><span style="color:#17A398">●</span> Medical <span style="color:#B08A45">●</span> Aviation <span style="color:#5E7A5A">●</span> Defence <span style="color:#1F55C2">●</span> Air Ambulance · updates every 10 seconds</span></div><div id="gmap" style="height:420px;border-radius:14px;overflow:hidden"></div></section>`); }
+  if ($("pane-grp").hidden) return;
+  if (!GMAP) { GMAP = L.map("gmap", {worldCopyJump: true}).setView([52, 0], 4);
+    if (L.maplibreGL) try { L.maplibreGL({style: `https://tiles.openfreemap.org/styles/${matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "positron"}`}).addTo(GMAP); GMAP.attributionControl.addAttribution('<a href="https://openfreemap.org">OpenFreeMap</a> &copy; OpenMapTiles Data from OpenStreetMap'); } catch (e) {}
+    GML = L.layerGroup().addTo(GMAP); }
+  GML.clearLayers(); const pts = [];
+  AC.concat(RELIEF.map(r => ({...r, div: undefined}))).forEach(a => { const P = acPos(a.reg); if (!P) return; const sec = a.div || "medical", fly = P.m && /way|simulator/.test(P.txt);
+    const mk = L.circleMarker([P.la, P.lo], {radius: fly ? 10 : 7, color: "#fff", weight: 2, fillColor: SECCOL[sec] || "#17A398", fillOpacity: fly ? 1 : .75}).bindTooltip(`<b>${a.reg}</b> · ${esc(SECN[sec] || "Ember")}${a.type ? ` · ${a.type}` : ""}<br>${esc(P.txt)}${P.m ? `<br>${esc(P.m.label || LABEL[P.m.type] || "")}` : ""}`, {direction: "top"}); mk.addTo(GML); pts.push([P.la, P.lo]); });
+  if (!GMAP._fit && pts.length) { GMAP._fit = 1; GMAP.fitBounds(pts, {padding: [30, 30]}); } setTimeout(() => GMAP && GMAP.invalidateSize(), 50);
+}
+{ const _rg = renderGroup; renderGroup = function () { const r = _rg.apply(this, arguments); try { renderGroupMap(); renderLeases(); } catch (e) { console.error(e); } return r; }; }
+{ const _st = showTab; showTab = function (k) { const r = _st(k); try { if (k === "grp") setTimeout(renderGroupMap, 60); } catch (e) {} return r; }; }
+setInterval(() => { try { if ($("pane-grp") && !$("pane-grp").hidden) renderGroupMap(); } catch (e) {} }, 10000);
+
+// ---------- card sections and buttons ----------
+{ const _rh = realismHTML; realismHTML = function (m) { let x = ""; try { if (m.div === "heli") x = hCrewHTML(m) + siteHTML(m); } catch (e) { console.error(e); } return x + _rh(m); }; }
+document.addEventListener("click", e => { let b; const g = s => e.target.closest(s);
+  if ((b = g("[data-lease]"))) { const [r, d] = b.dataset.lease.split("|"); leaseOut(r, +d); return; }
+  if ((b = g("[data-recall]"))) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Click again: £15,000 break fee"; return; } leaseRecall(b.dataset.recall); return; }
+  if ((b = g("[data-elsell]"))) { emptyLegSell(b.dataset.elsell); return; }
+  if ((b = g("[data-partsroad]"))) { partsRoad(b.dataset.partsroad); return; }
+  if ((b = g("[data-partsheli]"))) { partsHeli(b.dataset.partsheli); return; } });
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.66.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.67");
+const APPVER = () => (window.NL_APPVERSION || "1.67.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.68");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
