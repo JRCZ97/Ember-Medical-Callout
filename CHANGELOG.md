@@ -3,6 +3,11 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.76 (16 Dec 2026)
+- Multi-stop routes: type several ICAO codes in the Destination box (for example EGLL EBBR) and the next Call out flies base – EGLL – EBBR – base. Start the list with the aircraft's own airport (EGCC EGLL EBBR EGCC) to fly the route exactly as typed, which can also end away from base
+- Cancelled, abandoned and missed call-outs from the last 7 days now have an "I flew …" button for each leg, to credit a leg flown anyway to your logbook and profile
+- CTM667 LFPV–EDTL (16 Dec) is restored to your flights as flown
+
 ## 0.75 (16 Dec 2026)
 - Fix: a landing could go unmarked although the flight showed on the live map. Each live-flight step now runs on its own, so a problem in one (for example a SimBrief plan with no waypoints) can no longer stop the landing check, and a landed leg is saved straight away even if a later step has a problem
 

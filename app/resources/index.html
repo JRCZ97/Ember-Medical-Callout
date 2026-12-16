@@ -6293,7 +6293,7 @@ POSTLOAD.push(() => { if (!ST.mig065) { ST.loc = ST.loc || {}; ST.loc["ZK-EMZ"] 
 
 // ==================== 0.64: choose the destination of a manual call-out ====================
 let GO_DEST = null;
-{ const box = $("customBox"); if (box) box.insertAdjacentHTML("afterend", `<div class="tgrp" id="destRow"><span class="lbl" id="l-dest">Destination</span><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="destIcao" aria-labelledby="l-dest" placeholder="Any, or an ICAO code such as YMHB" maxlength="4" autocomplete="off" style="width:260px;text-transform:uppercase"><button class="ghost" id="destClr" hidden>Clear</button><span class="why" id="destTxt">Leave empty for a random destination.</span></div></div>`); }
+{ const box = $("customBox"); if (box) box.insertAdjacentHTML("afterend", `<div class="tgrp" id="destRow"><span class="lbl" id="l-dest">Destination</span><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="destIcao" aria-labelledby="l-dest" placeholder="Any, an ICAO code such as YMHB, or stops: EGLL EBBR" maxlength="60" autocomplete="off" style="width:320px;text-transform:uppercase"><button class="ghost" id="destClr" hidden>Clear</button><span class="why" id="destTxt">Leave empty for a random destination.</span></div></div>`); }
 function destShow() {
   const k = (ST.dest || "").toUpperCase(), t = $("destTxt"), c = $("destClr"), i = $("destIcao"); if (!t) return; if (i && document.activeElement !== i) i.value = k;
   if (c) c.hidden = !k;
@@ -6996,9 +6996,76 @@ if ($("optApi")) {
 POSTLOAD.push(() => { apiUI(); apiMount(); });
 setInterval(() => apiTick(false), 3000);
 
+// ==================== 0.76: credit legs flown on call-outs that ended early ====================
+// A cancelled, abandoned or missed call-out from the last 7 days shows an "I flew …" button for each leg not yet flown.
+function claimLeg(m, i) {
+  if (!m || !m.legs[i]) return; if (!Array.isArray(m.flown)) m.flown = m.legs.map(() => false);
+  m.flown[i] = true; (m.flownAt = m.flownAt || [])[i] = m.flownAt[i] || m.legs[i].arr; m.pilot = m.pilot || ST.pilot;
+  if (m.status !== "done" && m.status !== "abandoned") { m.endedAs = m.status; m.status = "abandoned"; m.doneAt = m.doneAt || Date.now(); }
+  m.claimed = (m.claimed || 0) + 1; if (!ST.active || (byId(ST.active) || {}).ac !== m.ac) { ST.loc = ST.loc || {}; ST.loc[m.ac] = m.legs[i].b; }
+}
+{ const _sb = statusBar; statusBar = function (m) {
+  let s = _sb.apply(this, arguments);
+  if (m && ["cancelled", "abandoned", "missed"].includes(m.status) && Date.now() - (m.call || 0) < 7 * 864e5) {
+    const btns = m.legs.map((L, i) => m.flown && m.flown[i] ? "" : `<button class="btn accept" data-claim="${i}">I flew ${esc(L.cs)} ${L.a}–${L.b}</button>`).join("");
+    if (btns) s += `<div class="state"><span class="grow">Flew a leg of this call-out anyway? Credit it to your logbook and profile.</span>${btns}</div>`;
+  }
+  return s; }; }
+document.addEventListener("click", e => { const b = e.target.closest("[data-claim]"); if (!b || !CUR) return; const i = +b.dataset.claim, L = CUR.legs[i];
+  claimLeg(CUR, i); save(); renderCard(CUR); renderLog(); toast(`${L.cs} ${L.a}–${L.b} marked as flown and added to your logbook.`); });
+// one-off: CTM667 LFPV–EDTL (16 Dec 2026) went missing before it could be marked as flown
+POSTLOAD.push(function mig076() {
+  if (ST.mig076) return; if (!AP.LFPV || !AP.EDTL) return void setTimeout(mig076, 500);   // airports load just after the save
+  ST.mig076 = 1; setTimeout(() => { save(); renderLog(); }, 0);
+  const m = ST.log.find(x => x.legs && x.legs.some(L => L.cs === "CTM667" && L.a === "LFPV" && L.b === "EDTL"));
+  if (m) { const i = m.legs.findIndex(L => L.cs === "CTM667"); if (m.flown && m.flown[i] && ["done", "abandoned", "active"].includes(m.status)) return;
+    if (m.status === "active" || m.status === "offer") { if (!Array.isArray(m.flown)) m.flown = m.legs.map(() => false); m.flown[i] = true; if (m.status === "offer") { m.status = "active"; m.acceptedAt = m.acceptedAt || Date.now(); ST.offer = null; ST.active = m.id; } }
+    else claimLeg(m, i);
+    toast("CTM667 LFPV–EDTL is back in your flights and marked as flown."); return; }
+  const blk = block("LFPV", "EDTL"), arr = Date.UTC(2026, 11, 16, 22, 5), dep = arr - blk * 60000;
+  ST.log.push({id: arr, ref: "CTM667", ac: "F-RAFA", div: "defence", type: "mil", label: "Military support flight", pri: 3, call: dep - 60 * 60000, day: "Wed, 16 Dec 2026", status: "abandoned", endedAs: "missing", acceptedAt: dep - 45 * 60000, doneAt: arr, pilot: ST.pilot, restored: true,
+    legs: [{a: "LFPV", b: "EDTL", dep, arr, blk, fl: cruise("LFPV", "EDTL"), d: Math.round(nm("LFPV", "EDTL")), ppl: [], why: "Flight to Lahr (restored to your flights after the call-out went missing)", cs: "CTM667"}],
+    flown: [true], flownAt: [arr], cs: ["CTM667"], gnd: [], notes: ["Restored in 0.76: the call-out went missing before the leg could be marked as flown."], slots: [], ntc: [], fuelStops: [], needs: [], ocean: {}, turb: {}, atc: {}});
+  if (!ST.active || (byId(ST.active) || {}).ac !== "F-RAFA") { ST.loc = ST.loc || {}; ST.loc["F-RAFA"] = "EDTL"; }
+  toast("CTM667 LFPV–EDTL has been added back to your flights as flown.");
+});
+
+// ==================== 0.76: multi-stop routes from the Destination box ====================
+// Type several ICAO codes (spaces, commas, dashes or > between them). "EGLL EBBR" flies base–EGLL–EBBR–base;
+// a route that starts at the aircraft's airport ("EGCC EGLL EBBR EGCC") is flown exactly as typed, so it can also end somewhere else.
+let GO_ROUTE = null;
+const routeCodes = s => String(s || "").toUpperCase().split(/[\s,>\-–\/]+/).filter(Boolean);
+{ const _ds = destShow; destShow = function () {
+  const C = routeCodes(ST.dest); if (C.length < 2) return _ds.apply(this, arguments);
+  const t = $("destTxt"), c = $("destClr"), i = $("destIcao"); if (!t) return; if (i && document.activeElement !== i) i.value = ST.dest; if (c) c.hidden = false;
+  const bad = C.filter(k => !AP[k]); if (bad.length) { t.textContent = `Not an airport the app knows: ${bad.join(", ")}.`; return; }
+  const short = C.filter(k => !rwOK(k)), A = ac(), home = (ST.loc && ST.loc[A.reg]) || A.base, full = C[0] === home;
+  t.textContent = `Route: ${(full ? C : [home, ...C, ...(C[C.length - 1] === A.base ? [] : [A.base])]).join(" – ")} (${full ? C.length - 1 : C.length + (C[C.length - 1] === A.base ? 0 : 1)} legs). The next Call out flies it.${short.length ? ` Short runway for the Falcon 8X: ${short.join(", ")}.` : ""}`;
+}; }
+document.addEventListener("click", e => { if (!e.target.closest("#go")) return; const C = routeCodes(ST.dest); GO_ROUTE = C.length >= 2 && C.every(k => AP[k]) ? C : null; }, true);
+{ const _b = build; build = function (type, call, A_, retry) {
+  const C = GO_ROUTE; GO_ROUTE = null; const A = A_ || ac();
+  if (!C || A.div === "heli") return _b.apply(this, arguments);
+  const start0 = (ST.loc && ST.loc[A.reg]) || A.base, first = C.find(k => k !== start0) || C[0];
+  GO_DEST = first; const m = _b(type, call, A, retry); if (!m || !m.legs.length) return m;
+  const S = m.legs[0].a, home = A.base || S; m.oneWay = false;
+  const route = C[0] === S ? C.slice() : [S, ...C, ...(C[C.length - 1] === home ? [] : [home])];
+  for (let k = route.length - 1; k > 0; k--) if (route[k] === route[k - 1]) route.splice(k, 1);
+  if (route.length < 2) return m;
+  const L0 = m.legs[0], Ln = m.legs[m.legs.length - 1], gap = Math.min(180 * 60000, Math.max(45 * 60000, m.legs[1] ? m.legs[1].dep - L0.arr : 60 * 60000));
+  const ppl = L0.ppl || [], lead = m.vipgov && m.vipgov.who ? m.vipgov.who.replace(/^the /, "The ") + " and delegation" : ppl[0] ? `${ppl[0].t ? ppl[0].t + " " : ""}${ppl[0].n}${ppl.length > 1 ? " and party" : ""}` : "Crew";
+  const n = route.length - 1, same = m.vipgov && m.legs.every(L => L.cs === L0.cs), cs = same ? Array(n).fill(L0.cs) : missionCS(A, n, new Set());
+  let t = L0.dep; const legs = [];
+  for (let i = 0; i < n; i++) { const a = route[i], b = route[i + 1], blk = block(a, b), last = i === n - 1 && n > 1 && b === S;
+    legs.push({a, b, dep: t, arr: t + blk * 60000, blk, fl: cruise(a, b), d: Math.round(nm(a, b)), ppl: last ? (Ln.ppl || []) : ppl, why: last ? (!A.div ? Ln.why : Ln.ppl && Ln.ppl.length > 1 ? `${lead} returns to ${where(b)}` : `Return to ${where(b)}`) : `${lead} flown to ${where(b)}`, cs: cs[i]});
+    t += blk * 60000 + gap; }
+  m.legs = legs; m.cs = legs.map(L => L.cs); m.slots = []; m.fuelStops = []; m.ocean = {}; m.turb = {};
+  m.multi = route.slice(); m.notes = (m.notes || []).filter(x => !/^Destination chosen by the dispatcher/.test(x)).concat([`Multi-stop route chosen by the dispatcher: ${route.join(" – ")}.`]);
+  ST.dest = ""; save(); setTimeout(destShow, 0); return m; }; }
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.74.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.75");
+const APPVER = () => (window.NL_APPVERSION || "1.75.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.76");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
