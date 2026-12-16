@@ -7236,7 +7236,7 @@ if (!AC.some(a => a.reg === "G-EMEN")) AC.push({div: "maint", reg: "G-EMEN", nam
 APPS.maint = {n: "Ember Engineering", word: "ENGINEERING", call: "AOG desk", tag: "aircraft-on-ground rescue and engineering support", tint: "#D9822B", rgb: "217,130,43"};
 SECN.maint = "Ember Engineering";
 SECRANK.maint = [["Engineering Line Pilot", 0], ["AOG Captain", 50], ["Senior AOG Captain", 200], ["Chief Pilot, Ember Engineering", 600]];
-DTYPES.maint = [["any", "Any job", 1], ["aog", "AOG rescue", 0], ["parts", "Urgent parts run", 0], ["team", "Repair team", 0], ["fleet", "Ember fleet support", 0], ["ferry", "Maintenance ferry", 0], ["engine", "Engine change", 0], ["recovery", "Incident recovery", 0]];
+DTYPES.maint = [["any", "Any job", 1], ["aog", "AOG rescue", 0], ["far", "Long-range AOG", 0], ["insp", "Inspection", 0], ["parts", "Urgent parts run", 0], ["team", "Repair team", 0], ["tooling", "Tooling run", 0], ["embark", "Embarked engineer", 0], ["fleet", "Ember fleet support", 0], ["ferry", "Maintenance ferry", 0], ["engine", "Engine change", 0], ["recovery", "Incident recovery", 0]];
 Object.assign(LABEL, {aog: "AOG rescue", parts: "Urgent parts run", team: "AOG repair team", remote: "Remote medevac", rem: "Repatriation of remains"});
 Object.assign(COL, {aog: "#D9822B", parts: "#B5651D", team: "#8A5A2B", remote: "#2E7D9A", rem: "#5A6582"});
 { const sw = document.querySelector(".appsw > div"); if (sw && !sw.querySelector('[data-app="maint"]')) sw.insertAdjacentHTML("beforeend", `<button data-app="maint" aria-pressed="false">Engineering</button>`); }
@@ -7272,7 +7272,7 @@ function buildAOG(type, call, A, forced) {
   else { team = eng(nEng); const wait = Math.random() < .5;
     steps = (sup ? [[b, sup[0], team, `AOG rescue: collect the ${part} (${kg} kg) from ${sup[1]}`, 25], [sup[0], stuck, team, `Engineers and the ${part} flown to ${what}, grounded with ${fault}`, wait ? fix * 60 + 30 : 20]] : [[b, stuck, team, `AOG rescue: engineers and the ${part} (${kg} kg) flown to ${what}, grounded with ${fault}`, wait ? fix * 60 + 30 : 20]])
       .concat([[stuck, b, wait ? team : [], wait ? `Engineers flown home after the repair (about ${fix} hours on the ramp)` : "Return to base empty: the engineers stay with the aircraft and come home on the airline", 0]]); }
-  return aogMission(A, call, type, 1, steps, type === "parts" ? "Urgent parts run" : "AOG rescue", {al, alt, reg, stuck, fault, part, kg, pax, cost: 6000 + R(15) * 1000, slack: 30 + R(4) * 15, eng: type === "parts" ? 0 : team.length, team: type === "parts" ? [] : team, store: inStock && !sup ? sk : null});
+  return aogMission(A, call, type, 1, steps, type === "parts" ? "Urgent parts run" : "AOG rescue", {al, alt, reg, stuck, fault, part, kg, pax, cost: 6000 + R(15) * 1000, slack: 30 + R(4) * 15, eng: type === "parts" ? 0 : team.length, team: type === "parts" ? [] : team, store: inStock && !sup ? sk : null, fix, sup: sup ? sup[0] : null});
 }
 function aogMission(A, call, type, pri, steps, label, x) {
   const m = mkMission(A, call, steps, type, pri); m.div = "maint"; m.label = label; m.ref = m.ref.replace(/^EMM/, "EME");
@@ -7408,7 +7408,7 @@ function engTeam(A, need) {   // picks rested engineers with the right licences;
   return out;
 }
 // ---------- airlines: contract airlines get most of the calls ----------
-const engAirline = () => { const C = Object.keys(ENG().contracts); if (C.length && Math.random() < .65) { const al = pick(C); return AIRL.find(x => x[0] === al) || pick(AIRL); } return pick(AIRL); };
+const engAirline = () => { const C = Object.keys(ENG().contracts); if (C.length && !(ENG().audit && ENG().audit.open) && Math.random() < .65) { const al = pick(C); return AIRL.find(x => x[0] === al) || pick(AIRL); } return pick(AIRL); };
 const retainer = al => { const x = AIRL.find(a => a[0] === al); return x ? Math.round((6000 + x[3] * 55) / 500) * 500 : 12000; };
 // ---------- cargo, contractors, night stops ----------
 function engFinish(m, A, x) {
@@ -7530,9 +7530,145 @@ document.addEventListener("click", e => { const g = s => e.target.closest(s); le
 { const _f = finance; finance = function (m) { const r = _f(m); try { if (m && m.div === "maint" && (m.fleetFix || m.mferry) && r) { const loc = v => v / FX[r.cur]; r.rev = [{label: `${m.client}: internal recharge`, v: loc(r.cost * FX[r.cur] * 1.05)}]; r.revenue = r.rev[0].v; r.margin = r.revenue - r.cost; r.pct = r.revenue ? r.margin / r.revenue * 100 : 0; r.gbp = {cost: r.cost * FX[r.cur], revenue: r.revenue * FX[r.cur], margin: r.margin * FX[r.cur]}; } } catch (e) {} return r; }; }
 renderEngDesk = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderEngDesk", e); } })(renderEngDesk);
 
+// ==================== 0.84: Engineering: long-range AOG, tooling runs, embarked engineers, inspections, training, suppliers, hangar, audits, response board, statistics, fault-finding ====================
+Object.assign(LABEL, {far: "Long-range AOG", insp: "Inspection", tooling: "Tooling run", embark: "Embarked engineer"}); Object.assign(COL, {far: "#C0561B", insp: "#D9A12B", tooling: "#7A6A58", embark: "#2E7D9A"});
+const FARDEST = ["GMMN", "GMMX", "DTTA", "HECA", "DAAG", "HEGN", "OMDB", "OMAA", "OTHH", "OJAI", "OERK", "OEJN", "OBBI", "BIKF", "BIAR"];
+// ---------- engineers: several licences, courses, hangar duty ----------
+const lics = s => s.lics || [s.lic];
+const engBusy = (s, t) => (s.restUntil || 0) > t || (s.course && s.course.until > t) || (s.hangarUntil || 0) > t;
+function engCourses() { const now = Date.now(); ENG().staff.forEach(s => { if (s.course && s.course.until <= now) { s.lics = [...new Set(lics(s).concat([s.course.lic]))]; addNews("staff", `${s.t} ${s.n} qualifies as ${LIC[s.course.lic].replace(/ \(.*/, "")}`, `Course complete: ${s.t} ${s.n} now holds ${lics(s).join(", ")} at ${s.base}.`); s.course = null; } }); }
+engTeam = function (A, need) {
+  engCourses(); const t = Date.now() + 30 * 60000, pool = engStaff(A.base).filter(s => !engBusy(s, t)), used = new Set(), out = [];
+  need.forEach(lic => { const s = pool.find(x => !used.has(x.id) && lics(x).includes(lic)) || (lic === "B2" || lic === "ENG" ? null : pool.find(x => !used.has(x.id) && lics(x).includes("B1")));
+    if (s) { used.add(s.id); out.push({t: s.t, n: s.n, age: s.age, role: LIC[lic], sid: s.id}); } else { const p_ = person(null, 28, 60); out.push({...p_, role: `Contract ${LIC[lic].replace(/^Licensed /, "").toLowerCase()}`, contract: true}); } });
+  return out; };
+const COURSES = {B2: ["B2 avionics licence course", 5, 6000], ENG: ["Engine specialist course", 7, 9000], B1: ["B1 licence course", 6, 7000]};
+// ---------- supplier relationships ----------
+const supRate = k => { const E = ENG(); E.sup = E.sup || {}; if (E.sup[k] == null) E.sup[k] = 50; return E.sup[k]; };
+const supDisc = k => Math.max(0, Math.min(15, Math.round((supRate(k) - 50) / 3)));
+function supNeglect() { const E = ENG(), wk = Math.floor(Date.now() / 6048e5); if (E.supWeek === wk) return; E.supWeek = wk; SUPPLY.forEach(([k]) => { const last = (E.supUsed || {})[k] || 0; if (Date.now() - last > 21 * 864e5) E.sup[k] = Math.max(10, supRate(k) - 3); }); }
+// ---------- quality audits ----------
+function auditTick() {
+  const E = ENG(), now = Date.now(); if (E.audit && E.audit.open) return; if (now - (E.auditCheck || 0) < 864e5) return; E.auditCheck = now; if (Math.random() > 1 / 30) return;
+  const M = ST.log.filter(m => m.div === "maint" && m.status === "done" && now - (m.doneAt || 0) < 30 * 864e5), team = M.flatMap(m => (m.aog && m.aog.team) || []), con = team.length ? team.filter(p => p.contract).length / team.length : 0;
+  const finding = con > .35 ? `${Math.round(con * 100)}% of engineering work in the last 30 days was done by contractors without full supervision records` : Math.random() < .3 ? pick(["two work packs were signed off without a stamp", "a torque wrench was found out of calibration", "a parts certificate (EASA Form 1) was missing for a fitted part"]) : null;
+  if (!finding) { E.audit = {open: false, t: now, ok: true}; addNews("group", "Ember Engineering passes its aviation-authority audit", "The auditors found no issues. AOG contracts continue as normal."); save(); return; }
+  E.audit = {open: true, t: now, finding}; addNews("group", "Audit finding at Ember Engineering: AOG contracts suspended", `The aviation authority found that ${finding}. Airline AOG contracts are suspended until corrective action is taken.`); toast("Audit finding: Engineering's AOG contracts are suspended until corrective action is taken."); save();
+}
+
+{ const _ep = engPayTick; engPayTick = function () { const E = ENG(); if (E.audit && E.audit.open) return; return _ep.apply(this, arguments); }; }
+// ---------- the hangar at East Midlands ----------
+const HCHK = [["A-check", 2, 2, 14000], ["C-check", 6, 3, 52000], ["cabin refit", 4, 2, 26000], ["landing-gear overhaul", 5, 3, 38000], ["paint strip and inspection", 3, 2, 21000]];
+function hangarOffer() { const E = ENG(); if (E.hangar || (E.hoffer && E.hoffer.until > Date.now())) return; const [al, alt] = pick(AIRL.filter(a => !/787|777|A330/.test(a[1]))), [what, days, n, pay] = pick(HCHK); E.hoffer = {al, alt, reg: fakeReg((AIRL.find(a => a[0] === al) || [])[2] || "G-"), what, days, n, pay, until: Date.now() + 3 * 864e5}; }
+function hangarTick() { const E = ENG(); if (E.hangar && E.hangar.until <= Date.now()) { addAdj(`Hangar: ${E.hangar.al} ${E.hangar.alt} ${E.hangar.reg}, ${E.hangar.what}`, E.hangar.pay, "contract"); addNews("group", `${E.hangar.al} ${E.hangar.alt} leaves the Ember hangar`, `The ${E.hangar.what} on ${E.hangar.reg} is finished at East Midlands.`); E.hangar = null; save(); } hangarOffer(); }
+// ---------- inspections, long-range AOG, tooling runs, embarked engineers ----------
+function engInsp(call, A) {
+  const [al, alt, pre] = engAirline(), stuck = aogDest(A), reg = fakeReg(pre), what = pick(["a bird strike on approach", "a lightning strike in the climb", "a suspected bird strike to the engine", "a hard landing report from the crew"]), team = engTeam(A, ["B1"]), wait = 90 + R(4) * 15;
+  const m = aogMission(A, call, "insp", 1, [[A.base, stuck, team, `Inspection: ${al} ${alt} ${reg} at ${where(stuck)} after ${what}; its next flight is waiting`, wait], [stuck, A.base, team, "Engineer flown home after the inspection", 0]], "Inspection", {al, alt, reg, stuck, fault: `an inspection after ${what}`, part: "inspection kit", kg: 20, pax: 0, cost: 9000, slack: 15 + R(2) * 5, eng: 1, team, fix: wait / 60, strict: true});
+  m.notes.push("Strict window: if you are more than 30 minutes late the airline cancels the flight. That counts as a missed deadline and the fee drops to 40%."); return m;
+}
+function engFar(call, A) {
+  const L = FARDEST.filter(k => AP[k] && rwOK(k) && nm(A.base, k) >= 700); if (!L.length) return null; const [al, alt, pre, seats] = engAirline(), stuck = pick(L), reg = fakeReg(pre), [fault, part, kg, n, fix] = pick(AOGF.filter(f => !/fan blade/.test(f[1])));
+  const team = engTeam(A, n === 1 ? ["B1"] : ["B1", /air-data|lightning/.test(fault) ? "B2" : "B1"]);
+  const m = aogMission(A, call, "far", 1, [[A.base, stuck, team, `Long-range AOG: engineers and the ${part} (${kg} kg) flown to ${al} ${alt} ${reg} at ${where(stuck)}, grounded with ${fault}`, Math.max(fix * 60 + 30, 11 * 60)], [stuck, A.base, team, `Engineers flown home after the repair, once the crew has rested`, 0]], "Long-range AOG", {al, alt, reg, stuck, fault, part, kg, pax: Math.round(seats * .85), cost: 12000 + R(10) * 1000, slack: 45 + R(4) * 15, eng: team.length, team, fix, far: true});
+  m.notes.push("Long-range AOG: the fee is 35% higher. The crew rests at least 11 hours before the flight home; plan a fuel stop if the aircraft's range or the weather needs one."); return m;
+}
+const TKIT = [["an engine stand", 420], ["a borescope kit", 60], ["a nitrogen cart", 350], ["two tyre cages", 280], ["a wheel dolly and jacks", 190], ["a hydraulic test rig", 310]];
+function engTooling(call, A) {
+  const kit = pick(TKIT), other = AC.filter(a => a.div === "maint" && a.reg !== A.reg).map(a => a.base).concat(SUPPLY.map(s => s[0]).concat(MRO.map(x => x[0]))).filter(k => AP[k] && k !== A.base), to = pick(other), internal = AC.some(a => a.div === "maint" && a.base === to);
+  const crew = [{...person(null, 26, 55), role: "Loadmaster"}];
+  const m = mkMission(A, call, [[A.base, to, crew, `Tooling run: ${kit[0]} (${kit[1]} kg) flown to ${where(to)}${internal ? " for the Ember Engineering base" : ""}`, 45], [to, A.base, crew, "Return to base", 0]], "tooling", 3);
+  m.div = "maint"; m.label = "Tooling run"; m.ref = m.ref.replace(/^EMM/, "EME"); m.client = internal ? "Ember Engineering (internal)" : "Equipment hire customer"; m.slots = []; m.fuelStops = []; m.needs = []; m.ocean = {}; m.turb = {}; m.atc = {};
+  m.legs[0].cargo = kit[1]; m.tooling = {kit: kit[0], kg: kit[1], to, internal};
+  m.aog = {al: m.client, alt: "", reg: "", stuck: to, fault: "a tooling delivery", part: kit[0], kg: kit[1], pax: 0, cost: 0, slack: 180, eng: 0, team: [], leg: 0, deadline: m.legs[0].arr + 180 * 60000, internal: true};
+  m.notes.push(`Bulky load: ${kit[0]} fills most of the cabin. At most two people travel, and the load is strapped down on the cargo floor.`); return m;
+}
+function engEmbark(call, A) {
+  const [al, alt, pre] = engAirline(), from = aogDest(A), to = pick(Object.keys(AP).filter(k => EUROPE.has(AP[k].k) && AP[k].rw >= 2000 && rwOK(k) && k !== from && k !== A.base && (d => d >= 200 && d <= 900)(nm(from, k)))), reg = fakeReg(pre);
+  const eng = engTeam(A, ["B1"]), m = mkMission(A, call, [[A.base, to, [], `Positioning to ${where(to)} to collect the Ember engineer flying on ${al} ${reg}'s first service after its repair`, 40], [to, A.base, eng, "Embarked engineer flown home", 0]], "embark", 3);
+  m.div = "maint"; m.label = "Embarked engineer"; m.ref = m.ref.replace(/^EMM/, "EME"); m.client = `${al} maintenance control`; m.slots = []; m.fuelStops = []; m.needs = []; m.ocean = {}; m.turb = {}; m.atc = {};
+  const eta = m.legs[0].arr + (20 + R(4) * 10) * 60000, fl = `${al} ${alt} ${reg}`;
+  m.embark = {from, to, eta, fl}; m.aog = {al, alt, reg, stuck: to, fault: "an embarked engineer collection", part: "the engineer's toolkit", kg: 25, pax: 0, cost: 4000, slack: (eta - m.legs[0].arr) / 60000 + 20, eng: 1, team: eng, leg: 0, deadline: eta + 20 * 60000};
+  m.notes.push(`${eng[0].t} ${eng[0].n} flies on ${fl}'s first passenger flight after its repair, ${from} to ${to}, watching the repaired system in flight. It lands at ${tLocal(new Date(eta), AP[to].tz)} local: be there to bring the engineer home.`); return m;
+}
+{ const _b = build; build = function (type, call, A_, retry) { const A = A_ || ac();
+    if (A && A.div === "maint") { let m = null; const t = type === "any" ? wpick(["far", "insp", "tooling", "embark", "x"], [6, 9, 6, 6, 73]) : type;
+      try { if (t === "far") m = engFar(call, A); else if (t === "insp") m = engInsp(call, A); else if (t === "tooling") m = engTooling(call, A); else if (t === "embark") m = engEmbark(call, A); } catch (e) { console.error(e); }
+      if (m) { GO_DEST = null; GO_ROUTE = null; return engPost(m, A); }
+      return engPost(_b(["far", "insp", "tooling", "embark"].includes(type) ? "aog" : type, call, A_, retry), A); }
+    return _b(type, call, A_, retry); }; }
+function engPost(m, A) {   // suppliers: handling time and discount; fault-finding options
+  if (!m || !m.aog) return m;
+  const si = m.legs.findIndex((L, i) => i < m.aog.leg && SUPPLY.some(s => s[0] === L.b)); if (si >= 0) { const k = m.legs[si].b, r = supRate(k), d = r >= 75 ? -10 : r <= 30 ? 15 : 0; if (d) shiftLegs(m, si + 1, d * 60000); m.aog.deadline += Math.max(0, d) * 60000;
+    m.aog.supAt = k; const price = (STOCK[storeKey(m.aog.part) || ""] || [0, 8000])[1], disc = supDisc(k); m.xcost = (m.xcost || []).concat([{cat: "Parts", label: `${m.aog.part} from ${(SUPPLY.find(s => s[0] === k) || [])[1] || k}${disc ? ` (${disc}% relationship discount)` : ""}`, gbp: price * (1 - disc / 100)}]);
+    m.notes.push(`Spares centre at ${k}: relationship ${r}/100${d < 0 ? ", so the part is ready on the ramp and handling is 10 minutes quicker" : d > 0 ? ", so handling takes 15 minutes longer" : ""}.`); }
+  const FF = {windscreen: ["A heating element arcing in the windscreen laminate", "A failed windscreen wiper motor", "A loose cockpit window seal"], brake: ["A worn brake stack overheating", "A sticking anti-skid valve", "A low tyre pressure"], starter: ["A seized starter valve", "A blown fuse on the start panel", "Low bleed-air pressure from the APU"],
+    hyd: ["A failed pump drive shaft", "A clogged hydraulic filter", "A faulty pressure sensor"], apu: ["A failed APU starter generator", "Contaminated APU fuel", "A tripped fire-detection loop"], flap: ["A jammed flap actuator", "A faulty flap position sensor", "A loose flap track roller"], nws: ["A cracked steering actuator", "A worn steering cable", "A faulty tiller sensor"],
+    adc: ["A failed air-data computer", "A blocked pitot probe", "A wiring fault behind the panel"], wheel: ["A burst tyre from a dragging brake", "A damaged wheel bearing", "Debris on the runway"], fuelpump: ["A leaking pump shaft seal", "A cracked fuel line", "A loose access panel"]};
+  const k = storeKey(m.aog.part || ""); if (k && FF[k] && m.aog.team && m.aog.team.length) { const opts = FF[k].slice(), ans = opts[0]; m.ff = {opts: opts.sort(() => Math.random() - .5), ans, pick: null}; }
+  return m;
+}
+// late inspections: the airline cancels its flight
+{ const _af = aogFactor; aogFactor = function (m) { const r = _af(m), t = aogArr(m); if (m && m.aog && m.aog.strict && t && t - m.aog.deadline > 30 * 60000) return {f: .4, txt: "more than 30 minutes late: the airline cancelled its flight (40% of the fee)"}; if (m && m.aog && m.aog.far && r.f >= 1) return {f: r.f * 1.35, txt: r.txt + " · long-range rate +35%"}; if (m && m.aog && m.aog.far) return {f: r.f * 1.35, txt: r.txt + " · long-range rate"}; return r; }; }
+// fault-finding: pick the likely cause when the engineers arrive
+document.addEventListener("click", e => { const b = e.target.closest("[data-ff]"); if (!b || !CUR || !CUR.ff || CUR.ff.pick) return; const m = CUR, ok = m.ff.opts[+b.dataset.ff] === m.ff.ans; m.ff.pick = m.ff.opts[+b.dataset.ff]; m.ff.ok = ok;
+  const j = m.aog.leg + 1; if (m.legs[j] && m.legs[j].ppl && m.legs[j].ppl.length && !(m.flown && m.flown[j])) shiftLegs(m, j, (ok ? -40 : 45) * 60000);
+  m.notes.push(ok ? `Fault found first time: ${m.ff.ans.toLowerCase()}. The repair finishes about 40 minutes sooner.` : `First guess wrong (${m.ff.pick.toLowerCase()}); the real cause was ${m.ff.ans.toLowerCase()}. The repair takes about 45 minutes longer.`);
+  save(); renderCard(m); toast(ok ? "Good call: fault found first time." : "Not that one: the engineers found the real cause."); });
+{ const _rh = realismHTML; realismHTML = function (m) { let h = _rh(m), x = "";
+    try { if (m.ff && (m.status === "active" || m.status === "offer")) x += `<div class="aogbox"><b>Fault-finding</b><p class="why" style="margin:4px 0 6px">${m.ff.pick ? `Chosen: ${esc(m.ff.pick)} · ${m.ff.ok ? "correct" : `the real cause was ${esc(m.ff.ans)}`}` : "What's the most likely cause? A correct call shortens the repair; a wrong one lengthens it."}</p>${m.ff.pick ? "" : m.ff.opts.map((o, i) => `<button class="ghost" data-ff="${i}" style="margin:0 6px 6px 0">${esc(o)}</button>`).join("")}</div>`;
+      if (m.embark) x += `<p class="opsn">${esc(m.embark.fl)} lands at ${m.embark.to} ${tLocal(new Date(m.embark.eta), AP[m.embark.to].tz)} local with the Ember engineer on board (from ${m.embark.from}).</p>`;
+      if (m.tooling) x += `<p class="opsn">Cargo: ${esc(m.tooling.kit)}, ${m.tooling.kg} kg, strapped to the cargo floor. At most two people on board.</p>`;
+    } catch (e) {}
+    return h + x; }; }
+{ const _oe = outcomeExtra; outcomeExtra = function (m, o) { const r = _oe(m, o); try { if (m.ff && m.ff.pick) { o.score += m.ff.ok ? 4 : -3; o.notes.push(m.ff.ok ? "Fault found first time." : "The first fault-finding guess was wrong."); } } catch (e) {} return r; }; }
+// finance: long-range rate, tooling runs and embarked engineers
+{ const _f = finance; finance = function (m) { const r = _f(m); try { if (m && m.div === "maint" && m.tooling && r) { const loc = v => v / FX[r.cur], bh = r.bh || 0; r.rev = [{label: m.tooling.internal ? "Ember Engineering (internal recharge)" : `Equipment delivery: ${bh.toFixed(1)} block hours at ${money(loc(5200), r.cur)}`, v: m.tooling.internal ? r.cost * 1.05 : loc(bh * 5200 + 1500)}]; r.revenue = r.rev[0].v; r.margin = r.revenue - r.cost; r.pct = r.revenue ? r.margin / r.revenue * 100 : 0; r.gbp = {cost: r.cost * FX[r.cur], revenue: r.revenue * FX[r.cur], margin: r.margin * FX[r.cur]}; } } catch (e) {} return r; }; }
+// on completion: suppliers used, rest for embarked engineers
+{ const _af2 = afterFlight; afterFlight = function (m) { const r = _af2.apply(this, arguments); try { if (m && m.status === "done" && m.div === "maint") { const E = ENG(); if (m.aog && m.aog.supAt) { E.sup = E.sup || {}; E.supUsed = E.supUsed || {}; E.sup[m.aog.supAt] = Math.min(100, supRate(m.aog.supAt) + 6); E.supUsed[m.aog.supAt] = Date.now(); }
+      m.respMin = m.aog && aogArr(m) ? Math.round((aogArr(m) - m.call) / 60000) : null; save(); } } catch (e) {} return r; }; }
+// ---------- the Engineering desk, rebuilt with sections ----------
+function engStats() {
+  const M = ST.log.filter(m => m.div === "maint" && m.status === "done"), R_ = M.filter(m => m.respMin), avg = R_.length ? Math.round(R_.reduce((a, m) => a + m.respMin, 0) / R_.length) : null, by = {};
+  M.filter(m => m.aog && !m.aog.internal && aogArr(m)).forEach(m => { const k = m.aog.al, b = by[k] = by[k] || {n: 0, ok: 0}; b.n++; if (aogFactor(m).f >= 1) b.ok++; });
+  const parts = M.filter(m => m.aog && m.aog.store).length, con = M.reduce((a, m) => a + (m.xcost || []).filter(x => /contract engineer/.test(x.label)).reduce((s, x) => s + x.gbp, 0), 0), rev = {};
+  M.forEach(m => { const f = finance(m); rev[m.ac] = (rev[m.ac] || 0) + (f.gbp ? f.gbp.revenue : 0); });
+  return {jobs: M.length, avg, by, parts, con, rev};
+}
+renderEngDesk = function () {
+  const el = $("engDesk"); if (!el) return; let A; try { A = ac(); } catch (e) { return; } if (!A || A.div !== "maint") { el.hidden = true; return; } el.hidden = false;
+  engCourses(); hangarOffer(); const E = ENG(), st = engStore(A.base), staff = engStaff(A.base), now = Date.now(), C = Object.keys(E.contracts), open = ST.engOpen = ST.engOpen || {board: true};
+  const sec = (k, title, body) => `<details class="ec" data-engsec="${k}"${open[k] ? " open" : ""}><summary><b>${title}</b></summary>${body}</details>`;
+  // response board
+  const live = ST.log.filter(m => m.div === "maint" && m.aog && !m.aog.internal && (["offer", "active"].includes(m.status) || (m.status === "done" && now - (m.doneAt || 0) < 2 * 864e5))).slice(-8).reverse();
+  const board = live.length ? `<table>${live.map(m => { const arr = aogArr(m) || m.legs[m.aog.leg].arr, fixH = m.aog.fix || 3, rts = arr + fixH * 3600000, pct = Math.max(0, Math.min(100, Math.round((now - arr) / (fixH * 3600000) * 100))), tz = AP[m.aog.stuck].tz;
+      return `<tr><td><b>${esc(m.aog.al)} ${esc(m.aog.reg)}</b> at ${m.aog.stuck}<br><span class="why">${esc(m.aog.fault)}</span></td><td>${now < arr ? `On blocks ${tLocal(new Date(arr), tz)}` : pct < 100 ? `Repair ${pct}% · back in service ${tLocal(new Date(rts), tz)}` : `<span class="ok">Back in service ${tLocal(new Date(rts), tz)}</span>`}</td></tr>`; }).join("")}</table>` : `<p class="why">No grounded aircraft right now.</p>`;
+  const S = engStats();
+  const stats = `<table><tr><td>Jobs completed</td><td>${S.jobs}</td></tr><tr><td>Average response (call to on blocks)</td><td>${S.avg == null ? "–" : `${Math.floor(S.avg / 60)} h ${S.avg % 60} min`}</td></tr><tr><td>Parts used from the stores</td><td>${S.parts}</td></tr><tr><td>Contractor spend</td><td>${money(S.con, "GBP")}</td></tr>
+    ${Object.entries(S.by).map(([k, b]) => `<tr><td>Deadlines met: ${esc(k)}</td><td>${Math.round(b.ok / b.n * 100)}% of ${b.n}</td></tr>`).join("")}${Object.entries(S.rev).map(([k, v]) => `<tr><td>Revenue: ${k}</td><td>${money(v, "GBP")}</td></tr>`).join("")}<tr><td>Ember fleet hours saved</td><td>${E.saved}</td></tr></table>`;
+  const contracts = `${E.audit && E.audit.open ? `<p class="why low">Suspended after an audit finding: ${esc(E.audit.finding)}. <button class="ghost" id="engFix">Corrective action £5,000</button></p>` : ""}<table>${C.map(al => { const c = E.contracts[al], miss = (c.missed || []).filter(t => now - t < 90 * 864e5).length; return `<tr><td><b>${esc(al)}</b><br><span class="why">${money(retainer(al), "GBP")}/month · ${c.jobs || 0} job${c.jobs === 1 ? "" : "s"} · <span class="${miss ? "low" : ""}">${miss}/3 missed (90 days)</span></span></td><td><button class="ghost" data-engend="${esc(al)}">End</button></td></tr>`; }).join("") || `<tr><td class="why">No contracts yet. Contract airlines send most AOG calls and pay a monthly retainer; three missed deadlines in 90 days and they leave.</td><td></td></tr>`}
+    ${C.length < 3 ? `<tr><td><select id="engSign" class="fld" style="width:auto;text-align:left">${AIRL.filter(x => !C.includes(x[0])).slice(0, 10).map(x => `<option value="${esc(x[0])}">${esc(x[0])} · ${money(retainer(x[0]), "GBP")}/month</option>`).join("")}</select></td><td><button class="ghost" id="engSignBtn">Sign</button></td></tr>` : ""}</table>`;
+  const parts = `<table>${Object.entries(STOCK).map(([k, [nm_, price]]) => `<tr><td>${esc(nm_)}</td><td class="n"><span class="${st[k] ? "ok" : "low"}">${st[k] || 0}</span></td><td><button class="ghost" data-engbuy="${k}">Buy ${money(price, "GBP")}</button></td></tr>`).join("")}</table>`;
+  const sups = `<table>${SUPPLY.map(([k, who]) => { const r = supRate(k); return `<tr><td><b>${k}</b> ${esc(who.replace(/^the /, ""))}<br><span class="why">${supDisc(k) ? `${supDisc(k)}% discount · ` : ""}${r >= 75 ? "parts ready on the ramp" : r <= 30 ? "slow handling" : "normal handling"}</span></td><td><span class="${r >= 60 ? "ok" : r <= 30 ? "low" : ""}">${r}/100</span></td></tr>`; }).join("")}</table><p class="why">Each job through a spares centre improves the relationship; three weeks without using one lets it slip.</p>`;
+  const engs = `<table>${staff.map(s => { const dd = t => dLocal(new Date(t), A.tz).replace(/^\w+, /, "").replace(/ \d{4}$/, ""), busy = s.course && s.course.until > now ? `<span class="rest">On a course until ${dd(s.course.until)}</span>` : (s.hangarUntil || 0) > now ? `<span class="rest">Hangar until ${dd(s.hangarUntil)}</span>` : (s.restUntil || 0) > now ? `<span class="rest">Resting until ${tLocal(new Date(s.restUntil), A.tz)}</span>` : `<span class="ok">Available</span>`;
+      const can = Object.keys(COURSES).filter(l => !lics(s).includes(l)); return `<tr><td><b>${esc(s.t + " " + s.n)}</b><br><span class="why">${lics(s).map(l => LIC[l].replace(/ \(.*/, "").replace("Licensed aircraft engineer", "B1 engineer")).join(" + ")} · ${s.jobs || 0} job${s.jobs === 1 ? "" : "s"}</span></td><td>${busy}${can.length && !engBusy(s, now) ? `<br><select class="fld" data-engcourse="${s.id}" style="width:100%;max-width:190px;text-align:left;min-height:28px;font-size:12.5px;margin-top:4px"><option value="">Send on a course…</option>${can.map(l => `<option value="${l}">${COURSES[l][0]} · ${COURSES[l][1]} days · ${money(COURSES[l][2], "GBP")}</option>`).join("")}</select>` : ""}</td></tr>`; }).join("")}</table>`;
+  const hg = A.base !== "EGNX" ? `<p class="why">The Ember hangar is at East Midlands (EGNX).</p>` : E.hangar ? `<p><b>${esc(E.hangar.al)} ${esc(E.hangar.alt)} ${esc(E.hangar.reg)}</b>: ${esc(E.hangar.what)}, finished ${dLocal(new Date(E.hangar.until), "Europe/London")}. Pays ${money(E.hangar.pay, "GBP")} on completion; ${E.hangar.n} engineers tied up.</p>` : E.hoffer ? `<p>${esc(E.hoffer.al)} offers its ${esc(E.hoffer.alt)} ${esc(E.hoffer.reg)} for a ${esc(E.hoffer.what)}: ${E.hoffer.days} days, ${E.hoffer.n} engineers, ${money(E.hoffer.pay, "GBP")}.</p><button class="ghost" id="engHangar">Take it on</button> <span class="why">Engineers in the hangar can't go on AOG calls.</span>` : "";
+  el.innerHTML = `<style>#engDesk .ec{min-width:0}#engDesk details[data-engsec="engineers"] td:last-child{white-space:normal;width:46%}#engDesk details[data-engsec="hangar"] p{font-size:14px;margin:6px 0}</style><h3>Engineering desk · ${A.base}</h3><div class="eg">${sec("board", "AOG response board", board)}${sec("contracts", `AOG contracts (${C.length}/3)`, contracts)}${sec("hangar", "Hangar", hg)}${sec("engineers", "Engineers and training", engs)}${sec("parts", "Parts store", parts)}${sec("sup", "Spares centres", sups)}${sec("stats", "Statistics", stats)}</div>`;
+};
+renderEngDesk = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderEngDesk", e); } })(renderEngDesk);
+document.addEventListener("toggle", e => { const d = e.target; if (d && d.dataset && d.dataset.engsec) { (ST.engOpen = ST.engOpen || {})[d.dataset.engsec] = d.open; save(); } }, true);
+document.addEventListener("change", e => { const s = e.target.closest("[data-engcourse]"); if (!s || !s.value) return; const E = ENG(), st_ = E.staff.find(x => x.id === s.dataset.engcourse), c = COURSES[s.value]; if (!st_) return;
+  st_.course = {lic: s.value, until: Date.now() + c[1] * 864e5}; addAdj(`Training: ${c[0]} for ${st_.t} ${st_.n}`, -c[2], "training"); save(); renderEngDesk(); toast(`${st_.t} ${st_.n} starts the ${c[0]}.`); });
+document.addEventListener("click", e => { const g = s => e.target.closest(s); const E = ENG();
+  if (g("#engHangar") && E.hoffer) { const H = E.hoffer, staff = engStaff("EGNX").filter(s => !engBusy(s, Date.now())).filter(s => lics(s).includes("B1")).slice(0, H.n); if (staff.length < H.n) { toast("Not enough rested B1 engineers at East Midlands for this check."); return; }
+    E.hangar = {...H, until: Date.now() + H.days * 864e5, eng: staff.map(s => s.id)}; staff.forEach(s => s.hangarUntil = E.hangar.until); E.hoffer = null; save(); renderEngDesk(); toast(`${H.al} ${H.alt} is in the Ember hangar for ${H.days} days.`); }
+  if (g("#engFix") && E.audit && E.audit.open) { addAdj("Audit corrective action", -5000, "invest"); E.audit = {open: false, t: Date.now(), fixed: true}; addNews("group", "Ember Engineering closes its audit finding", "Corrective action is complete and AOG contracts are back in force."); save(); renderEngDesk(); toast("Audit finding closed: AOG contracts are back in force."); }
+});
+setInterval(() => { try { engCourses(); hangarTick(); auditTick(); supNeglect(); const d = $("engDesk"); if (d && !d.hidden && !d.matches(":focus-within")) renderEngDesk(); } catch (e) {} }, 30000);
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.82.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.83");
+const APPVER = () => (window.NL_APPVERSION || "1.83.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.84");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

@@ -3,6 +3,12 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.84 (16 Dec 2026)
+- New Engineering jobs: long-range AOG to North Africa, the Middle East and Iceland (35% higher fee, crew rest before the flight home), inspections after bird or lightning strikes (strict window: more than 30 minutes late and the airline cancels its flight), tooling runs (engine stands, borescopes, nitrogen carts and more, at most two people on board) and embarked engineers (an Ember engineer rides an airline's first flight after a repair; collect them at the destination)
+- Fault-finding: on AOG jobs, pick the likely cause when the engineers arrive. A correct call shortens the repair by about 40 minutes, a wrong one adds 45
+- The Engineering desk now has collapsible sections: an AOG response board (grounded aircraft, on-blocks time, repair progress and return to service), the hangar at East Midlands (take airline checks for steady income, tying up engineers), engineers and training (B2, engine-specialist and B1 courses add licences; engineers on a course are unavailable), spares centres (relationships improve with use, giving discounts and faster handling, and slip when ignored), and statistics (response time, deadlines met per airline, parts used, contractor spend and revenue per aircraft)
+- Random aviation-authority audits: a finding (too much contractor work, or a paperwork problem) suspends the AOG contracts and their retainers until corrective action is paid for
+
 ## 0.83 (16 Dec 2026)
 - Ember Engineering grows: a second aircraft, D-AEMH at Hamburg (EDDH), with its own livery, roster and parts store
 - New Engineering jobs: Ember fleet support (engineers and parts to an Ember aircraft in the hangar or with a defect; it returns to service sooner and the hours saved are counted), maintenance ferries (an Ember Falcon 8X home from a heavy check, under permit restrictions such as unpressurised at FL100 or gear down), two-stage engine changes (survey team, then next day the engine-change crew and 650 kg of tooling) and incident recoveries (recovery team and lifting gear out, picked up days later)
