@@ -5466,7 +5466,7 @@ function xferTick() { Object.entries(ST.xfer || {}).forEach(([reg, x]) => { if (
 
 // ---------- 12. section ranks and awards ----------
 const SECRANK = {medical: [["Flight Officer", 0], ["Medevac Captain", 100], ["Senior Medevac Captain", 300], ["Chief Pilot, Ember Medical", 1000]], aviation: [["Charter First Officer", 0], ["Charter Captain", 50], ["Senior Charter Captain", 200], ["Chief Pilot, Ember Aviation", 600]], defence: [["Line Pilot", 0], ["Mission Captain", 50], ["Senior Mission Captain", 200], ["Chief Pilot, Ember Defence", 600]]};
-function secHours(pid) { const o = {medical: 0, aviation: 0, defence: 0, heli: 0}; ST.log.forEach(m => { if (m.status !== "done" || (m.pilot || "p1") !== (pid || ST.pilot) || (ST.statsFrom && !m.imp && (m.doneAt || m.call) < ST.statsFrom)) return; o[secOf(m)] += m.legs.reduce((a, L) => a + L.blk, 0) / 60; }); return o; }
+function secHours(pid) { const o = {medical: 0, aviation: 0, defence: 0, heli: 0, maint: 0}; ST.log.forEach(m => { if (m.status !== "done" || (m.pilot || "p1") !== (pid || ST.pilot) || (ST.statsFrom && !m.imp && (m.doneAt || m.call) < ST.statsFrom)) return; o[secOf(m)] += m.legs.reduce((a, L) => a + L.blk, 0) / 60; }); return o; }
 const secRank = (sec, h) => { const L = SECRANK[sec]; let k = 0; L.forEach((r, i) => { if (h >= r[1]) k = i; }); return {name: L[k][0], next: L[k + 1]}; };
 { const _aw = awardsFor; awardsFor = function (year) { const A = _aw(year); if (!A) return A; try {
     const M = ST.log.filter(m => m.status === "done" && new Date(m.call).getUTCFullYear() === year), byP = sec => { const c = {}; M.filter(m => secOf(m) === sec).forEach(m => { const p = m.pilot || "p1"; c[p] = (c[p] || 0) + m.legs.reduce((a, L) => a + L.blk, 0) / 60; }); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]; };
@@ -5484,7 +5484,7 @@ function secStats(sec) {
   return {n: ACs.length, air, mx, free: ACs.length - air - mx, missions: M.length, rev, cost, duty};
 }
 function renderGroup() {
-  const el = $("grpBox"); if (!el) return; const secs = ["medical", "aviation", "defence", "heli"], S = Object.fromEntries(secs.map(s => [s, secStats(s)]));
+  const el = $("grpBox"); if (!el) return; const secs = ["medical", "aviation", "defence", "heli", "maint"], S = Object.fromEntries(secs.map(s => [s, secStats(s)]));
   const pilotsAll = []; for (const k in ST.crews) (ST.crews[k] || []).forEach(c => { if (/Captain|First Officer/.test(c.role)) pilotsAll.push([k, c]); });
   el.innerHTML = `<div class="grpg">${secs.map(s => { const x = S[s]; return `<div class="grpc" data-sec="${s}"><b>${SECN[s]}</b><div class="ldstats">${[["Aircraft", x.n], ["Flying", x.air], ["In the hangar", x.mx], ["Crew on duty", x.duty]].map(([k, v]) => `<div class="tile"><small>${k}</small><b>${v}</b></div>`).join("")}</div>
       <p class="why">This month: ${x.missions} mission${x.missions === 1 ? "" : "s"} · revenue ${money(x.rev, "GBP")} · costs ${money(x.cost, "GBP")} · <b style="color:${x.rev - x.cost >= 0 ? "#1E9E4A" : "var(--red)"}">${x.rev - x.cost >= 0 ? "profit" : "loss"} ${money(Math.abs(x.rev - x.cost), "GBP")}</b></p></div>`; }).join("")}</div>
@@ -5504,7 +5504,7 @@ function renderGroup() {
 function renderSections() {
   let el = $("secBox"); if (!el) { const car = $("pane-car"); if (!car) return; const s = document.createElement("section"); s.className = "log glass"; s.setAttribute("aria-label", "Section ranks and clearances"); s.innerHTML = `<div class="logtop"><h2>Section ranks and security clearance</h2></div><div id="secBox"></div>`; car.prepend(s); el = $("secBox"); }
   const H = secHours(), c = clear();
-  el.innerHTML = `<div class="ldstats">${["medical", "aviation", "defence", "heli"].map(s => { const r = secRank(s, H[s]); return `<div class="tile"><small>${SECN[s]}</small><b>${esc(r.name)}</b><small>${Math.round(H[s])} h${r.next ? ` · ${r.next[0]} at ${r.next[1]} h` : ""}</small></div>`; }).join("")}</div>
+  el.innerHTML = `<div class="ldstats">${["medical", "aviation", "defence", "heli", "maint"].map(s => { const r = secRank(s, H[s]); return `<div class="tile"><small>${SECN[s]}</small><b>${esc(r.name)}</b><small>${Math.round(H[s])} h${r.next ? ` · ${r.next[0]} at ${r.next[1]} h` : ""}</small></div>`; }).join("")}</div>
     <p class="why">Clearance: <b>${CLV[c.lvl]}</b>${c.apply ? ` · ${CLV[c.apply.lvl]} being processed, due ${dLocal(new Date(c.apply.until), "Europe/London")}` : ""}. Ember Defence needs a Baseline check for logistics and exercises, Security Check for government flights and evacuations, and Developed Vetting for heads of government.</p>
     ${c.apply ? "" : [2, 3].filter(l => l > c.lvl).map(l => `<button class="ghost" data-clear="${l}">Apply for ${CLV[l]} (${CLDAYS[l]} days)</button>`).join(" ")}`;
 }
@@ -5730,7 +5730,7 @@ function insHTML() { const I = incidents().filter(x => Date.now() - x.t < 365 * 
 
 // ---------- 9. mission postcards ----------
 async function postcard(m) {
-  const W = 1200, H = 630, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d"), sec = secOf(m), tint = {medical: "#17A398", aviation: "#B08A45", defence: "#5E7A5A", heli: "#1F55C2"}[sec];
+  const W = 1200, H = 630, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d"), sec = secOf(m), tint = {medical: "#17A398", aviation: "#B08A45", defence: "#5E7A5A", heli: "#1F55C2", maint: "#D9822B"}[sec];
   const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#101B3B"); bg.addColorStop(1, "#1E2E63"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
   const apts = [m.legs[0].a, ...m.legs.map(L => L.b)].filter(k => AP[k]), la = apts.map(k => AP[k].la), lo = apts.map(k => AP[k].lo);
   const box = {x: 40, y: 120, w: 700, h: 460}, la0 = Math.min(...la), la1 = Math.max(...la), lo0 = Math.min(...lo), lo1 = Math.max(...lo), sp = Math.max(la1 - la0, (lo1 - lo0) * .6, 2) * 1.25, cla = (la0 + la1) / 2, clo = (lo0 + lo1) / 2;
@@ -6311,7 +6311,7 @@ document.addEventListener("click", e => { if (e.target.closest("#go")) GO_DEST =
     const k = GO_DEST; GO_DEST = null; if (!k) return _b(type, call, A_, retry);
     const A = A_ || ac(), t = !A.div ? (block(A.base, k) > 230 ? "long" : "rep") : A.div === "defence" ? "gov" : "vip";
     FORCE_DEST = k; let m; try { m = _b(t, call, A, retry); } finally { FORCE_DEST = null; }
-    if (m && !m.legs.some(L => L.a === k || L.b === k)) { toast(`Couldn't route to ${k}: a random call-out was built instead.`); }
+    if (m && !m.legs.some(L => L.a === k || L.b === k)) { if (!window.__multiOn) toast(`Couldn't route to ${k}: a random call-out was built instead.`); }
     else if (m) { m.notes = (m.notes || []).concat([`Destination chosen by the dispatcher: ${k} (${where(k)}).`]); ST.dest = ""; save(); setTimeout(destShow, 0); }
     return m; }; }
 setTimeout(destShow, 1500);
@@ -6863,7 +6863,7 @@ function partsHeli(reg) {
 
 // ---------- 8. one live map of every aircraft on the Group tab ----------
 let GMAP = null, GML = null;
-const SECCOL = {medical: "#17A398", aviation: "#B08A45", defence: "#5E7A5A", heli: "#1F55C2"};
+const SECCOL = {medical: "#17A398", aviation: "#B08A45", defence: "#5E7A5A", heli: "#1F55C2", maint: "#D9822B"};
 function acPos(reg) {
   const m = [ST.active, ST.offer].map(byId).find(x => x && (x.tail || x.ac) === reg && x.status === "active"), now = Date.now();
   if (m) { const i = legNow(m), L = m.legs[i]; if (L && AP[L.a] && AP[L.b]) { if (m.id === ST.active && XP.ok && XP.v.lat != null) return {la: XP.v.lat, lo: XP.v.lon, txt: `${L.cs} ${L.a}–${L.b} (live from the simulator)`, m};
@@ -6872,7 +6872,7 @@ function acPos(reg) {
   const at = locAny(reg), p = AP[at]; return p ? {la: p.la, lo: p.lo, txt: `${fleetStatus(reg)[1]} at ${at}`} : null;
 }
 function renderGroupMap() {
-  if (typeof L === "undefined") return; let box = $("gmapSec"); if (!box) { const p = $("pane-grp"); if (!p) return; p.insertAdjacentHTML("afterbegin", `<section class="log glass" id="gmapSec" aria-label="Live group map"><div class="logtop"><h2>Live map · every Ember aircraft</h2><span class="why"><span style="color:#17A398">●</span> Medical <span style="color:#B08A45">●</span> Aviation <span style="color:#5E7A5A">●</span> Defence <span style="color:#1F55C2">●</span> Air Ambulance · updates every 10 seconds</span></div><div id="gmap" style="height:420px;border-radius:14px;overflow:hidden"></div></section>`); }
+  if (typeof L === "undefined") return; let box = $("gmapSec"); if (!box) { const p = $("pane-grp"); if (!p) return; p.insertAdjacentHTML("afterbegin", `<section class="log glass" id="gmapSec" aria-label="Live group map"><div class="logtop"><h2>Live map · every Ember aircraft</h2><span class="why"><span style="color:#17A398">●</span> Medical <span style="color:#B08A45">●</span> Aviation <span style="color:#5E7A5A">●</span> Defence <span style="color:#1F55C2">●</span> Air Ambulance <span style="color:#D9822B">●</span> Engineering · updates every 10 seconds</span></div><div id="gmap" style="height:420px;border-radius:14px;overflow:hidden"></div></section>`); }
   if ($("pane-grp").hidden) return;
   if (!GMAP) { GMAP = L.map("gmap", {worldCopyJump: true}).setView([52, 0], 4);
     if (L.maplibreGL) try { L.maplibreGL({style: `https://tiles.openfreemap.org/styles/${matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "positron"}`}).addTo(GMAP); GMAP.attributionControl.addAttribution('<a href="https://openfreemap.org">OpenFreeMap</a> &copy; OpenMapTiles Data from OpenStreetMap'); } catch (e) {}
@@ -7053,7 +7053,7 @@ document.addEventListener("click", e => { if (!e.target.closest("#go")) return; 
   const C = GO_ROUTE; GO_ROUTE = null; const A = A_ || ac();
   if (!C || A.div === "heli") return _b.apply(this, arguments);
   const start0 = (ST.loc && ST.loc[A.reg]) || A.base, first = C.find(k => k !== start0) || C[0];
-  GO_DEST = first; const m = _b(type, call, A, retry); if (!m || !m.legs.length) return m;
+  GO_DEST = first; window.__multiOn = true; let m; try { m = _b(type, call, A, retry); } finally { window.__multiOn = false; } if (!m || !m.legs.length) return m;
   const S = m.legs[0].a, home = A.base || S; m.oneWay = false;
   const route = C.rand ? [S, ...C.slice(1)] : C[0] === S ? C.slice() : [S, ...C, ...(C[C.length - 1] === home ? [] : [home])];   // 0.79: a random route starts where the call-out does
   for (let k = route.length - 1; k > 0; k--) if (route[k] === route[k - 1]) route.splice(k, 1);
@@ -7227,9 +7227,169 @@ document.addEventListener("click", e => {
 $("destIcao") && $("destIcao").addEventListener("input", () => { if (routeCodes($("destIcao").value).length >= 2) ST.destMode = "route"; });
 setTimeout(destShow, 1600);
 
+// ==================== 0.81: Ember Engineering (AOG rescues), remote medevacs, repatriation of remains, passengers joining and leaving at stops ====================
+[["SCCI", "Presidente Carlos Ibáñez del Campo", "Punta Arenas", "Chile", -53.0026, -70.8546, "America/Punta_Arenas", 2790], ["SAWH", "Ushuaia Malvinas Argentinas", "Ushuaia", "Argentina", -54.8433, -68.2958, "America/Argentina/Ushuaia", 2800],
+ ["FHAW", "RAF Ascension Island (Wideawake)", "Ascension Island", "Saint Helena, Ascension and Tristan da Cunha", -7.9696, -14.3937, "Atlantic/St_Helena", 3054]].forEach(a => { if (!AIRPORTS.some(x => x[0] === a[0])) AIRPORTS.push(a); });
+
+// ---------- Ember Engineering: the aircraft-on-ground (AOG) rescue division ----------
+if (!AC.some(a => a.reg === "G-EMEN")) AC.push({div: "maint", reg: "G-EMEN", name: "Ember Engineering", ab: "EN", base: "EGNX", tz: "Europe/London", home: ["United Kingdom"], icao: "EMA", cs: [5801, 5899], cs1: [5801, 5849], pos: [5890, 5899], sn: "644", selcal: "KP-DS", hex: "407E3A", lead: ["Mr", "Callum", "Fraser"], hosp: "Ember Engineering, East Midlands", payer: "AOG support contract", spirit: "Ember Engineering", cur: "GBP"});
+APPS.maint = {n: "Ember Engineering", word: "ENGINEERING", call: "AOG desk", tag: "aircraft-on-ground rescue and engineering support", tint: "#D9822B", rgb: "217,130,43"};
+SECN.maint = "Ember Engineering";
+SECRANK.maint = [["Engineering Line Pilot", 0], ["AOG Captain", 50], ["Senior AOG Captain", 200], ["Chief Pilot, Ember Engineering", 600]];
+DTYPES.maint = [["any", "Any AOG call", 1], ["aog", "AOG rescue", 0], ["parts", "Urgent parts run", 0], ["team", "Repair team", 0]];
+Object.assign(LABEL, {aog: "AOG rescue", parts: "Urgent parts run", team: "AOG repair team", remote: "Remote medevac", rem: "Repatriation of remains"});
+Object.assign(COL, {aog: "#D9822B", parts: "#B5651D", team: "#8A5A2B", remote: "#2E7D9A", rem: "#5A6582"});
+{ const sw = document.querySelector(".appsw > div"); if (sw && !sw.querySelector('[data-app="maint"]')) sw.insertAdjacentHTML("beforeend", `<button data-app="maint" aria-pressed="false">Engineering</button>`); }
+document.head.insertAdjacentHTML("beforeend", `<style>.grpc[data-sec="maint"]{border-top:4px solid #D9822B}.aogbox{border-radius:14px;padding:10px 14px;margin:8px 0;background:light-dark(rgba(217,130,43,.12),rgba(217,130,43,.2))}.aogbox b{color:light-dark(#8A4B10,#F2B36B)}
+.stopt{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}.stopt td,.stopt th{text-align:left;padding:6px 8px;border-top:1px solid var(--sep);vertical-align:top}.stopt th{color:var(--mute);font-weight:600;font-size:12.5px}</style>`);
+{ const _ar = assignRelief; assignRelief = function (st) { const A = AC.find(a => a.reg === st); if (A && appOf(A) !== "medical") { if (ST.fl && ST.fl[st]) ST.fl[st].coveredBy = null; return; } return _ar.apply(this, arguments); }; }   // relief jets cover Ember Medical only
+
+const AIRL = [["Jet2", "Boeing 737-800", "G-", 189], ["easyJet", "Airbus A320neo", "G-", 186], ["TUI", "Boeing 787-9", "G-", 345], ["Ryanair", "Boeing 737 MAX 8", "EI-", 197], ["British Airways", "Airbus A321neo", "G-", 194], ["Loganair", "ATR 72-600", "G-", 70],
+  ["Wizz Air", "Airbus A321neo", "HA-", 239], ["Norwegian", "Boeing 737-8", "LN-", 186], ["Aer Lingus", "Airbus A320", "EI-", 174], ["KLM Cityhopper", "Embraer 175", "PH-", 88], ["SAS", "Airbus A320neo", "SE-", 180], ["Lufthansa", "Airbus A319", "D-", 138], ["Eurowings", "Airbus A320", "D-", 180], ["Air France", "Airbus A220-300", "F-", 148], ["Virgin Atlantic", "Airbus A330-900", "G-", 262], ["Emirates", "Boeing 777-300ER", "A6-", 354]];
+// [fault, part, kg, engineers, hours to fix]
+const AOGF = [["a cracked cockpit windscreen", "cockpit windscreen", 95, 2, 5], ["a main-wheel brake that overheated and failed", "main-wheel brake assembly", 110, 2, 3], ["a failed engine starter valve", "starter valve", 14, 1, 2],
+  ["bird-strike damage to the engine fan", "fan blade set and a borescope kit", 70, 3, 7], ["an engine-driven hydraulic pump failure", "hydraulic pump", 26, 2, 4], ["an APU that will not start", "APU starter generator", 32, 1, 3],
+  ["a flap actuator fault", "flap actuator", 41, 2, 4], ["a lightning strike needing an inspection", "inspection kit and composite repair materials", 35, 2, 5], ["a cracked nose-wheel steering actuator", "nose-wheel steering actuator", 38, 2, 4],
+  ["a failed air-data computer", "air-data computer", 9, 1, 2], ["a tyre burst on landing", "main-wheel and tyre assembly", 125, 2, 2], ["a leaking fuel pump seal", "fuel pump and seal kit", 18, 2, 3]];
+const SUPPLY = [["LFBO", "the Airbus spares centre at Toulouse"], ["EDDH", "the Airbus spares centre at Hamburg"], ["LFPG", "the Safran engine-parts store at Paris Charles de Gaulle"], ["EHAM", "an engineering stores at Schiphol"], ["EBBR", "a parts pool at Brussels"]];
+const fakeReg = pre => { const L = () => "ABCDEFGHJKLMNOPRSTUVWXYZ"[R(24)], n = (k, s) => s + Array.from({length: k}, L).join("");
+  return pre + (pre === "G-" ? n(4, "") : pre === "D-" ? n(3, "A") : pre === "F-" ? n(3, pick(["G", "H"])) : pre === "PH-" ? n(3, "") : pre === "A6-" ? n(2, "E") : n(3, "")); };
+const EUROPE = new Set([...EU, "United Kingdom", "Norway", "Switzerland", "Iceland"]);
+function aogDest(A) { const L = Object.keys(AP).filter(k => k !== A.base && EUROPE.has(AP[k].k) && AP[k].rw >= 2000 && rwOK(k) && (d => d >= 120 && d <= 1500)(nm(A.base, k))); return pick(L); }
+function buildAOG(type, call, A, forced) {
+  if (!DTYPES.maint.some(t => t[0] === type) || type === "any") type = wpick(["aog", "parts", "team"], [60, 22, 18]);
+  const b = A.base, [al, alt, pre, seats] = pick(AIRL), [fault, part, kg, nEng, fix] = pick(AOGF), stuck = forced && AP[forced] && forced !== A.base ? forced : aogDest(A), reg = fakeReg(pre), pax = Math.round(seats * (.7 + Math.random() * .28));
+  const eng = n => Array.from({length: n}, (_, i) => ({...person(null, 26, 60), role: i === 0 ? "Licensed aircraft engineer (B1)" : i === 1 ? "Avionics engineer (B2)" : "Aircraft mechanic"}));
+  const sup = type !== "team" && Math.random() < .45 ? pick(SUPPLY.filter(s => s[0] !== stuck && nm(b, s[0]) < 900 && nm(s[0], stuck) < 1500)) : null;
+  let steps, team, what = `${al} ${alt} ${reg} at ${AP[stuck].c}`;
+  if (type === "parts") { team = [{...person(null, 24, 55), role: "Parts courier"}];
+    steps = (sup ? [[b, sup[0], team, `Urgent parts run: collect the ${part} (${kg} kg) from ${sup[1]}`, 25], [sup[0], stuck, team, `${part[0].toUpperCase() + part.slice(1)} flown to ${what}, grounded with ${fault}`, 20]] : [[b, stuck, team, `Urgent parts run: the ${part} (${kg} kg) from Ember stores flown to ${what}, grounded with ${fault}`, 20]])
+      .concat([[stuck, b, team, "Return to base", 0]]); }
+  else if (type === "team") { const T = [["an engine change after a bird strike", 4, 300, 14], ["a landing-gear actuator change", 3, 180, 9], ["a structural repair after ground damage by a catering truck", 3, 220, 12], ["a flight-control cable repair", 2, 120, 8]], [job, n, tk] = pick(T); team = eng(n);
+    steps = [[b, stuck, team, `Repair team for ${what}: ${job}, with ${tk} kg of tooling`, 30], [stuck, b, [], "Return to base empty: the team stays with the aircraft until the repair is done", 0]];
+    const m = aogMission(A, call, type, 2, steps, "AOG repair team", {al, alt, reg, stuck, fault: job, part: `${tk} kg of tooling`, kg: tk, pax: 0, cost: 4000 + R(8) * 1000, slack: 120 + R(5) * 30, eng: n}); return m; }
+  else { team = eng(nEng); const wait = Math.random() < .5;
+    steps = (sup ? [[b, sup[0], team, `AOG rescue: collect the ${part} (${kg} kg) from ${sup[1]}`, 25], [sup[0], stuck, team, `Engineers and the ${part} flown to ${what}, grounded with ${fault}`, wait ? fix * 60 + 30 : 20]] : [[b, stuck, team, `AOG rescue: engineers and the ${part} (${kg} kg) flown to ${what}, grounded with ${fault}`, wait ? fix * 60 + 30 : 20]])
+      .concat([[stuck, b, wait ? team : [], wait ? `Engineers flown home after the repair (about ${fix} hours on the ramp)` : "Return to base empty: the engineers stay with the aircraft and come home on the airline", 0]]); }
+  return aogMission(A, call, type, 1, steps, type === "parts" ? "Urgent parts run" : "AOG rescue", {al, alt, reg, stuck, fault, part, kg, pax, cost: 6000 + R(15) * 1000, slack: 30 + R(4) * 15, eng: team.length});
+}
+function aogMission(A, call, type, pri, steps, label, x) {
+  const m = mkMission(A, call, steps, type, pri); m.div = "maint"; m.label = label; m.ref = m.ref.replace(/^EMM/, "EME");
+  const k = m.legs.findIndex(L => L.b === x.stuck), arr = m.legs[k].arr;
+  m.aog = {...x, leg: k, deadline: arr + x.slack * 60000};
+  m.client = `${x.al} maintenance control`; m.slots = []; m.fuelStops = []; m.needs = []; m.ocean = {}; m.turb = {}; m.atc = {};
+  m.notes.push(`${x.al} ${x.alt} ${x.reg} is grounded at ${x.stuck} (${AP[x.stuck].n}) with ${x.fault}${x.pax ? `; ${x.pax} passengers are waiting` : ""}. Every hour on the ground costs the airline about £${fmtN(x.cost)}.`);
+  m.notes.push(`Be on blocks at ${x.stuck} by ${tLocal(new Date(m.aog.deadline), AP[x.stuck].tz)} local for the full fee. Early earns a bonus; late costs 15% of the fee for each 30 minutes, down to 40%.`);
+  return m;
+}
+const aogArr = m => m.aog && m.flownAt && m.flownAt[m.aog.leg] ? m.flownAt[m.aog.leg] : null;
+function aogFactor(m) { const t = aogArr(m); if (!t) return {f: 1, txt: "estimate: on time"}; const d = (t - m.aog.deadline) / 60000;
+  if (d <= -30) return {f: 1.1, txt: `on blocks ${Math.round(-d)} min early: 10% bonus`}; if (d <= 0) return {f: 1, txt: "on blocks in time: full fee"};
+  const f = Math.max(.4, 1 - .15 * Math.ceil(d / 30)); return {f, txt: `on blocks ${Math.round(d)} min late: ${Math.round(f * 100)}% of the fee`}; }
+{ const _f = finance; finance = function (m) { const A = m && AC.find(a => a.reg === m.ac); if (!m || m.div !== "maint" || !A) return _f(m);
+    const cur = A.cur || "GBP", loc = v => v / FX[cur], L = (m.status === "abandoned" || m.status === "cancelled" ? m.legs.filter((_, i) => m.flown && m.flown[i]) : m.legs), lines = [], add = (cat, label, gbp) => { if (gbp) lines.push({cat, label, v: loc(gbp)}); };
+    const bh = L.reduce((a, x) => a + x.blk, 0) / 60, kg = Math.round(bh * 1650 / 10) * 10;
+    add("Fuel", `Jet A-1, about ${kg.toLocaleString("en-GB")} kg`, kg * .85);
+    L.forEach(x => { if (x.b !== A.base) add("Airport", `Landing and handling at ${x.b}`, 650); });
+    const duty = L.length ? Math.max(2, (L[L.length - 1].arr - L[0].dep) / 3600000 + 1) : 0;
+    add("Crew", `Pilots, ${duty.toFixed(1)} h`, duty * 230); if (m.aog) add("Engineering", `${m.aog.eng} engineer${m.aog.eng === 1 ? "" : "s"} on call-out, ${duty.toFixed(1)} h`, m.aog.eng * duty * 95);
+    add("Aircraft", `Maintenance reserve, ${bh.toFixed(1)} flight hours`, bh * 1300); add("Aircraft", `Insurance and ownership, ${bh.toFixed(1)} flight hours`, bh * 1700);
+    (m.xcost || []).forEach(x => add(x.cat, x.label, x.gbp));
+    const cost = lines.reduce((a, x) => a + x.v, 0), rev = [], addR = (label, gbp) => { if (gbp) rev.push({label, v: loc(gbp)}); };
+    if (!m.ferry && m.aog) { const F = aogFactor(m), base_ = bh * 6400 + 3500 + m.aog.kg * 12;
+      addR(`${m.client}: ${bh.toFixed(1)} block hours at ${money(loc(6400), cur)}, AOG call-out and parts handling`, base_ * Math.min(1, F.f)); if (F.f > 1) addR("Early-arrival bonus (10%)", base_ * (F.f - 1)); }
+    const revenue = rev.reduce((a, x) => a + x.v, 0), margin = revenue - cost;
+    return {cur, lines, cost, rev, revenue, margin, pct: revenue ? margin / revenue * 100 : 0, bh, gbp: {cost: cost * FX[cur], revenue: revenue * FX[cur], margin: margin * FX[cur]}, estimate: !["done", "abandoned"].includes(m.status)}; }; }
+{ const _rc = renderChips; renderChips = function () { const r = _rc.apply(this, arguments); try { const A = ac(); if (A.div === "maint") $("subTitle").textContent = `${A.reg} · ${A.name} · Falcon 8X · ${APPS.maint.tag}`; } catch (e) {} return r; }; }
+
+// ---------- remote medevacs: Antarctic stations, Arctic settlements and remote islands ----------
+// [airport, patient, handed over by, kind (heli, boat, ship, plane), hospital tag, minutes the handover can wait]
+const REMOTE = [["ENSB", "a snowmobile guide with a pelvic fracture from a remote hut on Svalbard", "the Sysselmester's rescue helicopter", "heli", "T", 20], ["ENSB", "a research-ship crew member with appendicitis near the ice edge", "the research vessel's boat, then ambulance from the quay", "boat", "G", 60],
+  ["BGSF", "a fisherman with severe burns from a trawler off west Greenland", "an Air Greenland rescue helicopter", "heli", "B", 20], ["BGGH", "a hunter with a spinal injury from a remote settlement", "a Danish Navy patrol ship's boat", "boat", "T", 60],
+  ["EKVG", "a cruise passenger with a stroke on a North Atlantic voyage", "the cruise ship's tender and the island ambulance", "boat", "C", 45], ["BIAR", "a trawlerman with a crushed hand from the Arctic fishing grounds", "the Icelandic Coast Guard ship", "ship", "T", 60],
+  ["CYFB", "an elder with a heart attack from a remote Arctic hamlet", "a medevac Twin Otter", "plane", "C", 30], ["NZCH", "a scientist with a heart rhythm problem from an Antarctic research station", "a US Air Force C-17 from McMurdo", "plane", "C", 40],
+  ["YMHB", "an expeditioner with appendicitis from an Antarctic station", "the Antarctic icebreaker", "ship", "G", 60], ["SCCI", "an expedition guide with a broken femur from the Antarctic Peninsula", "an expedition ship's helicopter", "heli", "T", 20],
+  ["SAWH", "a cruise passenger with a heart attack on an Antarctic voyage", "the expedition ship docking at Ushuaia", "ship", "C", 60], ["FHAW", "an islander from Tristan da Cunha needing cancer surgery", "a fishing vessel via St Helena", "ship", "G", 90]];
+function buildRemote(call, A) {
+  const L = REMOTE.filter(r => AP[r[0]] && rwOK(r[0]) && nm(A.base, r[0]) <= 3400 && nm(A.base, r[0]) >= 250); if (!L.length) return null;
+  const [a, what, via, kind, tag, wait] = pick(L), pt = {...person(null, 20, 72), role: "Patient"}, team = [{...person(null, 32, 60), role: "Flight doctor"}, {...person(null, 26, 55), role: "Flight nurse"}], H = hospFor(A, tag);
+  const off = kind === "heli" ? 15 + R(4) * 5 : kind === "plane" ? 30 + R(4) * 10 : 45 + R(8) * 15;
+  const m = mkMission(A, call, [[A.base, a, team, `Remote medevac: medical team flown to ${where(a)} to meet ${via} bringing in ${what}`, off + 35], [a, A.base, [pt, ...team], `${what[0].toUpperCase() + what.slice(1)}, handed over at ${where(a)}, flown to ${H[0]}`, 0]], "remote", /heart|stroke|burns|spinal|fracture/.test(what) ? 1 : 2);
+  m.label = "Remote medevac"; m.remote = {apt: a, via, kind, wait, handover: m.legs[0].arr + off * 60000};
+  m.gnd = [{apt: a, dir: "from", hosp: via, kind: "away", mode: kind === "heli" ? "Helicopter to aircraft side" : kind === "plane" ? "Aircraft to aircraft transfer on the apron" : "Boat to the quay, then local ambulance", mins: kind === "heli" ? 5 : kind === "plane" ? 10 : 35}, {apt: A.base, dir: "to", hosp: H[0], kind: "p1", mode: gpick("p1"), mins: H[2]}];
+  m.notes.push(`${via[0].toUpperCase() + via.slice(1)}: expected at ${a} around ${tLocal(new Date(m.remote.handover), AP[a].tz)} local${kind === "ship" || kind === "boat" ? " (sea conditions can move this by half an hour either way)" : ""}. ${kind === "heli" ? "The helicopter can only wait about 20 minutes before it needs fuel." : `The handover can wait about ${wait} minutes.`}`);
+  return m;
+}
+GCOST["Aircraft to aircraft transfer on the apron"] = 0; GCOST["Boat to the quay, then local ambulance"] = 380;
+
+// ---------- repatriation of remains ----------
+const REMWHY = ["died suddenly of natural causes on holiday", "died after a road accident abroad", "died in hospital abroad after a short illness", "died while working overseas"];
+const REMPAPERS = ["Death certificate, with an official translation", "Embalming certificate", "Freedom-from-infection certificate", "Consular mortuary certificate (the coffin's passport)", "Permission to remove the body from the country", "Coroner notified at home (deaths abroad)"];
+function buildRem(call, A) {
+  const home = A.home || [], L = Object.keys(AP).filter(k => AP[k].rw >= 1800 && rwOK(k) && !home.includes(AP[k].k) && !isHeliSite(k) && (d => d >= 300 && d <= 1600)(nm(A.base, k))); if (!L.length) return null;
+  const x = pick(L), dec = person(null, 35, 90), fam = Array.from({length: 1 + R(3)}, () => ({...person(null, 20, 75), role: "Family"})), fd = {...person(null, 30, 62), role: "Funeral director"}, why = pick(REMWHY);
+  const late = Math.random() < .25 ? 30 + R(4) * 10 : 0;
+  const m = mkMission(A, call, [[A.base, x, [fd], `Repatriation of remains: funeral director flown to ${where(x)} to collect ${dec.t} ${dec.n}, who ${why}`, 90 + 10 * R(4) + late], [x, A.base, [...fam, fd], `${dec.t} ${dec.n} brought home in a sealed coffin, with ${fam.length === 1 ? "a family member" : `${fam.length} family members`} and the funeral director`, 0]], "rem", 3);
+  m.label = "Repatriation of remains"; m.rem = {name: `${dec.t} ${dec.n}`, age: dec.age, why, apt: x, late, fam: fam.length};
+  m.gnd = [{apt: A.base, dir: "to", hosp: "The family's funeral home", kind: "away", mode: "Funeral director's private ambulance, airside", mins: 30 + R(4) * 15}];
+  m.client = pick(["The travel insurer's assistance company", "The family", "The employer's insurer"]);
+  m.notes.push(`Paperwork to check before loading the coffin: ${REMPAPERS.join("; ")}.`);
+  if (late) m.notes.push(`The consular mortuary certificate is running late at ${x}: allow an extra ${late} minutes on the ground.`);
+  m.notes.push("Quiet, respectful handling: the coffin is loaded first and unloaded last, out of public view. Fly as smoothly as you can; the family is on board.");
+  return m;
+}
+GCOST["Funeral director's private ambulance, airside"] = 0;
+TYPES.push(["remote", "Remote medevac", 0], ["rem", "Repatriation of remains", 0]);
+
+// ---------- passengers joining and leaving at stops (charters and government flights with several stops) ----------
+const SCH = new Set([...EU].filter(c => c !== "Ireland").concat(["Norway", "Switzerland", "Iceland", "Liechtenstein"]));
+const mealFor = (k, t, blk) => { if (blk < 50) return "light snacks and drinks"; const hh = +fmt(new Date(t), (AP[k] || {}).tz || "UTC", {hour: "2-digit", hourCycle: "h23"}); return hh < 10 ? "breakfast" : hh < 15 ? "lunch" : hh < 18 ? "afternoon tea" : "dinner"; };
+const customsAt = (a, b) => { const A_ = AP[a], B = AP[b]; if (!A_ || !B || A_.k === B.k) return ""; return SCH.has(A_.k) && SCH.has(B.k) ? "" : `Customs and immigration on arrival at ${b}: passenger list (APIS) sent ahead`; };
+function addStops(m) {
+  if (!m || !["aviation", "defence"].includes(m.div) || m.legs.length < 3) return m;
+  const gov = m.div === "defence" || m.vipgov, role = gov ? "Delegation member" : "Guest", lead = (m.legs[0].ppl || [])[0];
+  let cur = (m.legs[0].ppl || []).slice(); m.stops = [];
+  m.legs.forEach((L, i) => {
+    if (i > 0 && L.ppl && L.ppl.length && m.legs[i - 1].ppl && m.legs[i - 1].ppl.length) {
+      const can = cur.filter(p => p !== lead), offN = Math.min(can.length, R(3)), off = can.sort(() => Math.random() - .5).slice(0, offN), on = Array.from({length: R(4)}, () => ({...person(null, 24, 68), role}));
+      cur = cur.filter(p => !off.includes(p)).concat(on); L.ppl = cur.slice();
+      m.stops.push({apt: L.a, off: off.map(p => `${p.t} ${p.n}`), on: on.map(p => `${p.t} ${p.n}`), pax: cur.length});
+    }
+    L.meal = `${mealFor(L.a, L.dep, L.blk)} for ${(L.ppl || []).length || "the crew only"}${(L.ppl || []).length > 3 && Math.random() < .5 ? `, including ${pick(["a vegetarian", "a vegan", "a halal", "a kosher", "a gluten-free", "a nut-free"])} meal` : ""}`;
+    L.customs = customsAt(L.a, L.b);
+  });
+  return m;
+}
+
+// ---------- hooks ----------
+{ const _b = build; build = function (type, call, A_, retry) { const A = A_ || ac();
+    if (A && A.div === "maint") { const f = GO_DEST; GO_DEST = null; GO_ROUTE = null; const m = buildAOG(type, call, A, f); if (f && m && m.aog.stuck === f) { ST.dest = ""; save(); setTimeout(destShow, 0); } return m; }
+    if (A && !A.div) { let m = null;
+      try { if (type === "remote") m = buildRemote(call, A); else if (type === "rem") m = buildRem(call, A);
+        else if (type === "any" || type === "pt" || type === "rep") { const r = Math.random(); if (r < .03) m = buildRemote(call, A); else if (r < .06 && type !== "pt") m = buildRem(call, A); } } catch (e) { console.error(e); }
+      if (m) return post(m, A);
+      if (type === "remote" || type === "rem") type = "any"; }
+    const m = _b(type, call, A_, retry); try { addStops(m); } catch (e) {} return m; }; }
+{ const _rh = realismHTML; realismHTML = function (m) { let h = _rh(m), x = "";
+    try {
+      if (m.aog) { const F = aogFactor(m), t = aogArr(m), tz = AP[m.aog.stuck].tz; x += `<div class="aogbox"><b>AOG: ${esc(m.aog.al)} ${esc(m.aog.alt)} ${esc(m.aog.reg)} at ${m.aog.stuck}</b><p class="why" style="margin:4px 0 0">${esc(m.aog.fault[0].toUpperCase() + m.aog.fault.slice(1))} · carrying ${esc(m.aog.part)} · on blocks by ${tLocal(new Date(m.aog.deadline), tz)} local${t ? ` · arrived ${tLocal(new Date(t), tz)}: ${F.txt}` : ""}</p></div>`; }
+      if (m.remote) { const t = m.flownAt && m.flownAt[0], late = t && t > m.remote.handover + m.remote.wait * 60000; x += `<p class="opsn${late ? " warn" : ""}">Handover: ${esc(m.remote.via)} at ${m.remote.apt} around ${tLocal(new Date(m.remote.handover), AP[m.remote.apt].tz)}${late ? ` · you arrived after the handover window: ${m.remote.kind === "heli" ? "the helicopter had to leave for fuel and came back later" : "the patient waited at the harbour clinic"}` : ""}.</p>`; }
+      if (m.rem) x += `<p class="opsn">In memory of ${esc(m.rem.name)}, ${m.rem.age}. Paperwork: ${REMPAPERS.map(esc).join(" · ")}.</p>`;
+      if (m.stops && m.stops.length) x += `<table class="stopt"><thead><tr><th>Stop</th><th>Leaving</th><th>Joining</th><th>On board</th></tr></thead><tbody>${m.stops.map(s => `<tr><td><b>${s.apt}</b></td><td>${s.off.length ? esc(s.off.join(", ")) : "–"}</td><td>${s.on.length ? esc(s.on.join(", ")) : "–"}</td><td>${s.pax}</td></tr>`).join("")}</tbody></table>`;
+      if (m.legs.some(L => L.meal || L.customs)) x += m.legs.map(L => L.meal || L.customs ? `<p class="opsn">${L.cs} ${L.a}–${L.b}: catering ${esc(L.meal || "")}${L.customs ? ` · ${esc(L.customs)}` : ""}.</p>` : "").join("");
+    } catch (e) {}
+    return h + x; }; }
+{ const _oe = outcomeExtra; outcomeExtra = function (m, o) { const r = _oe(m, o);
+    try {
+      if (m.aog && aogArr(m)) { const F = aogFactor(m); if (F.f > 1) { o.score += 6; o.notes.push(`On blocks early at ${m.aog.stuck}: ${m.aog.al} back in service sooner.`); } else if (F.f < 1) { o.score -= Math.round((1 - F.f) * 30); o.notes.push(`Late at ${m.aog.stuck}: ${F.txt}.`); } else o.notes.push(`On blocks at ${m.aog.stuck} in time for the full fee.`); }
+      if (m.remote && m.flownAt && m.flownAt[0]) { if (m.flownAt[0] > m.remote.handover + m.remote.wait * 60000) { o.score -= m.remote.kind === "heli" ? 6 : 3; o.notes.push("Missed the handover window."); } else { o.score += 3; o.notes.push(`Ready at ${m.remote.apt} for the handover from ${m.remote.via}.`); } }
+      if (m.rem) { const rd = m.ride && m.ride[1]; if (rd && rd.score >= 85) { o.score += 6; o.notes.push("A gentle, smooth flight home: the family thanked the crew."); } else if (rd && rd.score < 60) { o.score -= 8; o.notes.push("A rough flight home for a grieving family."); } }
+    } catch (e) {}
+    return r; }; }
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.79.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.80");
+const APPVER = () => (window.NL_APPVERSION || "1.80.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.81");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

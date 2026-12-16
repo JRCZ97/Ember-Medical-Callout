@@ -3,6 +3,13 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.81 (16 Dec 2026)
+- New division: Ember Engineering, with Falcon 8X G-EMEN at East Midlands (EGNX). Its AOG desk takes aircraft-on-ground calls from airlines across Europe: AOG rescues (engineers and the part, sometimes collected from a spares centre on the way), urgent parts runs and repair teams. Each job has an on-blocks deadline: early earns a 10% bonus, late costs 15% of the fee for each 30 minutes, down to 40%. Choose an airport in the Destination row to send the next job there
+- Remote medevacs for Ember Medical: patients from Antarctic stations, Arctic settlements, Svalbard, Greenland, the Faroes and Tristan da Cunha, handed over by helicopter, ship, boat or aircraft at the nearest airport. Be ready before the handover window closes
+- Repatriation of remains: a funeral director, family and the coffin flown home, with the paperwork to check, extra time when a certificate runs late, and a better outcome for a smooth flight
+- Charters and government flights with several stops: passengers now join and leave at each stop, and each leg shows its catering and any customs and immigration
+- Relief aircraft only cover Ember Medical bases
+
 ## 0.80 (16 Dec 2026)
 - The Destination row now matches the rest of the app: choose Random, Airport, Route or Legs in the same style as Mission and Time; type airports in a rounded field (with a clear button), set the number of legs with − and +, and see the route as airport badges before you press Call out
 

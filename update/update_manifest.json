@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.79.0",
-  "displayVersion": "0.80",
+  "version": "1.80.0",
+  "displayVersion": "0.81",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.80: Destination row restyled",
+  "notes": "0.81: Ember Engineering AOG division, remote medevacs, repatriation of remains, passengers at stops",
   "released": "2026-12-16"
 }
