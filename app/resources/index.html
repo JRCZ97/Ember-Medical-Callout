@@ -7152,9 +7152,84 @@ function randomRoute(A, n) {
 document.addEventListener("click", e => { if (!e.target.closest("#go")) return; const n = legCount(ST.dest); if (!n) return;
   const r = randomRoute(ac(), n); if (r) GO_ROUTE = r; else toast("Couldn't find a route with that many legs from here: a normal call-out was built instead."); }, true);
 
+// ==================== 0.80: Destination row restyled to match the rest of the app ====================
+// Random · Airport · Route · Legs, in the same segmented style as Mission and Time; a soft rounded field; a − / + stepper for legs;
+// and the route previewed as airport badges. The value is still kept in ST.dest, so everything that reads it works as before.
+document.head.insertAdjacentHTML("beforeend", `<style>
+#destRow{align-items:flex-start}#destRow > .lbl{margin-top:12px}#destRow [hidden]{display:none!important}
+#destRow .dmodes{margin:0}
+#destRow .dbody{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1 1 320px;min-width:0}
+#destRow .dfield{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:12px;padding:3px 3px 3px 12px;min-height:42px;flex:0 1 330px;min-width:200px;transition:box-shadow .15s}
+#destRow .dfield:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--tint) 40%,transparent)}
+#destRow .dfield svg{flex:none;color:var(--mute)}
+#destRow .dfield input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:15px;font-weight:600;letter-spacing:.06em;color:var(--ink);height:36px;outline:none;text-transform:uppercase;width:auto!important}
+#destRow .dfield input::placeholder{text-transform:none;letter-spacing:0;font-weight:400;color:var(--mute)}
+#destRow .dfield .dx{flex:none;border:0;background:transparent;color:var(--mute);width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:18px;line-height:1}
+#destRow .dfield .dx:hover{background:var(--tintsoft);color:var(--tint)}
+#destRow .dstep{display:flex;align-items:center;gap:2px;padding:3px;border-radius:12px;background:var(--fill)}
+#destRow .dstep button{border:0;background:transparent;border-radius:9px;width:36px;min-height:36px;font-size:18px;font-weight:600;color:var(--tint);cursor:pointer}
+#destRow .dstep button:hover:not(:disabled){background:var(--tintsoft)}#destRow .dstep button:disabled{color:var(--mute);opacity:.45;cursor:default}
+#destRow .dstep b{min-width:5.5em;text-align:center;font-size:14.5px;background:light-dark(#fff,rgba(255,255,255,.2));box-shadow:0 2px 8px rgba(20,30,60,.14);border-radius:9px;padding:8px 10px;font-variant-numeric:tabular-nums}
+#destRow .dinfo{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+#destRow .dchip{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:var(--tintsoft);color:var(--tint);font-weight:700;font-size:12.5px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+#destRow .dchip.home{background:var(--fill);color:var(--ink)}#destRow .dchip.bad{background:var(--redsoft);color:var(--red)}
+#destRow .darr{color:var(--mute);font-size:12px}
+#destRow #destTxt{flex-basis:100%}
+#destRow #destClr{display:none!important}
+</style>`);
+{ const row = $("destRow"), inp = $("destIcao"), txt = $("destTxt"), clr = $("destClr");
+  if (row && inp && txt) {
+    const holder = inp.parentElement;
+    const body = document.createElement("div"); body.className = "dbody";
+    body.innerHTML = `<div class="seg dmodes" id="destModes" role="group" aria-label="Destination"><button data-dmode="random">Random</button><button data-dmode="airport">Airport</button><button data-dmode="route">Route</button><button data-dmode="legs">Legs</button></div>
+      <div class="dfield" id="destField"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><span id="destSlot"></span><button class="dx" id="destX" type="button" aria-label="Clear">×</button></div>
+      <div class="dstep" id="destStep" role="group" aria-label="Number of legs"><button type="button" data-dl="-1" aria-label="Fewer legs">−</button><b id="destLegsN">3 legs</b><button type="button" data-dl="1" aria-label="More legs">+</button></div>
+      <div class="dinfo" id="destChips"></div>`;
+    holder.replaceWith(body); $("destSlot").replaceWith(inp); inp.removeAttribute("style"); body.appendChild(txt); if (clr) body.appendChild(clr);
+    txt.classList.add("why");
+  } }
+const destMode = () => { const v = ST.dest || ""; if (legCount(v)) return "legs"; const C = routeCodes(v); if (C.length >= 2) return "route"; if (C.length === 1) return ST.destMode === "route" ? "route" : "airport"; return ["airport", "route"].includes(ST.destMode) ? ST.destMode : "random"; };
+function destUI() {
+  const row = $("destRow"); if (!row || !$("destModes")) return; const md = destMode(), inp = $("destIcao"), ac_ = ac();
+  row.querySelectorAll("[data-dmode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.dmode === md)));
+  $("destField").hidden = !(md === "airport" || md === "route"); $("destStep").hidden = md !== "legs"; $("destX").hidden = !ST.dest;
+  inp.placeholder = md === "route" ? "Stops in order, e.g. EGLL EBBR" : "ICAO code, e.g. YMHB";
+  const n = legCount(ST.dest) || ST.destLegs || 3; $("destLegsN").textContent = `${n} leg${n === 1 ? "" : "s"}`;
+  row.querySelector('[data-dl="-1"]').disabled = n <= 1; row.querySelector('[data-dl="1"]').disabled = n >= 12;
+  const chips = $("destChips"), t = $("destTxt"), C = routeCodes(ST.dest);
+  let html = "";
+  if (md === "route" && C.length >= 2) {
+    const home = (ST.loc && ST.loc[ac_.reg]) || ac_.base, full = C[0] === home, R = full ? C : [home, ...C, ...(C[C.length - 1] === ac_.base ? [] : [ac_.base])];
+    html = R.map((k, i) => `${i ? '<span class="darr">→</span>' : ""}<span class="dchip${!AP[k] ? " bad" : (i === 0 || i === R.length - 1) && (k === home || k === ac_.base) ? " home" : ""}" title="${AP[k] ? esc(AP[k].n + ", " + AP[k].c) : "Not an airport the app knows"}">${esc(k)}</span>`).join("");
+  } else if (md === "airport" && C.length === 1 && AP[C[0]]) {
+    const home = (ST.loc && ST.loc[ac_.reg]) || ac_.base; html = `<span class="dchip home">${esc(home)}</span><span class="darr">→</span><span class="dchip">${esc(C[0])}</span><span class="darr">→</span><span class="dchip home">${esc(ac_.base)}</span>`;
+  }
+  chips.innerHTML = html; chips.hidden = !html;
+  const shortRw = ks => ks.filter(k => AP[k] && !rwOK(k));
+  if (md === "route" && C.length >= 2 && C.every(k => AP[k])) { const nl = chips.querySelectorAll(".dchip").length - 1, sr = shortRw(C); t.textContent = `${nl} legs. The next call-out flies this route.${sr.length ? ` Short runway for the Falcon 8X: ${sr.join(", ")}.` : ""}`; }
+  else if (md === "airport" && C.length === 1 && AP[C[0]]) { const a = AP[C[0]]; t.textContent = `${a.n}${a.c && !a.n.includes(a.c) ? `, ${a.c}` : ""}, ${a.k}. The next call-out goes there and back.${rwOK(C[0]) ? "" : " The runway is short for the Falcon 8X."}`; }
+  if (md === "legs") t.textContent = n === 1 ? "One leg, one way, to an airport picked at random." : `${n} legs through airports picked at random, the last one back to base.`;
+  if (md === "random") t.textContent = "A destination is picked for each call-out.";
+  else if (md === "airport" && !C.length) t.textContent = "Type the four-letter ICAO code; the next call-out goes there and back.";
+  else if (md === "route" && !C.length) t.textContent = "Type the stops in order. The route starts at the aircraft and returns to base; start with the aircraft's own airport to fly it exactly as typed.";
+}
+{ const _ds = destShow; destShow = function () { const r = _ds.apply(this, arguments); try { destUI(); } catch (e) {} return r; }; }
+document.addEventListener("click", e => {
+  const m = e.target.closest("#destRow [data-dmode]"), s = e.target.closest("#destRow [data-dl]"), x = e.target.closest("#destX");
+  if (m) { const k = m.dataset.dmode, cur = destMode(); if (k === cur) return; ST.destMode = k;
+    if (k === "random") ST.dest = ""; else if (k === "legs") ST.dest = String(ST.destLegs || 3);
+    else if (cur === "legs" || cur === "random") ST.dest = ""; else if (k === "airport") ST.dest = routeCodes(ST.dest)[0] || "";
+    save(); destShow(); if (k === "airport" || k === "route") setTimeout(() => $("destIcao").focus(), 0); }
+  if (s) { const n = Math.max(1, Math.min(12, (legCount(ST.dest) || ST.destLegs || 3) + +s.dataset.dl)); ST.destLegs = n; ST.destMode = "legs"; ST.dest = String(n); save(); destShow(); }
+  if (x) { ST.dest = ""; save(); destShow(); $("destIcao").focus(); }
+  if (e.target.closest("#go")) setTimeout(() => { if (!ST.dest && ST.destMode) { ST.destMode = ""; save(); destShow(); } }, 1500);
+});
+$("destIcao") && $("destIcao").addEventListener("input", () => { if (routeCodes($("destIcao").value).length >= 2) ST.destMode = "route"; });
+setTimeout(destShow, 1600);
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.78.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.79");
+const APPVER = () => (window.NL_APPVERSION || "1.79.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.80");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

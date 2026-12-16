@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.78.0",
-  "displayVersion": "0.79",
+  "version": "1.79.0",
+  "displayVersion": "0.80",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.79: documents date fix, relief list on Medical, number of legs",
+  "notes": "0.80: Destination row restyled",
   "released": "2026-12-16"
 }

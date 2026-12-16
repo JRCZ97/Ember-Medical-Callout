@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.80 (16 Dec 2026)
+- The Destination row now matches the rest of the app: choose Random, Airport, Route or Legs in the same style as Mission and Time; type airports in a rounded field (with a clear button), set the number of legs with − and +, and see the route as airport badges before you press Call out
+
 ## 0.79 (16 Dec 2026)
 - Fix: the Documents list in the flight log failed ("Invalid time value") because pilot ID cards were saved without a date. ID cards now get one, and older ones are repaired
 - Fix: on the Medical page the Relief aircraft section could open empty after visiting another division; the list of relief aircraft now shows again
