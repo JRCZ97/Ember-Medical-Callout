@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.85 (16 Dec 2026)
+- Hangar work at East Midlands now comes from real aircraft in real fleets: British Airways A320neos (G-TTNA to G-TTNO) and A321neos (G-NEOP to G-NEOZ), easyJet A320neos, Jet2 737-800s, KLM Cityhopper E175s, Lufthansa A319s and Aer Lingus A320s
+- Fix: the AOG contracts sign-up spilled out of its card on the Engineering desk
+
 ## 0.84 (16 Dec 2026)
 - New Engineering jobs: long-range AOG to North Africa, the Middle East and Iceland (35% higher fee, crew rest before the flight home), inspections after bird or lightning strikes (strict window: more than 30 minutes late and the airline cancels its flight), tooling runs (engine stands, borescopes, nitrogen carts and more, at most two people on board) and embarked engineers (an Ember engineer rides an airline's first flight after a repair; collect them at the destination)
 - Fault-finding: on AOG jobs, pick the likely cause when the engineers arrive. A correct call shortens the repair by about 40 minutes, a wrong one adds 45
