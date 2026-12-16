@@ -7007,7 +7007,7 @@ function claimLeg(m, i) {
   if (!m || !m.legs[i]) return; if (!Array.isArray(m.flown)) m.flown = m.legs.map(() => false);
   m.flown[i] = true; (m.flownAt = m.flownAt || [])[i] = m.flownAt[i] || m.legs[i].arr; m.pilot = m.pilot || ST.pilot;
   if (m.status !== "done" && m.status !== "abandoned") { m.endedAs = m.status; m.status = "abandoned"; m.doneAt = m.doneAt || Date.now(); }
-  m.claimed = (m.claimed || 0) + 1; if (m.legs.every((_, j) => m.flown[j]) && m.status !== "done") { m.status = "done"; m.doneAt = m.doneAt || Date.now(); try { use(m, "completed"); afterFlight(m); } catch (e) {} } if (!ST.active || (byId(ST.active) || {}).ac !== m.ac) { ST.loc = ST.loc || {}; ST.loc[m.ac] = m.legs[i].b; }
+  m.claimed = (m.claimed || 0) + 1; if (m.legs.every((_, j) => m.flown[j]) && m.status !== "done") { m.status = "done"; m.doneAt = m.doneAt || Date.now(); try { use(m, "completed"); } catch (e) {} try { if (!m.outcome) m.outcome = outcomeFor(m); } catch (e) {} } if (!ST.active || (byId(ST.active) || {}).ac !== m.ac) { ST.loc = ST.loc || {}; ST.loc[m.ac] = m.legs[i].b; }
 }
 { const _sb = statusBar; statusBar = function (m) {
   let s = _sb.apply(this, arguments);
@@ -7073,13 +7073,62 @@ document.addEventListener("click", e => { if (!e.target.closest("#go")) return; 
 POSTLOAD.push(function mig077() {
   if (ST.mig077) return; if (!AP.LFPV) return void setTimeout(mig077, 500); ST.mig077 = 1;
   let n = 0; ST.log.forEach(m => { if (["abandoned", "cancelled"].includes(m.status) && Array.isArray(m.flown) && m.legs.length && m.legs.every((_, j) => m.flown[j])) {
-    m.endedAs = m.endedAs || m.status; if (m.restored) m.imp = true; m.status = "done"; m.doneAt = m.doneAt || (m.legs[m.legs.length - 1].arr); try { use(m, "completed"); } catch (e) {} n++; } });
+    m.endedAs = m.endedAs || m.status; if (m.restored) m.imp = true; m.status = "done"; m.doneAt = m.doneAt || (m.legs[m.legs.length - 1].arr); try { use(m, "completed"); } catch (e) {} try { if (!m.outcome) m.outcome = outcomeFor(m); } catch (e) {} n++; } });
   if (n) { setTimeout(() => { save(); renderLog(); toast(n === 1 ? "1 fully flown call-out now counts as completed in your career." : `${n} fully flown call-outs now count as completed in your career.`); }, 0); }
 });
 
+// ==================== 0.78: a problem in one panel can no longer stop the app starting ====================
+// Each panel is drawn on its own: if one fails, the rest of the app (sidebar, profile, buttons) still starts, and a banner shows the error.
+const UIERR = [];
+function uiErr(where, e) {
+  const msg = `${where}: ${String(e && e.message || e)}`; if (UIERR.some(x => x.msg === msg)) return; UIERR.push({msg, stack: String(e && e.stack || "").slice(0, 1500)}); console.error(where, e);
+  let b = $("uiErrBar"); if (!b) { document.body.insertAdjacentHTML("beforeend", `<div id="uiErrBar" role="alert" style="position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#5a1d1d;color:#fff;border-radius:10px;padding:10px 14px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 24px rgba(0,0,0,.35)"><span style="flex:1;min-width:240px">Part of the app couldn't be shown (<span id="uiErrTxt"></span>). Everything else still works. Please send this to support with Copy error.</span><button class="ghost" id="uiErrCopy" style="color:#fff;border-color:#fff">Copy error</button><button class="ghost" id="uiErrX" style="color:#fff;border-color:#fff">Close</button></div>`);
+    $("uiErrCopy").addEventListener("click", () => { const t = `Ember Group Services ${typeof NL_DISPLAYVER !== "undefined" ? NL_DISPLAYVER : ""}\n` + UIERR.map(x => x.msg + "\n" + x.stack).join("\n\n"); (DESK ? Neutralino.clipboard.writeText(t) : navigator.clipboard.writeText(t)).then(() => toast("Error copied."), () => {}); });
+    $("uiErrX").addEventListener("click", () => { $("uiErrBar").remove(); }); b = $("uiErrBar"); }
+  const tx = $("uiErrTxt"); if (tx) tx.textContent = UIERR.map(x => x.msg).join("; ").slice(0, 300);
+}
+renderChips = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderChips", e); } })(renderChips);
+renderRelief = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderRelief", e); } })(renderRelief);
+renderLog = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderLog", e); } })(renderLog);
+renderCard = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderCard", e); } })(renderCard);
+emptyCard = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("emptyCard", e); } })(emptyCard);
+renderUsage = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderUsage", e); } })(renderUsage);
+renderFinance = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderFinance", e); } })(renderFinance);
+renderDocs = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderDocs", e); } })(renderDocs);
+renderLandings = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderLandings", e); } })(renderLandings);
+renderPilots = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderPilots", e); } })(renderPilots);
+contractTick = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("contractTick", e); } })(contractTick);
+renderContracts = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderContracts", e); } })(renderContracts);
+renderExpand = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderExpand", e); } })(renderExpand);
+renderYears = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderYears", e); } })(renderYears);
+renderCareer = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderCareer", e); } })(renderCareer);
+renderFleet = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderFleet", e); } })(renderFleet);
+sideSums = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("sideSums", e); } })(sideSums);
+tick = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("tick", e); } })(tick);
+drawMission = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("drawMission", e); } })(drawMission);
+drawRoute = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("drawRoute", e); } })(drawRoute);
+renderLogbook = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderLogbook", e); } })(renderLogbook);
+renderLiveries = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderLiveries", e); } })(renderLiveries);
+renderNews = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderNews", e); } })(renderNews);
+renderGroup = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderGroup", e); } })(renderGroup);
+renderHQ = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderHQ", e); } })(renderHQ);
+renderACMI = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderACMI", e); } })(renderACMI);
+renderLeases = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderLeases", e); } })(renderLeases);
+renderGroupMap = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderGroupMap", e); } })(renderGroupMap);
+renderJC = (f => function () { try { return f.apply(this, arguments); } catch (e) { uiErr("renderJC", e); } })(renderJC);
+// uncaught errors in the app's own start-up code also show the banner; network hiccups (weather, maps, updates) stay silent
+const uiNoise = r => !r || !(r instanceof Error) || r.name === "AbortError" || /fetch|network|load failed|timeout|NE_/i.test(String(r.message || "") + " " + String(r.code || ""));
+window.addEventListener("unhandledrejection", e => { if (!uiNoise(e.reason)) uiErr("Start-up", e.reason); });
+// completed missions from the 0.77 conversion that have no outcome get one now
+POSTLOAD.push(function mig078() {
+  if (ST.mig078) return; if (!AP.LFPV) return void setTimeout(mig078, 500); ST.mig078 = 1;
+  ST.log.forEach(m => { if (m.status === "done" && !m.outcome && m.endedAs) { try { m.outcome = outcomeFor(m); } catch (e) {} } });
+  setTimeout(() => { save(); renderLog(); renderCareer(); }, 0);
+});
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.76.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.77");
+const APPVER = () => (window.NL_APPVERSION || "1.77.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.78");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

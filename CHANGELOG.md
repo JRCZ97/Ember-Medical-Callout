@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.78 (16 Dec 2026)
+- Fix: after 0.77 the sidebar, pilot profile, collapse buttons and many buttons could stop working. Each panel is now drawn on its own, so a problem in one can no longer stop the app starting; if a panel does fail, a banner shows the error with a Copy error button
+- Call-outs counted as completed by 0.77 now get their mission outcome, like every other completed mission
+
 ## 0.77 (16 Dec 2026)
 - Career: legs flown on call-outs that ended early (abandoned or cancelled) now add their hours, distance and aircraft to your career. A call-out with every leg flown counts as a completed mission, including the restored CTM667 LFPV–EDTL
 - The Relief aircraft section in the sidebar shows on the Medical page only, as relief aircraft cover Ember Medical bases
