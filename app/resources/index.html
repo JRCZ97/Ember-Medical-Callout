@@ -1057,9 +1057,10 @@ function renderFinance() {
     : `<tr><td colspan="8" class="empty">No completed missions yet. Figures appear here when you complete a call-out.</td></tr>`;
 }
 // record of every PDF the app has made
-function addDoc(rec) { ST.docs = ST.docs || []; ST.docs = ST.docs.filter(d => d.path !== rec.path); ST.docs.push(rec); ST.docs = ST.docs.slice(-1000); save(); renderDocs(); }
+function addDoc(rec) { ST.docs = ST.docs || []; if (!Number.isFinite(+rec.t) || +rec.t <= 0) rec = {...rec, t: Date.now()}; if (!rec.id) rec = {...rec, id: rec.t}; ST.docs = ST.docs.filter(d => d.path !== rec.path); ST.docs.push(rec); ST.docs = ST.docs.slice(-1000); save(); renderDocs(); }
 function renderDocs() {
-  if (!$("docbody")) return; const D = (ST.docs || []).slice().reverse();
+  if (!$("docbody")) return; (ST.docs || []).forEach(d => { if (!Number.isFinite(+d.t) || +d.t <= 0 || isNaN(new Date(+d.t))) d.t = Number.isFinite(+d.id) && +d.id > 0 ? +d.id : Date.now(); });   // 0.79: older ID cards were saved without a date
+  const D = (ST.docs || []).slice().reverse();
   $("docbody").innerHTML = D.length ? D.map((d, i) => `<tr><td class="num" style="white-space:nowrap">${dLocal(new Date(d.t), "Europe/London").replace(/ \d{4}$/, "")} ${tLocal(new Date(d.t), "Europe/London")}</td><td>${esc(d.kind)}</td><td class="num" style="white-space:nowrap">${d.ref || "–"}</td><td class="regc">${d.ac || ""}</td><td class="num">${esc(d.cs || "")}</td><td class="why" style="word-break:break-all">${esc(d.path)}</td><td style="white-space:nowrap">${DESK ? `<button class="ghost" data-docopen="${esc(d.path)}">Open</button> ` : ""}<button class="ghost" data-docremake="${d.id}">Make again</button></td></tr>`).join("")
     : `<tr><td colspan="7" class="empty">No PDFs yet. A mission report is made each time you complete a call-out.</td></tr>`;
 }
@@ -1077,7 +1078,7 @@ function renderRelief() {
   // 0.77: relief aircraft belong to Ember Medical, so the section shows on the Medical page only
   let med = true; try { med = curApp() === "medical"; } catch (e) {}
   const rb = $("shb-relief-aircraft"), rh = document.querySelector('[aria-controls="shb-relief-aircraft"]') || [...document.querySelectorAll(".side .sh")].find(x => x.textContent.trim() === "Relief aircraft");
-  [rb, rh, rb ? null : $("reliefList")].forEach(x => { if (x) x.style.display = med ? "" : "none"; });
+  [rb, rh, $("reliefList")].forEach(x => { if (x) x.style.display = med ? "" : "none"; });   // 0.79: the list itself is shown again too
   if (!$("reliefList") || !ST.fl) return;
   $("reliefList").innerHTML = RELIEF.map(r => { const f = ST.fl[r.reg] || {}, st = f.mx ? `<span style="color:#C77700">maintenance</span>` : f.cover ? `<span style="color:var(--tint)">covering ${f.cover}</span>` : `spare at ${locAny(r.reg)}`;
     return `<div class="row" style="cursor:default"><span class="ic" style="background:#3A4A70">${r.ab}</span><span class="t"><b>${r.reg}</b><small>${esc(r.spirit)} · ${st}</small></span></div>`; }).join("");
@@ -5069,7 +5070,7 @@ async function idCardPDF() {
   doc.setFont("helvetica", "normal"); doc.setFontSize(6.6); [["RANK", r.name], ["BASE", `${A.base} · ${A.name}`.slice(0, 34)], ["TYPE RATING", "Dassault Falcon 8X"], ["HOURS", `${fmtN(Math.round(s_.hours))} block hours`], ["PILOT ID", pid]].forEach(([k, v], j) => { doc.setTextColor(...GOLD); doc.text(k, 29, 28 + j * 4.3); doc.setTextColor(255, 255, 255); doc.text(String(v), 47, 28 + j * 4.3); });
   doc.setFontSize(5.4); doc.setTextColor(16, 27, 59); doc.text(`Valid ${new Date().getUTCFullYear()}–${new Date().getUTCFullYear() + 2}  ·  Ember Group  ·  for simulation use only`, 42.8, 53, {align: "center"});
   for (let k = 0; k < 34; k++) { const w = [.3, .6, .9][(pid.charCodeAt(k % pid.length) + k) % 3]; doc.setFillColor(255, 255, 255); doc.rect(4 + k * .65, 43.5, w * .5, 5, "F"); }
-  await savePDF(doc, `Ember ID card ${pilotName(ST.pilot)}.pdf`, {kind: "ID card", ref: pid, ac: A.reg, folder: "ID cards"}, true);
+  await savePDF(doc, `Ember ID card ${pilotName(ST.pilot)}.pdf`, {id: Date.now(), t: Date.now(), kind: "ID card", ref: pid, ac: A.reg, folder: "ID cards"}, true);
 }
 
 // ---------- Ember Academy ----------
@@ -6298,7 +6299,7 @@ POSTLOAD.push(() => { if (!ST.mig065) { ST.loc = ST.loc || {}; ST.loc["ZK-EMZ"] 
 
 // ==================== 0.64: choose the destination of a manual call-out ====================
 let GO_DEST = null;
-{ const box = $("customBox"); if (box) box.insertAdjacentHTML("afterend", `<div class="tgrp" id="destRow"><span class="lbl" id="l-dest">Destination</span><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="destIcao" aria-labelledby="l-dest" placeholder="Any, an ICAO code such as YMHB, or stops: EGLL EBBR" maxlength="60" autocomplete="off" style="width:320px;text-transform:uppercase"><button class="ghost" id="destClr" hidden>Clear</button><span class="why" id="destTxt">Leave empty for a random destination.</span></div></div>`); }
+{ const box = $("customBox"); if (box) box.insertAdjacentHTML("afterend", `<div class="tgrp" id="destRow"><span class="lbl" id="l-dest">Destination</span><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="destIcao" aria-labelledby="l-dest" placeholder="Any, an ICAO such as YMHB, stops (EGLL EBBR) or a number of legs (4)" maxlength="60" autocomplete="off" style="width:320px;text-transform:uppercase"><button class="ghost" id="destClr" hidden>Clear</button><span class="why" id="destTxt">Leave empty for a random destination.</span></div></div>`); }
 function destShow() {
   const k = (ST.dest || "").toUpperCase(), t = $("destTxt"), c = $("destClr"), i = $("destIcao"); if (!t) return; if (i && document.activeElement !== i) i.value = k;
   if (c) c.hidden = !k;
@@ -7054,7 +7055,7 @@ document.addEventListener("click", e => { if (!e.target.closest("#go")) return; 
   const start0 = (ST.loc && ST.loc[A.reg]) || A.base, first = C.find(k => k !== start0) || C[0];
   GO_DEST = first; const m = _b(type, call, A, retry); if (!m || !m.legs.length) return m;
   const S = m.legs[0].a, home = A.base || S; m.oneWay = false;
-  const route = C[0] === S ? C.slice() : [S, ...C, ...(C[C.length - 1] === home ? [] : [home])];
+  const route = C.rand ? [S, ...C.slice(1)] : C[0] === S ? C.slice() : [S, ...C, ...(C[C.length - 1] === home ? [] : [home])];   // 0.79: a random route starts where the call-out does
   for (let k = route.length - 1; k > 0; k--) if (route[k] === route[k - 1]) route.splice(k, 1);
   if (route.length < 2) return m;
   const L0 = m.legs[0], Ln = m.legs[m.legs.length - 1], gap = Math.min(180 * 60000, Math.max(45 * 60000, m.legs[1] ? m.legs[1].dep - L0.arr : 60 * 60000));
@@ -7126,9 +7127,34 @@ POSTLOAD.push(function mig078() {
   setTimeout(() => { save(); renderLog(); renderCareer(); }, 0);
 });
 
+// ==================== 0.79: a number of legs in the Destination box ====================
+// "4" or "4 legs": the next Call out flies four legs through airports picked at random, the last one back to base. "1" is a one-way flight.
+const legCount = s => { const x = String(s || "").trim().match(/^(\d{1,2})(\s*legs?)?$/i); return x ? Math.max(1, Math.min(12, +x[1])) : 0; };
+function randomRoute(A, n) {
+  const S = (ST.loc && ST.loc[A.reg]) || A.base, home = A.base;
+  const pool = Object.keys(AP).filter(k => AP[k].rw >= 1800 && rwOK(k) && k !== S);
+  for (let t = 0; t < 400; t++) {
+    const far = t >= 200, mx = far ? 1400 : 650;   // where airports are sparse (New Zealand, the Pacific) allow longer legs
+    const r = [S]; let ok = true;
+    for (let i = 1; i < n; i++) { const p = r[r.length - 1], c = pool.filter(k => !r.includes(k) && k !== home && (d => d >= 90 && d <= mx)(nm(p, k)));
+      if (!c.length) { ok = false; break; } r.push(c[Math.floor(Math.random() * c.length)]); }
+    if (!ok) continue;
+    if (n === 1) { const c = pool.filter(k => k !== home && (d => d >= 150 && d <= (far ? 1600 : 900))(nm(S, k))); if (!c.length) continue; const o = [S, c[Math.floor(Math.random() * c.length)]]; o.rand = true; return o; }
+    if (r[r.length - 1] !== home && nm(r[r.length - 1], home) <= (far ? 1600 : 900)) { const o = r.concat([home]); o.rand = true; return o; }
+  }
+  return null;
+}
+{ const _ds = destShow; destShow = function () {
+  const n = legCount(ST.dest); if (!n) return _ds.apply(this, arguments);
+  const t = $("destTxt"), c = $("destClr"), i = $("destIcao"); if (!t) return; if (i && document.activeElement !== i) i.value = ST.dest; if (c) c.hidden = false;
+  t.textContent = n === 1 ? "1 leg: a one-way flight to an airport picked at random. The next Call out flies it." : `${n} legs through airports picked at random, the last one back to base. The next Call out flies it.`;
+}; }
+document.addEventListener("click", e => { if (!e.target.closest("#go")) return; const n = legCount(ST.dest); if (!n) return;
+  const r = randomRoute(ac(), n); if (r) GO_ROUTE = r; else toast("Couldn't find a route with that many legs from here: a normal call-out was built instead."); }, true);
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.77.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.78");
+const APPVER = () => (window.NL_APPVERSION || "1.78.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.79");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

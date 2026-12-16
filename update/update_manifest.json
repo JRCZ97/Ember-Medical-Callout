@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.77.0",
-  "displayVersion": "0.78",
+  "version": "1.78.0",
+  "displayVersion": "0.79",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.78: fix dead sidebar and buttons after 0.77",
+  "notes": "0.79: documents date fix, relief list on Medical, number of legs",
   "released": "2026-12-16"
 }

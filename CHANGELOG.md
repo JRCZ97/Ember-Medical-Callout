@@ -3,6 +3,11 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.79 (16 Dec 2026)
+- Fix: the Documents list in the flight log failed ("Invalid time value") because pilot ID cards were saved without a date. ID cards now get one, and older ones are repaired
+- Fix: on the Medical page the Relief aircraft section could open empty after visiting another division; the list of relief aircraft now shows again
+- Number of legs: type a number in the Destination box (for example 4, or 7 legs) and the next Call out flies that many legs through airports picked at random, the last one back to base. 1 is a one-way flight
+
 ## 0.78 (16 Dec 2026)
 - Fix: after 0.77 the sidebar, pilot profile, collapse buttons and many buttons could stop working. Each panel is now drawn on its own, so a problem in one can no longer stop the app starting; if a panel does fail, a banner shows the error with a Copy error button
 - Call-outs counted as completed by 0.77 now get their mission outcome, like every other completed mission
