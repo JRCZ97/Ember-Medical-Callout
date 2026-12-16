@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.75 (16 Dec 2026)
+- Fix: a landing could go unmarked although the flight showed on the live map. Each live-flight step now runs on its own, so a problem in one (for example a SimBrief plan with no waypoints) can no longer stop the landing check, and a landed leg is saved straight away even if a later step has a problem
+
 ## 0.74 (16 Dec 2026)
 - New aircraft data API for X-Plane: switch it on in Settings › Simulator to get a personal key. Your aircraft, plug-in or script can then read the current mission, legs and callsigns, patients and medical crew, equipment, oxygen, ground ambulance transfers and the route with coordinates from http://127.0.0.1:38517/api/v1/<key>/ (status.json, mission.json, patients.json, route.json). A wrong key gets nothing. Guide: docs/xplane-api.md
 - The app now always runs on local port 38517, so the API address stays the same between launches

@@ -1382,7 +1382,9 @@ function xpTick() {
     if (now - XP.last > 2000) { XP.last = now; XP.trail.push(p); if (XP.trail.length > 4000) XP.trail.shift(); L_.trail.setLatLngs(XP.trail); }
     if (ST.sim.follow !== false) MAP.panTo(p, {animate: false});
   }
-  sample(); rideTick(); renderTiles(); xpStatus(); landingCheck(); landingMonitor(); eventTick(); trackTick(); tailTick(); chkTick(); defectTick(); briefTick();
+  // 0.75: each step runs on its own, so one that fails can never stop the landing check behind it
+  for (const f of [sample, rideTick, renderTiles, xpStatus, landingCheck, landingMonitor, eventTick, trackTick, tailTick, chkTick, defectTick, briefTick]) {
+    try { f(); } catch (e) { XP.errs = XP.errs || {}; if (!XP.errs[f.name]) { XP.errs[f.name] = String(e && e.stack || e).slice(0, 300); console.error("Live flight step failed:", f.name, e); } } }
 }
 // mark the next leg flown once the aircraft has flown and stopped at that leg's destination
 function landingCheck() {
@@ -1391,7 +1393,9 @@ function landingCheck() {
   if (!onGnd && gs > 60) XP.air = true;
   const i = m.legs.findIndex((_, j) => !(m.flown && m.flown[j])); if (i < 0 || !XP.air || !onGnd || gs > 30) return;
   const B = AP[m.legs[i].b]; if (!B || dist(v.lat, v.lon, B.la, B.lo) > 5) return;
-  XP.air = false; m.flown[i] = true; organFlown(m, i); eventLanded(m, i); legDone(m, i); vitLanded(m, i); if (m.legs[i + 1]) sbPlanLeg(m, i + 1, true); locFrom(m); save(); if (CUR === m) renderCard(m); renderLog();
+  XP.air = false; if (!Array.isArray(m.flown)) m.flown = m.legs.map(() => false); m.flown[i] = true; save();   // 0.75: the landing is saved first, whatever happens after
+  for (const f of [() => organFlown(m, i), () => eventLanded(m, i), () => legDone(m, i), () => vitLanded(m, i), () => { if (m.legs[i + 1]) sbPlanLeg(m, i + 1, true); }, () => locFrom(m)]) { try { f(); } catch (e) { console.error("After-landing step failed:", e); } }
+  save(); try { if (CUR === m) renderCard(m); renderLog(); } catch (e) {}
   toast(`${m.legs[i].cs} landed at ${m.legs[i].b}: leg marked as flown.`);
 }
 // keep lines continuous across the 180° meridian (New Zealand to the Pacific islands)
@@ -2149,7 +2153,7 @@ async function compact(on) {
   setTimeout(() => { if (MAP) MAP.invalidateSize(); }, 300);
 }
 function nextWpt() {
-  if (!SB || !XP.ok || XP.v.lat == null) return null; const v = XP.v;
+  if (!SB || !XP.ok || XP.v.lat == null || !Array.isArray(SB.fix) || !SB.fix.length) return null; const v = XP.v;
   let bi = 0, bd = 1e9; SB.fix.forEach((f, i) => { const d = dist(v.lat, v.lon, f.la, f.lo); if (d < bd) { bd = d; bi = i; } });
   const nx = SB.fix[Math.min(SB.fix.length - 1, bi + (bi < SB.fix.length - 1 && dist(v.lat, v.lon, SB.fix[bi + 1].la, SB.fix[bi + 1].lo) < dist(SB.fix[bi].la, SB.fix[bi].lo, SB.fix[bi + 1].la, SB.fix[bi + 1].lo) ? 1 : 0))];
   return {id: nx.id, d: dist(v.lat, v.lon, nx.la, nx.lo)};
@@ -6993,8 +6997,8 @@ POSTLOAD.push(() => { apiUI(); apiMount(); });
 setInterval(() => apiTick(false), 3000);
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.73.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.74");
+const APPVER = () => (window.NL_APPVERSION || "1.74.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.75");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
