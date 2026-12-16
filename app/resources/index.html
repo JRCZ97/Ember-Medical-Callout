@@ -2057,7 +2057,7 @@ function renderPilots() {
 // ---------- spoken calls ----------
 const DIG = {"0": "zero", "1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "niner"};
 const NATO = {A: "alpha", B: "bravo", C: "charlie", D: "delta", E: "echo", F: "foxtrot", G: "golf", H: "hotel", J: "juliett", K: "kilo", L: "lima", M: "mike", N: "november", P: "papa", R: "romeo", S: "sierra", T: "tango", U: "uniform", V: "victor", W: "whiskey", X: "x-ray", Y: "yankee"};
-const TELS = {EMV: "Ember Med", EMA: "Ember", EMD: "Ember", SUI: "Swiss Air Force", IRL: "Irish", GAF: "German Air Force"};   // Ember Aviation and Ember Defence both fly as EMA, callsign "Ember"
+const TELS = {EMV: "Ember Med", EMA: "Ember", EMD: "Ember", SUI: "Swiss Air Force", IRL: "Irish", GAF: "German Air Force", CTM: "Cotam"};   // Ember Aviation and Ember Defence both fly as EMA, callsign "Ember"
 const spokenCS = cs => `${TELS[cs.slice(0, 3)] || "Ember"} ${cs.slice(3).split("").map(d => DIG[d] || NATO[d] || d).join(" ")}`;
 function say(txt) {
   if (!OPT().voice || !window.speechSynthesis) return;
@@ -5193,7 +5193,7 @@ function equipTick() {
 }
 
 // ---------- 5. heavy maintenance and ageing ----------
-const builtYr = reg => { const A = AC.find(a => a.reg === reg); return A && (A.special || A.second || /^(G-EAVE|G-EDEG|LN-EDN|296|T-798|18\+08)$/.test(reg)) ? 2025 : 2015 + Math.floor(seedRand("built" + reg)() * 9); };
+const builtYr = reg => { const A = AC.find(a => a.reg === reg); return A && (A.special || A.second || /^(G-EAVE|G-EDEG|LN-EDN|296|T-798|18\+08|F-RAFA)$/.test(reg)) ? 2025 : 2015 + Math.floor(seedRand("built" + reg)() * 9); };
 const ageOf = reg => Math.max(0, new Date().getUTCFullYear() - builtYr(reg));
 const ageFac = reg => Math.round((1 + .03 * ageOf(reg)) * 100) / 100;
 const HEAVY_Y = 3 * 365 * 864e5;
@@ -5295,6 +5295,7 @@ setTimeout(() => { try { applyApp(); renderChips(); } catch (e) {} }, 1500);
 const VIPGOV = {
   "United Kingdom": [["the Prime Minister", "Prime Minister"], ["the Deputy Prime Minister", "Deputy Prime Minister"], ["the Foreign Secretary", "Foreign Secretary"], ["the Defence Secretary", "Defence Secretary"], ["the Chancellor", "Chancellor of the Exchequer"], ["a visiting President", "President"], ["a visiting Vice President", "Vice President"]],
   "Switzerland": [["the President of the Swiss Confederation", "President of the Confederation"], ["the Vice President of the Federal Council", "Vice President"], ["the head of the Federal Department of Foreign Affairs", "Foreign Minister"], ["the head of the Federal Department of Defence", "Defence Minister"], ["the Federal Chancellor", "Federal Chancellor"]],
+  "France": [["the President of the French Republic", "President of the Republic"], ["the Prime Minister of France", "French Prime Minister"], ["the Minister for Europe and Foreign Affairs", "Foreign Minister"], ["the Minister of the Armed Forces", "Armed Forces Minister"], ["the President of the Senate", "Senate President"]],
   "Germany": [["the Federal Chancellor", "Chancellor"], ["the Federal President", "Federal President"], ["the Federal Foreign Minister", "Foreign Minister"], ["the Federal Minister of Defence", "Defence Minister"], ["the President of the Bundestag", "Bundestag President"]],
   "Ireland": [["the Taoiseach", "Taoiseach"], ["the Tánaiste", "Tánaiste"], ["the Minister for Foreign Affairs", "Minister for Foreign Affairs"], ["the Minister for Defence", "Minister for Defence"], ["the President", "President"], ["a visiting Vice President", "Vice President"]],
   "Norway": [["the Prime Minister", "Prime Minister"], ["the Foreign Minister", "Foreign Minister"], ["the Minister of Defence", "Minister of Defence"], ["a visiting President", "President"], ["a visiting Vice President", "Vice President"]]
@@ -5313,7 +5314,7 @@ function buildVIPGov(call, A) {
   const lead = {...person(null, 45, 72), role}, pro = Array.from({length: 2 + R(2)}, () => ({...person(null, 30, 50), role: "Protection officer"})), aides = Array.from({length: 3 + R(4)}, () => ({...person(null, 26, 60), role: pick(["Private secretary", "Press officer", "Policy adviser", "Diplomat", "Personal assistant", "Interpreter"])})), cab = {...person(null, 24, 45), role: "Cabin host"};
   const pax = [lead, ...pro, ...aides, cab], ground = mins + 15 * R(9);
   const m = mkMission(A, call, [[A.base, a, pax, `${who[0].toUpperCase() + who.slice(1)} flown to ${where(a)} for ${ev} (${pax.length - 1} in the party)`, ground], [a, A.base, pax, `${who[0].toUpperCase() + who.slice(1)} returns from ${where(a)}`, 0]], "gov", Math.random() < .3 ? 1 : 2);
-  m.div = A.div; m.client = nat === "Norway" ? "Office of the Prime Minister, Oslo" : nat === "Ireland" ? "Department of the Taoiseach, Dublin" : nat === "Switzerland" ? "Federal Chancellery, Bern" : nat === "Germany" ? "Federal Chancellery, Berlin" : "Government travel office, London"; m.ref = m.ref.replace(/^EMM/, "EMD"); m.label = "Head of government";
+  m.div = A.div; m.client = nat === "Norway" ? "Office of the Prime Minister, Oslo" : nat === "Ireland" ? "Department of the Taoiseach, Dublin" : nat === "Switzerland" ? "Federal Chancellery, Bern" : nat === "Germany" ? "Federal Chancellery, Berlin" : nat === "France" ? "Élysée Palace, Paris" : "Government travel office, London"; m.ref = m.ref.replace(/^EMM/, "EMD"); m.label = "Head of government";
   m.vipgov = {who, role, ev, apt: a};
   m.notes.push(`Very important passenger: ${who}. Protection team on board, no other passengers, and an exact on-blocks time at ${a}: the welcome party and motorcade are waiting. Ground time about ${hm(ground)}.`);
   return m;
@@ -5422,7 +5423,7 @@ function buildExercise(call, A) {
   for (let t = 0; t < 60 && stops.length < 3 + R(2); t++) { const k = pick(pool); if (!k || seen.has(AP[k].k)) continue; seen.add(AP[k].k); stops.push(k); }
   if (stops.length < 3) return null; const name = pick(EXN), team = Array.from({length: 7 + R(4)}, (_, j) => ({...person(null, 28, 55), role: j ? pick(["Staff officer", "Signals officer", "Logistics officer", "Planner", "Intelligence officer"]) : "Exercise commander"}));
   const route = [A.base, ...stops, A.base], steps = route.slice(0, -1).map((a, j) => [a, route[j + 1], j < route.length - 2 ? team : team, j === 0 ? `Exercise ${name}: headquarters team to ${where(route[1])}` : j < route.length - 2 ? `Exercise ${name}: headquarters moves on to ${where(route[j + 1])}` : `Exercise ${name} ends: headquarters team home to ${where(A.base)}`, j < route.length - 2 ? 1200 + 60 * R(6) : 0]);
-  const m = mkMission(A, call, steps, "mil", 2); m.div = A.div; m.client = home === "Norway" ? "Norwegian defence support contract" : home === "Ireland" ? "Irish defence support contract" : home === "Switzerland" ? "Swiss federal defence support contract" : home === "Germany" ? "German federal defence support contract" : "Ministry of Defence support contract"; m.ref = m.ref.replace(/^EMM/, "EMD"); m.label = `Exercise ${name}`; m.exercise = name;
+  const m = mkMission(A, call, steps, "mil", 2); m.div = A.div; m.client = home === "Norway" ? "Norwegian defence support contract" : home === "Ireland" ? "Irish defence support contract" : home === "Switzerland" ? "Swiss federal defence support contract" : home === "Germany" ? "German federal defence support contract" : home === "France" ? "French Air and Space Force support contract" : "Ministry of Defence support contract"; m.ref = m.ref.replace(/^EMM/, "EMD"); m.label = `Exercise ${name}`; m.exercise = name;
   const pair = AC.find(a => a.div === "defence" && a.reg !== A.reg && (a.home || [])[0] === home && !(ST.fl[a.reg] || {}).mx);
   if (pair && Math.random() < .4) m.pair = {reg: pair.reg};
   m.notes.push(`Exercise ${name}: ${stops.length} stops over about ${Math.ceil(steps.reduce((a, s) => a + s[4], 0) / 1440)} days. The headquarters team stays with the aircraft throughout.`);
@@ -5522,7 +5523,7 @@ function newsSecOK(n) { if (ST.newsAll) return true; const s = newsSec(n); retur
 { const _post = post; post = function (m, A) { const r = _post(m, A); try {
     if (m.div === "aviation" && m.regular == null && Math.random() < .4) { m.regular = R(REGULARS.length); m.prefs = []; const p0 = m.legs[0].ppl[0]; if (p0) { const [t, ...n] = REGULARS[m.regular][0].split(" "); p0.t = t; p0.n = n.join(" "); } }
     dipSetup(m, A || AC.find(a => a.reg === m.ac));
-    if (m.vipgov) { const one = /^(Prime Minister|Taoiseach|President of the Confederation|Chancellor)$/.test(m.vipgov.role), dg = desig(AC.find(a => a.reg === m.ac)); if (dg === "IRL") { m.legs.forEach(L => L.cs = "IRL296"); m.cs = m.legs.map(L => L.cs); } else { const cs = dg + (one ? "01" : "02"); m.legs.forEach(L => L.cs = cs); m.cs = cs; m.notes.push(`Special callsign ${cs} ("${TELS[cs.slice(0, 3)] || "Ember"} ${one ? "Zero One" : "Zero Two"}") for the principal's flights.`); } }
+    if (m.vipgov) { const one = /^(Prime Minister|Taoiseach|President of the Confederation|Chancellor)$/.test(m.vipgov.role), dg = desig(AC.find(a => a.reg === m.ac)); if (dg === "IRL") { m.legs.forEach(L => L.cs = "IRL296"); m.cs = m.legs.map(L => L.cs); } else if (dg === "CTM") { const A = AC.find(a => a.reg === m.ac), pres = m.vipgov.role === "President of the Republic", cs = pres ? "CTM001" : randCS(A, new Set(["CTM001"])); m.legs.forEach(L => L.cs = cs); m.cs = cs; if (pres) m.notes.push(`Special callsign CTM001 ("Cotam Zero Zero One") for the President of the Republic.`); } else { const cs = dg + (one ? "01" : "02"); m.legs.forEach(L => L.cs = cs); m.cs = cs; m.notes.push(`Special callsign ${cs} ("${TELS[cs.slice(0, 3)] || "Ember"} ${one ? "Zero One" : "Zero Two"}") for the principal's flights.`); } }
     if (m.pair) { m.legs.forEach(L => L.cs = "EMA1"); m.cs = "EMA1"; }
   } catch (e) { console.error(e); } return r; }; }
 { const _rh = realismHTML; realismHTML = function (m) { const h = _rh(m); let x = quoteHTML(m) + prefsHTML(m) + dipHTML(m);
@@ -5938,7 +5939,7 @@ function buildStateVisit(call, A) {
   const route = [A.base, ...C, A.base], Wh = who[0].toUpperCase() + who.slice(1);
   const steps = route.slice(0, -1).map((a, j) => [a, route[j + 1], pax, j === 0 ? `State visit: ${who} flown to ${where(route[1])} for ${prog[route[1]]}` : j < C.length ? `State visit continues: ${who} on to ${where(route[j + 1])} for ${prog[route[j + 1]]}${ground[j - 1] >= 600 ? ` (after a night in ${where(a)})` : ""}` : `${Wh} flies home from ${where(a)} at the end of the state visit${ground[j - 1] >= 600 ? ` (after a night in ${where(a)})` : ""}`, j < C.length ? ground[j] : 0]);
   const m = mkMission(A, call, steps, "gov", 2); m.div = A.div; m.label = "State visit"; m.ref = m.ref.replace(/^EMM/, "EMD");
-  m.client = nat === "Norway" ? "Office of the Prime Minister, Oslo" : nat === "Ireland" ? "Department of the Taoiseach, Dublin" : nat === "Switzerland" ? "Federal Chancellery, Bern" : nat === "Germany" ? "Federal Chancellery, Berlin" : "Government travel office, London";
+  m.client = nat === "Norway" ? "Office of the Prime Minister, Oslo" : nat === "Ireland" ? "Department of the Taoiseach, Dublin" : nat === "Switzerland" ? "Federal Chancellery, Bern" : nat === "Germany" ? "Federal Chancellery, Berlin" : nat === "France" ? "Élysée Palace, Paris" : "Government travel office, London";
   m.vipgov = {who, role, ev: "a state visit", apt: C[0]}; m.sv = {who, role, prog, sat: 80, log: []};
   m.notes.push(`State visit: ${C.length} cities (${C.join(", ")}). The programme can change at short notice, so expect calls from the private office while you're on the ground between legs.`);
   return m;
@@ -6909,9 +6910,18 @@ if (!AC.some(a => a.reg === "18+08")) AC.push({div: "defence", reg: "18+08", nam
   missionCS = function (A, n, used) { if (desig(A) === "GAF") for (let t = 0; t < 400; t++) { const s0 = 100 + R(900 - n); const L = Array.from({length: n}, (_, k) => "GAF" + (s0 + k)); if (!used || !L.some(c => used.has(c))) { if (used) L.forEach(c => used.add(c)); return L; } } return _mc.apply(this, arguments); }; }
 { const _xa = xferApply; xferApply = function (reg, to) { _xa.apply(this, arguments); const A = AC.find(a => a.reg === reg); if (A && reg === "18+08" && A.div === "defence") A.icao = "GAF"; }; }
 
+// ==================== 0.73: F-RAFA, French Air and Space Force at Villacoublay, flying as CTM (Cotam); CTM001 for the President ====================
+if (!AC.some(a => a.reg === "F-RAFA")) AC.push({div: "defence", reg: "F-RAFA", name: "Ember Defence France", ab: "DR", base: "LFPV", tz: "Europe/Paris", home: ["France"], icao: "CTM", cs: [5701, 5799], cs1: [5701, 5749], pos: [5790, 5799], sn: "643", selcal: "JP-AR", hex: "3B7A41", lead: ["Mme", "Camille", "Laurent"], hosp: "Ember Defence France, Villacoublay", payer: "French Air and Space Force support contract", spirit: "Ember Defence", cur: "EUR",
+  names: {M: ["Julien", "Thomas", "Nicolas", "Antoine", "Maxime", "Pierre", "Guillaume", "Romain", "Alexandre", "Hugo"], F: ["Camille", "Marie", "Claire", "Julie", "Sophie", "Élodie", "Manon", "Chloé", "Pauline", "Céline"], S: ["Martin", "Bernard", "Dubois", "Durand", "Lefebvre", "Moreau", "Laurent", "Simon", "Michel", "Garnier", "Roux", "Fournier", "Girard", "Mercier"]}});
+{ const _rc = randCS, _mc = missionCS;   // CTM flies three-digit numbers; CTM001 is kept for the President
+  const pick = used => { for (let i = 0; i < 500; i++) { const c = "CTM" + (100 + R(900)); if (!used || !used.has(c)) { if (used) used.add(c); return c; } } return "CTM" + (100 + R(900)); };
+  randCS = function (A, used) { return desig(A) === "CTM" ? pick(used) : _rc.apply(this, arguments); };
+  missionCS = function (A, n, used) { if (desig(A) === "CTM") for (let t = 0; t < 400; t++) { const s0 = 100 + R(900 - n); const L = Array.from({length: n}, (_, k) => "CTM" + (s0 + k)); if (!used || !L.some(c => used.has(c))) { if (used) L.forEach(c => used.add(c)); return L; } } return _mc.apply(this, arguments); }; }
+{ const _xa = xferApply; xferApply = function (reg, to) { _xa.apply(this, arguments); const A = AC.find(a => a.reg === reg); if (A && reg === "F-RAFA" && A.div === "defence") A.icao = "CTM"; }; }
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.71.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.72");
+const APPVER = () => (window.NL_APPVERSION || "1.72.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.73");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

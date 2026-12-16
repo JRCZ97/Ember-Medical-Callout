@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.71.0",
-  "displayVersion": "0.72",
+  "version": "1.72.0",
+  "displayVersion": "0.73",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.72: Ember Defence Germany 18+08 at Cologne",
-  "released": "2026-12-13"
+  "notes": "0.73: F-RAFA for the French Air and Space Force at Villacoublay",
+  "released": "2026-12-16"
 }
