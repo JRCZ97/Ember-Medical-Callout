@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.77 (16 Dec 2026)
+- Career: legs flown on call-outs that ended early (abandoned or cancelled) now add their hours, distance and aircraft to your career. A call-out with every leg flown counts as a completed mission, including the restored CTM667 LFPV–EDTL
+- The Relief aircraft section in the sidebar shows on the Medical page only, as relief aircraft cover Ember Medical bases
+
 ## 0.76 (16 Dec 2026)
 - Multi-stop routes: type several ICAO codes in the Destination box (for example EGLL EBBR) and the next Call out flies base – EGLL – EBBR – base. Start the list with the aircraft's own airport (EGCC EGLL EBBR EGCC) to fly the route exactly as typed, which can also end away from base
 - Cancelled, abandoned and missed call-outs from the last 7 days now have an "I flew …" button for each leg, to credit a leg flown anyway to your logbook and profile

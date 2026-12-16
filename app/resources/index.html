@@ -1074,6 +1074,10 @@ function callTime(mode) {
 }
 
 function renderRelief() {
+  // 0.77: relief aircraft belong to Ember Medical, so the section shows on the Medical page only
+  let med = true; try { med = curApp() === "medical"; } catch (e) {}
+  const rb = $("shb-relief-aircraft"), rh = document.querySelector('[aria-controls="shb-relief-aircraft"]') || [...document.querySelectorAll(".side .sh")].find(x => x.textContent.trim() === "Relief aircraft");
+  [rb, rh, rb ? null : $("reliefList")].forEach(x => { if (x) x.style.display = med ? "" : "none"; });
   if (!$("reliefList") || !ST.fl) return;
   $("reliefList").innerHTML = RELIEF.map(r => { const f = ST.fl[r.reg] || {}, st = f.mx ? `<span style="color:#C77700">maintenance</span>` : f.cover ? `<span style="color:var(--tint)">covering ${f.cover}</span>` : `spare at ${locAny(r.reg)}`;
     return `<div class="row" style="cursor:default"><span class="ic" style="background:#3A4A70">${r.ab}</span><span class="t"><b>${r.reg}</b><small>${esc(r.spirit)} · ${st}</small></span></div>`; }).join("");
@@ -1956,16 +1960,17 @@ const BADGES = [
   ["1,000 hours", "Log 1,000 block hours", s_ => [Math.floor(s_.hours), 1000]]
 ];
 function careerStats() {
-  const D = ST.log.filter(m => m.status === "done" && m.type !== "chk" && mine(m)), H = histOn() ? histStats() : null, L = (ST.landings || []).filter(mine).concat(H ? H.land : []), s_ = {done: D.length + (H ? H.done : 0)};
+  const D = ST.log.filter(m => m.status === "done" && m.type !== "chk" && mine(m)), H = histOn() ? histStats() : null,
+    PL = ST.log.filter(m => m.status !== "done" && m.status !== "active" && m.type !== "chk" && Array.isArray(m.flown) && m.flown.some(Boolean) && mine(m)).map(m => ({...m, legs: m.legs.filter((_, i) => m.flown[i])})), L = (ST.landings || []).filter(mine).concat(H ? H.land : []), s_ = {done: D.length + (H ? H.done : 0)};
   s_.stable = L.filter(x => x.app && x.app.score >= 85).length; s_.H = H;
-  s_.hours = D.reduce((a, m) => a + m.legs.reduce((b, x) => b + x.blk, 0), 0) / 60 + (H ? H.hours : 0);
+  s_.hours = D.concat(PL).reduce((a, m) => a + m.legs.reduce((b, x) => b + x.blk, 0), 0) / 60 + (H ? H.hours : 0); s_.partLegs = PL.reduce((a, m) => a + m.legs.length, 0);
   s_.p1 = D.filter(m => m.pri === 1).length + (H ? H.p1 : 0); s_.night = D.filter(m => m.night).length + (H ? H.night : 0); s_.organOK = D.filter(m => m.delivered && m.delivered.ok).length + (H ? H.organ : 0);
   s_.butter = L.filter(x => Math.abs(x.fpm) <= 60).length; s_.landings = L.length; s_.avg = L.length ? Math.round(L.reduce((a, x) => a + x.fpm, 0) / L.length) : null;
   s_.dateline = D.some(m => m.legs.some(x => AP[x.a] && AP[x.b] && Math.abs(AP[x.a].lo - AP[x.b].lo) > 180)) || (H && H.dateline) ? 1 : 0;
   s_.fuelstop = D.some(m => m.legs.some(x => /fuel stop/.test(x.why))) ? 1 : 0; s_.long10 = D.some(m => m.legs.reduce((a, x) => a + x.blk, 0) >= 600) || (H && H.long10) ? 1 : 0;
   s_.wx = D.some(m => m.diverted || m.delays) ? 1 : 0; s_.ice = D.some(m => m.wx && m.wx.ice && m.wx.ice.length) ? 1 : 0;
-  s_.stations = new Set(D.map(m => m.ac).concat(H ? [...H.regs] : [])).size; s_.relief = D.some(m => m.tail && isRelief(m.tail)) ? 1 : 0;
-  s_.nm = D.reduce((a, m) => a + m.legs.reduce((b, x) => b + x.d, 0), 0) + (H ? H.nm : 0);
+  s_.stations = new Set(D.concat(PL).map(m => m.ac).concat(H ? [...H.regs] : [])).size; s_.relief = D.some(m => m.tail && isRelief(m.tail)) ? 1 : 0;
+  s_.nm = D.concat(PL).reduce((a, m) => a + m.legs.reduce((b, x) => b + x.d, 0), 0) + (H ? H.nm : 0);
   s_.best = L.slice().sort((a, b) => Math.abs(a.fpm) - Math.abs(b.fpm)).slice(0, 5);
   s_.grp = D.filter(m => m.grpEvent).length; s_.good = D.filter(m => m.outcome && m.outcome.grade === "good").length; s_.doneLive = D.length;
   return s_;
@@ -2853,7 +2858,7 @@ function renderLiveries() {
 const SIDESUM = {
   "Pilot": () => pilotName(ST.pilot),
   "Fleet": () => ac().reg,
-  "Relief aircraft": () => { const n = (typeof RELIEF !== "undefined" ? RELIEF : []).length; return n ? `${n} aircraft` : ""; },
+  "Relief aircraft": () => { let med = true; try { med = curApp() === "medical"; } catch (e) {} const n = (typeof RELIEF !== "undefined" ? RELIEF : []).length; return n && med ? `${n} aircraft` : ""; },
   "Standby": () => ST.active ? "On task" : ST.auto.on ? "Random call-outs on" : "Off",
   "Simulator": () => XP.ok ? "Connected" : ST.sim.auto ? "Waiting" : "Off",
   "Aircraft": () => ac().reg,
@@ -7002,7 +7007,7 @@ function claimLeg(m, i) {
   if (!m || !m.legs[i]) return; if (!Array.isArray(m.flown)) m.flown = m.legs.map(() => false);
   m.flown[i] = true; (m.flownAt = m.flownAt || [])[i] = m.flownAt[i] || m.legs[i].arr; m.pilot = m.pilot || ST.pilot;
   if (m.status !== "done" && m.status !== "abandoned") { m.endedAs = m.status; m.status = "abandoned"; m.doneAt = m.doneAt || Date.now(); }
-  m.claimed = (m.claimed || 0) + 1; if (!ST.active || (byId(ST.active) || {}).ac !== m.ac) { ST.loc = ST.loc || {}; ST.loc[m.ac] = m.legs[i].b; }
+  m.claimed = (m.claimed || 0) + 1; if (m.legs.every((_, j) => m.flown[j]) && m.status !== "done") { m.status = "done"; m.doneAt = m.doneAt || Date.now(); try { use(m, "completed"); afterFlight(m); } catch (e) {} } if (!ST.active || (byId(ST.active) || {}).ac !== m.ac) { ST.loc = ST.loc || {}; ST.loc[m.ac] = m.legs[i].b; }
 }
 { const _sb = statusBar; statusBar = function (m) {
   let s = _sb.apply(this, arguments);
@@ -7063,9 +7068,18 @@ document.addEventListener("click", e => { if (!e.target.closest("#go")) return; 
   m.multi = route.slice(); m.notes = (m.notes || []).filter(x => !/^Destination chosen by the dispatcher/.test(x)).concat([`Multi-stop route chosen by the dispatcher: ${route.join(" – ")}.`]);
   ST.dest = ""; save(); setTimeout(destShow, 0); return m; }; }
 
+// ==================== 0.77: legs flown on call-outs that ended early count in the pilot's career ====================
+// one-off: a call-out marked abandoned or cancelled with every leg flown (such as the restored CTM667) becomes a completed mission
+POSTLOAD.push(function mig077() {
+  if (ST.mig077) return; if (!AP.LFPV) return void setTimeout(mig077, 500); ST.mig077 = 1;
+  let n = 0; ST.log.forEach(m => { if (["abandoned", "cancelled"].includes(m.status) && Array.isArray(m.flown) && m.legs.length && m.legs.every((_, j) => m.flown[j])) {
+    m.endedAs = m.endedAs || m.status; if (m.restored) m.imp = true; m.status = "done"; m.doneAt = m.doneAt || (m.legs[m.legs.length - 1].arr); try { use(m, "completed"); } catch (e) {} n++; } });
+  if (n) { setTimeout(() => { save(); renderLog(); toast(n === 1 ? "1 fully flown call-out now counts as completed in your career." : `${n} fully flown call-outs now count as completed in your career.`); }, 0); }
+});
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.75.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.76");
+const APPVER = () => (window.NL_APPVERSION || "1.76.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.77");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
