@@ -1524,6 +1524,22 @@
       "notes": "Outer winglet faces fixed: gold tip band on both sides"
     },
     {
+      "id": "Ember Group G-EMEN - Engineering",
+      "key": "G-EMEN",
+      "reg": "G-EMEN",
+      "name": "Ember Engineering \u00b7 white with an orange cheatline, navy pinstripe and the feather on the fin",
+      "kind": "group",
+      "file": "liveries/packs/G-EMEN.zip",
+      "size": 17688083,
+      "sha256": "44c45c56d2896b95e8c46540a05dbac1aa599248fa0fe194f474c62850f355ef",
+      "files": 21,
+      "preview": "liveries/previews/G-EMEN.jpg",
+      "added": "2026-12-16",
+      "updated": "2026-12-16",
+      "version": 1,
+      "notes": "First release"
+    },
+    {
       "id": "Ember Group LN-EDN - Defence Norway",
       "key": "LN-EDN",
       "reg": "LN-EDN",
@@ -1556,5 +1572,5 @@
       "notes": "Fin cross lower and centred on both sides; fin white matched to the fuselage"
     }
   ],
-  "updated": "2026-12-13T23:58:52Z"
+  "updated": "2026-12-16T23:31:30Z"
 }

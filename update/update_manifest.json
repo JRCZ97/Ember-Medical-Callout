@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.80.0",
-  "displayVersion": "0.81",
+  "version": "1.81.0",
+  "displayVersion": "0.82",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.81: Ember Engineering AOG division, remote medevacs, repatriation of remains, passengers at stops",
+  "notes": "0.82: Ember Engineering logo and G-EMEN livery",
   "released": "2026-12-16"
 }

@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.82 (16 Dec 2026)
+- Ember Engineering logo: the Ember feather with an orange top feather and ENGINEERING in orange, shown at the top of the sidebar on the Engineering page (light and dark)
+- New livery for G-EMEN in the Liveries tab: white with a bold orange cheatline and navy pinstripe sweeping up from the nose, a large Ember Engineering feather on the fin, two-tone EMBER ENGINEERING titles, orange winglets with navy tips, and Ember Engineering thumbnails
+
 ## 0.81 (16 Dec 2026)
 - New division: Ember Engineering, with Falcon 8X G-EMEN at East Midlands (EGNX). Its AOG desk takes aircraft-on-ground calls from airlines across Europe: AOG rescues (engineers and the part, sometimes collected from a spares centre on the way), urgent parts runs and repair teams. Each job has an on-blocks deadline: early earns a 10% bonus, late costs 15% of the fee for each 30 minutes, down to 40%. Choose an airport in the Destination row to send the next job there
 - Remote medevacs for Ember Medical: patients from Antarctic stations, Arctic settlements, Svalbard, Greenland, the Faroes and Tristan da Cunha, handed over by helicopter, ship, boat or aircraft at the nearest airport. Be ready before the handover window closes
