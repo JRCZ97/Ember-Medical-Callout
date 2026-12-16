@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.72.0",
-  "displayVersion": "0.73",
+  "version": "1.73.0",
+  "displayVersion": "0.74",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.73: F-RAFA for the French Air and Space Force at Villacoublay",
+  "notes": "0.74: aircraft data API for X-Plane with a personal key",
   "released": "2026-12-16"
 }

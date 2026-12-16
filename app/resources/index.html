@@ -144,6 +144,8 @@ body[data-app="aviation"] .logo img:not([data-for]),body[data-app="defence"] .lo
     <label class="opt"><span>Show me on the Ember leaderboard</span><input type="checkbox" id="optBoard"></label>
     <div class="opt"><span class="foot" style="margin:0">Ember live: <b id="liveSt" style="color:var(--ink)">Off</b></span></div>
     <label class="opt"><span>Mark legs flown on landing</span><input type="checkbox" id="autoFlown"></label>
+    <label class="opt"><span>Aircraft data API (for X-Plane)</span><input type="checkbox" id="optApi"></label>
+    <div class="opt" id="apiRow" hidden style="flex-wrap:wrap;gap:6px"><span class="foot" style="margin:0;flex-basis:100%">Your aircraft or plug-in reads the current mission, patients and route from this address on this computer. Keep the key private: anyone with it on this PC can read your missions.<br>Key: <b id="apiKey" style="color:var(--ink);user-select:all"></b><br>Address: <b id="apiUrl" style="color:var(--ink);user-select:all;word-break:break-all"></b></span><button class="ghost" id="apiCopyKey">Copy key</button><button class="ghost" id="apiCopyUrl">Copy address</button><button class="ghost" id="apiNew">New key</button></div>
   </div>
   <p class="foot">Microsoft Flight Simulator: install FSUIPC7 (the free version is enough) and choose Automatic or FSUIPC. Web API: X-Plane 12.1.1 or later, on by default (port 8086); in X-Plane, Settings › Network must not have incoming traffic disabled. XPUIPC: install the XPUIPC plug-in in X-Plane (Windows only).</p>
   <div class="sh">Aircraft</div>
@@ -6919,9 +6921,80 @@ if (!AC.some(a => a.reg === "F-RAFA")) AC.push({div: "defence", reg: "F-RAFA", n
   missionCS = function (A, n, used) { if (desig(A) === "CTM") for (let t = 0; t < 400; t++) { const s0 = 100 + R(900 - n); const L = Array.from({length: n}, (_, k) => "CTM" + (s0 + k)); if (!used || !L.some(c => used.has(c))) { if (used) L.forEach(c => used.add(c)); return L; } } return _mc.apply(this, arguments); }; }
 { const _xa = xferApply; xferApply = function (reg, to) { _xa.apply(this, arguments); const A = AC.find(a => a.reg === reg); if (A && reg === "F-RAFA" && A.div === "defence") A.icao = "CTM"; }; }
 
+// ==================== 0.74: aircraft data API for X-Plane ====================
+// The app's own local web server publishes the live mission as JSON at http://127.0.0.1:<port>/api/v1/<key>/…
+// The files are written to Documents/Ember Medical/X-Plane API and mounted behind the key; a wrong key gets 404.
+const API = {dir: "", mounted: "", last: "", busy: false};
+const apiNewKey = () => "emk_" + Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+const apiCfg = () => { ST.api = ST.api || {on: false, key: ""}; if (!ST.api.key) ST.api.key = apiNewKey(); return ST.api; };
+const apiBase = () => `http://127.0.0.1:${typeof NL_PORT !== "undefined" ? NL_PORT : location.port}/api/v1/${apiCfg().key}/`;
+const apiIso = t => t ? new Date(t).toISOString() : null;
+const apiApt = i => { const a = AP[i]; return a ? {icao: i, name: a.n, city: a.c, country: a.k, lat: a.la, lon: a.lo, runway_m: a.rw || null} : {icao: i}; };
+function apiMission(m) {
+  if (!m) return null;
+  const A = AC.find(a => a.reg === (m.tail || m.ac)) || {}, i = m.status === "active" ? legNow(m) : 0, fl = m.flown || [];
+  const legs = m.legs.map((L, n) => ({leg: n + 1, callsign: L.cs, from: apiApt(L.a), to: apiApt(L.b), depart_utc: apiIso(L.dep), arrive_utc: apiIso(L.arr), block_min: L.blk, cruise_fl: L.fl, distance_nm: L.d,
+    status: fl[n] ? "flown" : n === i && m.status === "active" ? "current" : "planned", purpose: L.why || "", on_board: (L.ppl || []).map(q => ({title: q.t || "", name: q.n, age: q.age ?? null, role: q.role || ""}))}));
+  const pts = [], seen = new Set();
+  m.legs.forEach((L, n) => (L.ppl || []).forEach(q => { if (/patient|baby|infant/i.test(q.role || "") && !seen.has(q.n)) { seen.add(q.n); pts.push({title: q.t || "", name: q.n, age: q.age ?? null, role: q.role, first_leg: n + 1, details: L.why || ""}); } }));
+  const crew = [], cs = new Set();
+  m.legs.forEach(L => (L.ppl || []).forEach(q => { if (/doctor|nurse|paramedic|medic|perfusion|surgeon|team|escort/i.test(q.role || "") && !cs.has(q.n)) { cs.add(q.n); crew.push({title: q.t || "", name: q.n, role: q.role}); } }));
+  return {ref: m.ref, status: m.id === ST.active ? "active" : "offered", type: m.type, title: m.label || LABEL[m.type] || m.type, division: m.div || "medical", priority: m.pri ?? null, night: !!m.night,
+    aircraft: {reg: m.tail || m.ac, name: A.name || "", base: A.base || "", icao_designator: A.reg ? desig(A) : ""}, client: m.client || "", callsigns: m.legs.map(L => L.cs), current_leg: m.status === "active" ? i + 1 : null,
+    legs, patients: pts, medical_crew: crew, equipment: m.needs || [], oxygen: m.o2 || null,
+    ground_transfers: (m.gnd || []).map(g => ({airport: g.apt, direction: g.dir, hospital: g.hosp, transport: g.mode, minutes: g.mins})),
+    fuel_stops: m.fuelStops || [], notes: m.notes || []};
+}
+function apiFiles() {
+  const act = ST.active ? byId(ST.active) : null, off = ST.offer ? byId(ST.offer) : null, m = act || off;
+  const mis = apiMission(m), now = new Date().toISOString();
+  const sim = {connected: !!XP.ok, lat: XP.v.lat ?? null, lon: XP.v.lon ?? null, on_ground: XP.v.gnd == null ? null : !!XP.v.gnd, tail: XP.v.tail || null};
+  let pilot = ""; try { pilot = pilotName(ST.pilot) || ""; } catch (e) {}
+  const route = mis ? {ref: mis.ref, current_leg: mis.current_leg, points: mis.legs.flatMap((L, n) => n ? [L.to] : [L.from, L.to]), legs: mis.legs.map(L => ({leg: L.leg, callsign: L.callsign, from: L.from.icao, to: L.to.icao, from_lat: L.from.lat, from_lon: L.from.lon, to_lat: L.to.lat, to_lon: L.to.lon, distance_nm: L.distance_nm, cruise_fl: L.cruise_fl, depart_utc: L.depart_utc, arrive_utc: L.arrive_utc, status: L.status}))} : null;
+  const status = {api: "Ember Medical aircraft data API", version: 1, app_version: typeof NL_DISPLAYVER !== "undefined" ? NL_DISPLAYVER : "", updated_utc: now, pilot,
+    mission: mis ? {ref: mis.ref, status: mis.status, title: mis.title, aircraft: mis.aircraft.reg, callsign: (mis.legs[(mis.current_leg || 1) - 1] || {}).callsign || "", current_leg: mis.current_leg, legs: mis.legs.length,
+      from: (mis.legs[(mis.current_leg || 1) - 1] || {}).from?.icao || "", to: (mis.legs[(mis.current_leg || 1) - 1] || {}).to?.icao || "", patients: mis.patients.length} : null, simulator: sim};
+  const index = {api: status.api, version: 1, updated_utc: now, endpoints: {"status.json": "Summary: pilot, current mission and leg, simulator link", "mission.json": "The full current mission (active, or the waiting offer), or null",
+    "patients.json": "Patients and medical crew on the current mission", "route.json": "Route of the current mission with coordinates for each airport", "index.json": "This list"}};
+  return {"index.json": index, "status.json": status, "mission.json": {updated_utc: now, mission: mis}, "patients.json": {updated_utc: now, ref: mis ? mis.ref : null, patients: mis ? mis.patients : [], medical_crew: mis ? mis.medical_crew : [], equipment: mis ? mis.equipment : [], oxygen: mis ? mis.oxygen : null, ground_transfers: mis ? mis.ground_transfers : []}, "route.json": {updated_utc: now, route}};
+}
+async function apiDir() {
+  if (API.dir) return API.dir;
+  const docs = (await Neutralino.os.getPath("documents")).replace(/\\/g, "/"), mk = d => Neutralino.filesystem.createDirectory(d).catch(() => {});
+  await mk(`${docs}/Ember Medical`); await mk(`${docs}/Ember Medical/X-Plane API`); return API.dir = `${docs}/Ember Medical/X-Plane API`;
+}
+async function apiMount() {
+  if (!DESK) return;
+  const c = apiCfg(), path = `/api/v1/${c.key}`;
+  try { if (API.mounted && (API.mounted !== path || !c.on)) { await Neutralino.server.unmount(API.mounted).catch(() => {}); API.mounted = ""; }
+    if (c.on && !API.mounted) { const dir = await apiDir(); API.last = ""; await apiTick(true); await Neutralino.server.unmount(path).catch(() => {}); await Neutralino.server.mount(path, dir); API.mounted = path; }
+  } catch (e) { toast("The aircraft data API couldn't start: " + (e && e.message || e)); }
+}
+async function apiTick(force) {
+  const c = ST.api; if (!DESK || !c || !c.on || API.busy) return;
+  const f = apiFiles(), sig = JSON.stringify([f["mission.json"].mission, f["status.json"].simulator, f["status.json"].pilot]);
+  if (!force && sig === API.last && Date.now() - (API.at || 0) < 60000) return;
+  API.busy = true;
+  try { const dir = await apiDir(); for (const [n, o] of Object.entries(f)) await Neutralino.filesystem.writeFile(`${dir}/${n}`, JSON.stringify(o, null, 2)); API.last = sig; API.at = Date.now(); } catch (e) {}
+  API.busy = false;
+}
+function apiUI() {
+  const c = apiCfg(), cb = $("optApi"), row = $("apiRow"); if (!cb) return;
+  cb.checked = !!c.on; row.hidden = !c.on; $("apiKey").textContent = c.key; $("apiUrl").textContent = apiBase() + "status.json";
+}
+const apiCopy = t => (DESK ? Neutralino.clipboard.writeText(t) : navigator.clipboard.writeText(t)).then(() => toast("Copied."), () => toast("Couldn't copy."));
+if ($("optApi")) {
+  $("optApi").addEventListener("change", e => { apiCfg().on = e.target.checked; save(); apiUI(); apiMount(); if (e.target.checked) toast("Aircraft data API on: copy the key and address into your aircraft or plug-in."); });
+  $("apiCopyKey").addEventListener("click", () => apiCopy(apiCfg().key));
+  $("apiCopyUrl").addEventListener("click", () => apiCopy(apiBase()));
+  $("apiNew").addEventListener("click", () => { if (!confirm("Make a new key? Anything using the old key will stop working until you give it the new one.")) return; apiCfg().key = apiNewKey(); save(); apiUI(); apiMount(); toast("New key made."); });
+}
+POSTLOAD.push(() => { apiUI(); apiMount(); });
+setInterval(() => apiTick(false), 3000);
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.72.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.73");
+const APPVER = () => (window.NL_APPVERSION || "1.73.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.74");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

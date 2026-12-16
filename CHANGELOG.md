@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.74 (16 Dec 2026)
+- New aircraft data API for X-Plane: switch it on in Settings › Simulator to get a personal key. Your aircraft, plug-in or script can then read the current mission, legs and callsigns, patients and medical crew, equipment, oxygen, ground ambulance transfers and the route with coordinates from http://127.0.0.1:38517/api/v1/<key>/ (status.json, mission.json, patients.json, route.json). A wrong key gets nothing. Guide: docs/xplane-api.md
+- The app now always runs on local port 38517, so the API address stays the same between launches
+
 ## 0.73 (16 Dec 2026)
 - New Ember Defence aircraft: F-RAFA for the French Air and Space Force, based at Vélizy-Villacoublay (LFPV), with a French crew roster. It flies as CTM (telephony "Cotam") with three-digit callsigns such as CTM346; CTM001 is kept for the President of the Republic. Government flights also carry the Prime Minister, the foreign affairs and armed forces ministers and the President of the Senate
 

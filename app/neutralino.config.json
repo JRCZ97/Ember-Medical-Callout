@@ -1,9 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/neutralinojs/neutralinojs/main/schemas/neutralino.config.schema.json",
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.72.0",
+  "version": "1.73.0",
   "defaultMode": "window",
-  "port": 0,
+  "port": 38517,
   "documentRoot": "/resources/",
   "url": "/",
   "enableServer": true,
@@ -25,7 +25,10 @@
     "filesystem.copy",
     "filesystem.createDirectory",
     "filesystem.readBinaryFile",
-    "filesystem.readDirectory"
+    "filesystem.readDirectory",
+    "filesystem.writeFile",
+    "server.mount",
+    "server.unmount"
   ],
   "modes": {
     "window": {
@@ -55,6 +58,6 @@
     "clientVersion": "6.9.0"
   },
   "globalVariables": {
-    "DISPLAYVER": "0.73"
+    "DISPLAYVER": "0.74"
   }
 }
