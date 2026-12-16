@@ -1380,6 +1380,22 @@
       "replaces": "Ember Group EI-EDF - Defence Ireland"
     },
     {
+      "id": "Ember Group D-AEMH - Engineering Hamburg",
+      "key": "D-AEMH",
+      "reg": "D-AEMH",
+      "name": "Ember Engineering Hamburg \u00b7 navy cheatline with an orange pinstripe and the orange fin badge",
+      "kind": "group",
+      "file": "liveries/packs/D-AEMH.zip",
+      "size": 17647994,
+      "sha256": "07de1e7a02f312e0693252086fe7c3db4fe752cd4c65a078d4dbec79806ef150",
+      "files": 21,
+      "preview": "liveries/previews/D-AEMH.jpg",
+      "added": "2026-12-16",
+      "updated": "2026-12-16",
+      "version": 1,
+      "notes": "First release"
+    },
+    {
       "id": "Ember Group G-EAVI",
       "key": "G-EAVI",
       "reg": "G-EAVI",
@@ -1572,5 +1588,5 @@
       "notes": "Fin cross lower and centred on both sides; fin white matched to the fuselage"
     }
   ],
-  "updated": "2026-12-16T23:31:30Z"
+  "updated": "2026-12-16T23:40:55Z"
 }

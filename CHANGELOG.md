@@ -3,6 +3,12 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.83 (16 Dec 2026)
+- Ember Engineering grows: a second aircraft, D-AEMH at Hamburg (EDDH), with its own livery, roster and parts store
+- New Engineering jobs: Ember fleet support (engineers and parts to an Ember aircraft in the hangar or with a defect; it returns to service sooner and the hours saved are counted), maintenance ferries (an Ember Falcon 8X home from a heavy check, under permit restrictions such as unpressurised at FL100 or gear down), two-stage engine changes (survey team, then next day the engine-change crew and 650 kg of tooling) and incident recoveries (recovery team and lifting gear out, picked up days later)
+- Engineering desk on the AOG desk page: AOG contracts with airlines (monthly retainer, most calls come from contract airlines, three missed deadlines in 90 days and they leave), a parts store per base (in stock flies straight out, otherwise a spares centre is collected first; restock from the desk) and a roster of named engineers by licence (B1, B2, engine specialist) who rest 12 hours after a job; missing licences are covered by contractors
+- Heavy parts and tooling now add their weight to the fuel and load plan with loading notes, and jobs that would run past the crew's duty limit night-stop before flying home
+
 ## 0.82 (16 Dec 2026)
 - Ember Engineering logo: the Ember feather with an orange top feather and ENGINEERING in orange, shown at the top of the sidebar on the Engineering page (light and dark)
 - New livery for G-EMEN in the Liveries tab: white with a bold orange cheatline and navy pinstripe sweeping up from the nose, a large Ember Engineering feather on the fin, two-tone EMBER ENGINEERING titles, orange winglets with navy tips, and Ember Engineering thumbnails
