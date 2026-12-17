@@ -3,6 +3,13 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.87
+- Ember Engineering's real-aircraft list grows to 3,043 registrations: 34 operators, 43 aircraft types and 150 airline and type pairs.
+- New airlines: Vueling, Iberia, KLM, Transavia, Finnair, airBaltic, SWISS, Austrian, TAP Air Portugal, Condor, Aegean, LOT, Volotea, ITA Airways, Qatar Airways, Widerøe, BA CityFlyer and Aurigny.
+- New types include the Dash 8-100/200/300/400, Dornier 228, Embraer 170/175/190/195 and E190-E2/E195-E2, A220-100, A330-900, A340-300, 737-700 and 737-900, 767-300ER and 747-400.
+- Freighters: Cargolux 747-8F and 747-400F, and Martinair 747-400F. Freighter AOGs have no stranded passengers.
+- Airfield matching covers the new types: 747s need 3,000 m, the Dornier and small Dash 8s can use short strips, and turboprops stay off long-range AOG jobs. Hangar pay is scaled for the small turboprops.
+
 ## 0.86
 - Ember Engineering now works only on real aircraft: 1,706 registrations from 14 airlines' published fleets (Jet2, easyJet, British Airways, Ryanair, TUI, Loganair, Wizz Air, Aer Lingus, Lufthansa, Air France, SAS, Norwegian, KLM Cityhopper and Emirates), across 53 airline and type pairs.
 - Every AOG rescue, engine change, incident recovery, inspection, long-range AOG and embarked-engineer job uses a real registration of the right airline and type.
