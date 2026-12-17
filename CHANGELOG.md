@@ -3,6 +3,12 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.86
+- Ember Engineering now works only on real aircraft: 1,706 registrations from 14 airlines' published fleets (Jet2, easyJet, British Airways, Ryanair, TUI, Loganair, Wizz Air, Aer Lingus, Lufthansa, Air France, SAS, Norwegian, KLM Cityhopper and Emirates), across 53 airline and type pairs.
+- Every AOG rescue, engine change, incident recovery, inspection, long-range AOG and embarked-engineer job uses a real registration of the right airline and type.
+- Hangar checks at East Midlands draw from all the narrowbody and regional fleets (39 airline and type pairs); ATR, A318 and A220 checks pay like other regionals.
+- Stranded aircraft are matched to airports that suit them: widebodies need a long runway (A380s 3,000 m), and regional aircraft are no longer sent on long-range AOG jobs.
+
 ## 0.85 (16 Dec 2026)
 - Hangar work at East Midlands now comes from real aircraft in real fleets: British Airways A320neos (G-TTNA to G-TTNO) and A321neos (G-NEOP to G-NEOZ), easyJet A320neos, Jet2 737-800s, KLM Cityhopper E175s, Lufthansa A319s and Aer Lingus A320s
 - Fix: the AOG contracts sign-up spilled out of its card on the Engineering desk

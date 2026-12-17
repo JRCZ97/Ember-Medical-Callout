@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.84.0",
-  "displayVersion": "0.85",
+  "version": "1.85.0",
+  "displayVersion": "0.86",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.85: real aircraft for hangar work; contracts layout fix",
-  "released": "2026-12-16"
+  "notes": "0.86: real aircraft for Engineering",
+  "released": "2026-12-17"
 }
