@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.86.0",
-  "displayVersion": "0.87",
+  "version": "1.87.0",
+  "displayVersion": "0.88",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.87: more airlines and types",
-  "released": "2026-12-17"
+  "notes": "0.88: new layout with Home page and dark mode",
+  "released": "2026-12-18"
 }

@@ -3,6 +3,22 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.88
+- New layout. The app now opens on a Home page that shows:
+  - the mission in progress, with its route map and leg progress
+  - quick actions and your career progress
+  - every division's numbers for the month and a 7-day trend
+  - the fleet's current status, recent flights and alerts
+- Navigation moves to a rail on the left, grouped as Operations and Company. It collapses to icons on narrow windows.
+- The top bar has:
+  - coloured division buttons
+  - search (Ctrl K) for aircraft, missions, airports and pilots
+  - alerts
+  - the 24-hour shift and Call out buttons
+- Each page has a header naming its division. An aircraft picker in the header opens the fleet list.
+- The old sidebar (pilot, fleet, relief, standby and simulator settings) is now a Settings panel. Open it from Settings or your profile at the bottom of the rail.
+- Dark mode: a moon/sun button in the top bar switches it. Settings › Appearance offers System, Light, Dark or Night-time (dark from 19:00 to 07:00). Maps follow the theme when they open.
+
 ## 0.87
 - Ember Engineering's real-aircraft list grows to 3,043 registrations: 34 operators, 43 aircraft types and 150 airline and type pairs.
 - New airlines: Vueling, Iberia, KLM, Transavia, Finnair, airBaltic, SWISS, Austrian, TAP Air Portugal, Condor, Aegean, LOT, Volotea, ITA Airways, Qatar Airways, Widerøe, BA CityFlyer and Aurigny.

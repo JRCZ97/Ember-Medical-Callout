@@ -65,10 +65,14 @@ body[data-app="aviation"] .logo img:not([data-for]),body[data-app="defence"] .lo
 #card > .needs:has(.ask){display:block}body:not(.cmin-card) #card > .needs > :not(.ask){display:none}
 .cmin-live .live .mapwrap{position:absolute!important;left:-20000px;width:900px}.cmin-live .live #vitals,.cmin-live .live #peers,.cmin-live .live #netJobs,.cmin-live .live #ldLast,.cmin-live .live #sbInfo{display:none!important}.cmin-live .live .chatlog{max-height:64px}
 #tab-call.askdot{position:relative}#tab-call.askdot::after{content:"";position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#FF9500;box-shadow:0 0 0 3px rgba(255,149,0,.3);animation:pulse 1s infinite}
+:root[data-theme=dark]{color-scheme:dark}:root[data-theme=light]{color-scheme:light}
 </style>
 </head>
 <body>
 <script>
+window.applyTheme = function (m) { try { m = m || localStorage.getItem("emTheme") || "auto"; } catch (e) { m = m || "auto"; } var h = new Date().getHours(), r = document.documentElement; if (m === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", (m === "dark" || (m === "night" && (h >= 19 || h < 7))) ? "dark" : "light"); };
+window.isDarkUI = function () { var t = document.documentElement.getAttribute("data-theme"); return t ? t === "dark" : matchMedia("(prefers-color-scheme:dark)").matches; };
+applyTheme();
 (function () { function fit() { var z = Math.max(1, Math.min(1.7, window.innerWidth / 1500)); document.documentElement.style.zoom = z; } fit(); window.addEventListener("resize", fit); })();
 </script>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -1410,7 +1414,7 @@ function initMap() {
   if (MAP || typeof L === "undefined") return;
   const hb = AP[ac().base];
   MAP = L.map("map", {zoomControl: true, attributionControl: true, worldCopyJump: false}).setView(hb ? [hb.la, hb.lo] : [54.5, -3], 6);
-  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const dark = isDarkUI();
   // OpenFreeMap vector tiles (free, no key), drawn by MapLibre inside Leaflet
   const ofm = st => `https://tiles.openfreemap.org/styles/${st}`, attrib = '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
   if (L.maplibreGL) { try { L_.base = L.maplibreGL({style: ofm(dark ? "dark" : "positron")}).addTo(MAP); MAP.attributionControl.addAttribution(attrib); } catch (e) { L_.base = null; } }
@@ -2012,7 +2016,7 @@ function renderFleet() {
   $("fleetCards").innerHTML = AC.filter(a => inSec(a.reg)).map(a => card(a.reg)).join("") + (curApp() === "medical" ? `<h3 class="fsub">Relief aircraft: sent at random when a base aircraft is out of service</h3>` + RELIEF.map(r => card(r.reg)).join("") : "");
   if (!FMAP && typeof L !== "undefined" && !$("pane-fleet").hidden) {
     FMAP = L.map("fleetmap", {worldCopyJump: false}).setView([50, 0], 3);
-    if (L.maplibreGL) try { L.maplibreGL({style: `https://tiles.openfreemap.org/styles/${matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "positron"}`}).addTo(FMAP); FMAP.attributionControl.addAttribution('<a href="https://openfreemap.org">OpenFreeMap</a> &copy; OpenMapTiles Data from OpenStreetMap'); } catch (e) {}
+    if (L.maplibreGL) try { L.maplibreGL({style: `https://tiles.openfreemap.org/styles/${isDarkUI() ? "dark" : "positron"}`}).addTo(FMAP); FMAP.attributionControl.addAttribution('<a href="https://openfreemap.org">OpenFreeMap</a> &copy; OpenMapTiles Data from OpenStreetMap'); } catch (e) {}
     FL_ = L.layerGroup().addTo(FMAP);
   }
   if (FMAP) { FL_.clearLayers(); const cc = {ok: "#34C759", task: "#17A398", offer: "#D7262E", mx: "#FF9500", away: "#C8A058", rest: "#8a93ad"};
@@ -4565,7 +4569,7 @@ function restock(st, p) { if (fund() < PARTS[p][2]) { toast(`Not enough in the f
 let HQM = null, HQL = null;
 function renderHQ() {
   const el = $("hqmap"); if (!el || typeof L === "undefined") return;
-  if (!HQM) { HQM = L.map("hqmap", {worldCopyJump: true}).setView([35, -30], 2); if (L.maplibreGL) try { L.maplibreGL({style: `https://tiles.openfreemap.org/styles/${matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "positron"}`}).addTo(HQM); } catch (e) {} HQL = L.layerGroup().addTo(HQM); }
+  if (!HQM) { HQM = L.map("hqmap", {worldCopyJump: true}).setView([35, -30], 2); if (L.maplibreGL) try { L.maplibreGL({style: `https://tiles.openfreemap.org/styles/${isDarkUI() ? "dark" : "positron"}`}).addTo(HQM); } catch (e) {} HQL = L.layerGroup().addTo(HQM); }
   setTimeout(() => HQM.invalidateSize(), 50); HQL.clearLayers(); const now = Date.now(), today = [], alerts = [];
   AC.forEach(A => { const p = AP[A.base]; if (!p || !inSec(A.reg)) return; const [k, t] = fleetStatus(A.reg), ev = wxEvent(A, now), n = noticeOf(A.base);
     L.circleMarker([p.la, p.lo], {radius: 9, color: "#fff", weight: 2, fillColor: A.div === "defence" ? "#5E7A5A" : A.div ? "#C8A058" : "#17A398", fillOpacity: 1}).bindTooltip(`<b>${A.reg}</b> · ${esc(A.name)}<br>${A.base} · ${esc(t)}${ev ? `<br>Weather alert: ${ev.kind}` : ""}`, {direction: "top"}).addTo(HQL);
@@ -5761,7 +5765,7 @@ function renderPassport() {
   el.innerHTML = `<div class="ldstats">${[["Airports", ks.length], ["Countries", ctys.size], ["Continents", conts.size]].map(([k, v]) => `<div class="tile"><small>${k}</small><b>${v}</b></div>`).join("")}</div>
     <p class="why">Badges: ${B.map(([ok, t]) => `<span class="ppb${ok ? " on" : ""}">${t}</span>`).join(" ")}</p>
     <div class="ppg">${ks.sort((a, b) => S[a].first - S[b].first).map(k => `<div class="pps" title="${esc(AP[k].n)}"><b>${k}</b><small>${esc(AP[k].c)}</small><i>${dLocal(new Date(S[k].first), "Europe/London").replace(/^\w+ /, "")}${S[k].n > 1 ? ` · ×${S[k].n}` : ""}</i></div>`).join("") || `<p class="why">No stamps yet: land somewhere to get your first.</p>`}</div>`;
-  try { if (typeof L !== "undefined") { if (!window.PPMAP) { window.PPMAP = L.map("ppMap", {worldCopyJump: true, attributionControl: false}).setView([45, 0], 2); if (L.maplibreGL) try { L.maplibreGL({style: `https://tiles.openfreemap.org/styles/${matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "positron"}`}).addTo(PPMAP); } catch (e) {} window.PPL = L.layerGroup().addTo(PPMAP); }
+  try { if (typeof L !== "undefined") { if (!window.PPMAP) { window.PPMAP = L.map("ppMap", {worldCopyJump: true, attributionControl: false}).setView([45, 0], 2); if (L.maplibreGL) try { L.maplibreGL({style: `https://tiles.openfreemap.org/styles/${isDarkUI() ? "dark" : "positron"}`}).addTo(PPMAP); } catch (e) {} window.PPL = L.layerGroup().addTo(PPMAP); }
     PPL.clearLayers(); ks.forEach(k => L.circleMarker([AP[k].la, AP[k].lo], {radius: 5, color: "#fff", weight: 1.5, fillColor: "#17A398", fillOpacity: 1}).bindTooltip(`${k} · ${AP[k].c}`).addTo(PPL)); setTimeout(() => PPMAP.invalidateSize(), 50); } } catch (e) {}
 }
 
@@ -6875,7 +6879,7 @@ function renderGroupMap() {
   if (typeof L === "undefined") return; let box = $("gmapSec"); if (!box) { const p = $("pane-grp"); if (!p) return; p.insertAdjacentHTML("afterbegin", `<section class="log glass" id="gmapSec" aria-label="Live group map"><div class="logtop"><h2>Live map · every Ember aircraft</h2><span class="why"><span style="color:#17A398">●</span> Medical <span style="color:#B08A45">●</span> Aviation <span style="color:#5E7A5A">●</span> Defence <span style="color:#1F55C2">●</span> Air Ambulance <span style="color:#D9822B">●</span> Engineering · updates every 10 seconds</span></div><div id="gmap" style="height:420px;border-radius:14px;overflow:hidden"></div></section>`); }
   if ($("pane-grp").hidden) return;
   if (!GMAP) { GMAP = L.map("gmap", {worldCopyJump: true}).setView([52, 0], 4);
-    if (L.maplibreGL) try { L.maplibreGL({style: `https://tiles.openfreemap.org/styles/${matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "positron"}`}).addTo(GMAP); GMAP.attributionControl.addAttribution('<a href="https://openfreemap.org">OpenFreeMap</a> &copy; OpenMapTiles Data from OpenStreetMap'); } catch (e) {}
+    if (L.maplibreGL) try { L.maplibreGL({style: `https://tiles.openfreemap.org/styles/${isDarkUI() ? "dark" : "positron"}`}).addTo(GMAP); GMAP.attributionControl.addAttribution('<a href="https://openfreemap.org">OpenFreeMap</a> &copy; OpenMapTiles Data from OpenStreetMap'); } catch (e) {}
     GML = L.layerGroup().addTo(GMAP); }
   GML.clearLayers(); const pts = [];
   AC.concat(RELIEF.map(r => ({...r, div: undefined}))).forEach(a => { const P = acPos(a.reg); if (!P) return; const sec = a.div || "medical", fly = P.m && /way|simulator/.test(P.txt);
@@ -7680,9 +7684,340 @@ function realReg(al, alt, pre) { const L = AIRL.filter(x => x[0] === al && x[1] 
 HFLEET.length = 0; REALFLEET.filter(x => !/777|787|A330|A340|A350|A380|747|767/.test(x[1])).forEach(([al, alt, pre, seats, regs]) => HFLEET.push([al, alt, regs]));
 const REGIONAL = /ATR|Embraer|ERJ|Dash 8|Dornier/;
 
+// ==================== 0.88: new layout: navigation rail, top bar, homepage and dark mode ====================
+const UIP = {
+  home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+  bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  plane: '<path d="M12 21l1.5-1.2V14l8 3v-2l-8-5V4.5a1.5 1.5 0 0 0-3 0V10l-8 5v2l8-3v5.8L12 21z"/>',
+  log: '<path d="M5 4h14v16H5z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  pound: '<path d="M16 6.5A4 4 0 0 0 9 9v11h8"/><path d="M6 13h8"/>',
+  award: '<circle cx="12" cy="9" r="5"/><path d="M8.5 13l-1.5 8 5-3 5 3-1.5-8"/>',
+  brush: '<path d="M20 4l-9 9"/><path d="M11 13c-3 0-4 2-4 4s-2 3-3 3c3 1 9 1 9-4"/>',
+  news: '<path d="M4 5h13v15H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v9a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5M8 16h3"/>',
+  tablet: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M11 18h2"/>',
+  hq: '<path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.4 3.5 5.2"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  cloud: '<path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/>',
+  wrench: '<path d="M12.5 6.5a4 4 0 0 0 5 5L10 19a2.1 2.1 0 0 1-3-3z"/><path d="M17.5 3.5l-3 3 3 3 3-3"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  shield: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',
+  heli: '<path d="M3 5h14M10 5v3"/><path d="M6 12a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v1H6z"/><path d="M17 11h5M7 17h9M9 13v4M14 13v4"/>',
+  jet: '<path d="M2 13l8-1 5-6h2l-3 6 6-.5 1.5-2.5H23l-1.5 4L23 17h-1.5L20 14.5l-6-.5 3 6h-2l-5-6-8-1z"/>',
+  warn: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  route: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>'
+};
+const uiI = (n, s) => `<svg class="u-i" width="${s || 18}" height="${s || 18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${UIP[n] || ""}</svg>`;
+const UIDIV = [["medical", "heart"], ["aviation", "jet"], ["defence", "shield"], ["heli", "heli"], ["maint", "wrench"]];
+const UINAV = [["home", "Home", "home"], 0, ["call", "Call-out", "bolt"], ["fleet", "Fleet", "plane"], ["log", "Flight log", "log"], ["efb", "EFB", "tablet"], 1, ["fin", "Finances", "pound"], ["car", "Career", "award"], ["liv", "Liveries", "brush"], ["news", "News", "news"], ["hq", "Ember HQ", "hq"], ["grp", "Group", "users"]];
+const UICSS = `
+.app.u2{display:grid;grid-template-columns:236px minmax(0,1fr);gap:0;padding:0;max-width:none;min-height:100vh}
+.u-rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 12px 14px;border-right:1px solid var(--sep);background:light-dark(rgba(255,255,255,.55),rgba(8,13,34,.55));backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);z-index:40;overflow-y:auto}
+.u-rail .logo{padding:2px 8px 4px}.u-rail .logo img{height:auto;width:100%;max-width:190px}
+.u-rail .grp{padding:2px 10px 10px;font-size:12px}
+.u-nav{display:flex;flex-direction:column;gap:2px}
+.u-navh{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);padding:14px 12px 5px}
+.u-navi{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px;border:0;border-radius:10px;background:transparent;font:500 14.5px Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer;text-align:left;opacity:.86}
+.u-navi .u-i{color:var(--mute);flex:none}.u-navi:hover{background:var(--fill);opacity:1}
+.u-navi.on{background:light-dark(#fff,rgba(255,255,255,.12));opacity:1;font-weight:600;box-shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.07)}.u-navi.on .u-i{color:var(--tint)}
+.u-navi .u-cnt{margin-left:auto;background:var(--tint);color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:1px 7px}.u-navi .u-cnt:empty{display:none}
+.u-foot{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:12px}
+.u-me{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:14px;border:1px solid var(--rim);background:var(--glass2);cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.u-me b{display:block;font-size:14px;font-weight:600;line-height:1.2}.u-me small{font-size:12px;color:var(--mute)}.u-me>.u-i{margin-left:auto;color:var(--mute)}
+.u-av{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#141E3C,#2B3A6B);color:#fff;font:700 12.5px Barlow,Inter,sans-serif;letter-spacing:.04em}
+.u-av.sq{border-radius:10px}
+.app.u2>.main{padding:0 28px 28px;gap:14px;min-width:0}
+.u-top{display:flex;align-items:center;gap:12px;min-height:64px;border-bottom:1px solid var(--sep);flex-wrap:wrap;padding:8px 0}
+.u-divs{display:flex;gap:3px;padding:4px;border-radius:12px;background:var(--fill);flex-wrap:wrap}
+.u-dv{display:flex;align-items:center;gap:6px;padding:7px 9px;border:0;border-radius:9px;background:transparent;font:500 13.5px Inter,system-ui,sans-serif;color:var(--mute);cursor:pointer;white-space:nowrap}
+.u-dv i{width:8px;height:8px;border-radius:50%;background:var(--c)}.u-dv:hover{color:var(--ink)}
+.u-dv[aria-pressed=true]{background:light-dark(#fff,rgba(255,255,255,.16));color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(20,30,60,.12)}
+.u-tools{margin-left:auto;display:flex;align-items:center;gap:8px;position:relative}
+.u-search{display:flex;align-items:center;gap:8px;height:40px;padding:0 10px;border-radius:11px;border:1px solid var(--sep);background:var(--glass2);color:var(--mute);width:190px;flex:0 1 190px;min-width:120px}
+.u-search input{border:0;background:transparent;outline:0;font:14px Inter,system-ui,sans-serif;color:var(--ink);flex:1;min-width:0}
+.u-search kbd{font:600 10.5px Inter,sans-serif;border:1px solid var(--sep);border-radius:5px;padding:1px 5px}
+.u-res{position:absolute;top:46px;left:0;width:360px;z-index:90;border-radius:14px;padding:6px;background:light-dark(#fff,#1B2448);border:1px solid var(--rim);box-shadow:0 16px 48px rgba(10,16,40,.25)}
+.u-res[hidden]{display:none}
+.u-res button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:9px;background:transparent;text-align:left;cursor:pointer;color:var(--ink);font:13.5px Inter,system-ui,sans-serif}
+.u-res button:hover,.u-res button.sel{background:var(--fill)}.u-res small{display:block;color:var(--mute);font-size:12px}.u-res em{margin-left:auto;font-style:normal;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.u-res p{margin:8px 10px;color:var(--mute);font-size:13px}
+.u-ib{position:relative;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;border:1px solid var(--sep);background:var(--glass2);color:var(--ink);cursor:pointer;flex:none}
+.u-ib .u-dot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--red);border:1.5px solid light-dark(#fff,#1B2448)}.u-ib .u-dot[hidden]{display:none}
+.u-tools .pill{min-height:40px;padding:6px 16px;font-size:14.5px;border-radius:11px}
+.u-tools .go{min-height:40px;padding:6px 18px;font-size:15px;border-radius:11px;box-shadow:0 4px 14px rgba(0,0,0,.14);max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.u-tools .pill{white-space:nowrap}
+.u-top{flex-wrap:nowrap}.u-tools{min-width:0}.u-divs{flex-wrap:nowrap;flex:none}.u-tools .go,.u-tools .pill{flex:none}
+@media(max-width:1320px){.u-dv:not([aria-pressed=true]) span{display:none}.u-dv:not([aria-pressed=true]){padding:7px 8px}}
+@media(max-width:1420px){.u-search kbd{display:none}}
+.app.u2 .top{padding:6px 0 0;align-items:flex-end}
+.app.u2 .top h1{font:700 34px/1.1 Barlow,Inter,sans-serif;letter-spacing:-.01em}
+.u-eye{font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--tint);margin-bottom:4px}
+.u-acpick{display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:14px;border:1px solid var(--rim);background:var(--glass2);cursor:pointer;color:var(--ink);font:inherit;text-align:left}
+.u-acpick b{display:block;font:700 15px Barlow,Inter,sans-serif;letter-spacing:.02em}.u-acpick small{font-size:12.5px;color:var(--mute)}.u-acpick .u-av{background:var(--tint)}
+.app.u2 .tabs{display:none!important}
+.app.u2 .side{position:fixed;top:0;left:0;bottom:0;width:400px;max-width:92vw;max-height:none;border-radius:0 26px 26px 0;z-index:100;transform:translateX(-104%);transition:transform .25s ease;overflow-y:auto;padding-top:10px}
+.app.u2.u-open .side{transform:none}
+.app.u2 .side .appsw{display:none}
+.u-scrim{position:fixed;inset:0;z-index:99;background:rgba(5,10,25,.35);opacity:0;pointer-events:none;transition:opacity .25s}.app.u-open .u-scrim{opacity:1;pointer-events:auto}
+.u-dh{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 4px}.u-dh b{font:700 22px Barlow,Inter,sans-serif}
+.u-theme{display:grid!important;grid-template-columns:repeat(4,1fr)}.u-theme button{padding:7px 4px}
+#pane-home{gap:14px}
+.u-hello{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.u-stats{display:flex;gap:10px;flex-wrap:wrap}
+.u-stat{padding:9px 15px;border-radius:14px;border:1px solid var(--rim);background:var(--glass2);min-width:108px}
+.u-stat small{display:block;font-size:12px;color:var(--mute);font-weight:500}.u-stat b{font:700 23px Barlow,Inter,sans-serif}
+.u-grid{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr)) 320px;grid-template-areas:"hero hero hero quick" "divs divs divs car" "fleet fleet recent alerts"}
+@media(max-width:1350px){.u-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"hero hero" "quick car" "divs divs" "fleet fleet" "recent alerts"}}
+.u-card{border-radius:20px;padding:16px 18px;min-width:0}
+.u-ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.u-ch h3{margin:0;font:600 16.5px Barlow,Inter,sans-serif}
+.u-lnk{border:0;background:none;color:var(--tint);font:600 13px Inter,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;gap:2px;padding:0}
+.u-hero{grid-area:hero;display:flex;padding:0;overflow:hidden;position:relative}
+.u-hero::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.u-hl{flex:1;min-width:0;padding:18px 22px;display:flex;flex-direction:column;gap:12px}
+.u-hr{width:min(40%,380px);flex:none;border-left:1px solid var(--sep);display:grid;place-items:center;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 8%,transparent),transparent)}
+.u-hr svg{width:100%;height:auto;max-height:260px}
+.u-chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.u-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:var(--fill);font-size:12.5px;font-weight:500;white-space:nowrap}
+.u-chip.u-live{background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);font-weight:600}
+.u-chip.u-live i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 25%,transparent)}
+.u-hl h2{margin:0;font:700 28px/1.15 Barlow,Inter,sans-serif;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.u-hl h2 .u-i{color:var(--c)}
+.u-legs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.u-leg b{display:block;font:700 16px Barlow,Inter,sans-serif}.u-leg small{font-size:12px;color:var(--mute)}.u-leg.done b{color:var(--c)}
+.u-ll{flex:1;min-width:30px;height:4px;border-radius:4px;background:var(--fill);overflow:hidden}.u-ll i{display:block;height:100%;background:var(--c)}
+.u-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+.u-facts div{display:flex;align-items:center;gap:9px;font-size:13.5px}.u-facts .u-i{color:var(--c);flex:none}
+.u-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.u-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 16px;border-radius:11px;border:1px solid var(--sep);background:var(--glass2);color:var(--ink);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.u-btn.u-pri{background:var(--c,var(--tint));border-color:transparent;color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--c,#17A398) 35%,transparent)}
+.u-quick{grid-area:quick;display:flex;flex-direction:column;gap:2px}
+.u-qa{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:0;border-radius:12px;background:transparent;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.u-qa:hover{background:var(--fill)}
+.u-qa>span{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c)}
+.u-qa b{display:block;font-size:14px;font-weight:600;line-height:1.25}.u-qa small{font-size:12.5px;color:var(--mute)}
+.u-car{grid-area:car;display:flex;gap:16px;align-items:center}
+.u-ring{position:relative;width:92px;height:92px;flex:none}.u-ring svg{width:92px;height:92px;transform:rotate(-90deg)}
+.u-ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.u-ring b{font:700 21px Barlow,Inter,sans-serif}.u-ring small{font-size:10.5px;color:var(--mute)}
+.u-car h3{margin:0;font:700 20px Barlow,Inter,sans-serif}.u-car p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.u-mini{display:flex;gap:16px;margin-top:8px}.u-mini b{display:block;font:700 16px Barlow,Inter,sans-serif}.u-mini small{font-size:11.5px;color:var(--mute)}
+.u-divs2{grid-area:divs}.u-dg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media(max-width:1100px){.u-dg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.u-dc{position:relative;overflow:hidden;border-radius:14px;padding:11px 12px;border:1px solid var(--sep);background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.05));cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.u-dc::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
+.u-dc:hover{border-color:var(--c)}
+.u-dh2{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-bottom:9px;white-space:nowrap}.u-dh2>span{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c)}
+.u-ds{display:flex;justify-content:space-between;margin-bottom:8px}.u-ds b{display:block;font:700 19px Barlow,Inter,sans-serif}.u-ds small{font-size:11px;color:var(--mute)}
+.u-df{display:flex;align-items:flex-end;justify-content:space-between;border-top:1px solid var(--sep);padding-top:7px}.u-df b{font:700 14px Barlow,Inter,sans-serif}.u-df small{display:block;font-size:11px;color:var(--mute)}
+.u-spark{display:flex;align-items:flex-end;gap:2px;height:24px}.u-spark i{width:5px;border-radius:2px;background:var(--c);opacity:.8;min-height:2px}
+.u-fleet{grid-area:fleet}.u-fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.u-fc{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:10px;border:1px solid var(--sep);background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.05));cursor:pointer;text-align:left;color:var(--ink);font:inherit;min-width:0}
+.u-fc>i{width:4px;align-self:stretch;border-radius:3px;flex:none}.u-fc div{min-width:0}
+.u-fc b{display:block;font:700 14px Barlow,Inter,sans-serif;letter-spacing:.02em}.u-fc small{display:block;font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-fc.task small,.u-fc.offer small{color:var(--tint);font-weight:600}.u-fc.mx small,.u-fc.away small{color:#C9711E;font-weight:600}
+.u-recent{grid-area:recent}
+.u-rf{display:flex;align-items:center;gap:10px;width:100%;padding:7px 2px;border:0;border-bottom:1px solid var(--sep);background:none;text-align:left;cursor:pointer;color:var(--ink);font:inherit}.u-rf:last-child{border:0}
+.u-rf i{width:7px;height:7px;border-radius:50%;flex:none}.u-rf div{flex:1;min-width:0}.u-rf b{font-size:13.5px;font-weight:600}.u-rf small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-rf span{text-align:right;font:700 14px Barlow,Inter,sans-serif;white-space:nowrap}.u-rf span small{font:400 11.5px Inter,sans-serif}
+.u-alerts{grid-area:alerts;display:flex;flex-direction:column;gap:7px}
+.u-al{display:flex;gap:10px;padding:9px 10px;border-radius:12px;background:var(--fill);font-size:13px}.u-al b{display:block;font-weight:600}.u-al small{color:var(--mute);font-size:12px}
+.u-al .u-i{flex:none;margin-top:1px;color:#D9822B}.u-al.red{background:color-mix(in srgb,#E0393E 10%,transparent)}.u-al.red .u-i{color:var(--red)}
+.u-empty{color:var(--mute);font-size:13.5px;margin:4px 0}
+.u-map .md{fill:var(--mute);opacity:.28}.u-map .mo{fill:light-dark(#fff,#24305A);stroke:var(--mute);stroke-opacity:.6;stroke-width:1.4}.u-map text{font:700 11px Barlow,Inter,sans-serif;fill:var(--ink);letter-spacing:.04em}.u-map text.o{fill:var(--mute);font-weight:600}
+@media(max-width:1180px){.app.u2{grid-template-columns:72px minmax(0,1fr)}.u-rail .logo,.u-rail .grp,.u-navh,.u-navi span:not(.u-cnt),.u-me>div:not(.u-av),.u-me>.u-i{display:none}.u-navi{justify-content:center;padding:10px}.u-me{justify-content:center;padding:8px}.u-navi .u-cnt{position:absolute;margin:0 0 18px 22px}}
+`;
+const uiTheme = () => { try { return localStorage.getItem("emTheme") || ST.theme || "auto"; } catch (e) { return ST.theme || "auto"; } };
+function uiSetTheme(m) { try { localStorage.setItem("emTheme", m); } catch (e) {} ST.theme = m; save(); try { applyTheme(m); } catch (e) {} uiThemeUI(); }
+function uiThemeUI() {
+  const m = uiTheme(), d = isDarkUI(); document.querySelectorAll("[data-uitheme]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.uitheme === m)));
+  const t = $("uThemeBtn"); if (t) { t.innerHTML = uiI(d ? "sun" : "moon"); t.title = d ? "Switch to light mode" : "Switch to dark mode"; }
+  const f = $("uThemeTxt"); if (f) f.textContent = {auto: "Follows your Windows light or dark setting.", light: "Always light.", dark: "Always dark.", night: "Dark from 19:00 to 07:00, light during the day."}[m] || "";
+}
+const uiOpen = (sel) => { const a = document.querySelector(".app"); if (!a) return; a.classList.add("u-open"); const el = sel && document.querySelector(sel); const sd = document.querySelector(".side"); if (sd) { if (el) setTimeout(() => el.scrollIntoView({block: "start", behavior: "smooth"}), 60); else sd.scrollTop = 0; } };
+const uiClose = () => { const a = document.querySelector(".app"); if (a) a.classList.remove("u-open"); };
+(function uiShell() {
+  try {
+    document.head.insertAdjacentHTML("beforeend", `<style id="uiCSS">${UICSS}</style>`);
+    const app = document.querySelector(".app"), side = document.querySelector(".side"), main = document.querySelector("main.main"); if (!app || !side || !main) return;
+    app.classList.add("u2");
+    let nav = "", hi = 0;
+    UINAV.forEach(x => { if (typeof x === "number") { nav += `<div class="u-navh">${["Operations", "Company"][x]}</div>`; return; } nav += `<button class="u-navi" data-uinav="${x[0]}">${uiI(x[2])}<span id="uNav-${x[0]}">${x[1]}</span>${x[0] === "news" ? `<span class="u-cnt" id="uNewsCnt"></span>` : ""}</button>`; });
+    app.insertAdjacentHTML("afterbegin", `<aside class="u-rail" aria-label="Navigation"><div id="uBrand"></div><nav class="u-nav">${nav}</nav>
+      <div class="u-foot"><button class="u-navi" data-uiopen="settings">${uiI("gear")}<span>Settings</span></button>
+      <button class="u-me" data-uiopen="pilot"><div class="u-av" id="uAv">P1</div><div><b id="uMeN">Pilot</b><small id="uMeR">First Officer</small></div>${uiI("chev", 16)}</button></div></aside>`);
+    const brand = $("uBrand"), logo = side.querySelector(".logo"), grp = side.querySelector(".grp"); if (logo) brand.appendChild(logo); if (grp) brand.appendChild(grp);
+    app.insertAdjacentHTML("beforeend", `<div class="u-scrim" id="uScrim"></div>`);
+    side.insertAdjacentHTML("afterbegin", `<div class="u-dh"><b>Settings</b><button class="u-ib" id="uClose" title="Close" aria-label="Close settings">${uiI("x")}</button></div>
+      <div class="sh" id="uAppear">Appearance</div><div class="list"><div class="segwrap"><div class="seg u-theme" role="group" aria-label="Theme">${[["auto", "System"], ["light", "Light"], ["dark", "Dark"], ["night", "Night-time"]].map(([k, n]) => `<button data-uitheme="${k}" aria-pressed="false">${n}</button>`).join("")}</div><div class="foot" id="uThemeTxt"></div></div></div>`);
+    const sh = [...side.querySelectorAll(".sh")]; const tag = (txt, id) => { const h = sh.find(x => x.textContent.trim() === txt); if (h) h.id = id; }; tag("Pilot", "uPilotSh"); tag("Fleet", "uFleetSh"); tag("Standby", "uStandbySh");
+    main.insertAdjacentHTML("afterbegin", `<header class="u-top"><div class="u-divs" role="group" aria-label="Division">${UIDIV.map(([k]) => `<button class="u-dv" data-uiapp="${k}" style="--c:${SECCOL[k]}" aria-pressed="false" title="${APPS[k] ? APPS[k].n : k}"><i></i><span>${APPS[k] ? APPS[k].n.replace("Ember ", "") : k}</span></button>`).join("")}</div>
+      <div class="u-tools"><label class="u-search">${uiI("search", 16)}<input id="uQ" placeholder="Search" aria-label="Search aircraft, missions, airports and pilots" autocomplete="off" spellcheck="false"><kbd>Ctrl K</kbd></label><div class="u-res" id="uRes" hidden></div>
+      <button class="u-ib" id="uThemeBtn" title="Dark mode"></button><button class="u-ib" id="uBell" title="Alerts">${uiI("bell")}<i class="u-dot" id="uBellDot" hidden></i></button></div></header>`);
+    const tools = main.querySelector(".u-tools"), sh_ = $("shift"), go = $("go"); if (sh_) tools.appendChild(sh_); if (go) tools.appendChild(go);
+    const top = main.querySelector(".top"); if (top) { const h = top.querySelector("h1"); if (h) h.insertAdjacentHTML("beforebegin", `<div class="u-eye" id="uEye"></div>`); const sub = $("subTitle"); if (sub) sub.insertAdjacentHTML("afterend", `<p id="uHomeSub" hidden></p>`);
+      const a2 = top.querySelector(".acts2"); if (a2) a2.insertAdjacentHTML("afterbegin", `<div class="u-stats" id="uHomeStats"></div><button class="u-acpick" id="uAcPick" title="Choose an aircraft"><div class="u-av sq" id="uAcAb">EM</div><div><b id="uAcReg"></b><small id="uAcTxt"></small></div>${uiI("chev", 16)}</button>`); }
+    const pc = $("pane-call"); if (pc) pc.insertAdjacentHTML("beforebegin", `<div class="pane" id="pane-home" role="tabpanel" hidden></div>`);
+  } catch (e) { console.error(e); }
+})();
+function uiNav() {
+  try {
+    const t = ST.tab || "call", k = curApp(), P = APPS[k] || {};
+    document.querySelectorAll("[data-uinav]").forEach(b => b.classList.toggle("on", b.dataset.uinav === t));
+    document.querySelectorAll("[data-uiapp]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.uiapp === k)));
+    const cl = $("uNav-call"); if (cl && P.call) cl.textContent = P.call;
+    const home = t === "home", eye = $("uEye"), sub = $("subTitle"), hs = $("uHomeSub"), pick = $("uAcPick");
+    if (eye) eye.textContent = home ? new Intl.DateTimeFormat("en-GB", {weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).format(new Date()) : (t === "grp" || t === "hq") ? "Ember Group" : (P.n || "");
+    if (sub) sub.hidden = home; if (hs) hs.hidden = !home; if (pick) pick.style.display = home || t === "grp" || t === "hq" ? "none" : ""; const hst = $("uHomeStats"); if (hst) hst.style.display = home ? "" : "none";
+    const A = ac(); if (A) { let fs = ""; try { fs = ` · ${fleetStatus(A.reg)[1]}`; } catch (e) {} $("uAcReg").textContent = A.reg; $("uAcTxt").textContent = `${A.name} · ${A.base}${fs}`; $("uAcAb").textContent = (A.ab || A.reg.slice(-2)).slice(0, 3); }
+    const nm = pilotName(ST.pilot); $("uMeN").textContent = nm; $("uAv").textContent = nm.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+    try { const r = rankOf(); $("uMeR").textContent = `${r.name} · ${r.hours.toFixed(1)} h`; } catch (e) {}
+    const nc = $("uNewsCnt"); if (nc) nc.textContent = ST.newsUnread ? String(Math.min(99, ST.newsUnread)) : "";
+    uiThemeUI();
+  } catch (e) { console.error(e); }
+}
+{ const _st = showTab; showTab = function (k) {
+  const ph = $("pane-home");
+  if (k === "home" && ph) {
+    ["call", "fleet", "log", "fin", "car", "liv", "news", "efb", "hq", "grp"].forEach(t => { const b = $("tab-" + t), p = $("pane-" + t); if (b) b.setAttribute("aria-selected", "false"); if (p) p.hidden = true; });
+    ph.hidden = false; ST.tab = "home"; const h = document.querySelector(".top h1"); if (h) h.textContent = uiGreet(); uiNav(); renderHome(); window.scrollTo(0, 0); return;
+  }
+  if (ph) ph.hidden = true; const r = _st(k); uiNav(); return r; }; }
+{ const _aa = applyApp; applyApp = function () { const r = _aa.apply(this, arguments); uiNav(); return r; }; }
+{ const _nb = newsBadge; newsBadge = function () { const r = _nb.apply(this, arguments); try { const nc = $("uNewsCnt"); if (nc) nc.textContent = ST.newsUnread ? String(Math.min(99, ST.newsUnread)) : ""; } catch (e) {} return r; }; }
+const uiGreet = () => { const h = new Date().getHours(), n = pilotName(ST.pilot); return `${h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"}, ${n}`; };
+const uiType = m => m.label || LABEL[m.type] || ((Object.values(DTYPES || {}).flat().find(t => t[0] === m.type) || [])[1]) || "Mission";
+const uiAlerts = () => { const out = [], now = Date.now(), seen = new Set();
+  AC.forEach(A => { try { const ev = wxEvent(A, now); if (ev && !seen.has(A.base + ev.kind)) { seen.add(A.base + ev.kind); out.push({red: /storm|snow|hurricane/i.test(ev.kind), t: `${A.base}: ${ev.kind}`, s: `${A.reg} at ${A.name}`}); } } catch (e) {}
+    try { const n = noticeOf(A.base); if (n && !seen.has(A.base + "n")) { seen.add(A.base + "n"); out.push({red: /closed|out of service|no night/i.test(n.txt), t: `${A.base}: ${n.txt}`, s: `Notice affecting ${A.reg}`}); } } catch (e) {}
+    try { const f = ST.fl[A.reg] || {}; if (f.mx) out.push({red: false, t: `${A.reg} in maintenance`, s: `Back ${tLocal(new Date(f.mx.until), A.tz || "Europe/London")}`}); } catch (e) {} });
+  return out.sort((a, b) => b.red - a.red); };
+function uiMap(legs, flownTo, col) {
+  const pts = []; legs.forEach(L => [L.a, L.b].forEach(k => { if (AP[k] && !pts.includes(k)) pts.push(k); })); if (!pts.length) return "";
+  const W = 380, H = 250, la = pts.map(k => AP[k].la), lo = pts.map(k => AP[k].lo);
+  let x0 = Math.min(...lo), x1 = Math.max(...lo), y0 = Math.min(...la), y1 = Math.max(...la); const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, k_ = Math.cos(cy * Math.PI / 180) || 1;
+  let sx = Math.max((x1 - x0) * k_, 2), sy = Math.max(y1 - y0, 1.4); const fit = Math.max(sx / W, sy / H) * 1.45;
+  const P = k => [W / 2 + (AP[k].lo - cx) * k_ / fit, H / 2 - (AP[k].la - cy) / fit];
+  let g = ""; for (let y = 8; y < H; y += 14) for (let x = 8; x < W; x += 14) g += `<circle cx="${x}" cy="${y}" r="1.1" class="md"/>`;
+  legs.forEach((L, i) => { if (!AP[L.a] || !AP[L.b]) return; const [ax, ay] = P(L.a), [bx, by] = P(L.b), dx = bx - ax, dy = by - ay, qx = (ax + bx) / 2 - dy * .16, qy = (ay + by) / 2 + dx * .16;
+    g += `<path d="M${ax.toFixed(1)},${ay.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round"${i >= flownTo ? ` stroke-dasharray="${i === flownTo ? "0" : "5 6"}"` : ""} opacity="${i < flownTo ? .45 : 1}"/>`; });
+  pts.forEach(k => { const [x, y] = P(k); g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${col}" style="stroke:light-dark(#fff,#1B2448)" stroke-width="2.5"/><text x="${(x + 9).toFixed(1)}" y="${(y + 4).toFixed(1)}">${k}</text>`; });
+  return `<svg class="u-map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Route map">${g}</svg>`;
+}
+function renderHome() {
+  const el = $("pane-home"); if (!el || el.hidden) return;
+  try {
+    const now = Date.now(), secs = UIDIV.map(x => x[0]), S = {}; secs.forEach(s => { try { S[s] = secStats(s); } catch (e) { S[s] = {n: 0, air: 0, missions: 0, rev: 0}; } });
+    const act = ST.log.filter(m => m.status === "active"), off = ST.log.filter(m => m.status === "offer"), today = ST.log.filter(m => now - m.call < 864e5 && m.status !== "declined").length;
+    const rev = secs.reduce((a, s) => a + (S[s].rev || 0), 0), alerts = uiAlerts();
+    const h1 = document.querySelector(".top h1"); if (h1) h1.textContent = uiGreet();
+    const cm = (ST.active && byId(ST.active)) || act[0] || (ST.offer && byId(ST.offer)) || off[0] || null;
+    const hs = $("uHomeSub"); if (hs) hs.textContent = `${act.length ? `${act.length} mission${act.length > 1 ? "s" : ""} in progress` : off.length ? "A call-out is waiting for you" : "Standing by, no mission in progress"} · ${alerts.length} alert${alerts.length === 1 ? "" : "s"} across the group.`;
+    const bd = $("uBellDot"); if (bd) bd.hidden = !alerts.some(a => a.red);
+    let hero;
+    if (cm) {
+      const c = SECCOL[secOf(cm)] || "#17A398", L = cm.legs || [], fi = cm.status === "active" ? Math.max(0, legNow(cm)) : 0, A = AC.find(a => a.reg === cm.ac) || {}, tz = k => (AP[k] && AP[k].tz) || "Europe/London";
+      const nm = k => AP[k] ? (AP[k].c || AP[k].n || k) : k, blk = L.reduce((a, x) => a + (x.blk || 0), 0), stops = [L[0] && L[0].a, ...L.map(x => x.b)].filter(Boolean);
+      const legsH = stops.map((k, i) => `${i ? `<div class="u-ll"><i style="width:${i <= fi ? 100 : 0}%"></i></div>` : ""}<div class="u-leg${i <= fi && cm.status === "active" ? " done" : ""}"><b>${k}</b><small>${i === 0 ? `Dep ${L[0] && L[0].dep ? tLocal(new Date(L[0].dep), tz(k)) : ""}` : `Arr ${L[i - 1] && L[i - 1].arr ? tLocal(new Date(L[i - 1].arr), tz(k)) : ""}`}</small></div>`).join("");
+      hero = `<section class="u-card u-hero glass" style="--c:${c}"><div class="u-hl">
+        <div class="u-chips"><span class="u-chip u-live"><i></i>${cm.status === "active" ? "In progress" : "Call-out waiting"}</span><span class="u-chip">${esc((APPS[secOf(cm)] || {}).n || "")} · ${esc(uiType(cm))}</span><span class="why">${esc(cm.ref || "")} · ${esc((cm.cs || []).filter(Boolean).slice(0, 2).join("/"))}</span></div>
+        <h2>${esc(nm(stops[0]))} ${uiI("arrow", 22)} ${esc(nm(stops.length > 2 && stops[stops.length - 1] === stops[0] ? stops[1] : stops[stops.length - 1]))}</h2>
+        <div class="u-legs">${legsH}</div>
+        <div class="u-facts"><div>${uiI("plane", 17)}<span>${esc(cm.ac)} · ${esc(A.name || "")}</span></div><div>${uiI("clock", 17)}<span>${L.length} leg${L.length === 1 ? "" : "s"} · ${hm(blk)} block</span></div>
+          <div>${uiI("route", 17)}<span>${cm.status === "active" ? `Leg ${fi + 1}: ${L[fi] ? `${L[fi].a} → ${L[fi].b}` : ""}` : "Accept to start the first leg"}</span></div><div>${uiI("users", 17)}<span>${(cm.crew && cm.crew.length) ? `${cm.crew.length} crew` : "Crew assigned on accept"}</span></div></div>
+        <div class="u-btns"><button class="u-btn u-pri" data-uihome="open" data-reg="${esc(cm.ac)}" data-mid="${cm.id}">Open mission ${uiI("arrow", 16)}</button><button class="u-btn" data-uinav="efb">${uiI("tablet", 16)}Flight bag</button></div></div>
+        <div class="u-hr">${uiMap(L, cm.status === "active" ? fi : -1, c)}</div></section>`;
+    } else {
+      const A = ac(), c = SECCOL[curApp()] || "#17A398";
+      hero = `<section class="u-card u-hero glass" style="--c:${c}"><div class="u-hl"><div class="u-chips"><span class="u-chip u-live"><i></i>Standing by</span><span class="u-chip">${esc((APPS[curApp()] || {}).n || "")}</span></div>
+        <h2>No mission in progress</h2><p class="why" style="margin:0">${esc(A.reg)} is ready at ${esc(A.name)} (${esc(A.base)}). Take a call-out now, or start a 24-hour shift and they'll arrive through the day.</p>
+        <div class="u-btns"><button class="u-btn u-pri" data-uihome="go">${uiI("bolt", 16)}Call out ${esc(A.reg)}</button><button class="u-btn" data-uihome="shift">${uiI("clock", 16)}Start a 24-hour shift</button></div></div>
+        <div class="u-hr">${uiMap([{a: A.base, b: A.base}], -1, c)}</div></section>`;
+    }
+    const r = (() => { try { return rankOf(); } catch (e) { return null; } })(), cs = (() => { try { return careerStats(); } catch (e) { return {}; } })();
+    const pct = r && r.next ? Math.min(1, r.hours / r.next.h) : 1;
+    const car = `<section class="u-card u-car glass"><div class="u-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--fill)" stroke-width="11"/><circle cx="60" cy="60" r="50" fill="none" stroke="#C8A058" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(314.16 * pct).toFixed(1)} 400"/></svg><div><b>${Math.round(pct * 100)}%</b><small>${r && r.next ? "to next" : "top rank"}</small></div></div>
+      <div><div class="u-eye" style="color:var(--mute)">Career</div><h3>${esc(r ? r.name : "")}</h3><p>${r ? (r.next ? `${r.hours.toFixed(1)} of ${r.next.h} hours to ${esc(r.next.name)}` : `${r.hours.toFixed(1)} hours flown`) : ""}</p>
+      <div class="u-mini"><div><b>${cs.done || 0}</b><small>missions</small></div><div><b>${cs.landings || 0}</b><small>landings</small></div><div><b>${cs.avg != null ? `${cs.avg}` : "–"}</b><small>avg fpm</small></div></div></div></section>`;
+    const shiftOn = ST.log.some(m => m.status === "plan");
+    const qa = (c, ic, b, s, act_) => `<button class="u-qa" style="--c:${c}" data-uihome="${act_}"><span>${uiI(ic, 18)}</span><div><b>${b}</b><small>${s}</small></div></button>`;
+    const quick = `<section class="u-card u-quick glass"><div class="u-ch"><h3>Quick actions</h3></div>
+      ${qa(SECCOL[curApp()], "bolt", `New ${esc(((APPS[curApp()] || {}).call || "call-out").toLowerCase())}`, "Mission, time and destination", "call")}
+      ${qa("#C8A058", "clock", shiftOn ? "24-hour shift" : "Start a 24-hour shift", shiftOn ? "Your shift is running" : "Call-outs arrive through the day", "shift")}
+      ${qa("#1F55C2", "log", "Flight log", "Every mission and leg you've flown", "log")}
+      ${qa("#D9822B", "wrench", "AOG response board", "Ember Engineering jobs and contracts", "maint")}</section>`;
+    const spark = s => { const d0 = new Date(); d0.setHours(0, 0, 0, 0); const v = [6, 5, 4, 3, 2, 1, 0].map(i => { const a = d0.getTime() - i * 864e5; return ST.log.filter(m => secOf(m) === s && m.status === "done" && (m.doneAt || m.call) >= a && (m.doneAt || m.call) < a + 864e5).length; }), mx = Math.max(1, ...v); return v.map(n => `<i style="height:${Math.max(8, n / mx * 100)}%"></i>`).join(""); };
+    const divs = `<section class="u-card u-divs2 glass"><div class="u-ch"><h3>Divisions</h3><span class="why">This month · last 7 days</span></div><div class="u-dg">${UIDIV.map(([s, ic]) => { const x = S[s]; return `<button class="u-dc" style="--c:${SECCOL[s]}" data-uihome="div" data-sec="${s}"><div class="u-dh2"><span>${uiI(ic, 17)}</span>${esc((APPS[s] || {}).n ? APPS[s].n.replace("Ember ", "") : s)}</div>
+      <div class="u-ds"><div><b>${x.n}</b><small>aircraft</small></div><div><b>${x.air}</b><small>on task</small></div><div><b>${x.missions}</b><small>missions</small></div></div><div class="u-df"><div><b>${money(x.rev || 0, "GBP")}</b><small>revenue</small></div><div class="u-spark">${spark(s)}</div></div></button>`; }).join("")}</div></section>`;
+    const ord = {task: 0, offer: 1, mx: 2, away: 3, rest: 4, ok: 5};
+    const fl = AC.map(A => { let st = ["ok", "Available"]; try { st = fleetStatus(A.reg); } catch (e) {} return [A, st]; }).sort((a, b) => (ord[a[1][0]] ?? 6) - (ord[b[1][0]] ?? 6)).slice(0, 9);
+    const fleet = `<section class="u-card u-fleet glass"><div class="u-ch"><h3>Fleet now</h3><button class="u-lnk" data-uinav="fleet">Open fleet ${uiI("chev", 14)}</button></div><div class="u-fg">${fl.map(([A, [k, t]]) => `<button class="u-fc ${k}" data-uihome="ac" data-reg="${esc(A.reg)}"><i style="background:${SECCOL[appOf(A)]}"></i><div><b>${esc(A.reg)}</b><small>${esc(t)} · ${esc(A.base)}</small></div></button>`).join("")}</div></section>`;
+    const done = ST.log.filter(m => m.status === "done" && mine(m)).sort((a, b) => (b.doneAt || b.call) - (a.doneAt || a.call)).slice(0, 4);
+    const recent = `<section class="u-card u-recent glass"><div class="u-ch"><h3>Recent flights</h3><button class="u-lnk" data-uinav="log">Flight log ${uiI("chev", 14)}</button></div>${done.length ? done.map(m => { const L = m.legs || [], b = L.reduce((a, x) => a + (x.blk || 0), 0); return `<button class="u-rf" data-uinav="log"><i style="background:${SECCOL[secOf(m)]}"></i><div><b>${esc(m.ref || (m.cs || [])[0] || "")}</b><small>${esc([L[0] && L[0].a, ...L.map(x => x.b)].filter(Boolean).join(" → "))}</small></div><span>${hm(b)}<small>${esc(new Date(m.doneAt || m.call).toLocaleDateString("en-GB", {day: "numeric", month: "short"}))}</small></span></button>`; }).join("") : `<p class="u-empty">No finished missions yet. Your flights appear here when you complete them.</p>`}</section>`;
+    const al = `<section class="u-card u-alerts glass"><div class="u-ch"><h3>Alerts</h3><button class="u-lnk" data-uinav="hq">Ember HQ ${uiI("chev", 14)}</button></div>${alerts.length ? alerts.slice(0, 3).map(a => `<div class="u-al${a.red ? " red" : ""}">${uiI(a.red ? "warn" : "cloud", 16)}<div><b>${esc(a.t)}</b><small>${esc(a.s)}</small></div></div>`).join("") + (alerts.length > 3 ? `<button class="u-lnk" data-uinav="hq">${alerts.length - 3} more ${uiI("chev", 14)}</button>` : "") : `<p class="u-empty">No weather or airport alerts at your bases.</p>`}</section>`;
+    const hst = $("uHomeStats"); if (hst) hst.innerHTML = `<div class="u-stat"><small>Aircraft</small><b>${AC.length}</b></div><div class="u-stat"><small>On task</small><b>${act.length}</b></div><div class="u-stat"><small>Missions today</small><b>${today}</b></div><div class="u-stat"><small>Revenue this month</small><b>${money(rev, "GBP")}</b></div>`;
+    el.innerHTML = `<div class="u-grid">${hero}${quick}${car}${divs}${fleet}${recent}${al}</div>`;
+  } catch (e) { console.error(e); el.innerHTML = `<section class="u-card glass"><p class="u-empty">The homepage couldn't load (${esc(String(e && e.message || e))}). Every other page still works from the menu.</p></section>`; }
+}
+// ---------- search ----------
+function uiSearch(q) {
+  q = q.trim().toLowerCase(); const out = []; if (!q) return out;
+  AC.concat(typeof RELIEF !== "undefined" ? RELIEF : []).forEach(A => { if (A.reg.toLowerCase().includes(q) || (A.name || "").toLowerCase().includes(q) || (A.base || "").toLowerCase() === q) out.push({k: "ac", id: A.reg, t: A.reg, s: `${A.name || ""} · ${A.base || ""}`, tag: "Aircraft"}); });
+  ST.log.slice().sort((a, b) => b.call - a.call).forEach(m => { if (out.length > 14) return; if ((m.ref || "").toLowerCase().includes(q) || (m.cs || []).some(c => (c || "").toLowerCase().includes(q))) out.push({k: "m", id: m.id, t: m.ref || (m.cs || [])[0], s: `${uiType(m)} · ${m.ac} · ${m.status}`, tag: "Mission"}); });
+  if (q.length >= 3) { let n = 0; for (const k in AP) { const a = AP[k]; if (k.toLowerCase() === q || (q.length >= 4 && ((a.n || "").toLowerCase().includes(q) || (a.c || "").toLowerCase().includes(q)))) { out.push({k: "ap", id: k, t: `${k} · ${a.n}`, s: `${a.c || ""}${a.rw ? ` · longest runway ${a.rw.toLocaleString("en-GB")} m` : ""}`, tag: "Airport"}); if (++n >= 6) break; } } }
+  pilots().forEach(p => { if (p.name.toLowerCase().includes(q)) out.push({k: "p", id: p.id, t: p.name, s: "Switch to this pilot", tag: "Pilot"}); });
+  return out.slice(0, 10);
+}
+function uiPick(r) {
+  if (!r) return; $("uRes").hidden = true; $("uQ").value = ""; $("uQ").blur();
+  if (r.k === "ac") { const A = AC.find(a => a.reg === r.id); if (A) { setApp(appOf(A)); ST.ac = A.reg; save(); renderChips(); showTab("fleet"); toast(`${A.reg} selected.`); } else toast(`${r.id} is a relief aircraft: it covers when a base aircraft is busy.`); }
+  else if (r.k === "m") { const m = byId(r.id) || ST.log.find(x => x.id === r.id); if (m) { const A = AC.find(a => a.reg === m.ac); if (A) setApp(appOf(A)); showTab("call"); renderCard(m); } }
+  else if (r.k === "ap") { const a = AP[r.id]; toast(`${r.id} · ${a.n}, ${a.c || ""}${a.rw ? ` · runway ${a.rw.toLocaleString("en-GB")} m` : ""}`); }
+  else if (r.k === "p") { ST.pilot = r.id; save(); renderPilots(); try { renderCareer(); } catch (e) {} uiNav(); if (ST.tab === "home") renderHome(); toast(`Flying as ${pilotName(r.id)}.`); }
+}
+let UIRES = [], UISEL = 0;
+const uiShowRes = () => { const box = $("uRes"), q = $("uQ").value; UIRES = uiSearch(q); UISEL = 0; if (!q.trim()) { box.hidden = true; return; }
+  box.innerHTML = UIRES.length ? UIRES.map((r, i) => `<button data-uires="${i}"${i === 0 ? ` class="sel"` : ""}><div><b>${esc(r.t)}</b><small>${esc(r.s)}</small></div><em>${r.tag}</em></button>`).join("") : `<p>Nothing matches “${esc(q)}”.</p>`; box.hidden = false; };
+(function uiWire() {
+  try {
+    const q = $("uQ"); if (q) { q.addEventListener("input", uiShowRes); q.addEventListener("focus", () => { if (q.value.trim()) uiShowRes(); });
+      q.addEventListener("keydown", e => { const btns = [...document.querySelectorAll("[data-uires]")]; if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!btns.length) return; UISEL = (UISEL + (e.key === "ArrowDown" ? 1 : btns.length - 1)) % btns.length; btns.forEach((b, i) => b.classList.toggle("sel", i === UISEL)); }
+        else if (e.key === "Enter") { uiPick(UIRES[UISEL]); } else if (e.key === "Escape") { $("uRes").hidden = true; q.blur(); } });
+      q.addEventListener("blur", () => setTimeout(() => { const b = $("uRes"); if (b) b.hidden = true; }, 180)); }
+    document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); const i = $("uQ"); if (i) { i.focus(); i.select(); } } if (e.key === "Escape") uiClose(); });
+    document.addEventListener("click", e => { let b; const g = s => e.target.closest(s);
+      if ((b = g("[data-uires]"))) { uiPick(UIRES[+b.dataset.uires]); return; }
+      if ((b = g("[data-uinav]"))) { showTab(b.dataset.uinav); return; }
+      if ((b = g("[data-uiapp]"))) { const k = b.dataset.uiapp; setApp(k); if (ST.tab === "home" || ST.tab === "grp" || ST.tab === "hq") showTab("call"); return; }
+      if ((b = g("[data-uitheme]"))) { uiSetTheme(b.dataset.uitheme); return; }
+      if (g("#uThemeBtn")) { uiSetTheme(isDarkUI() ? "light" : "dark"); toast(isDarkUI() ? "Dark mode on. Settings › Appearance has more choices." : "Light mode on."); return; }
+      if (g("#uBell")) { showTab("hq"); return; }
+      if (g("#uAcPick")) { uiOpen("#uFleetSh"); return; }
+      if ((b = g("[data-uiopen]"))) { uiOpen(b.dataset.uiopen === "pilot" ? "#uPilotSh" : null); return; }
+      if (g("#uClose") || g("#uScrim")) { uiClose(); return; }
+      if (g(".app.u-open #chips [data-ac]")) { setTimeout(() => { uiClose(); uiNav(); }, 180); return; }
+      if ((b = g("[data-uihome]"))) { const a = b.dataset.uihome;
+        if (a === "call") { showTab("call"); return; }
+        if (a === "go") { showTab("call"); const g_ = $("go"); if (g_ && !g_.disabled) g_.click(); return; }
+        if (a === "shift") { const s = $("shift"); if (s && !s.disabled) s.click(); setTimeout(renderHome, 300); return; }
+        if (a === "log") { showTab("log"); return; }
+        if (a === "maint") { setApp("maint"); showTab("call"); return; }
+        if (a === "div") { setApp(b.dataset.sec); showTab("call"); return; }
+        if (a === "ac") { const A = AC.find(x => x.reg === b.dataset.reg); if (A) { setApp(appOf(A)); ST.ac = A.reg; save(); renderChips(); showTab("fleet"); } return; }
+        if (a === "open") { const m = byId(+b.dataset.mid); const A = AC.find(x => x.reg === b.dataset.reg); if (A) setApp(appOf(A)); showTab("call"); if (m) renderCard(m); return; } } });
+  } catch (e) { console.error(e); }
+})();
+POSTLOAD.push(() => { try { if (!localStorage.getItem("emTheme") && ST.theme) { localStorage.setItem("emTheme", ST.theme); applyTheme(ST.theme); } } catch (e) {} try { showTab("home"); } catch (e) { console.error(e); } });
+setInterval(() => { try { applyTheme(uiTheme()); uiThemeUI(); if (ST.tab === "home" && !document.hidden && !(document.activeElement && /SELECT|INPUT/.test(document.activeElement.tagName))) { renderHome(); uiNav(); } } catch (e) {} }, 15000);
+try { uiNav(); showTab("home"); [1200, 3500, 8000].forEach(t => setTimeout(() => { try { if (ST.tab === "home") { renderHome(); uiNav(); } } catch (e) {} }, t)); } catch (e) { console.error(e); }
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.86.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.87");
+const APPVER = () => (window.NL_APPVERSION || "1.87.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.88");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
