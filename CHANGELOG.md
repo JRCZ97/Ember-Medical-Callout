@@ -3,6 +3,20 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.91
+Ember Engineering:
+- **Type ratings:** each engineer is rated on certain aircraft families (A320, 737, Embraer, turboprops and more). A job on a type nobody rested holds is covered by a rated contractor (£1,200). Train engineers on new types from the desk.
+- **Approvals:** Ember is approved for the A320, 737, Embraer jets and turboprops. You can apply for A220 (£45,000) and Airbus or Boeing widebody (£150,000) approvals. Jobs and hangar checks are only offered on approved types.
+- **Deferred defects:** airlines send MEL items with deadlines (category A 2 days, B 3, C 10). Plan a visit from the desk before the aircraft is grounded. Missing one counts against a contract.
+- **Fault-finding:** jobs show the fault message. Check causes one at a time (about 20 minutes each), or read the maintenance computer (10 minutes) to rule one out. Finding it quickly shortens the repair.
+- **Spare engines:** buy CFM56, LEAP, PW127, PW150, CF34 or PW1500G spares (up to four) and lease them to airlines. Send them by road, or by a hired Cargolux 747-8F for a higher rate. An engine-change job asks for a matching idle spare.
+- **Tools and calibration:** six tool sets have calibration dates. A tool that's away or out of date means hiring one (£1,200, 30 minutes' delay) and can bring an audit finding.
+- **Release paperwork:** each job ends with a five-item release-to-service checklist. Incomplete or unsigned paperwork raises the chance of an audit finding.
+- **Seasonal faults:** winter brings more de-icing, slush and lightning faults; summer brings more bird strikes, hot brakes and hail.
+- **Contract tenders:** airline AOG contracts are now won by bidding against rival firms. Your price and on-time record decide the winner.
+- **Apprentices:** take on up to three per base. They go along on jobs and qualify as B1 engineers after 15.
+- Ember's own Falcons don't need an airline type rating.
+
 ## 0.90
 - Home: division cards fit narrow windows. Names like Air Ambulance are no longer cut off, and the aircraft, on-task and mission counts stack as rows when a card is narrow.
 

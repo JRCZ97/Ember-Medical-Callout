@@ -7414,8 +7414,9 @@ function engTeam(A, need) {   // picks rested engineers with the right licences;
   return out;
 }
 // ---------- airlines: contract airlines get most of the calls ----------
-const engAirline = () => { const C = Object.keys(ENG().contracts); if (C.length && !(ENG().audit && ENG().audit.open) && Math.random() < .65) { const al = pick(C); return pick(AIRL.filter(x => x[0] === al)) || pick(AIRL); } return pick(AIRL); };
-const retainer = al => { const x = AIRL.find(a => a[0] === al); return x ? Math.round((6000 + x[3] * 55) / 500) * 500 : 12000; };
+const engAirline0 = () => { const C = Object.keys(ENG().contracts); if (C.length && !(ENG().audit && ENG().audit.open) && Math.random() < .65) { const al = pick(C); return pick(AIRL.filter(x => x[0] === al)) || pick(AIRL); } return pick(AIRL); };
+const engAirline = () => { for (let i = 0; i < 40; i++) { const x = engAirline0(); if (typeof engOK !== "function" || engOK(x[1])) return x; } return pick(AIRL.filter(x => typeof engOK !== "function" || engOK(x[1]))) || pick(AIRL); };   // 0.91: approved types only
+const retainer = al => { const c_ = ((ST.eng || {}).contracts || {})[al]; if (c_ && c_.ret) return c_.ret; const x = AIRL.find(a => a[0] === al); return x ? Math.round((6000 + x[3] * 55) / 500) * 500 : 12000; };
 // ---------- cargo, contractors, night stops ----------
 function engFinish(m, A, x) {
   const team = x.team || [], kg = x.kg || 0;
@@ -7684,6 +7685,184 @@ AIRL.length = 0; REALFLEET.forEach(([al, alt, pre, seats, regs]) => AIRL.push([a
 function realReg(al, alt, pre) { const L = AIRL.filter(x => x[0] === al && x[1] === alt && x[4]); const regs = L.length ? L[0][4] : []; return regs.length ? pick(regs) : fakeReg(pre); }
 HFLEET.length = 0; REALFLEET.filter(x => !/777|787|A330|A340|A350|A380|747|767/.test(x[1])).forEach(([al, alt, pre, seats, regs]) => HFLEET.push([al, alt, regs]));
 const REGIONAL = /ATR|Embraer|ERJ|Dash 8|Dornier/;
+
+// ==================== 0.91: Engineering: type ratings, approvals, deferred defects, fault-finding steps, spare engines, tool calibration, release paperwork, seasonal faults, contract tenders, apprentices ====================
+// ---------- aircraft families: type ratings and the approvals Ember Engineering holds ----------
+const famOf = alt => /Falcon/.test(alt) ? "Falcon" : /A31[89]|A32[01]/.test(alt) ? "A320" : /737/.test(alt) ? "737" : /A220/.test(alt) ? "A220" : /ATR|Dash 8|Dornier/.test(alt) ? "Turboprop" : /Embraer|ERJ|E1[79]0|E2/.test(alt) ? "Embraer" : /A330|A340|A350|A380/.test(alt) ? "Airbus widebody" : /747|767|777|787/.test(alt) ? "Boeing widebody" : "A320";
+const FAMS = {"A320": ["Airbus A320 family", 14000, 10, 0], "737": ["Boeing 737", 14000, 10, 0], "Embraer": ["Embraer jets", 12000, 9, 0], "Turboprop": ["ATR, Dash 8 and Dornier turboprops", 9000, 7, 0], "A220": ["Airbus A220", 16000, 12, 45000], "Airbus widebody": ["Airbus A330, A340, A350 and A380", 24000, 14, 150000], "Boeing widebody": ["Boeing 747, 767, 777 and 787", 24000, 14, 150000]};
+const engAppr = () => { const E = ENG(); if (!E.appr) E.appr = ["A320", "737", "Embraer", "Turboprop"]; return E.appr; };
+function engOK(alt) { try { return famOf(alt) === "Falcon" || engAppr().includes(famOf(alt)); } catch (e) { return true; } }
+const sTypes = s => { if (!s.types) { const r = seedRand(s.id + "types"); s.types = r() < .5 ? ["A320"] : ["737"]; if (r() < .45) s.types.push(r() < .5 ? (s.types[0] === "A320" ? "737" : "A320") : pick(["Embraer", "Turboprop"])); } return s.types; };
+// ---------- tools and calibration ----------
+const TOOLS = {torque: ["Torque wrench set", 900], borescope: ["Borescope", 2400], pitot: ["Pitot-static test set", 1800], jacks: ["Jacks and lifting bags", 3200], nitrogen: ["Tyre nitrogen and pressure kit", 600], bonding: ["Bonding and continuity meter", 700]};
+const engTools = () => { const E = ENG(); E.tools = E.tools || {}; Object.keys(TOOLS).forEach(k => { if (!E.tools[k]) E.tools[k] = {due: Date.now() + (20 + R(120)) * 864e5, away: 0}; }); return E.tools; };
+const toolOK = k => { const T = engTools()[k], now = Date.now(); return T.due > now && !(T.away > now); };
+function toolsFor(m) { const x = `${m.aog.fault || ""} ${m.aog.part || ""} ${m.label || ""}`.toLowerCase(), out = [];
+  if ((m.aog.eng || 0) > 0) out.push("torque");
+  if (/bird|engine|fan|borescope/.test(x)) out.push("borescope"); if (/air-data|pitot/.test(x)) out.push("pitot"); if (/recovery|lifting|gear|jack/.test(x)) out.push("jacks");
+  if (/tyre|wheel|brake/.test(x)) out.push("nitrogen"); if (/lightning|composite|radome|hail/.test(x)) out.push("bonding"); return [...new Set(out)]; }
+// ---------- seasonal faults ----------
+const AOGF0 = AOGF.slice();
+const SEASONF = {winter: [["de-icing fluid that froze in a flap actuator", "flap actuator", 41, 2, 4], ["slush damage to a main-wheel brake", "main-wheel brake assembly", 110, 2, 3], ["a lightning strike needing an inspection", "inspection kit and composite repair materials", 35, 2, 5], ["a frozen and split water drain line", "drain mast and heater kit", 12, 1, 2], ["an iced pitot probe heater failure", "air-data computer", 9, 1, 2]],
+  summer: [["bird-strike damage to the engine fan", "fan blade set and a borescope kit", 70, 3, 7], ["brakes that overheated after a hot-day rejected take-off", "main-wheel brake assembly", 110, 2, 3], ["hail damage to the radome", "radome and composite repair materials", 60, 2, 6], ["a bird strike on the cockpit windscreen", "cockpit windscreen", 95, 2, 5], ["an air-conditioning pack that overheated in the heat", "air-conditioning pack valve", 22, 1, 3]]};
+const seasonNow = () => { const mo = new Date().getMonth() + 1; return [11, 12, 1, 2, 3].includes(mo) ? "winter" : [5, 6, 7, 8, 9].includes(mo) ? "summer" : null; };
+function seasonApply() { const s = seasonNow(); AOGF.length = 0; AOGF0.forEach(x => AOGF.push(x)); if (s) for (let i = 0; i < 2; i++) SEASONF[s].forEach(x => AOGF.push(x)); }
+seasonApply(); setInterval(seasonApply, 3600000);
+// ---------- spare engines ----------
+const ENGT = {"CFM56-5B": [180000, "A319, A320 and A321", a => /A31[89]|A32[01]$|A321$/.test(a) && !/neo/.test(a)], "LEAP-1A": [240000, "A320neo and A321neo", a => /A32[01]neo/.test(a)], "CFM56-7B": [180000, "737-700, -800 and -900", a => /737-[789]00/.test(a)], "LEAP-1B": [240000, "737 MAX", a => /737 MAX/.test(a)],
+  "PW127M": [90000, "ATR 42 and 72", a => /ATR/.test(a)], "PW150A": [100000, "Dash 8-400", a => /Dash 8-400/.test(a)], "CF34-10E": [120000, "Embraer 190 and 195", a => /Embraer 19[05]$/.test(a)], "PW1500G": [200000, "Airbus A220", a => /A220/.test(a)]};
+const engineFor = alt => Object.keys(ENGT).find(k => ENGT[k][2](alt)) || null;
+const engPool = () => { const E = ENG(); E.engines = E.engines || []; return E.engines; };
+function engReqMake(eng, force) { const E = ENG(); if (E.ereq && E.ereq.expires > Date.now()) return; const cand = AIRL.filter(x => ENGT[eng.type][2](x[1]) && x[4] && x[4].length); if (!cand.length) return;
+  const [al, alt] = pick(cand), reg = pick(cand.find(x => x[0] === al && x[1] === alt)[4]), apt = aogDest(ac(), alt) || "EGNX", days = 7 + R(21), rate = Math.round(ENGT[eng.type][0] / 50 / 100) * 100;
+  E.ereq = {eid: eng.id, type: eng.type, al, alt, reg, apt, days, rate, expires: Date.now() + 36 * 3600000}; if (force) toast(`${al} asks to lease your spare ${eng.type} for ${reg}.`); save(); }
+function engLeaseTick() { const now = Date.now(), E = ENG(); engPool().forEach(g => { if (g.lease && g.lease.until <= now) { addAdj(`Engine lease: ${g.type} to ${g.lease.al} (${g.lease.reg}), ${g.lease.days} days`, g.lease.pay, "contract"); addNews("group", `Spare ${g.type} back from ${g.lease.al}`, `The engine is back in the Ember pool after ${g.lease.days} days on ${g.lease.reg}.`); g.lease = null; save(); } });
+  if (E.ereq && E.ereq.expires <= now) { E.ereq = null; save(); }
+  const idle = engPool().filter(g => !g.lease); if (idle.length && !E.ereq && now - (E.ereqT || 0) > 30 * 3600000 && Math.random() < .25) { E.ereqT = now; engReqMake(pick(idle)); } }
+// ---------- deferred defects (MEL items with a deadline) ----------
+const MELI = [["an inoperative APU (MEL 49-10)", "C", "APU starter generator", 32], ["an inoperative brake on the left main gear (MEL 32-42)", "B", "main-wheel brake assembly", 110], ["an inoperative standby air-data computer (MEL 34-11)", "C", "air-data computer", 9],
+  ["a failed engine bleed valve (MEL 36-11)", "B", "bleed valve", 16], ["an inoperative centre-tank fuel pump (MEL 28-21)", "C", "fuel pump and seal kit", 18], ["a weather-radar fault (MEL 34-41)", "B", "weather-radar transceiver", 14],
+  ["a cracked cabin window pane (MEL 56-21)", "C", "cabin window pane", 8], ["one inoperative nose-wheel steering channel (MEL 32-51)", "A", "nose-wheel steering actuator", 38], ["an inoperative pack-flow controller (MEL 21-51)", "B", "air-conditioning pack valve", 22]];
+const MELD = {A: 2, B: 3, C: 10};
+function ddlTick() { const E = ENG(), now = Date.now(); E.ddl = E.ddl || []; const A = AC.find(a => a.div === "maint"); if (!A) return;
+  E.ddl.filter(d => d.due <= now && !d.done && !d.late).forEach(d => { d.late = true; const c = E.contracts[d.al]; addNews("group", `${d.al} ${d.reg} grounded: deferred defect expired`, `${d.item[0].toUpperCase() + d.item.slice(1)} on ${d.reg} at ${d.apt} wasn't cleared in time. The aircraft can't fly until it's fixed.`);
+    toast(`Deferred defect expired: ${d.al} ${d.reg} at ${d.apt} is grounded.`); if (c) { c.missed = (c.missed || []).concat([now]); if (c.missed.filter(t => now - t < 90 * 864e5).length >= 3) { delete E.contracts[d.al]; addNews("group", `${d.al} ends its AOG contract with Ember Engineering`, "Three missed deadlines in 90 days."); } } });
+  E.ddl = E.ddl.filter(d => !d.done && !(d.late && now - d.due > 2 * 864e5));
+  if (E.ddl.filter(d => !d.late).length < 5 && now - (E.ddlT || 0) > 8 * 3600000 && Math.random() < .35) { E.ddlT = now; const [al, alt, pre] = engAirline(), [item, cat, part, kg] = pick(MELI), apt = aogDest(A, alt);
+    if (apt) { E.ddl.push({id: "D" + now, al, alt, reg: realReg(al, alt, pre), apt, item, cat, part, kg, made: now, due: now + MELD[cat] * 864e5}); save(); } } }
+function ddlGo(id) { const E = ENG(), d = (E.ddl || []).find(x => x.id === id), A = ac(); if (!d || !A || A.div !== "maint") return;
+  if (ST.active || ST.offer) { toast("Finish the current job first."); return; }
+  const m = buildAOG("aog", new Date(), A, d.apt); if (!m || !m.aog) { toast("Couldn't plan that visit. Try again."); return; }
+  const o = m.aog, rep = s => String(s).split(o.al).join(d.al).split(o.alt).join(d.alt).split(o.reg).join(d.reg).split(o.fault).join(d.item).split(o.part).join(d.part);
+  const tidy = t => rep(t).replace(/^AOG rescue: /, "Deferred defect visit: ").replace(/, grounded with /g, ", with ").replace(/ is grounded at /g, " is at ").replace(/\(\d+ kg\)/g, `(${d.kg} kg)`);
+  m.legs.forEach(L => { L.why = tidy(L.why || ""); }); m.notes = (m.notes || []).filter(n => !/passengers are waiting|^Be on blocks at/.test(n)).map(tidy); m.client = `${d.al} maintenance control`; m.pri = 2;
+  m.notes.push(`${d.al} ${d.alt} ${d.reg} is flying with ${d.item} deferred under its minimum equipment list. Meet it at ${d.apt} (${AP[d.apt].c || AP[d.apt].n}) and clear the defect.`);
+  Object.assign(o, {al: d.al, alt: d.alt, reg: d.reg, fault: d.item, part: d.part, kg: d.kg, pax: 0, deadline: Math.max(o.deadline, d.due)}); m.label = "Deferred defect visit"; m.ddl = d.id;
+  m.notes.push(`Deferred defect, category ${d.cat}: clear it before ${dLocal(new Date(d.due), "Europe/London")} ${tLocal(new Date(d.due), "Europe/London")} UK time or ${d.reg} is grounded.`);
+  engPost(m, A); offer(m); }
+// ---------- contract tenders ----------
+const ERIVALS = ["AeroTech Rapid", "Skyline MRO", "NorthLine Engineering", "Meridian Line Services"];
+function engOnTime() { try { const S = engStats(); let n = 0, ok = 0; Object.values(S.by).forEach(b => { n += b.n; ok += b.ok; }); return n ? Math.round(ok / n * 100) : 80; } catch (e) { return 80; } }
+function tenderTick() { const E = ENG(), now = Date.now(); E.tenders = E.tenders || [];
+  E.tenders.filter(t => t.closes <= now && !t.result).forEach(t => { const q = engOnTime() - (E.audit && E.audit.open ? 30 : 0), C = Object.keys(E.contracts).length;
+    const mine = t.bid ? q * .55 + (100 - (t.bid - .8) * 150) * .45 + (Math.random() * 16 - 8) : -1;
+    const best = Math.max(...t.rivals.map(r => r.q * .55 + (100 - (r.p - .8) * 150) * .45 + (Math.random() * 16 - 8)));
+    if (t.bid && mine > best && C < 3) { E.contracts[t.al] = {since: now, missed: [], jobs: 0, ret: Math.round(t.std * t.bid / 100) * 100}; t.result = "won"; addNews("group", `Ember Engineering wins the ${t.al} AOG contract`, `A one-year contract at ${money(E.contracts[t.al].ret, "GBP")} a month.`); toast(`Tender won: ${t.al} AOG contract.`); try { engPayTick(); } catch (e) {} }
+    else { const w = t.rivals.slice().sort((a, b) => a.p - b.p)[0]; t.result = t.bid ? "lost" : "no bid"; if (t.bid) addNews("group", `${t.al} AOG contract goes to ${w.n}`, `Ember Engineering's bid was not chosen.`); } save(); });
+  E.tenders = E.tenders.filter(t => !t.result || now - t.closes < 3 * 864e5);
+  const open = E.tenders.filter(t => !t.result); if (open.length < 2 && now - (E.tenderT || 0) > 2 * 864e5) { E.tenderT = now; const al = pick([...new Set(AIRL.map(x => x[0]))].filter(a => !E.contracts[a] && !E.tenders.some(t => t.al === a))); if (!al) return;
+    const std = (() => { const x = AIRL.find(a => a[0] === al); return x ? Math.round((6000 + x[3] * 55) / 500) * 500 : 12000; })();
+    E.tenders.push({al, std, closes: now + 3 * 864e5, bid: null, rivals: ERIVALS.slice().sort(() => Math.random() - .5).slice(0, 2).map(n => ({n, p: .85 + Math.random() * .25, q: 62 + R(30)}))}); save(); } }
+// ---------- apprentices ----------
+function appTick() { const E = ENG(); E.apps = E.apps || []; E.apps.filter(a => a.jobs >= 15).forEach(a => { const base = a.base;
+    E.staff.push({id: base + "-ap-" + R(1e6), t: a.t, n: a.n, age: a.age, lic: "B1", lics: ["B1"], base, restUntil: 0, jobs: 0, types: [a.type || "A320"]}); addNews("staff", `${a.t} ${a.n} qualifies as a licensed engineer`, `After ${a.jobs} jobs as an apprentice at ${base}, ${a.t} ${a.n} joins the team as a B1 engineer rated on the ${a.type || "A320"}.`); toast(`${a.t} ${a.n} has qualified as a B1 engineer.`); });
+  E.apps = E.apps.filter(a => a.jobs < 15); }
+// ---------- release paperwork ----------
+const CRSI = ["Every work-pack step signed and stamped", "Parts certificate (EASA Form 1) attached", "Torque values and tests recorded", "Tool serial numbers and calibration dates recorded", "Defect entry closed in the aircraft tech log"];
+// ---------- hooks: jobs ----------
+{ const _ep = engPost; engPost = function (m, A) { const r = _ep(m, A); try { if (!r || !r.aog) return r; const fam = famOf(r.aog.alt || ""), E = ENG(), now = Date.now(); r.aog.fam = fam;
+      // type ratings: swap in a rated engineer, or hire a rated contractor
+      const team = r.aog.team || [], used = new Set(team.map(p => p.sid).filter(Boolean)), pool = engStaff(A.base).filter(s => !engBusy(s, now + 30 * 60000));
+      let hired = 0; team.forEach(p => { if (!p.sid) return; const s = E.staff.find(x => x.id === p.sid); if (!s || fam === "Falcon" || sTypes(s).includes(fam)) return; const lic = Object.keys(LIC).find(k => LIC[k] === p.role) || "B1";
+        const rep = pool.find(x => !used.has(x.id) && lics(x).includes(lic) && sTypes(x).includes(fam));
+        if (rep) { used.delete(p.sid); used.add(rep.id); Object.assign(p, {t: rep.t, n: rep.n, age: rep.age, sid: rep.id}); }
+        else { const q = person(null, 28, 60); used.delete(p.sid); delete p.sid; Object.assign(p, {t: q.t, n: q.n, age: q.age, role: `Contract ${LIC[lic].replace(/^Licensed /, "").toLowerCase()} (${fam} rated)`, contract: true}); hired++; } });
+      if (hired) { r.xcost = (r.xcost || []).concat([{cat: "Engineering", label: `${hired} ${fam}-rated contract engineer${hired === 1 ? "" : "s"} (no rested Ember engineer holds the rating)`, gbp: hired * 1200}]); r.notes.push(`No rested Ember engineer at ${A.base} is rated on the ${FAMS[fam][0]}: ${hired} rated contractor${hired === 1 ? "" : "s"} hired.`); }
+      // tools
+      const need = toolsFor(r), bad = need.filter(k => !toolOK(k));
+      if (bad.length) { r.xcost = (r.xcost || []).concat(bad.map(k => ({cat: "Engineering", label: `Calibrated ${TOOLS[k][0].toLowerCase()} hired (Ember's is ${engTools()[k].away > now ? "away for calibration" : "out of calibration"})`, gbp: 1200}))); shiftLegs(r, 0, 30 * 60000);
+        r.notes.push(`${bad.map(k => TOOLS[k][0]).join(" and ")} ${bad.length > 1 ? "aren't" : "isn't"} usable at ${A.base}, so a calibrated one is hired and collected before departure: the job starts 30 minutes later.`); }
+      r.aog.tools = need;
+      // fault-finding steps
+      if (r.ff && !r.ff.pick) { const k = storeKey(r.aog.part || "") || "", FC = {windscreen: "WSHLD HEAT FAULT", brake: "L/G BRAKES HOT · BRAKE SYS FAULT", starter: "ENG START VALVE FAULT", hyd: "HYD SYS LO PRESS", apu: "APU AUTO SHUTDOWN", flap: "F/CTL FLAPS FAULT", nws: "WHEEL N/W STRG FAULT", adc: "NAV ADR FAULT · IAS DISAGREE", wheel: "L/G TYRE LO PR", fuelpump: "FUEL TK PUMP LO PR"};
+        r.ff2 = {code: FC[k] || "MAINT STATUS", opts: r.ff.opts.concat(["Read the fault history from the maintenance computer"]), ans: r.ff.ans, tried: [], cmc: false, done: false, out: null}; delete r.ff; }
+      r.crs = r.aog.eng > 0 ? {items: CRSI.map(() => false), signed: false} : null;
+      // spare engines: an engine change asks for an idle spare of the right type
+      if (/engine/i.test(r.label || "") && !/stage 2/i.test(r.label || "")) { const t = engineFor(r.aog.alt || ""), g = t && engPool().find(x => x.type === t && !x.lease); if (g) { E.ereq = null; engReqMake(g, true); const q = E.ereq; if (q) Object.assign(q, {al: r.aog.al, alt: r.aog.alt, reg: r.aog.reg, apt: r.aog.stuck}); save(); } }
+    } catch (e) { console.error(e); } return r; }; }
+// hangar offers: approved families only
+hangarOffer = (f => function () { const E = ENG(); for (let i = 0; i < 10; i++) { f.apply(this, arguments); if (E.hoffer && !E.hangar && !engOK(E.hoffer.alt)) { E.hoffer = null; continue; } break; } })(hangarOffer);
+// courses: type-rating courses add a rating when they end
+engCourses = (f => function () { const now = Date.now(); try { ENG().staff.forEach(s => { if (s.course && s.course.type && s.course.until <= now) { sTypes(s); s.types = [...new Set(s.types.concat([s.course.type]))]; addNews("staff", `${s.t} ${s.n} gains a ${s.course.type} type rating`, `${s.t} ${s.n} at ${s.base} can now work on the ${FAMS[s.course.type][0]}.`); s.course = null; } }); } catch (e) {} return f.apply(this, arguments); })(engCourses);
+// audits: missing release paperwork raises the chance of a finding
+auditTick = (f => function () { const E = ENG(), now = Date.now(); try { if (!(E.audit && E.audit.open) && (E.paperRisk || 0) > 0 && now - (E.paperCheck || 0) > 864e5) { E.paperCheck = now; if (Math.random() < .06 * E.paperRisk) { const n = E.paperRisk; E.paperRisk = 0;
+        E.audit = {open: true, t: now, finding: `release paperwork was incomplete on ${n} recent job${n === 1 ? "" : "s"}`}; addNews("group", "Audit finding at Ember Engineering: AOG contracts suspended", `The aviation authority found that release paperwork was incomplete on ${n} recent job${n === 1 ? "" : "s"}.`); toast("Audit finding: release paperwork. Engineering's AOG contracts are suspended."); save(); return; } }
+      if (!(E.audit && E.audit.open)) { const bad = Object.keys(TOOLS).filter(k => engTools()[k].due < now); if (bad.length && now - (E.toolCheck || 0) > 864e5) { E.toolCheck = now; if (Math.random() < .02 * bad.length) { E.audit = {open: true, t: now, finding: `the ${TOOLS[bad[0]][0].toLowerCase()} is past its calibration date`}; addNews("group", "Audit finding at Ember Engineering: AOG contracts suspended", `The aviation authority found that the ${TOOLS[bad[0]][0].toLowerCase()} is past its calibration date.`); save(); return; } } } } catch (e) {}
+    return f.apply(this, arguments); })(auditTick);
+// monthly: apprentice wages
+engPayTick = (f => function () { const r = f.apply(this, arguments); try { const E = ENG(), mk = monthKey(Date.now()); if ((E.apps || []).length && E.appPaid !== mk) { E.appPaid = mk; addAdj(`Apprentice wages, ${mk} (${E.apps.length})`, -1400 * E.apps.length, "training"); } } catch (e) {} return r; })(engPayTick);
+// on completion: paperwork, deferred defects, apprentices
+{ const _af = afterFlight; afterFlight = function (m) { const r = _af.apply(this, arguments); try { if (m && m.status === "done" && m.div === "maint" && !m.e91) { m.e91 = 1; const E = ENG();
+      if (m.crs && !(m.crs.signed && m.crs.items.every(Boolean))) { E.paperRisk = (E.paperRisk || 0) + 1; m.notes.push(m.crs.signed ? "Release signed with items missing: the paperwork is incomplete." : "No certificate of release to service was signed: the paperwork is incomplete."); }
+      if (m.ddl) { const d = (E.ddl || []).find(x => x.id === m.ddl); if (d) { d.done = true; addNews("group", `Deferred defect cleared on ${d.reg}`, `Ember Engineering cleared ${d.item} on ${d.al} ${d.reg} at ${d.apt}.`); } }
+      if (m.aog && m.aog.eng > 0) (E.apps || []).filter(a => a.base === (AC.find(x => x.reg === m.ac) || {}).base).forEach(a => { a.jobs = (a.jobs || 0) + 1; });
+      appTick(); save(); } } catch (e) { console.error(e); } return r; }; }
+{ const _oe = outcomeExtra; outcomeExtra = function (m, o) { const r = _oe(m, o); try { if (m.ff2 && m.ff2.done) { const w = m.ff2.tried.length; o.score += w === 0 ? 4 : -3 * w; o.notes.push(w === 0 ? "Fault found with the first check." : `${w} check${w === 1 ? "" : "s"} came back clear before the fault was found.`); }
+    if (m.crs) { if (m.crs.signed && m.crs.items.every(Boolean)) { o.score += 2; o.notes.push("Release paperwork complete."); } else { o.score -= 5; o.notes.push("Release paperwork incomplete: an audit risk."); } } } catch (e) {} return r; }; }
+// ---------- mission card: fault-finding steps and the release to service ----------
+{ const _rh = realismHTML; realismHTML = function (m) { let h = _rh(m), x = "";
+    try { if (m.ff2 && (m.status === "active" || m.status === "offer")) { const F = m.ff2;
+        x += `<div class="aogbox"><b>Fault-finding · <span style="font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em">${esc(F.code)}</span></b><p class="why" style="margin:4px 0 6px">${F.done ? `Found: ${esc(F.ans)}. ${esc(F.out || "")}` : "Choose the next check. Each cause you check costs about 20 minutes; the maintenance computer costs 10 and rules one cause out."}</p>
+          ${F.tried.length || F.cmc ? `<p class="why" style="margin:0 0 6px">${F.cmc ? `Maintenance computer: ${esc(F.cmcTxt || "")}. ` : ""}${F.tried.map(t => `Checked: ${esc(t)}: no fault found.`).join(" ")}</p>` : ""}
+          ${F.done ? "" : F.opts.map((o, i) => (F.tried.includes(o) || (F.cmc && (i === F.opts.length - 1 || o === F.ruled))) ? "" : `<button class="ghost" data-ff2="${i}" style="margin:0 6px 6px 0">${esc(o)}</button>`).join("")}</div>`; }
+      if (m.crs && m.status === "active" && m.aog && aogArr(m)) { const C = m.crs;
+        x += `<div class="aogbox"><b>Release to service</b><p class="why" style="margin:4px 0 6px">${C.signed ? (C.items.every(Boolean) ? "Certificate of release to service signed. Paperwork complete." : "Signed with items missing: this is an audit risk.") : "Before the aircraft goes back to the airline, complete the paperwork and sign the release."}</p>
+          ${CRSI.map((t, i) => `<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:3px 0"><input type="checkbox" data-crs="${i}"${C.items[i] ? " checked" : ""}${C.signed ? " disabled" : ""}> ${esc(t)}</label>`).join("")}
+          ${C.signed ? "" : `<button class="ghost" data-crssign style="margin-top:6px">Sign the release</button>`}</div>`; }
+    } catch (e) {}
+    return h + x; }; }
+document.addEventListener("click", e => { let b; const g = s => e.target.closest(s);
+  if ((b = g("[data-ff2]")) && CUR && CUR.ff2 && !CUR.ff2.done) { const m = CUR, F = m.ff2, o = F.opts[+b.dataset.ff2];
+    if (+b.dataset.ff2 === F.opts.length - 1) { const wrong = F.opts.slice(0, -1).filter(x => x !== F.ans && !F.tried.includes(x)); F.cmc = true; F.ruled = wrong.length ? pick(wrong) : null; F.cmcTxt = F.ruled ? `the history rules out ${F.ruled.toLowerCase()}` : "nothing new"; }
+    else if (o === F.ans) { F.done = true; const mins = 20 * F.tried.length + (F.cmc ? 10 : 0) - 35, j = m.aog.leg + 1; if (m.legs[j] && m.legs[j].ppl && m.legs[j].ppl.length && !(m.flown && m.flown[j])) shiftLegs(m, j, mins * 60000);
+      F.out = mins < 0 ? `The repair finishes about ${-mins} minutes sooner.` : mins > 0 ? `The repair takes about ${mins} minutes longer.` : "The repair runs to plan."; toast(F.tried.length ? "Fault found." : "Fault found with the first check."); }
+    else { F.tried.push(o); toast("No fault found there."); }
+    save(); renderCard(m); return; }
+  if ((b = g("[data-crssign]")) && CUR && CUR.crs) { CUR.crs.signed = true; save(); renderCard(CUR); toast(CUR.crs.items.every(Boolean) ? "Release to service signed." : "Signed with items missing: an audit risk."); return; }
+  if ((b = g("[data-ddlgo]"))) { ddlGo(b.dataset.ddlgo); return; }
+  if ((b = g("[data-appr]"))) { const k = b.dataset.appr, E = ENG(); if (engAppr().includes(k)) return; addAdj(`Approval: ${FAMS[k][0]}`, -FAMS[k][3], "invest"); E.appr.push(k); addNews("group", `Ember Engineering approved for the ${FAMS[k][0]}`, `The aviation authority has added the ${FAMS[k][0]} to Ember Engineering's maintenance approval. Train engineers on the type to take these jobs without contractors.`); save(); renderEngDesk(); toast(`Approved for the ${FAMS[k][0]}.`); return; }
+  if ((b = g("[data-engbuy2]"))) { const t = b.dataset.engbuy2; if (engPool().length >= 4) { toast("The engine pool holds four engines at most."); return; } addAdj(`Spare engine bought: ${t}`, -ENGT[t][0], "invest"); engPool().push({id: "E" + Date.now(), type: t, lease: null}); save(); renderEngDesk(); toast(`Spare ${t} added to the pool.`); return; }
+  if ((b = g("[data-engsell]"))) { const E = ENG(), i = E.engines.findIndex(x => x.id === b.dataset.engsell); if (i < 0 || E.engines[i].lease) return; addAdj(`Spare engine sold: ${E.engines[i].type}`, ENGT[E.engines[i].type][0] * .8, "invest"); E.engines.splice(i, 1); save(); renderEngDesk(); toast("Engine sold for 80% of its price."); return; }
+  if ((b = g("[data-ereq]"))) { const E = ENG(), q = E.ereq, g_ = q && engPool().find(x => x.id === q.eid); if (!q || !g_ || g_.lease) { E.ereq = null; renderEngDesk(); return; } const air = b.dataset.ereq === "air", cost = air ? 22000 : 5000, pay = q.rate * q.days * (air ? 1.5 : 1);
+    addAdj(air ? `Air freight: ${q.type} to ${q.apt} on a hired freighter (Cargolux 747-8F)` : `Road freight: ${q.type} to ${q.apt}`, -cost, "parts"); g_.lease = {al: q.al, reg: q.reg, days: q.days, pay, until: Date.now() + (q.days + (air ? 0 : 2)) * 864e5}; E.ereq = null;
+    addNews("group", `Ember leases a spare ${q.type} to ${q.al}`, `The engine goes to ${q.reg} at ${q.apt} ${air ? "by air freight today" : "by road"} for ${q.days} days.`); save(); renderEngDesk(); toast(`${q.type} leased to ${q.al}: ${money(pay, "GBP")} when it comes back.`); return; }
+  if (g("[data-ereqno]")) { ENG().ereq = null; save(); renderEngDesk(); return; }
+  if ((b = g("[data-tcal]"))) { const k = b.dataset.tcal, T = engTools()[k]; addAdj(`Calibration: ${TOOLS[k][0]}`, -TOOLS[k][1], "parts"); T.away = Date.now() + 2 * 864e5; T.due = Date.now() + 182 * 864e5; save(); renderEngDesk(); toast(`${TOOLS[k][0]} sent for calibration: back in 2 days.`); return; }
+  if ((b = g("[data-apphire]"))) { const E = ENG(), A = ac(); E.apps = E.apps || []; if (E.apps.filter(a => a.base === A.base).length >= 3) { toast("Three apprentices per base at most."); return; } const p_ = person(null, 18, 22); E.apps.push({id: "AP" + Date.now(), t: p_.t === "Mrs" ? "Ms" : p_.t, n: p_.n, age: p_.age, base: A.base, jobs: 0, type: pick(["A320", "737"])}); addAdj(`Apprentice recruitment, ${A.base}`, -2500, "training"); save(); renderEngDesk(); toast(`${p_.t} ${p_.n} joins as an apprentice.`); return; }
+});
+document.addEventListener("change", e => { const t = e.target;
+  if (t.matches && t.matches("[data-crs]") && CUR && CUR.crs && !CUR.crs.signed) { CUR.crs.items[+t.dataset.crs] = t.checked; save(); return; }
+  if (t.matches && t.matches("[data-tbid]") && t.value) { const E = ENG(), x = (E.tenders || []).find(y => y.al === t.dataset.tbid); if (x && !x.result) { x.bid = +t.value; save(); toast(`Bid sent to ${x.al}: ${money(Math.round(x.std * x.bid / 100) * 100, "GBP")} a month.`); renderEngDesk(); } return; }
+  if (t.matches && t.matches("[data-trtype]") && t.value) { const E = ENG(), s = E.staff.find(x => x.id === t.dataset.trtype), F = FAMS[t.value]; if (!s || engBusy(s, Date.now())) return; s.course = {type: t.value, until: Date.now() + F[2] * 864e5}; addAdj(`Type rating: ${F[0]} for ${s.t} ${s.n}`, -F[1], "training"); save(); renderEngDesk(); toast(`${s.t} ${s.n} starts the ${t.value} type-rating course.`); }
+});
+// ---------- desk sections ----------
+renderEngDesk = (f => function () { const r = f.apply(this, arguments); try { const el = $("engDesk"); if (!el || el.hidden) return r; const A = ac(); if (!A || A.div !== "maint") return r;
+    const E = ENG(), now = Date.now(), open = ST.engOpen || {}, eg = el.querySelector(".eg"); if (!eg) return r; const dd = t => dLocal(new Date(t), "Europe/London").replace(/^\w+, /, "").replace(/ \d{4}$/, "");
+    const sec = (k, title, body) => `<details class="ec" data-engsec="${k}"${open[k] ? " open" : ""}><summary><b>${title}</b></summary>${body}</details>`;
+    // direct signing is replaced by tenders
+    const sb = el.querySelector("#engSignBtn"); if (sb && sb.parentElement) sb.parentElement.remove();
+    const left = ms => { const h = Math.round(ms / 3600000); return h >= 48 ? `${Math.round(h / 24)} days` : `${h} h`; };
+    const ddl = (E.ddl || []).filter(d => !d.done);
+    const ddlH = ddl.length ? `<table>${ddl.map(d => `<tr><td><b>${esc(d.al)} <span style="white-space:nowrap">${esc(d.reg)}</span></b> at ${d.apt}<br><span class="why">${esc(d.item)} · category ${d.cat}</span></td><td>${d.late ? `<span class="low">Expired: grounded</span>` : `<span class="${d.due - now < 864e5 ? "low" : d.due - now < 2 * 864e5 ? "rest" : "ok"}">${left(d.due - now)} left</span><br><button class="ghost" data-ddlgo="${d.id}">Plan visit</button>`}</td></tr>`).join("")}</table>` : `<p class="why">No deferred defects. Airlines send defects they've deferred under the MEL; clear them before the deadline (category A 2 days, B 3, C 10).</p>`;
+    const tn = (E.tenders || []).filter(t => !t.result || now - t.closes < 3 * 864e5), C = Object.keys(E.contracts).length;
+    const tnH = `${tn.length ? `<table>${tn.map(t => `<tr><td><b>${esc(t.al)}</b><br><span class="why">Standard retainer ${money(t.std, "GBP")}/month · against ${t.rivals.map(r => esc(r.n)).join(" and ")} · ${t.result ? (t.result === "won" ? `<span class="ok">Won</span>` : t.result === "lost" ? `<span class="low">Lost</span>` : "No bid") : `closes in ${left(t.closes - now)}`}</span></td><td>${t.result ? "" : C >= 3 ? `<span class="why">3 contracts held</span>` : `<select class="fld" data-tbid="${esc(t.al)}" style="width:auto;min-height:28px;font-size:12.5px;text-align:left"><option value="">${t.bid ? `Bid ${Math.round(t.bid * 100)}%` : "Place a bid…"}</option>${[.8, .9, 1, 1.1, 1.2].map(p => `<option value="${p}">${Math.round(p * 100)}% · ${money(Math.round(t.std * p / 100) * 100, "GBP")}</option>`).join("")}</select>`}</td></tr>`).join("")}</table>` : `<p class="why">No tenders open. A new one opens every couple of days.</p>`}
+      <p class="why">Your on-time record: <b>${engOnTime()}%</b>${E.audit && E.audit.open ? " · an open audit finding counts heavily against you" : ""}. Price and record decide the winner.</p>`;
+    const staff = engStaff(A.base), apprv = engAppr();
+    const trH = `<table>${staff.map(s => { const can = apprv.filter(f_ => !sTypes(s).includes(f_)); return `<tr><td><b>${esc(s.t + " " + s.n)}</b><br><span class="why">${sTypes(s).join(", ")}${s.course && s.course.type ? ` · training on ${s.course.type} until ${dd(s.course.until)}` : ""}</span></td><td>${can.length && !engBusy(s, now) ? `<select class="fld" data-trtype="${s.id}" style="width:100%;max-width:190px;min-height:28px;font-size:12.5px;text-align:left"><option value="">Add a type rating…</option>${can.map(f_ => `<option value="${f_}">${f_} · ${FAMS[f_][2]} days · ${money(FAMS[f_][1], "GBP")}</option>`).join("")}</select>` : ""}</td></tr>`; }).join("")}</table>
+      <p class="why" style="margin:8px 0 4px"><b>Approvals</b>: jobs are only offered on types Ember Engineering is approved for.</p><table>${Object.entries(FAMS).map(([k, F]) => `<tr><td>${esc(F[0])}</td><td>${apprv.includes(k) ? `<span class="ok">Approved</span>` : `<button class="ghost" data-appr="${k}">Apply ${money(F[3], "GBP")}</button>`}</td></tr>`).join("")}</table>`;
+    const pool = engPool(), q = E.ereq && E.ereq.expires > now ? E.ereq : null;
+    const enH = `${q ? `<div class="aogbox" style="margin:0 0 8px"><b>${esc(q.al)} asks to lease your ${esc(q.type)}</b><p class="why" style="margin:4px 0 6px">For ${esc(q.alt)} ${esc(q.reg)} at ${q.apt}, ${q.days} days at ${money(q.rate, "GBP")} a day. Offer ends in ${left(q.expires - now)}.</p><button class="ghost" data-ereq="road">Road freight · £5,000 · arrives in 2 days</button> <button class="ghost" data-ereq="air">Air freight on a Cargolux 747-8F · £22,000 · today, +50% rate</button> <button class="ghost" data-ereqno>Decline</button></div>` : ""}
+      <table>${pool.map(g_ => `<tr><td><b>${esc(g_.type)}</b><br><span class="why">${esc(ENGT[g_.type][1])}</span></td><td>${g_.lease ? `<span class="rest">On lease to ${esc(g_.lease.al)} (${esc(g_.lease.reg)}) until ${dd(g_.lease.until)}</span>` : `<span class="ok">In the pool</span> <button class="ghost" data-engsell="${g_.id}">Sell</button>`}</td></tr>`).join("") || `<tr><td class="why" colspan="2" style="text-align:left;white-space:normal">No spare engines yet. Airlines lease spares while their own engines are repaired; engines are moved by road or by a hired freighter.</td></tr>`}</table>
+      ${pool.length < 4 ? `<table>${Object.entries(ENGT).map(([k, v]) => `<tr><td>${esc(k)}<br><span class="why">${esc(v[1])} · leases at about ${money(Math.round(v[0] / 50 / 100) * 100, "GBP")}/day</span></td><td><button class="ghost" data-engbuy2="${esc(k)}">Buy ${money(v[0], "GBP")}</button></td></tr>`).join("")}</table>` : ""}`;
+    const T = engTools(); const tlH = `<table>${Object.entries(TOOLS).map(([k, [n_, c_]]) => { const t = T[k], st = t.away > now ? `<span class="rest">At the lab until ${dd(t.away)}</span>` : t.due < now ? `<span class="low">Out of calibration</span>` : t.due - now < 14 * 864e5 ? `<span class="rest">Due ${dd(t.due)}</span>` : `<span class="ok">Calibrated until ${dd(t.due)}</span>`;
+      return `<tr><td>${esc(n_)}<br>${st}</td><td>${t.away > now ? "" : `<button class="ghost" data-tcal="${k}">Calibrate ${money(c_, "GBP")}</button>`}</td></tr>`; }).join("")}</table><p class="why">A tool that's away or out of date means hiring one for £1,200 and a 30-minute delay; an out-of-date tool can also bring an audit finding.</p>`;
+    const ap = (E.apps || []).filter(a => a.base === A.base);
+    const apH = `<table>${ap.map(a => `<tr><td><b>${esc(a.t + " " + a.n)}</b>, ${a.age}<br><span class="why">Learning on the ${a.type}</span></td><td>${a.jobs || 0}/15 jobs</td></tr>`).join("") || `<tr><td class="why" colspan="2" style="text-align:left;white-space:normal">No apprentices at ${A.base}.</td></tr>`}</table>${ap.length < 3 ? `<button class="ghost" data-apphire>Take on an apprentice · £2,500, then £1,400/month</button>` : ""}<p class="why">Apprentices go along on every job with engineers from their base and qualify as B1 engineers after 15.</p>`;
+    eg.insertAdjacentHTML("beforeend", sec("ddl", `Deferred defects${ddl.filter(d => !d.late).length ? ` (${ddl.filter(d => !d.late).length})` : ""}`, ddlH) + sec("tender", `Contract tenders${tn.filter(t => !t.result).length ? ` (${tn.filter(t => !t.result).length} open)` : ""}`, tnH) + sec("types", "Type ratings and approvals", trH) + sec("engines", `Spare engines (${pool.length})${q ? " · lease request" : ""}`, enH) + sec("tools", `Tools and calibration${Object.keys(TOOLS).some(k => !toolOK(k)) ? " · attention" : ""}`, tlH) + sec("apps", "Apprentices", apH));
+    const s_ = seasonNow(), h3 = el.querySelector("h3"); if (h3 && s_) h3.insertAdjacentHTML("beforeend", ` <span class="why" style="font-weight:400">· ${s_ === "winter" ? "Winter: more de-icing, slush and lightning faults" : "Summer: more bird strikes, hot brakes and hail"}</span>`);
+  } catch (e) { console.error(e); } return r; })(renderEngDesk);
+setInterval(() => { try { ddlTick(); tenderTick(); engLeaseTick(); appTick(); } catch (e) { console.error(e); } }, 60000);
+POSTLOAD.push(() => setTimeout(() => { try { engAppr(); engTools(); ENG().staff.forEach(sTypes); ddlTick(); tenderTick(); engLeaseTick(); save(); } catch (e) { console.error(e); } }, 5000));
 
 // ==================== 0.88: new layout: navigation rail, top bar, homepage and dark mode ====================
 const UIP = {
@@ -8019,8 +8198,8 @@ setInterval(() => { try { applyTheme(uiTheme()); uiThemeUI(); if (ST.tab === "ho
 try { uiNav(); showTab("home"); [1200, 3500, 8000].forEach(t => setTimeout(() => { try { if (ST.tab === "home") { renderHome(); uiNav(); } } catch (e) {} }, t)); } catch (e) { console.error(e); }
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.89.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.90");
+const APPVER = () => (window.NL_APPVERSION || "1.90.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.91");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
