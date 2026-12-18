@@ -7810,6 +7810,8 @@ const UICSS = `
 .u-divs2{grid-area:divs}.u-dg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 @media(max-width:1100px){.u-dg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .u-dc{position:relative;overflow:hidden;border-radius:14px;padding:11px 12px;border:1px solid var(--sep);background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.05));cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.u-dc{container-type:inline-size}.u-dh2{min-width:0}.u-dh2>b{overflow:hidden;text-overflow:ellipsis}.u-ds small{white-space:nowrap}
+@container (max-width:185px){.u-dh2>span{display:none!important}.u-ds{flex-direction:column;gap:3px}.u-ds>div{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline}.u-ds b{font-size:15px}.u-ds small{font-size:11.5px}}
 .u-dc::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
 .u-dc:hover{border-color:var(--c)}
 .u-dh2{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-bottom:9px;white-space:nowrap}.u-dh2>span{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c)}
@@ -7952,7 +7954,7 @@ function renderHome() {
       ${qa("#1F55C2", "log", "Flight log", "Every mission and leg you've flown", "log")}
       ${qa("#D9822B", "wrench", "AOG response board", "Ember Engineering jobs and contracts", "maint")}</section>`;
     const spark = s => { const d0 = new Date(); d0.setHours(0, 0, 0, 0); const v = [6, 5, 4, 3, 2, 1, 0].map(i => { const a = d0.getTime() - i * 864e5; return ST.log.filter(m => secOf(m) === s && m.status === "done" && (m.doneAt || m.call) >= a && (m.doneAt || m.call) < a + 864e5).length; }), mx = Math.max(1, ...v); return v.map(n => `<i style="height:${Math.max(8, n / mx * 100)}%"></i>`).join(""); };
-    const divs = `<section class="u-card u-divs2 glass"><div class="u-ch"><h3>Divisions</h3><span class="why">This month · last 7 days</span></div><div class="u-dg">${UIDIV.map(([s, ic]) => { const x = S[s]; return `<button class="u-dc" style="--c:${SECCOL[s]}" data-uihome="div" data-sec="${s}"><div class="u-dh2"><span>${uiI(ic, 17)}</span>${esc((APPS[s] || {}).n ? APPS[s].n.replace("Ember ", "") : s)}</div>
+    const divs = `<section class="u-card u-divs2 glass"><div class="u-ch"><h3>Divisions</h3><span class="why">This month · last 7 days</span></div><div class="u-dg">${UIDIV.map(([s, ic]) => { const x = S[s]; return `<button class="u-dc" style="--c:${SECCOL[s]}" data-uihome="div" data-sec="${s}"><div class="u-dh2"><span>${uiI(ic, 17)}</span><b>${esc((APPS[s] || {}).n ? APPS[s].n.replace("Ember ", "") : s)}</b></div>
       <div class="u-ds"><div><b>${x.n}</b><small>aircraft</small></div><div><b>${x.air}</b><small>on task</small></div><div><b>${x.missions}</b><small>missions</small></div></div><div class="u-df"><div><b>${money(x.rev || 0, "GBP")}</b><small>revenue</small></div><div class="u-spark">${spark(s)}</div></div></button>`; }).join("")}</div></section>`;
     const ord = {task: 0, offer: 1, mx: 2, away: 3, rest: 4, ok: 5};
     const fl = AC.map(A => { let st = ["ok", "Available"]; try { st = fleetStatus(A.reg); } catch (e) {} return [A, st]; }).sort((a, b) => (ord[a[1][0]] ?? 6) - (ord[b[1][0]] ?? 6)).slice(0, 9);
@@ -8017,8 +8019,8 @@ setInterval(() => { try { applyTheme(uiTheme()); uiThemeUI(); if (ST.tab === "ho
 try { uiNav(); showTab("home"); [1200, 3500, 8000].forEach(t => setTimeout(() => { try { if (ST.tab === "home") { renderHome(); uiNav(); } } catch (e) {} }, t)); } catch (e) { console.error(e); }
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.88.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.89");
+const APPVER = () => (window.NL_APPVERSION || "1.89.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.90");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

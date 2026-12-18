@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.90
+- Home: division cards fit narrow windows. Names like Air Ambulance are no longer cut off, and the aircraft, on-task and mission counts stack as rows when a card is narrow.
+
 ## 0.89
 - Ember Engineering's empty call-out card and postcards now show the Engineering mark (orange feather) instead of the Medical one. Air Ambulance gets its own blue mark too.
 
