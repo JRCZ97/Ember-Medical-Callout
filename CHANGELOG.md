@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.89
+- Ember Engineering's empty call-out card and postcards now show the Engineering mark (orange feather) instead of the Medical one. Air Ambulance gets its own blue mark too.
+
 ## 0.88
 - New layout. The app now opens on a Home page that shows:
   - the mission in progress, with its route map and leg progress
