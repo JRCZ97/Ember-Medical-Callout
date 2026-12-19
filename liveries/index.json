@@ -281,6 +281,22 @@
       }
     },
     {
+      "id": "Ember Group G-EMEN - Engineering Blueprint",
+      "key": "G-EMEN-BLUEPRINT",
+      "reg": "G-EMEN",
+      "name": "Spirit of Engineering \u00b7 Blueprint: navy blueprint belly under an orange, gold and grey sweep",
+      "kind": "special",
+      "file": "liveries/packs/G-EMEN-BLUEPRINT.zip",
+      "size": 17645595,
+      "sha256": "299b21cb54c286f715f5774f33b4113aff2788c83942be70f28d7ced2750be64",
+      "files": 21,
+      "preview": "liveries/previews/G-EMEN-BLUEPRINT.jpg",
+      "added": "2026-12-19",
+      "updated": "2026-12-19",
+      "version": 1,
+      "notes": "First release"
+    },
+    {
       "id": "Ember Group G-EMLN - Anniversary",
       "key": "G-EMLN-ANNIVERSARY",
       "reg": "G-EMLN",
@@ -1588,5 +1604,5 @@
       "notes": "Fin cross lower and centred on both sides; fin white matched to the fuselage"
     }
   ],
-  "updated": "2026-12-16T23:40:55Z"
+  "updated": "2026-12-19T13:16:03Z"
 }

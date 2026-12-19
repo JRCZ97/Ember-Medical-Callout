@@ -149,7 +149,7 @@ applyTheme();
     <div class="opt"><span class="foot" style="margin:0">Ember live: <b id="liveSt" style="color:var(--ink)">Off</b></span></div>
     <label class="opt"><span>Mark legs flown on landing</span><input type="checkbox" id="autoFlown"></label>
     <label class="opt"><span>Aircraft data API (for X-Plane)</span><input type="checkbox" id="optApi"></label>
-    <div class="opt" id="apiRow" hidden style="flex-wrap:wrap;gap:6px"><span class="foot" style="margin:0;flex-basis:100%">Your aircraft or plug-in reads the current mission, patients and route from this address on this computer. Keep the key private: anyone with it on this PC can read your missions.<br>Key: <b id="apiKey" style="color:var(--ink);user-select:all"></b><br>Address: <b id="apiUrl" style="color:var(--ink);user-select:all;word-break:break-all"></b></span><button class="ghost" id="apiCopyKey">Copy key</button><button class="ghost" id="apiCopyUrl">Copy address</button><button class="ghost" id="apiNew">New key</button></div>
+    <div class="opt" id="apiRow" hidden style="flex-wrap:wrap;gap:6px"><span class="foot" style="margin:0;flex-basis:100%">Your aircraft or plug-in reads the current mission, patients, live patient vitals and route from this address on this computer. Keep the key private: anyone with it on this PC can read your missions.<br>Key: <b id="apiKey" style="color:var(--ink);user-select:all"></b><br>Address: <b id="apiUrl" style="color:var(--ink);user-select:all;word-break:break-all"></b></span><button class="ghost" id="apiCopyKey">Copy key</button><button class="ghost" id="apiCopyUrl">Copy address</button><button class="ghost" id="apiNew">New key</button></div>
   </div>
   <p class="foot">Microsoft Flight Simulator: install FSUIPC7 (the free version is enough) and choose Automatic or FSUIPC. Web API: X-Plane 12.1.1 or later, on by default (port 8086); in X-Plane, Settings › Network must not have incoming traffic disabled. XPUIPC: install the XPUIPC plug-in in X-Plane (Windows only).</p>
   <div class="sh">Aircraft</div>
@@ -6997,7 +6997,7 @@ async function apiMount() {
 }
 async function apiTick(force) {
   const c = ST.api; if (!DESK || !c || !c.on || API.busy) return;
-  const f = apiFiles(), sig = JSON.stringify([f["mission.json"].mission, f["status.json"].simulator, f["status.json"].pilot]);
+  const f = apiFiles(), sig = JSON.stringify([f["mission.json"].mission, f["status.json"].simulator, f["status.json"].pilot, f["vitals.json"] && [f["vitals.json"].heart_rate_bpm, f["vitals.json"].spo2_percent, f["vitals.json"].available, f["vitals.json"].leg]]);
   if (!force && sig === API.last && Date.now() - (API.at || 0) < 60000) return;
   API.busy = true;
   try { const dir = await apiDir(); for (const [n, o] of Object.entries(f)) await Neutralino.filesystem.writeFile(`${dir}/${n}`, JSON.stringify(o, null, 2)); API.last = sig; API.at = Date.now(); } catch (e) {}
@@ -8826,9 +8826,33 @@ function whatsNew(all) {
 POSTLOAD.push(() => setTimeout(() => { try { if (ST.seenVer !== DISPVER()) whatsNew(false); } catch (e) {} }, 2500));
 POSTLOAD.push(() => { try { const u = $("updStatus"); if (u && !$("x96wn")) { u.insertAdjacentHTML("afterend", `<button class="btn" id="x96wn" style="min-height:32px;margin-top:8px">What's new</button>`); $("x96wn").onclick = () => whatsNew(true); } } catch (e) {} });
 
+// ==================== 0.98: patient vitals in the aircraft data API ====================
+function apiVitals() {
+  const m = ST.active ? byId(ST.active) : null, now = new Date().toISOString();
+  const empty = (why) => ({updated_utc: now, available: false, reason: why, ref: m ? m.ref : null});
+  if (!m) return empty("No active mission");
+  if (m.div) return empty("Not a medical mission");
+  const i = m.legs.findIndex((_, j) => !(m.flown && m.flown[j])), L = i >= 0 ? m.legs[i] : null, base = vitBase(m);
+  if (!base) return empty("No patient monitoring on this mission (organ transport)");
+  const onBoard = !!(L && hasPatient(L)), V = m.vit;
+  if (!V || !V.n) return {...empty(onBoard ? "Monitoring starts once the patient is on board and the simulator is connected" : "No patient on board for this leg"), patient_on_board: onBoard, leg: L ? i + 1 : null};
+  const hr = Math.round(V.hr), sp = Math.round(V.s), level = sp < 90 || hr > 130 ? "critical" : sp < 93 || hr > 115 ? "warning" : "stable";
+  const pts = L ? L.ppl.filter(p => /patient|baby|child/i.test(p.role || "")).map(p => ({name: `${p.t || ""} ${p.n || ""}`.trim(), age: p.age ?? null, role: p.role || ""})) : [];
+  return {updated_utc: now, available: true, ref: m.ref, leg: L ? i + 1 : null, callsign: L ? L.cs : null, patient_on_board: onBoard, patients: pts,
+    heart_rate_bpm: hr, spo2_percent: sp, status: level,
+    baseline: {heart_rate_bpm: base[0], spo2_percent: base[1]},
+    flight_extremes: {highest_heart_rate_bpm: Math.round(V.maxH), lowest_spo2_percent: Math.round(V.minS)},
+    cabin: L && L.cab != null && m.cabin ? {limit_ft: m.cabin.limit, max_fl: m.cabin.maxFL, reason: m.cabin.who, exceeded: !!m.cabBreach} : null,
+    thresholds: {heart_rate_warning_bpm: 115, heart_rate_critical_bpm: 130, spo2_warning_percent: 93, spo2_critical_percent: 90}};
+}
+apiFiles = (f => function () { const r = f.apply(this, arguments); try { const v = apiVitals(); r["vitals.json"] = v;
+    r["index.json"].endpoints["vitals.json"] = "Live patient vitals on the current leg: heart rate, oxygen saturation, status and the flight's extremes";
+    if (r["status.json"].mission) r["status.json"].mission.vitals = v.available ? {heart_rate_bpm: v.heart_rate_bpm, spo2_percent: v.spo2_percent, status: v.status} : null;
+    r["patients.json"].vitals = v; } catch (e) { console.error(e); } return r; })(apiFiles);
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.96.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.97");
+const APPVER = () => (window.NL_APPVERSION || "1.97.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.98");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

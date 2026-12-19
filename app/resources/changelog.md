@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.98
+- **Patient vitals in the aircraft data API:** a new `vitals.json` endpoint gives the patient's live heart rate and oxygen saturation, a stable, warning or critical status, the baseline, the highest heart rate and lowest saturation on the flight, and any cabin altitude limit. The vitals also appear in `status.json` and `patients.json`, and the files update every few seconds while they change.
+- **New livery:** G-EMEN "Blueprint", an Ember Engineering special with a navy blueprint belly under an orange, gold and grey sweep that runs from the nose tip to the tail. It installs from the Liveries tab.
+
 ## 0.97
 Ember Engineering:
 - **Borescope inspections:** judge the borescope image against the limits, then release the engine, set a repeat inspection in 50 cycles, or remove it. Removing an engine that needs it books the engine change; releasing one that doesn't pass leads to an in-flight shutdown and an audit.
