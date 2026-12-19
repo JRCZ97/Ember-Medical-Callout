@@ -14,6 +14,7 @@ echo "Building Ember Group Services $DISPLAY (internal $VERSION)"
 [ -d bin ] || neu update
 [ -d "$ROOT/tools/node_modules" ] || ( cd "$ROOT/tools" && npm install --silent )
 node "$ROOT/tools/patch-exe.mjs" bin/neutralino-win_x64.exe bin/neutralino-win_x64.exe "$ROOT/tools/ember.ico" "$DISPLAY"
+cp "$ROOT/CHANGELOG.md" resources/changelog.md   # shown in the app's "What's new" pop-up after an update
 rm -rf dist && neu build --release
 # auto-update files, read by the app from GitHub
 cp dist/EmberMedicalCallout/resources.neu "$ROOT/update/resources.neu"

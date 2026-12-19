@@ -3,6 +3,29 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.96
+- **What's new:** after each update, a pop-up lists the changes since the version you last used.
+- **Coming up:** a new card on the home page shows the sports season, the NATO exercise calendar, managed aircraft and any airspace disruption.
+
+Ember Medical:
+- **Biocontainment transfers:** infectious-disease patients flown in a sealed isolation pod, with a specialist team and kit, only into airports with a high-level isolation unit. The aircraft is out of service for 24 hours afterwards for decontamination.
+- **Jet to helicopter handovers:** repatriations that land at a regional airport, where Ember Air Ambulance meets the jet and flies the patient to the hospital helipad. One mission: you fly both the jet and the helicopter legs.
+- **Paediatric retrieval:** collect a specialist children's team (such as CATS, NWTS or ScotSTAR) from its hospital first, then fly on to the child.
+
+Ember Aviation:
+- **Sports team charters:** a club's away fixtures become a season schedule, with late finishes after the match, kit weight and quick turnarounds.
+- **Managed aircraft:** owners offer their own Falcons for Ember to manage. Fly owner trips (costs recharged plus a management rate) and charters (revenue shared with the owner), plus a monthly management fee.
+
+Ember Defence:
+- **NATO exercise calendar:** exercises such as Frisian Flag, Arctic Challenge and Joint Warrior are listed weeks ahead. Book a slot, then fly the deployment and an exercise sortie with booked airspace and a formation join-up time. A booked slot left unflown costs a cancellation fee.
+
+Ember Air Ambulance:
+- **Scene landing sites:** on scene calls, choose where to land from three sites, each with its own hazards (wires, slopes, crowds, debris) and walking distance.
+- **Hoist rescues in Norway:** more mountain hoist rescues for LN-EMH, with Norwegian incidents and mountain rescue teams.
+
+Across the group:
+- **Airspace disruption:** French ATC strikes, military airspace closures and airport fuel shortages now come and go. Missions reroute, take longer and need extra or tankered fuel while they last.
+
 ## 0.95
 Ember Engineering:
 - **Airworthiness directives:** now and then an AD orders an inspection across a whole aircraft type. AD inspections make up a quarter of jobs for 21 days, with a £20,000 bonus for finishing the target in time.
