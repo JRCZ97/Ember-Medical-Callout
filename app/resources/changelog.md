@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.00
+- **Removed: in-flight fuel monitor and minimum-fuel warning.** The fuel monitor panel in the EFB and the Ember Ops "below final reserve" and minimum-fuel calls were not calculating correctly, so they're gone. Missions are no longer marked down for it. Planned fuel on the mission card and load sheet is unchanged.
+
 ## 0.99
 **New division: Ember Cargo**
 - **Fleet:** six Boeing 777 freighters on wet lease, all at East Midlands (EGNX), until Ember has its own: A7-BTL from Qatar Airways Cargo, HZ-AK75, HZ-AK76, HZ-AK77 and HZ-AK78 from Saudia Cargo, and G-ONEG from One Air.

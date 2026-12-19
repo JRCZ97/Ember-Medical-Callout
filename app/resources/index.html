@@ -4388,7 +4388,8 @@ function renderEFB() {
 
 // ---------- 2. fuel monitoring ----------
 const FM = {last: 0, warnAt: 0, divAt: 0};
-function fuelMon(m, i, v) {
+function fuelMon(m, i, v) {   // 1.00: the in-flight fuel monitor and minimum-fuel warning were removed
+  return;
   const now = Date.now(); if (now - FM.last < 15000 || v.fuel == null || v.gnd) return; FM.last = now;
   const L = m.legs[i], F = fuelFor(L), B = AP[L.b], A = AP[L.a]; if (!B || !A) return; const toGo = dist(v.lat, v.lon, B.la, B.lo), flown = Math.max(0, L.d - toGo), fr = Math.min(1, flown / Math.max(1, L.d));
   const st = (m.fuel && m.fuel[i] && m.fuel[i].start) || F.block, planRem = st - F.taxi - F.trip * fr, act = v.fuel, dev = Math.round(act - planRem);
@@ -4399,6 +4400,7 @@ function fuelMon(m, i, v) {
     m.fuelDiv = {t: now, i, land, alts: alts.map(x => x.k)}; opsSay(`Ember Ops: ${L.cs}, you'll land at ${L.b} below final reserve (${fmtN(land)} kg against ${fmtN(F.fin)} kg). ${alts.length ? `Consider diverting to ${alts.map(x => `${x.k} (${fmtN(x.landFuel)} kg on landing)`).join(" or ")}.` : "Declare minimum fuel."}`); toast("Fuel: you'll land below final reserve."); if (OPT().voice) say("Fuel warning. Consider a diversion."); save(); }
 }
 function fuelMonHTML(m, i) {
+  return "";   // 1.00: removed
   const f = m.fm && m.fm[i]; if (!f) return `<section class="efbc"><h3>Fuel monitor</h3><p class="why">Compares the fuel in X-Plane with the plan once you're airborne.</p></section>`;
   const col = f.land < f.fin ? "var(--red)" : f.dev < -300 ? "#C77700" : "#1E9E4A";
   return `<section class="efbc"><h3>Fuel monitor</h3><div class="ldstats">${[["On board", `${fmtN(f.act)} kg`], ["Plan here", `${fmtN(f.plan)} kg`], ["Difference", `${f.dev > 0 ? "+" : ""}${fmtN(f.dev)} kg`], ["At destination", `${fmtN(f.land)} kg`]].map(([k, x]) => `<div class="tile"><small>${k}</small><b${k === "At destination" ? ` style="color:${col}"` : ""}>${x}</b></div>`).join("")}</div>
@@ -4617,7 +4619,7 @@ function renderAwards() {
     return divPlanHTML(m) + h; }; }
 { const _oe = outcomeExtra; outcomeExtra = function (m, o) { const r = _oe(m, o);
     try { (m.icomLog || []).forEach(x => { o.score += x.s; }); if ((m.icomLog || []).length) o.notes.push(`${m.icomLog.length} cabin request${m.icomLog.length > 1 ? "s" : ""} answered${m.icomLog.some(x => x.s < 0) ? " (not all helpfully)" : ""}.`);
-      if (m.multi) o.notes.push(`${m.multi} patients collected and delivered on one mission.`); if (m.fuelDiv) { o.score -= 4; o.notes.push("Landed or planned to land below final reserve."); } } catch (e) {} return r; }; }
+      if (m.multi) o.notes.push(`${m.multi} patients collected and delivered on one mission.`); } catch (e) {} return r; }; }
 { const _bt = briefTick; briefTick = function () { const r = _bt(); try { const m = ST.active ? byId(ST.active) : null, v = XP.v; if (m && XP.ok && v.lat != null) { const i = legNow(m); if (i >= 0) { fuelMon(m, i, v); icomTick(m, i, v); } } } catch (e) { console.error(e); } return r; }; }
 document.addEventListener("click", e => {
   const g = k => e.target.closest(`[${k}]`);
@@ -8986,8 +8988,8 @@ apiFiles = (f => function () { const r = f.apply(this, arguments); try { const v
     r["patients.json"].vitals = v; } catch (e) { console.error(e); } return r; })(apiFiles);
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.98.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.99");
+const APPVER = () => (window.NL_APPVERSION || "1.99.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.00");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
