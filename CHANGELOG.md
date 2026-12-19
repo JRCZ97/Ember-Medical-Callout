@@ -3,6 +3,23 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.99
+**New division: Ember Cargo**
+- **Fleet:** six Boeing 777 freighters on wet lease, all at East Midlands (EGNX), until Ember has its own: A7-BTL from Qatar Airways Cargo, HZ-AK75, HZ-AK76, HZ-AK77 and HZ-AK78 from Saudia Cargo, and G-ONEG from One Air.
+- **Operator callsigns:** each aircraft flies under its operator's callsign: QTR ("Qatari") with QR 8000-series flight numbers, SVA ("Saudia") with 900-series numbers, and HGO ("Hampton") for One Air. The return leg takes the next flight number.
+- **Services for the other divisions:**
+  - **Parts collection** from spares centres such as Hamburg, Frankfurt, Schiphol and Doha: when it lands, the Ember Engineering stores and tyre and brake shelves at East Midlands are restocked.
+  - **Spare engine shipments** to and from engine shops for the Ember Engineering pool.
+  - **Medical supplies** for Ember Medical bases, including cold-chain vaccines.
+  - **Humanitarian relief** flights.
+  - **Defence logistics**, including kit for booked NATO exercises.
+  - **Helicopter parts** from Leonardo for Ember Air Ambulance.
+  - **Aviation client freight**, such as Grand Prix cars, racehorses and art.
+- **Freight charters** for outside customers: e-commerce, flowers, salmon and more.
+- **777F planning:** the load sheet and fuel plan use 777F weights and burn (about 102 tonnes of payload), freighter runways of 2,800 m or more, and technical stops when a heavy load can't make the distance.
+- **Money:** jobs for the group are recharged at cost plus 10%, freight charters earn a block-hour rate, and relief flights are mostly covered by the appeal.
+- **Around the app:** Cargo appears in the division bar, on the home page, in Group and in Career ranks, with its own purple Ember Cargo logo.
+
 ## 0.98
 - **Patient vitals in the aircraft data API:** a new `vitals.json` endpoint gives the patient's live heart rate and oxygen saturation, a stable, warning or critical status, the baseline, the highest heart rate and lowest saturation on the flight, and any cabin altitude limit. The vitals also appear in `status.json` and `patients.json`, and the files update every few seconds while they change.
 - **New livery:** G-EMEN "Blueprint", an Ember Engineering special with a navy blueprint belly under an orange, gold and grey sweep that runs from the nose tip to the tail. It installs from the Liveries tab.
