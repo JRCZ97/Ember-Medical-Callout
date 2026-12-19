@@ -5219,7 +5219,7 @@ const ageFac = reg => Math.round((1 + .03 * ageOf(reg)) * 100) / 100;
 const HEAVY_Y = 3 * 365 * 864e5;
 function heavy(reg) { ST.heavy = ST.heavy || {}; if (!ST.heavy[reg]) ST.heavy[reg] = {last: Date.now() - seedRand("hv" + reg)() * HEAVY_Y * .97}; return ST.heavy[reg]; }
 function heavyStart(reg, early) { const f = ST.fl[reg]; if (!f || f.mx) { toast(`${reg} is already in maintenance.`); return; } const days = 14 + R(8), A = AC.find(a => a.reg === reg);
-  mxStart(reg, "heavy", "C-check (heavy maintenance) at the Ember hangar", days * 24); heavy(reg).last = Date.now(); heavy(reg).days = days; addAdj(`C-check: ${reg} (${ageOf(reg)} years old)`, -Math.round(420000 * ageFac(reg)), "aircraft");
+  const _sl = (A || {}).acmi ? {tag: " by its operator", extra: 0, mult: 1, rent: null} : x113Bay(reg, days, "C-check"), _cr = !(A || {}).acmi && ratedFree(etyOf(reg)).filter(s => s.base === "EGNX").length < 2 ? 1.08 : 1; mxStart(reg, "heavy", "C-check (heavy maintenance)" + _sl.tag, (days + _sl.extra) * 24); heavy(reg).last = Date.now(); heavy(reg).days = days; addAdj(`C-check: ${reg} (${ageOf(reg)} years old)${_sl.rent ? ` at ${_sl.rent[1]}` : ""}${_cr > 1 ? ", with contract type-rated engineers" : ""}`, -Math.round(420000 * ageFac(reg) * _sl.mult * _cr), "aircraft");
   addNews("ember", `${reg} goes in for its C-check`, `${reg}${A ? ` (${A.name}, ${A.base})` : ""} is in the hangar for about ${days} days of heavy maintenance${early ? ", booked early by the base" : ""}. Engineers will strip the cabin, inspect the structure and overhaul the systems. Other aircraft cover the base until it returns.`); save(); renderHeavy(); }
 function heavyTick() { const now = Date.now(); AC.forEach(a => { if (!ST.fl[a.reg]) return; const h = heavy(a.reg); if (now >= h.last + HEAVY_Y && !ST.fl[a.reg].mx) heavyStart(a.reg, false); }); }
 function renderHeavy() {
@@ -5469,7 +5469,7 @@ function xferApply(reg, to) { const A = AC.find(a => a.reg === reg); if (!A) ret
   if (to === "medical") { const o = ORIG[reg]; if (o.div) return; Object.assign(A, o); delete A.div; } else Object.assign(A, XFDEF[to], to === "defence" && (A.home || [])[0] === "Norway" ? {payer: "Norwegian defence support contract", name: "Ember Defence Norway"} : {}); }
 { const _fi = fleetInit; fleetInit = function () { const r = _fi.apply(this, arguments); try { Object.entries(ST.xferDone || {}).forEach(([reg, to]) => xferApply(reg, to)); } catch (e) {} return r; }; }
 function xferStart(reg, to) { const A = AC.find(a => a.reg === reg); if (!A || appOf(A) === to) return; if (to === "medical" && (ORIG[reg] || {}).div) { toast("Only aircraft built for Ember Medical can go back to it."); return; }
-  if ((ST.fl[reg] || {}).mx) { toast(`${reg} is already in the hangar.`); return; } mxStart(reg, "paint", `Repaint for ${SECN[to]}`, 72); (ST.xfer = ST.xfer || {})[reg] = {to, until: Date.now() + 72 * 3600000}; addAdj(`Repaint and transfer: ${reg} to ${SECN[to]}`, -60000, "aircraft");
+  if ((ST.fl[reg] || {}).mx) { toast(`${reg} is already in the hangar.`); return; } { const _sl = x113Bay(reg, 3, "Repaint"); if (_sl.rent) addAdj(`Rented paint-shop slot for ${reg} at ${_sl.rent[1]}`, -18000, "aircraft"); mxStart(reg, "paint", `Repaint for ${SECN[to]}${_sl.tag}`, 72 + _sl.extra * 24); } (ST.xfer = ST.xfer || {})[reg] = {to, until: Date.now() + 72 * 3600000}; addAdj(`Repaint and transfer: ${reg} to ${SECN[to]}`, -60000, "aircraft");
   addNews("group", `${reg} moves to ${SECN[to]}`, `${reg} goes into the paint shop for about three days and comes out in ${SECN[to]} colours, flying for ${SECN[to]} from ${A.base}. Fit the matching livery from the Liveries tab.`); save(); renderGroup(); }
 function xferTick() { Object.entries(ST.xfer || {}).forEach(([reg, x]) => { if (Date.now() >= x.until) { (ST.xferDone = ST.xferDone || {})[reg] = x.to; xferApply(reg, x.to); delete ST.xfer[reg]; toast(`${reg} now flies for ${SECN[x.to]}.`); save(); renderChips(); } }); }
 
@@ -7556,7 +7556,7 @@ Object.assign(LABEL, {far: "Long-range AOG", insp: "Inspection", tooling: "Tooli
 const FARDEST = ["GMMN", "GMMX", "DTTA", "HECA", "DAAG", "HEGN", "OMDB", "OMAA", "OTHH", "OJAI", "OERK", "OEJN", "OBBI", "BIKF", "BIAR"];
 // ---------- engineers: several licences, courses, hangar duty ----------
 const lics = s => s.lics || [s.lic];
-const engBusy = (s, t) => (s.restUntil || 0) > t || (s.course && s.course.until > t) || (s.hangarUntil || 0) > t;
+const engBusy = (s, t) => (s.restUntil || 0) > t || (s.course && s.course.until > t) || (s.hangarUntil || 0) > t || !!(s.ecourse && s.ecourse.until > t);
 function engCourses() { const now = Date.now(); ENG().staff.forEach(s => { if (s.course && s.course.until <= now) { s.lics = [...new Set(lics(s).concat([s.course.lic]))]; addNews("staff", `${s.t} ${s.n} qualifies as ${LIC[s.course.lic].replace(/ \(.*/, "")}`, `Course complete: ${s.t} ${s.n} now holds ${lics(s).join(", ")} at ${s.base}.`); s.course = null; } }); }
 engTeam = function (A, need) {
   engCourses(); const t = Date.now() + 30 * 60000, pool = engStaff(A.base).filter(s => !engBusy(s, t)), used = new Set(), out = [];
@@ -7686,7 +7686,7 @@ document.addEventListener("toggle", e => { const d = e.target; if (d && d.datase
 document.addEventListener("change", e => { const s = e.target.closest("[data-engcourse]"); if (!s || !s.value) return; const E = ENG(), st_ = E.staff.find(x => x.id === s.dataset.engcourse), c = COURSES[s.value]; if (!st_) return;
   st_.course = {lic: s.value, until: Date.now() + c[1] * 864e5}; addAdj(`Training: ${c[0]} for ${st_.t} ${st_.n}`, -c[2], "training"); save(); renderEngDesk(); toast(`${st_.t} ${st_.n} starts the ${c[0]}.`); });
 document.addEventListener("click", e => { const g = s => e.target.closest(s); const E = ENG();
-  if (g("#engHangar") && E.hoffer) { const H = E.hoffer, staff = engStaff("EGNX").filter(s => !engBusy(s, Date.now())).filter(s => lics(s).includes("B1")).slice(0, H.n); if (staff.length < H.n) { toast("Not enough rested B1 engineers at East Midlands for this check."); return; }
+  if (g("#engHangar") && E.hoffer) { if ((E.hx || []).some(h => h.bay === 1 && h.until > Date.now())) { toast("Hangar bay 1 has an Ember aircraft in it right now."); return; } const H = E.hoffer, staff = engStaff("EGNX").filter(s => !engBusy(s, Date.now())).filter(s => lics(s).includes("B1")).slice(0, H.n); if (staff.length < H.n) { toast("Not enough rested B1 engineers at East Midlands for this check."); return; }
     E.hangar = {...H, until: Date.now() + H.days * 864e5, eng: staff.map(s => s.id)}; staff.forEach(s => s.hangarUntil = E.hangar.until); E.hoffer = null; save(); renderEngDesk(); toast(`${H.al} ${H.alt} is in the Ember hangar for ${H.days} days.`); }
   if (g("#engFix") && E.audit && E.audit.open) { addAdj("Audit corrective action", -5000, "invest"); E.audit = {open: false, t: Date.now(), fixed: true}; addNews("group", "Ember Engineering closes its audit finding", "Corrective action is complete and AOG contracts are back in force."); save(); renderEngDesk(); toast("Audit finding closed: AOG contracts are back in force."); }
 });
@@ -7940,7 +7940,7 @@ function hxOffer() { const E = engBays(), now = Date.now(); E.hxo = E.hxo.filter
   while (E.hxo.length < 2) { let o = null; for (let i = 0; i < 12 && !o; i++) { const [al, alt, regs] = pick(HFLEET); if (!engOK(alt)) continue; const [what, days, n, pay] = pick(HX); if (/heavy|D-check/.test(what) && E.bays < 3 && Math.random() < .5) continue;
       o = {id: "H" + now + R(1000), al, alt, reg: pick(regs.split(" ")), what, days, n, pay: Math.round(pay * (/A321|737/.test(alt) ? 1.1 : /Dornier|Dash 8-[123]/.test(alt) ? .6 : /Embraer|A31[89]|ATR|A220|Dash 8/.test(alt) ? .85 : 1) / 500) * 500, until: now + 3 * 864e5}; }
     if (!o) break; E.hxo.push(o); } }
-function hxTick() { const E = engBays(), now = Date.now(); E.hx.filter(h => h.until <= now).forEach(h => { addAdj(`Hangar bay ${h.bay}: ${h.al} ${h.alt} ${h.reg}, ${h.what}`, h.pay, "contract"); addNews("group", `${h.al} ${h.alt} leaves the Ember hangar`, `The ${h.what} on ${h.reg} is finished at East Midlands.`); });
+function hxTick() { const E = engBays(), now = Date.now(); E.hx.filter(h => h.until <= now && !h.own).forEach(h => { addAdj(`Hangar bay ${h.bay}: ${h.al} ${h.alt} ${h.reg}, ${h.what}`, h.pay, "contract"); addNews("group", `${h.al} ${h.alt} leaves the Ember hangar`, `The ${h.what} on ${h.reg} is finished at East Midlands.`); });
   E.hx = E.hx.filter(h => h.until > now); hxOffer(); }
 // ---------- ticks ----------
 setInterval(() => { try { shopTick(); hxTick(); } catch (e) { console.error(e); } }, 60000);
@@ -7958,7 +7958,7 @@ document.addEventListener("click", e => { let b; const g = s => e.target.closest
   if ((b = g("[data-baybuild]"))) { const E = engBays(); if (E.bays >= 3) return; const c = BAYCOST[E.bays]; addAdj(`Hangar bay ${E.bays + 1} built at East Midlands`, -c, "invest"); E.bays++; addNews("group", `Ember Engineering opens hangar bay ${E.bays}`, `East Midlands can now take ${E.bays} aircraft at once${E.bays >= 3 ? ", including heavy checks" : ""}.`); hxOffer(); save(); renderEngDesk(); return; }
   if ((b = g("[data-hxtake]"))) { const E = engBays(), o = E.hxo.find(x => x.id === b.dataset.hxtake); if (!o) return; const used = 1 + E.hx.length + (E.hangar ? 0 : -1); if ((E.hangar ? 1 : 0) + E.hx.length >= E.bays) { toast("Every bay is full."); return; }
     const staff = engStaff("EGNX").filter(s => !engBusy(s, Date.now()) && lics(s).includes("B1")).slice(0, o.n); if (staff.length < o.n) { toast(`Not enough rested B1 engineers at East Midlands: this needs ${o.n}.`); return; }
-    const until = Date.now() + o.days * 864e5, bays = new Set(E.hx.map(h => h.bay)); let bay = 2; while (bays.has(bay)) bay++; E.hx.push({...o, until, bay, eng: staff.map(s => s.id)}); staff.forEach(s => s.hangarUntil = until); E.hxo = E.hxo.filter(x => x !== o); save(); renderEngDesk(); toast(`${o.al} ${o.alt} is in hangar bay ${bay} for ${o.days} days.`); return; }
+    const until = Date.now() + o.days * 864e5, bays = new Set(E.hx.map(h => h.bay)); let bay = 2; while (bays.has(bay)) bay++; if (bay > E.bays && !E.hangar && !bays.has(1)) bay = 1; if (bay > E.bays) { toast("Every bay is full."); return; } E.hx.push({...o, until, bay, eng: staff.map(s => s.id)}); staff.forEach(s => s.hangarUntil = until); E.hxo = E.hxo.filter(x => x !== o); save(); renderEngDesk(); toast(`${o.al} ${o.alt} is in hangar bay ${bay} for ${o.days} days.`); return; }
   if ((b = g("[data-drone]"))) { const E = ENG(), base = b.dataset.drone; E.drones = E.drones || {}; if (E.drones[base]) return; addAdj(`Inspection drone kit, ${base}`, -35000, "invest"); E.drones[base] = true; save(); renderEngDesk(); toast(`Inspection drones ready at ${base}.`); return; }
 });
 document.addEventListener("change", e => { const t = e.target; if (t && t.id === "engCust") { ENG().custPri = t.checked; save(); toast(t.checked ? "Priority customs clearance on: £350 a job (£700 outside Europe), no delay." : "Standard customs clearance: up to 45 minutes' delay."); } });
@@ -9416,9 +9416,253 @@ function rafaFix() { try { if (ST.rafaLfpv1) return; if (!ST.mig076) return void
   if (from && from !== "LFPV") { try { addNews("defence", "F-RAFA repositioned to Villacoublay", `F-RAFA has been moved from ${from} back to its base at Vélizy-Villacoublay (LFPV).`); } catch (e) {} setTimeout(() => toast(`F-RAFA has been repositioned from ${from} to LFPV.`), 4000); } } catch (e) { console.error(e); } }
 POSTLOAD.push(() => setTimeout(rafaFix, 1500));
 
+
+// ==================== 1.13: Ember Cargo perishables, secure and oversize freight; Engineering fleet type ratings, hangar slots, repeat defects, parts traceability, night shift and engine shop visits ====================
+const X3 = {H: 3600000, D: 864e5, lonH: t => +fmt(new Date(t), "Europe/London", {hour: "numeric", hourCycle: "h23"}), lonDay: t => fmt(new Date(t), "Europe/London", {year: "numeric", month: "2-digit", day: "2-digit"})};
+DTYPES.cargo.push(["cperi", "Perishables", 0], ["csec", "High-value secure cargo", 0], ["cbig", "Oversize cargo", 0]);
+Object.assign(LABEL, {cperi: "Perishables", csec: "High-value secure cargo", cbig: "Oversize cargo", ceship: "Engine to overhaul"});
+Object.assign(COL, {cperi: "#3E9B5B", csec: "#4B4F63", cbig: "#B5532E", ceship: "#7A6A58"});
+
+// ---------- Cargo 1. perishables with a freshness countdown ----------
+const PERI = [["flowers", "roses and carnations for the Aalsmeer flower auction", "HKJK", ["EHAM"], [55000, 80000], 6, 3.5],
+  ["flowers", "roses and summer flowers for UK supermarkets", "HKJK", ["EGNX"], [50000, 75000], 6, 3.5],
+  ["fish", "fresh Norwegian salmon on ice", "ENGM", ["OMDB", "VHHH", "RKSI"], [60000, 90000], 8, 8],
+  ["fruit", "mangoes, papayas and limes", "SBKP", ["EGNX", "EHAM"], [70000, 95000], 10, 3],
+  ["fruit", "blueberries and asparagus", "SPJC", ["EHAM", "EGNX"], [60000, 85000], 10, 3.2],
+  ["fruit", "strawberries and green beans", "GMAD", ["EGNX", "EDDF"], [40000, 60000], 7, 3]];
+function buildPeri(call, A) { const opts = PERI.filter(p => cargoOK(p[2]) && p[3].some(cargoOK)); if (!opts.length) return null;
+  const [k, what, o, ds, [lo, hi], spare, perKg] = pick(opts), d = pick(ds.filter(cargoOK)), kg = Math.round((lo + Math.random() * (hi - lo)) / 1000) * 1000, b = A.base, lm = {...person(null, 28, 55), role: "Loadmaster"};
+  const steps = []; if (o !== b) steps.push([b, o, [lm], `Positioning to ${where(o)} to load ${what}`, 120, 0]);
+  steps.push([o, d, [lm, ...crewC(1, ["Perishables handler"])], `Perishables: ${fmtN(kg)} kg of ${what} to ${where(d)}`, 120, kg]); if (d !== b) steps.push([d, b, [lm], "Empty back to East Midlands", 0, 0]);
+  const m = cargoLegs(A, call, steps, "cperi", 2, "Perishables", k === "flowers" ? "Flower exporter" : k === "fish" ? "Seafood exporter" : "Fresh produce importer");
+  const i = m.legs.findIndex(L => L.b === d && L.freight > 0), i0 = m.legs.findIndex(L => L.a === o && L.freight > 0); if (i < 0 || i0 < 0) return null;
+  const shelf = Math.round((m.legs[i].arr - m.legs[i0].dep) / X3.H + spare);
+  m.peri = {k, what, kg, d, i, i0, value: Math.round(kg * perKg), spoil: m.legs[i0].dep + shelf * X3.H, shelf}; m.cg = {kind: "peri", what, kg};
+  m.notes.push(`Perishables: ${what} stay fresh for about ${shelf} hours from loading. On blocks at ${d} within an hour of the planned time earns the shipper's £5,000 freshness bonus; after that the shipper claims for every hour of lost shelf life, and if it spoils the whole load is written off.`);
+  if (k === "fish" || k === "fruit") m.notes.push("Keep the main deck cold (2 to 6 °C) and don't let the doors stand open on the ground."); return m; }
+function periHTML(m) { const P = m.peri; if (!P) return ""; const L = m.legs[P.i], now = Date.now(), tz = (AP[P.d] || {}).tz || "UTC", flown = m.flown && m.flown[P.i];
+  const left = P.spoil - now, hm = ms => `${Math.floor(ms / X3.H)} h ${String(Math.floor(ms % X3.H / 60000)).padStart(2, "0")} min`;
+  return `<div class="cgbox"><b>Perishables · ${esc(P.what)}</b><p class="why" style="margin:4px 0">${fmtN(P.kg)} kg, worth about ${money(P.value, "GBP")}. On blocks at ${P.d} by ${tLocal(new Date(L.arr + X3.H), tz)} local for the freshness bonus; spoils at ${tLocal(new Date(P.spoil), tz)} local.${flown ? (P.res ? ` <b>${esc(P.res)}</b>` : "") : m.status === "active" ? ` <b>${left > 0 ? `Shelf life left: ${hm(left)}` : "The load has spoiled."}</b>` : ""}</p></div>`; }
+function periSettle(m) { const P = m.peri; if (!P || P.res || !(m.flown && m.flown[P.i])) return; const arr = (m.flownAt && m.flownAt[P.i]) || m.legs[P.i].arr, late = (arr - m.legs[P.i].arr) / X3.H;
+  if (arr >= P.spoil) { P.res = "Spoiled on arrival"; P.score = -12; (m.xcost = m.xcost || []).push({cat: "Cargo", label: `Perishables spoiled: ${P.what} written off`, gbp: Math.round(P.value * .8)}); addNews("group", "Ember Cargo load spoils", `${fmtN(P.kg)} kg of ${P.what} reached ${where(P.d)} too late to sell on ${m.ac}.`); }
+  else if (late <= 1) { P.res = "Fresh on arrival: bonus earned"; P.score = 3; (m.xrev = m.xrev || []).push({label: "Shipper's freshness bonus", gbp: 5000}); }
+  else { const f = Math.min(1, (late - 1) / Math.max(1, (P.spoil - m.legs[P.i].arr) / X3.H)), c = Math.round(P.value * .6 * f / 100) * 100; P.res = `${late.toFixed(1)} h late: shelf life lost`; P.score = -Math.round(2 + 6 * f); (m.xcost = m.xcost || []).push({cat: "Cargo", label: `Freshness claim from the shipper (${late.toFixed(1)} h late)`, gbp: c}); } }
+
+// ---------- Cargo 2. high-value secure cargo ----------
+const SECX = [["gold bars from the Swiss refineries", "LSZH", ["OMDB", "VHHH", "VIDP", "OTHH"], 4000, 260000000, "Gold refiner"],
+  ["newly printed banknotes for a central bank", "EGNX", ["HKJK", "DNMM", "OEJN", "OMDB"], 22000, 90000000, "Banknote printer"],
+  ["Old Master paintings on loan to a museum", "EGLL", ["OTHH", "KJFK", "OMAA"], 3500, 400000000, "Fine-art shipper"],
+  ["rough diamonds for the Antwerp diamond trade", "FAOR", ["EBBR"], 1200, 180000000, "Diamond trader"],
+  ["platinum and palladium ingots", "FAOR", ["LSZH", "EGLL"], 6000, 150000000, "Precious-metals dealer"]];
+function buildSec(call, A) { const b = A.base, opts = SECX.map(x => [x, x[2].filter(d => cargoOK(d) && cargoOK(x[1]) && nm(x[1], d) < 4700)]).filter(x => x[1].length); if (!opts.length) return null;
+  const [[what, o, , kg, value, client], ds] = pick(opts), d = pick(ds), lm = {...person(null, 28, 55), role: "Loadmaster"}, esc_ = [{...person(null, 28, 50), role: "Courier"}, ...crewC(3, ["Armed security escort"])];
+  const steps = []; if (o !== b) steps.push([b, o, [lm], `Positioning to ${where(o)} to collect ${what}`, 120, 0]);
+  steps.push([o, d, [lm, ...esc_], `High-value cargo: ${what} (${fmtN(kg)} kg), with an armed escort, non-stop to ${where(d)}`, 90, kg]); if (d !== b) steps.push([d, b, [lm], "Empty back to East Midlands", 0, 0]);
+  const m = cargoLegs(A, call, steps, "csec", 1, "High-value secure cargo", client), i = m.legs.findIndex(L => L.b === d && L.freight > 0);
+  m.sec = {what, kg, value, o, d, i, n0: m.legs.length}; m.cg = {kind: "sec", what, kg}; (m.xrev = m.xrev || []).push({label: "Secure-cargo premium", gbp: 22000});
+  m.notes.push(`Secure cargo worth about ${money(value, "GBP")}: park on the restricted security stand at ${o} and ${d}, with police waiting on arrival. The flight from ${o} must be non-stop: no technical stops and no diversions. Any unplanned landing becomes a security incident that the insurer and police investigate.`);
+  return m; }
+function secHTML(m) { const S = m.sec; if (!S) return ""; return `<div class="cgbox"><b>Secure cargo · ${esc(S.what)}</b><p class="why" style="margin:4px 0">Armed escort on board · restricted security stand at both ends · <b>non-stop ${S.o}–${S.d}, no diversions</b>.${S.res ? ` <b>${esc(S.res)}</b>` : ""}</p></div>`; }
+function secSettle(m) { const S = m.sec; if (!S || S.res) return;
+  if ((m.diverted || 0) > 0 || m.legs.length > S.n0) { S.res = "Security incident: unplanned landing with the cargo on board"; S.score = -14; (m.xcost = m.xcost || []).push({cat: "Cargo", label: "Security incident: police, insurer and escort costs", gbp: 28000});
+    addNews("group", "Security incident on an Ember Cargo flight", `${m.ac} landed somewhere it wasn't cleared to with ${S.what} on board. Police and the insurer are investigating.`); }
+  else { S.res = "Delivered non-stop and secure"; S.score = 3; } }
+
+// ---------- Cargo 3. oversize single pieces ----------
+const BIGEQ = new Set(["EGNX", "EGLL", "EDDF", "EHAM", "LFPG", "EBLG", "ELLX", "EDDP", "LSZH", "OTHH", "OMDB", "OMAA", "WSSS", "VHHH", "KSEA", "KJFK", "KORD", "RJAA", "LEMD", "LFBO", "EDDK"]);
+const BIGX = [["a Rolls-Royce Trent engine from Derby on its transport stand", 9500, "EGNX", ["WSSS", "OTHH", "OMDB", "VHHH", "KSEA", "OERK"], "Engine maker"],
+  ["three Formula 1 cars and the team's garage kit", 32000, "EGNX", ["OBBI", "OMAA", "OEJN", "LEBL", "LHBP", "LTFM"], "Motorsport logistics"],
+  ["a communications satellite in its clean-room container", 7200, "LFBO", ["SOCA", "KMLB", "OMDB", "WSSS"], "Satellite maker"],
+  ["a 40-tonne power transformer for a substation", 40000, "EDDF", ["OEJN", "OKBK", "OOMS", "HECA"], "Energy contractor"],
+  ["a superyacht tender and its cradle", 14000, "EHAM", ["LFMN", "LIRA", "LGAV", "LMML"], "Yacht yard"],
+  ["a wind-turbine gearbox", 26000, "EDDH", ["EKCH", "ESSA", "EIDW", "EGPH"], "Wind-farm operator"]];
+function buildBig(call, A) { const b = A.base, opts = BIGX.map(x => [x, x[3].filter(d => cargoOK(d) && cargoOK(x[2]) && nm(x[2], d) < 4600)]).filter(x => x[1].length); if (!opts.length) return null;
+  const [[what, kg, o, , client], ds] = pick(opts), d = pick(ds), lm = {...person(null, 28, 55), role: "Loadmaster"};
+  const steps = []; if (o !== b) steps.push([b, o, [lm], `Positioning to ${where(o)} to load ${what}`, 150, 0]);
+  steps.push([o, d, [lm, ...crewC(1, ["Outsize-cargo supervisor"])], `Oversize cargo: ${what} (${fmtN(kg)} kg) on the main deck to ${where(d)}`, 180, kg]); if (d !== b) steps.push([d, b, [lm], "Empty back to East Midlands", 0, 0]);
+  const m = cargoLegs(A, call, steps, "cbig", 2, "Oversize cargo", client), i = m.legs.findIndex(L => L.b === d && L.freight > 0);
+  const near = [...BIGEQ].filter(k => AP[k] && k !== d).sort((x, y) => nm(d, x) - nm(d, y))[0] || "EGNX";
+  m.big = {what, kg, d, i, need: !BIGEQ.has(d), near, pick: null}; m.cg = {kind: "big", what, kg}; (m.xrev = m.xrev || []).push({label: "Outsize handling premium", gbp: 15000});
+  m.notes.push(`Oversize cargo: ${what} fills the main deck and needs a high-capacity main-deck loader${m.big.need ? `. ${AP[d].n} doesn't have one: arrange unloading on the mission card before you get there` : `, which ${d} has`}. Fly smoothly: the piece is chained down but heavy shifts load the floor.`); return m; }
+function bigHTML(m) { const B = m.big; if (!B) return ""; const live = ["offer", "active"].includes(m.status) && !(m.flown && m.flown[B.i]), km = Math.round(nm(B.near, B.d) * 1.852);
+  return `<div class="cgbox"><b>Oversize cargo · ${esc(B.what)}</b><p class="why" style="margin:4px 0">${B.need ? `No main-deck loader at ${B.d}. ${B.pick === "truck" ? `<b>Loader trucked in from ${B.near}.</b>` : B.pick === "crane" ? "<b>Local crane and riggers booked.</b>" : "<b>Not arranged yet.</b>"}` : `${B.d} has a main-deck loader.`}${B.res ? ` <b>${esc(B.res)}</b>` : ""}</p>
+    ${B.need && live && !B.pick ? `<button class="ghost" data-x113="big:truck">Truck a loader in from ${B.near} (${fmtN(km)} km): ${money(6000 + km * 4, "GBP")}, +4 h on the ground</button> <button class="ghost" data-x113="big:crane">Local crane and riggers: ${money(5500, "GBP")}, +2 h, some risk of damage</button>` : ""}</div>`; }
+function bigPick(m, v) { const B = m.big; if (!B || B.pick) return; B.pick = v; const km = Math.round(nm(B.near, B.d) * 1.852), h = v === "truck" ? 4 : 2;
+  (m.xcost = m.xcost || []).push({cat: "Cargo", label: v === "truck" ? `Main-deck loader trucked from ${B.near}` : "Crane and rigging crew for unloading", gbp: v === "truck" ? 6000 + km * 4 : 5500});
+  if (m.legs[B.i + 1] && !(m.flown && m.flown[B.i + 1])) shiftLegs(m, B.i + 1, h * X3.H); B.dmg = v === "crane" && Math.random() < .12; }
+function bigSettle(m) { const B = m.big; if (!B || B.res) return;
+  if (B.need && !B.pick) { B.res = "No loader arranged: the piece sat on board for 6 hours"; B.score = -8; (m.xcost = m.xcost || []).push({cat: "Cargo", label: "Emergency loader hire and the customer's delay costs", gbp: 22000}); }
+  else if (B.dmg) { B.res = "Minor damage during the crane lift: claim from the customer"; B.score = -6; (m.xcost = m.xcost || []).push({cat: "Cargo", label: "Damage claim after the crane lift", gbp: 40000}); addNews("group", "Oversize cargo damaged on unloading", `${B.what[0].toUpperCase() + B.what.slice(1)} was scraped during a crane lift at ${where(B.d)}.`); }
+  else { B.res = "Delivered and unloaded without damage"; B.score = 2; } }
+
+// ---------- Engineering 9. Ember fleet type ratings ----------
+const ETY = {Falcon: ["Dassault Falcon 8X", 9000, 6], AW139: ["Leonardo AW139", 8000, 5], "777F": ["Boeing 777F", 15000, 8]};
+const etyOf = reg => { const A = AC.find(a => a.reg === reg) || {}; return A.div === "heli" || /AW139/.test(A.type || "") ? "AW139" : /777/.test(A.type || "") ? "777F" : "Falcon"; };
+const sEty = s => { if (!s.etypes) { const r = seedRand(s.id + "ety"); s.etypes = []; if (r() < .7) s.etypes.push("Falcon"); if (r() < .35) s.etypes.push("AW139"); if (r() < .12) s.etypes.push("777F"); if (!s.etypes.length) s.etypes.push("Falcon"); } return s.etypes; };
+const engAll = () => { try { engStaff("EGNX"); engStaff("EDDH"); } catch (e) {} return ENG().staff; };
+const ratedFree = (ty, lic, t) => engAll().filter(s => sEty(s).includes(ty) && (!lic || lics(s).includes(lic)) && !engBusy(s, t || Date.now()));
+function etyCourses() { const now = Date.now(); engAll().forEach(s => { if (s.ecourse && s.ecourse.until <= now) { sEty(s); s.etypes = [...new Set(s.etypes.concat([s.ecourse.ty]))]; addNews("staff", `${s.t} ${s.n} gains a ${ETY[s.ecourse.ty][0]} rating`, `${s.t} ${s.n} at ${s.base} can now sign off work on Ember's ${ETY[s.ecourse.ty][0]} fleet.`); s.ecourse = null; } }); }
+const ownTails = () => allTails().filter(r => ST.fl[r] && !(AC.find(a => a.reg === r) || {}).acmi);
+
+// ---------- Engineering 10. hangar slots at East Midlands ----------
+const RENTH = [["EDDH", "Lufthansa Technik, Hamburg", 1.3], ["EINN", "Shannon", 1.2], ["LKPR", "Prague", 1.15], ["EGHH", "Bournemouth", 1.18]];
+function x113Bay(reg, days, what) { const E = engBays(), now = Date.now(); E.hx = E.hx || []; const used = new Set(E.hx.filter(h => h.until > now).map(h => h.bay)); if (E.hangar) used.add(1);
+  for (let b = 1; b <= E.bays; b++) if (!used.has(b)) { E.hx.push({own: 1, bay: b, al: "Ember", alt: ETY[etyOf(reg)][0], reg, what, days, n: 0, pay: 0, until: now + days * X3.D}); return {bay: b, rent: null, mult: 1, extra: 0, tag: ` in Ember hangar bay ${b} at East Midlands`}; }
+  const r = pick(RENTH); E.rent = (E.rent || []).concat([{reg, what, at: r[0], who: r[1], from: now, until: now + (days + 1) * X3.D}]).slice(-20);
+  addNews("group", `${reg}'s ${what.toLowerCase()} goes to ${r[1]}`, `Every Ember hangar bay at East Midlands is full, so ${reg} has a rented slot at ${r[1]}, at about ${Math.round((r[2] - 1) * 100)}% more and an extra day for the ferry.`);
+  return {bay: 0, rent: r, mult: r[2], extra: 1, tag: ` in a rented slot at ${r[1]} (every Ember bay was full)`}; }
+
+// ---------- Engineering 11. repeat defects ----------
+const RPT_NO = /Bird strike|Lightning|Hard landing|tyre|Brake wear|inspection$/i;
+const rptKey = r => String(r).replace(/ \((in-flight defect|repeat[^)]*)\)/g, "").trim();
+{ const _mx = mxStart; mxStart = function (reg, kind, reason, hours) { try { const f = ST.fl[reg]; if (kind === "defect" && f && !f.mx) { const E = ENG(), now = Date.now(); ST.rpt = ST.rpt || {}; const R_ = ST.rpt[reg] = ST.rpt[reg] || {}; E.rfix = E.rfix || {}; E.rflag = E.rflag || [];
+        const back = Object.keys(R_).filter(k => !RPT_NO.test(k) && !(E.rfix[reg + "|" + k] > now) && R_[k].some(t => now - t < 60 * X3.D));
+        if (back.length && Math.random() < .3) { const k = pick(back); reason = k; hours = Math.max(3, hours * .8); }
+        const key = rptKey(reason); if (!RPT_NO.test(key)) { R_[key] = (R_[key] || []).filter(t => now - t < 90 * X3.D).concat([now]); const n = R_[key].length;
+          if (n >= 2) reason = `${key} (repeat: ${n} times in 90 days)`;
+          const fl = E.rflag.find(x => x.reg === reg && x.key === key && !x.done);
+          if (n >= 3 && !fl) { E.rflag.push({id: "R" + now + R(1000), reg, key, n, t: now}); addNews("group", `Repeat defect flagged on ${reg}`, `${key} has come back ${n} times in 90 days. Ember Engineering can do a deeper root-cause fix or keep patching it.`); setTimeout(() => toast(`Repeat defect on ${reg}: ${key}. Choose a fix on the Engineering desk.`), 600); }
+          else if (fl) { fl.n = n; if (fl.patch) addAdj(`Troubleshooting a repeat defect on ${reg}: ${key}`, -2500, "aircraft"); } } } } catch (e) { console.error(e); }
+    return _mx.call(this, reg, kind, reason, hours); }; }
+function rptDeep(fl) { const E = ENG(), f = ST.fl[fl.reg]; if (!f) return; if (f.mx) { fl.pending = 1; toast(`${fl.reg} is in maintenance already: the deeper fix starts when it comes out.`); return; }
+  const cost = fl.cost || (fl.cost = 18000 + R(22) * 1000), sl = x113Bay(fl.reg, 2, "Deep fix"); addAdj(`Deep fix on ${fl.reg}: ${fl.key}`, -cost * sl.mult, "aircraft");
+  mxStart(fl.reg, "deepfix", `Root-cause fix: ${fl.key}${sl.tag}`, 48 + sl.extra * 24); E.rfix[fl.reg + "|" + fl.key] = Date.now() + 180 * X3.D; if (ST.rpt && ST.rpt[fl.reg]) delete ST.rpt[fl.reg][fl.key]; fl.done = Date.now(); fl.pending = 0;
+  addNews("group", `${fl.reg} gets a root-cause fix`, `Ember Engineering is replacing the wiring, connectors and units behind the ${fl.key.toLowerCase()} on ${fl.reg}, rather than patching it again.`); save(); }
+
+// ---------- Engineering 12. parts traceability ----------
+const TRACEI = ["arrived without its EASA Form 1 release certificate", "has a release certificate whose serial number doesn't match the part", "is on the manufacturer's suspected unapproved parts alert", "came with a certificate from a supplier that isn't on the approved list"];
+function traceHTML(m) { const T = m.trace; if (!T) return ""; const live = ["offer", "active"].includes(m.status) && !(m.flown && m.flown[m.aog.leg + 1]);
+  return `<div class="cgbox"><b>Parts traceability · ${esc(T.part)}</b><p class="why" style="margin:4px 0">The ${esc(T.part)} ${esc(T.issue)}. ${T.pick === "wait" ? "<b>Quarantined: waiting for the paperwork (+6 h).</b>" : T.pick === "cargo" ? "<b>Quarantined: a replacement is coming on an Ember Cargo flight (+2 h).</b>" : T.pick === "fit" ? "<b>Fitted anyway.</b>" : "Quarantine it and wait, source another through Ember Cargo, or fit it anyway and hope the paperwork turns up."}${T.res ? ` <b>${esc(T.res)}</b>` : ""}</p>
+    ${live && !T.pick ? `<button class="ghost" data-x113="tr:wait">Quarantine and wait (+6 h, ${money(4500, "GBP")} to the airline)</button> <button class="ghost" data-x113="tr:cargo">Re-source through Ember Cargo (+2 h, ${money(T.price, "GBP")})</button> <button class="ghost" data-x113="tr:fit">Fit it anyway</button>` : ""}</div>`; }
+function tracePick(m, v) { const T = m.trace; if (!T || T.pick) return; T.pick = v; const nx = m.aog.leg + 1, ok = m.legs[nx] && !(m.flown && m.flown[nx]);
+  if (v === "wait") { if (ok) shiftLegs(m, nx, 6 * X3.H); (m.xcost = m.xcost || []).push({cat: "Parts", label: `Quarantine: 6 h waiting for the ${T.part} paperwork (airline compensation)`, gbp: 4500}); }
+  else if (v === "cargo") { if (ok) shiftLegs(m, nx, 2 * X3.H); (m.xcost = m.xcost || []).push({cat: "Parts", label: `Replacement ${T.part} with full paperwork, flown in by Ember Cargo`, gbp: T.price}); }
+  else T.bad = Math.random() < .45; }
+function traceSettle(m) { const T = m.trace; if (!T || T.res) return; if (!T.pick) { T.pick = "fit"; T.bad = Math.random() < .45; }
+  if (T.pick === "fit") { if (T.bad) { T.res = "The airline's quality check rejected the part: removed and replaced"; T.score = -10; (m.xcost = m.xcost || []).push({cat: "Parts", label: `Suspect ${T.part} removed after the airline's quality check, plus a fine`, gbp: 15000}); addNews("group", "Suspect part fitted by Ember Engineering", `A ${T.part} without proper paperwork was fitted to ${m.aog.al} ${m.aog.reg}; the airline's quality department had it removed.`); }
+    else { T.res = "The paperwork turned up later: no harm done"; T.score = -2; } }
+  else { T.res = "Only traceable parts fitted"; T.score = 2; } }
+// parts bought for the store can arrive without paperwork too
+document.addEventListener("click", e => { const b = e.target.closest("[data-engbuy]"); if (!b) return; setTimeout(() => { try { if (Math.random() > .12) return; const k = b.dataset.engbuy, A = ac(), st = engStore(A.base); if (!(st[k] > 0)) return;
+  st[k]--; const E = ENG(); E.quar = E.quar || []; E.quar.push({id: "Q" + Date.now() + R(1000), k, base: A.base, t: Date.now(), until: Date.now() + 3 * X3.D, issue: pick(TRACEI)}); save(); renderEngDesk(); toast(`The ${STOCK[k][0].toLowerCase()} ${E.quar[E.quar.length - 1].issue}: it's in quarantine.`); } catch (err) { console.error(err); } }, 0); });
+function quarTick() { const E = ENG(), now = Date.now(); E.quar = (E.quar || []).filter(q => { if (q.until > now) return true; const st = engStore(q.base);
+  if (q.sure || Math.random() < .75) { st[q.k] = (st[q.k] || 0) + 1; addNews("group", `${STOCK[q.k][0]} released from quarantine`, `The paperwork for the ${STOCK[q.k][0].toLowerCase()} at ${q.base} is complete: it's back in stock.`); }
+  else { addAdj(`Supplier credit for a rejected ${STOCK[q.k][0].toLowerCase()} (50%)`, STOCK[q.k][1] * .5, "parts"); addNews("group", `${STOCK[q.k][0]} rejected`, `No valid paperwork arrived for the ${STOCK[q.k][0].toLowerCase()} at ${q.base}: it was returned for a 50% credit.`); } return false; }); }
+
+// ---------- Engineering 13. night-shift line maintenance ----------
+const SNAGS = {Falcon: ["Cabin reading light inoperative", "Lavatory flush slow", "Stretcher lock indicator flickering", "Galley oven door latch loose", "Seat recline jammed", "Navigation light lens cracked", "Static wick missing", "Oil top-up needed on No. 2 engine", "Nose-wheel tyre pressure low", "Cabin temperature sensor reading high", "Medical oxygen outlet sticking", "Fuel quantity indication flickering", "Cargo door seal worn"],
+  AW139: ["Searchlight inoperative", "Tail rotor pitch link play at the limit", "Hoist cable due its inspection", "Rotor brake indicator light faulty", "Cabin door runner stiff", "Stretcher mount pin worn", "Main gearbox oil top-up", "NVG cockpit lighting fault"], "777F": ["Main-deck lighting fault", "Cargo roller tray damaged", "Smoke detector fault in the lower hold"]};
+const nightCfg = () => { const E = ENG(); E.night = E.night || {size: 3}; E.nlog = E.nlog || []; return E.night; };
+function snagAdd(reg) { const f = ST.fl[reg]; if (!f) return; f.snags = f.snags || []; if (f.snags.length >= 4) return; const ty = etyOf(reg), L_ = SNAGS[ty] || SNAGS.Falcon, txt = pick(L_.filter(x => !f.snags.some(s => s.txt === x)) .concat([])) || pick(L_);
+  f.snags.push({id: "S" + Date.now() + R(1000), txt, h: Math.round((.5 + Math.random() * 2.5) * 2) / 2, go: Math.random() < .3, ty, t: Date.now()}); }
+function nightRun(force) { const N = nightCfg(), E = ENG(), now = Date.now(), day = X3.lonDay(now); if (!force && (E.nrun === day || X3.lonH(now) < 6)) return; E.nrun = day; etyCourses();
+  const pool = engAll().filter(s => !engBusy(s, now)).sort((a, b) => (a.jobs || 0) - (b.jobs || 0)), crew = pool.slice(0, N.size), short = crew.length < N.size, rate = new Set(crew.flatMap(sEty));
+  let cap = crew.length * 6, fixed = 0, mel = 0; const late = [], left = [];
+  const all = ownTails().flatMap(reg => (ST.fl[reg].snags || []).map(s => ({reg, s}))).sort((a, b) => (b.s.go - a.s.go) || (a.s.h - b.s.h));
+  all.forEach(({reg, s}) => { if (rate.has(s.ty) && cap >= s.h) { cap -= s.h; fixed++; s.done = 1; } else left.push({reg, s}); });
+  ownTails().forEach(reg => { const f = ST.fl[reg]; f.snags = (f.snags || []).filter(s => !s.done); while ((f.mel || []).length && cap >= 2 && rate.has(etyOf(reg))) { f.mel.shift(); cap -= 2; mel++; } });
+  const busy = new Set([ST.active, ST.offer].filter(Boolean).map(id => { const m = byId(id); return m ? (m.tail || m.ac) : null; }));
+  left.filter(x => x.s.go).forEach(({reg}) => { const f = ST.fl[reg]; if (f.mx || busy.has(reg) || late.includes(reg)) return; late.push(reg); const go = f.snags.filter(x => x.go); f.snags = f.snags.filter(x => !x.go);
+    mxStart(reg, "snag", `Night shift ran short: ${go.map(x => x.txt.toLowerCase()).join(", ")} fixed this morning`.replace(/: (\w)/, (_, c) => ": " + c.toUpperCase()), go.reduce((a, x) => a + x.h, 0) + 1); });
+  const until = now + 8 * X3.H; crew.forEach(s => { s.restUntil = Math.max(s.restUntil || 0, until); });
+  if (crew.length) addAdj(`Night-shift line maintenance: ${crew.length} engineer${crew.length === 1 ? "" : "s"}`, -crew.length * 220, "staff");
+  E.nlog.unshift({t: now, n: crew.length, want: N.size, fixed, mel, late, left: left.length - late.length}); E.nlog = E.nlog.slice(0, 7);
+  if (late.length) addNews("group", "Night shift runs short", `${crew.length} of ${N.size} engineers on the night shift: ${late.join(", ")} start${late.length === 1 ? "s" : ""} the day late with faults still open.`);
+  save(); }
+
+// ---------- Engineering 14. engine shop visits ----------
+const ELIM = {Falcon: {lim: 1800, eng: "PW307D", n: 3, buy: 2400000, ovh: 650000, rent: 1600, kg: 1150, shop: "CYUL", who: "Pratt & Whitney Canada's engine centre near Montréal"},
+  AW139: {lim: 1500, eng: "PT6C-67C", n: 2, buy: 900000, ovh: 280000, rent: 700, kg: 450, shop: "CYUL", who: "Pratt & Whitney Canada's engine centre near Montréal"}};
+const eTails = () => ownTails().filter(r => ELIM[etyOf(r)]);
+const eHrs = reg => { const f = ST.fl[reg], L = ELIM[etyOf(reg)]; if (f.ehrs == null) f.ehrs = Math.round(L.lim * (.1 + .85 * seedRand("eh" + reg)())); return f.ehrs; };
+const engEv = () => { const E = ENG(); E.ev = E.ev || []; E.espare = E.espare || {}; return E.ev; };
+function engSvTick() { const now = Date.now(), E = ENG(), V = engEv();
+  eTails().forEach(reg => { const L = ELIM[etyOf(reg)], h = eHrs(reg); if (h < L.lim || V.some(v => v.reg === reg && ["due", "changing"].includes(v.state))) return;
+    const no = 1 + R(L.n); V.push({id: "V" + now + R(1000), reg, ty: etyOf(reg), eng: L.eng, no, state: "due", t: now}); addNews("group", `${reg} engine due for a shop visit`, `The No. ${no} ${L.eng} on ${reg} has reached ${fmtN(L.lim)} hours. Fit a spare and send it to ${L.who}.`); toast(`${reg}: No. ${no} engine due for overhaul. Choose a spare on the Engineering desk.`); });
+  V.filter(v => v.state === "due").forEach(v => { const f = ST.fl[v.reg], L = ELIM[v.ty]; if (f && eHrs(v.reg) >= L.lim + 60 && !f.mx) { mxStart(v.reg, "engine", `No. ${v.no} engine past its overhaul limit: grounded until a spare is fitted`, 24 * 30); v.grounded = 1; } });
+  V.filter(v => v.state === "ship" && now > v.shipBy).forEach(v => { v.state = "shop"; v.until = now + 21 * X3.D; addAdj(`${v.eng} sent to overhaul by commercial freight`, -9000, "aircraft"); addAdj(`${v.eng} overhaul at ${ELIM[v.ty].who}`, -ELIM[v.ty].ovh, "aircraft"); });
+  V.filter(v => v.state === "shop" && now >= v.until).forEach(v => { v.state = "back"; v.backBy = now + 10 * X3.D; addNews("group", `Overhauled ${v.eng} ready`, `The ${v.eng} from ${v.reg} is overhauled and waiting for collection at ${ELIM[v.ty].who}.`); });
+  V.filter(v => v.state === "back" && now > v.backBy).forEach(v => { addAdj(`Overhauled ${v.eng} flown home by commercial freight`, -9000, "aircraft"); engHome(v); });
+  const d = X3.lonDay(now); if (E.erDay !== d) { E.erDay = d; const r = V.filter(v => v.src === "rent" && !v.home); if (r.length) addAdj(`Rented spare engines: ${r.map(v => v.eng).join(", ")}`, -r.reduce((a, v) => a + ELIM[v.ty].rent, 0), "aircraft"); }
+  E.ev = V.filter(v => !(v.home && now - v.home > 30 * X3.D)); }
+function engHome(v) { const E = ENG(); v.state = "done"; v.home = Date.now();
+  if (v.src === "rent") { const f = ST.fl[v.reg]; addNews("group", `Rented engine goes back from ${v.reg}`, `The overhauled ${v.eng} is refitted to ${v.reg} and the rented spare returned.`); if (f && !f.mx) mxStart(v.reg, "engine", `Overhauled ${v.eng} refitted; rented spare returned`, 10); }
+  else { E.espare[v.eng] = (E.espare[v.eng] || 0) + 1; addNews("group", `Overhauled ${v.eng} back in the Ember pool`, `The ${v.eng} from ${v.reg} is back at East Midlands as a ready spare.`); } }
+function engChange(v, src) { const E = ENG(), L = ELIM[v.ty], f = ST.fl[v.reg]; if (!f || v.state !== "due") return;
+  if (src === "own") { if (!(E.espare[v.eng] > 0)) return; E.espare[v.eng]--; } else if (src === "buy") addAdj(`New spare ${v.eng} bought`, -L.buy, "invest");
+  const rated = ratedFree(v.ty, "ENG"); if (!rated.length) addAdj(`Contract ${ETY[v.ty][0]}-rated engine specialist for ${v.reg}`, -3000, "staff"); else rated[0].restUntil = Date.now() + 18 * X3.H;
+  if (f.mx && f.mx.kind === "engine") mxEnd(v.reg); v.src = src; v.state = "ship"; v.shipBy = Date.now() + 10 * X3.D;
+  mxStart(v.reg, "engine", `Engine change: No. ${v.no} ${v.eng} swapped for ${src === "rent" ? "a rented" : src === "buy" ? "a new" : "Ember's own"} spare`, 18);
+  f.ehrs = Math.round(L.lim * (.25 + .5 * Math.random())); toast(`${v.reg}: engine change under way. The old ${v.eng} waits for an Ember Cargo flight to the overhaul shop.`); save(); }
+function buildEship(call, A) { const V = engEv(), out = V.filter(v => v.state === "ship"), back = V.filter(v => v.state === "back"); if (!out.length && !back.length) return null;
+  const shop = ELIM[(out[0] || back[0]).ty].shop; if (!cargoOK(shop)) return null; const lm = {...person(null, 28, 55), role: "Loadmaster"}, kgO = out.reduce((a, v) => a + ELIM[v.ty].kg, 0), kgB = back.reduce((a, v) => a + ELIM[v.ty].kg, 0), b = A.base, who = ELIM[(out[0] || back[0]).ty].who;
+  const m = cargoLegs(A, call, [[b, shop, [lm, ...crewC(1, ["Ember Engineering powerplant engineer"])], out.length ? `Engines to overhaul: ${out.map(v => `${v.eng} from ${v.reg}`).join(", ")} (${fmtN(kgO)} kg with stands) to ${who}` : `Positioning to ${where(shop)} to collect overhauled engines`, 150, kgO], [shop, b, [lm, ...crewC(1, ["Ember Engineering powerplant engineer"])], back.length ? `Overhauled engines home to the Ember pool: ${back.map(v => `${v.eng} from ${v.reg}`).join(", ")} (${fmtN(kgB)} kg)` : "Empty back to East Midlands", 0, kgB]], "ceship", 2, "Engine to overhaul", "Ember Engineering engine shop");
+  m.eship = {out: out.map(v => v.id), back: back.map(v => v.id)}; m.cg = {kind: "engine", eng: out.concat(back).map(v => v.eng).join(", "), kg: kgO || kgB}; return m; }
+function eshipSettle(m) { const S = m.eship; if (!S || S.done) return; S.done = 1; const V = engEv(), now = Date.now();
+  S.out.forEach(id => { const v = V.find(x => x.id === id); if (v && v.state === "ship") { v.state = "shop"; v.until = now + 21 * X3.D; addAdj(`${v.eng} overhaul at ${ELIM[v.ty].who}`, -ELIM[v.ty].ovh, "aircraft"); } });
+  S.back.forEach(id => { const v = V.find(x => x.id === id); if (v && v.state === "back") engHome(v); }); }
+
+// ---------- jobs, mission cards, results ----------
+{ const _b = build; build = function (type, call, A_, retry) { const A = A_ || ac(); let m = null;
+    try { if (A && A.div === "cargo" && ["any", "cperi", "csec", "cbig", "ceship"].includes(type)) { let t = type; if (t === "any") { const r = Math.random(), sw = engEv().some(v => ["ship", "back"].includes(v.state)); t = sw && r < .3 ? "ceship" : r < .4 ? "cperi" : r < .47 ? "csec" : r < .55 ? "cbig" : "any"; }
+        m = t === "cperi" ? buildPeri(call, A) : t === "csec" ? buildSec(call, A) : t === "cbig" ? buildBig(call, A) : t === "ceship" ? buildEship(call, A) : null; if (m) { try { GO_DEST = null; GO_ROUTE = null; } catch (e) {} m = post(m, A); } } } catch (e) { console.error(e); m = null; }
+    m = m || _b(["cperi", "csec", "cbig", "ceship"].includes(type) ? "any" : type, call, A_, retry);
+    try { if (m && m.nightStop && m.nightStop.people == null) { const L = m.legs.find(l => l.b === m.nightStop.apt) || m.legs[0]; m.nightStop.people = 3 + (L.ppl || []).length; } } catch (e) {}
+    return m; }; }
+{ const _ep = engPost; engPost = function (m, A) { const r = _ep.apply(this, arguments); try { const M = r || m; if (M && M.aog) {
+      if (famOf(M.aog.alt || "") === "Falcon" && (M.aog.team || []).length) { const team = M.aog.team, has = team.some(p => { const s = p.sid && ENG().staff.find(x => x.id === p.sid); return s && sEty(s).includes("Falcon"); });
+        if (!has) { const used = new Set(team.map(p => p.sid).filter(Boolean)), rep = ratedFree("Falcon").find(s => s.base === A.base && !used.has(s.id)), p = team.find(p => p.sid);
+          if (rep && p) Object.assign(p, {t: rep.t, n: rep.n, age: rep.age, sid: rep.id}); else { (M.xcost = M.xcost || []).push({cat: "Engineering", label: "Contract Falcon 8X-rated engineer (nobody rated was free)", gbp: 1500}); M.notes.push("Nobody rated on the Falcon 8X was free at the base, so a contract Falcon-rated engineer joins the team."); } } }
+      if (M.aog.part && !M.trace && Math.random() < .12) { const k = storeKey(M.aog.part), price = Math.round(((STOCK[k || ""] || [0, 8000])[1] * .4 + 2500) / 100) * 100; M.trace = {part: M.aog.part, issue: pick(TRACEI), pick: null, price}; M.notes.push(`Parts traceability: the ${M.aog.part} ${M.trace.issue}. Decide on the mission card before the repair.`); } } } catch (e) { console.error(e); } return r; }; }
+{ const _rh = realismHTML; realismHTML = function (m) { let h = _rh(m); try { if (m) h += periHTML(m) + secHTML(m) + bigHTML(m) + traceHTML(m) + (m.eship ? `<div class="cgbox"><b>Engines to overhaul</b><p class="why" style="margin:4px 0">${m.eship.out.length} engine${m.eship.out.length === 1 ? "" : "s"} out to the shop, ${m.eship.back.length} overhauled engine${m.eship.back.length === 1 ? "" : "s"} home. Each saves £9,000 of commercial freight.</p></div>` : ""); } catch (e) {} return h; }; }
+document.addEventListener("click", e => { const b = e.target.closest("[data-x113]"); if (!b) return; const [k, v] = b.dataset.x113.split(":"), E = ENG();
+  if ((k === "big" || k === "tr") && CUR) { if (k === "big") bigPick(CUR, v); else tracePick(CUR, v); save(); renderCard(CUR); return; }
+  if (k === "rf") { const fl = (E.rflag || []).find(x => x.id === v.split("|")[0]); if (!fl) return; if (v.endsWith("|deep")) rptDeep(fl); else { fl.patch = 1; toast(`${fl.reg}: Engineering will keep patching it. Each repeat costs £2,500 of troubleshooting.`); } save(); renderEngDesk(); return; }
+  if (k === "q") { const [id, w] = v.split("|"), q = (E.quar || []).find(x => x.id === id); if (!q) return; if (w === "cargo") { q.sure = 1; q.until = Date.now() + X3.D; addAdj(`Re-ordered ${STOCK[q.k][0].toLowerCase()} with paperwork, via Ember Cargo`, -2500, "parts"); toast("Re-ordered: back in stock tomorrow."); } else { E.quar = E.quar.filter(x => x !== q); toast("Part scrapped."); } save(); renderEngDesk(); return; }
+  if (k === "ns") { nightCfg().size = Math.max(0, Math.min(8, nightCfg().size + (v === "up" ? 1 : -1))); save(); renderEngDesk(); return; }
+  if (k === "ev") { const [id, src] = v.split("|"), ev = engEv().find(x => x.id === id); if (ev) engChange(ev, src); renderEngDesk(); return; }
+  if (k === "esb") { const ty = v, L = ELIM[ty]; addAdj(`Spare ${L.eng} bought for the Ember pool`, -L.buy, "invest"); E.espare = E.espare || {}; E.espare[L.eng] = (E.espare[L.eng] || 0) + 1; save(); renderEngDesk(); toast(`Spare ${L.eng} added to the Ember pool.`); return; }
+});
+document.addEventListener("change", e => { const s = e.target.closest("[data-x113ty]"); if (!s || !s.value) return; const st = engAll().find(x => x.id === s.dataset.x113ty), C = ETY[s.value]; if (!st || engBusy(st, Date.now())) return;
+  st.ecourse = {ty: s.value, until: Date.now() + C[2] * X3.D}; addAdj(`Type rating: ${C[0]} for ${st.t} ${st.n}`, -C[1], "training"); save(); renderEngDesk(); toast(`${st.t} ${st.n} starts the ${C[0]} type-rating course.`); });
+{ const _af = afterFlight; afterFlight = function (m) { const r = _af.apply(this, arguments); try { if (m && !m.x113) { const reg = m.tail || m.ac, flown = m.legs.filter((_, i) => m.flown && m.flown[i]), h = flown.reduce((a, L) => a + L.blk, 0) / 60;
+      if (flown.length) { m.x113 = 1; if (ST.fl[reg] && ELIM[etyOf(reg)] && !(AC.find(a => a.reg === reg) || {}).acmi) ST.fl[reg].ehrs = Math.round((eHrs(reg) + h) * 10) / 10;
+        if (ST.fl[reg] && !(AC.find(a => a.reg === reg) || {}).acmi && Math.random() < .35) snagAdd(reg);
+        periSettle(m); secSettle(m); bigSettle(m); traceSettle(m); if (m.status === "done") eshipSettle(m); engSvTick(); save(); } } } catch (e) { console.error(e); } return r; }; }
+{ const _oe = outcomeExtra; outcomeExtra = function (m, o) { const r = _oe(m, o); try { [m.peri, m.sec, m.big, m.trace].forEach(x => { if (x && x.score) { o.score += x.score; if (x.res) o.notes.push(x.res + "."); } }); } catch (e) {} return r; }; }
+
+// ---------- Engineering desk sections ----------
+renderEngDesk = (f => function () { const r = f.apply(this, arguments); try { const el = $("engDesk"); if (!el || el.hidden) return r; const A = ac(); if (!A || A.div !== "maint") return r; const eg = el.querySelector(".eg"); if (!eg) return r;
+    etyCourses(); const E = ENG(), now = Date.now(), open = ST.engOpen || {}, dd = t => dLocal(new Date(t), "Europe/London").replace(/^\w+, /, "").replace(/ \d{4}$/, ""), sec = (k, title, body) => `<details class="ec" data-engsec="${k}"${open[k] ? " open" : ""}><summary><b>${title}</b></summary>${body}</details>`;
+    const staff = engAll(), chip = t => `<span style="display:inline-block;padding:1px 7px;border-radius:9px;background:var(--fill);margin:0 3px 2px 0;font-size:11px">${t}</span>`;
+    const need = Object.keys(ETY).map(ty => `${ETY[ty][0]}: ${staff.filter(s => sEty(s).includes(ty)).length} rated`).join(" · ");
+    const tr = `<p class="why" style="margin:4px 0">Ember's own aircraft need engineers rated on that type: Falcon jobs and engine changes use contractors if nobody rated is free, and the night shift can only fix types its engineers are rated on. ${need}.</p><table>${staff.map(s => { const can = Object.keys(ETY).filter(t => !sEty(s).includes(t)); return `<tr><td><b>${esc(s.t + " " + s.n)}</b> <span class="why">${s.base} · ${lics(s).join(", ")}</span><br>${sEty(s).map(t => chip(ETY[t][0])).join("")}${s.ecourse ? `<span class="why">training on the ${ETY[s.ecourse.ty][0]} until ${dd(s.ecourse.until)}</span>` : ""}</td><td>${can.length && !s.ecourse && !engBusy(s, now) ? `<select class="fld" data-x113ty="${s.id}" style="width:auto;text-align:left"><option value="">Add a rating…</option>${can.map(t => `<option value="${t}">${ETY[t][0]} · ${ETY[t][2]} days · ${money(ETY[t][1], "GBP")}</option>`).join("")}</select>` : ""}</td></tr>`; }).join("")}</table>`;
+    const own = (E.hx || []).filter(h => h.own && h.until > now), rent = (E.rent || []).filter(x => x.until > now);
+    const hs = `<p class="why" style="margin:4px 0">Ember's own C-checks, root-cause fixes and repaints now take a bay at East Midlands, alongside the outside work. When every bay is full they go to a rented slot elsewhere, which costs more and adds a day for the ferry. Build more bays in the Hangar bays section.</p><table>${own.map(h => `<tr><td><b>${esc(h.reg)}</b> · ${esc(h.what)}</td><td>Bay ${h.bay} until ${dd(h.until)}</td></tr>`).concat(rent.map(x => `<tr><td><b>${esc(x.reg)}</b> · ${esc(x.what)}</td><td>Rented slot at ${esc(x.who)} until ${dd(x.until)}</td></tr>`)).join("") || `<tr><td class="why">No Ember aircraft in a hangar right now.</td></tr>`}</table>`;
+    const fl = (E.rflag || []).filter(x => !x.done && !x.patch), pat = (E.rflag || []).filter(x => !x.done && x.patch);
+    const rp = `<p class="why" style="margin:4px 0">A fault that comes back three times in 90 days is flagged. A root-cause fix takes the aircraft out for two days but stops it recurring for six months; patching keeps it flying, but each repeat costs £2,500 of troubleshooting.</p><table>${fl.map(x => `<tr><td style="text-align:left"><b>${esc(x.reg)}</b>: ${esc(x.key)}<br><span class="why">${x.n} times in 90 days${x.pending ? " · root-cause fix booked for when it comes out of maintenance" : ""}</span>${x.pending ? "" : `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px"><button class="ghost" data-x113="rf:${x.id}|deep">Root-cause fix ${money(x.cost || (x.cost = 18000 + R(22) * 1000), "GBP")}</button><button class="ghost" data-x113="rf:${x.id}|patch">Keep patching</button></div>`}</td></tr>`).concat(pat.map(x => `<tr><td style="text-align:left"><b>${esc(x.reg)}</b>: ${esc(x.key)}<br><span class="why">being patched · ${x.n} times in 90 days${x.pending ? " · root-cause fix booked" : ""}</span>${x.pending ? "" : `<div style="margin-top:6px"><button class="ghost" data-x113="rf:${x.id}|deep">Root-cause fix ${money(x.cost || (x.cost = 18000 + R(22) * 1000), "GBP")}</button></div>`}</td></tr>`)).join("") || `<tr><td class="why">No repeat defects flagged.</td></tr>`}</table>`;
+    const qs = `<p class="why" style="margin:4px 0">Parts that arrive without proper paperwork go into quarantine for up to three days. Most are released once the paperwork turns up; about one in four is rejected for a 50% credit. AOG jobs can hit the same problem: decide on the mission card.</p><table>${(E.quar || []).map(q => `<tr><td style="text-align:left"><b>${esc(STOCK[q.k][0])}</b> · ${q.base}<br><span class="why">${esc(q.issue)} · ${q.sure ? "replacement arriving" : "decision"} ${dd(q.until)}</span>${q.sure ? "" : `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px"><button class="ghost" data-x113="q:${q.id}|cargo">Re-order via Ember Cargo ${money(2500, "GBP")}</button><button class="ghost" data-x113="q:${q.id}|scrap">Scrap</button></div>`}</td></tr>`).join("") || `<tr><td class="why">Nothing in quarantine.</td></tr>`}</table>`;
+    const N = nightCfg(), snags = ownTails().flatMap(reg => (ST.fl[reg].snags || []).map(s => ({reg, s}))), last = (E.nlog || [])[0];
+    const ns = `<p class="why" style="margin:4px 0">Each night the shift fixes small faults and deferred items (MEL) across the fleet, 6 hours of work per engineer, so aircraft are ready in the morning. Night-shift engineers rest until the afternoon. If the shift runs short, aircraft with a no-go fault start the day late. Runs at 06:00 UK time.</p>
+      <p style="margin:6px 0">Night shift: <button class="ghost" data-x113="ns:down" aria-label="One fewer engineer">−</button> <b>${N.size}</b> engineer${N.size === 1 ? "" : "s"} <button class="ghost" data-x113="ns:up" aria-label="One more engineer">+</button> <span class="why">· £220 each per night · ${snags.length} open fault${snags.length === 1 ? "" : "s"}, ${snags.filter(x => x.s.go).length} no-go</span></p>
+      ${last ? `<p class="why">Last night (${dd(last.t)}): ${last.n} of ${last.want} engineers · ${last.fixed} fault${last.fixed === 1 ? "" : "s"} and ${last.mel} MEL item${last.mel === 1 ? "" : "s"} cleared${last.late.length ? ` · <span class="low">late start: ${last.late.join(", ")}</span>` : ""}.</p>` : ""}
+      <table>${snags.slice(0, 10).map(({reg, s}) => `<tr><td><b>${esc(reg)}</b> · ${esc(s.txt)}</td><td class="n">${s.h} h${s.go ? ` <span class="low">no-go</span>` : ""}</td></tr>`).join("")}</table>`;
+    const V = engEv(), st = {due: "Due: choose a spare", changing: "Engine change", ship: "Waiting for an Ember Cargo flight to the shop", shop: "In overhaul", back: "Overhauled: waiting for collection", done: "Back home"};
+    const lead = eTails().map(reg => ({reg, h: eHrs(reg), L: ELIM[etyOf(reg)]})).sort((a, b) => b.h / b.L.lim - a.h / a.L.lim).slice(0, 6);
+    const es = `<p class="why" style="margin:4px 0">Engines go to the overhaul shop at their hour limit (Falcon 8X PW307D: ${fmtN(ELIM.Falcon.lim)} h; AW139 PT6C-67C: ${fmtN(ELIM.AW139.lim)} h). Fit one of Ember's own spares, buy one, or rent one by the day; Ember Cargo flies the old engine to the shop and the overhauled one back. Past the limit by 60 hours, the aircraft is grounded.</p>
+      <p style="margin:6px 0">Spares in the pool: ${Object.values(ELIM).map(L => `<b>${E.espare && E.espare[L.eng] || 0}</b> ${L.eng}`).join(" · ")} ${Object.entries(ELIM).map(([ty, L]) => `<button class="ghost" data-x113="esb:${ty}">Buy a ${L.eng} ${money(L.buy, "GBP")}</button>`).join(" ")}</p>
+      <table>${V.filter(v => v.state !== "done").map(v => { const L = ELIM[v.ty]; return `<tr><td><b>${esc(v.reg)}</b> · No. ${v.no} ${v.eng}${v.src === "rent" ? " · rented spare fitted" : ""}<br><span class="why">${st[v.state]}${v.state === "shop" ? ` until ${dd(v.until)}` : v.state === "ship" ? ` (commercial freight after ${dd(v.shipBy)})` : v.state === "back" ? ` (commercial freight after ${dd(v.backBy)})` : ""}${v.grounded && v.state === "due" ? ' · <span class="low">grounded</span>' : ""}</span>${v.state === "due" ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${E.espare && E.espare[v.eng] > 0 ? `<button class="ghost" data-x113="ev:${v.id}|own">Fit our spare</button>` : ""}<button class="ghost" data-x113="ev:${v.id}|rent">Rent ${money(L.rent, "GBP")}/day</button><button class="ghost" data-x113="ev:${v.id}|buy">Buy ${money(L.buy, "GBP")}</button></div>` : ""}</td><td></td></tr>`; }).join("")}
+      ${lead.map(x => `<tr><td>${esc(x.reg)} <span class="why">${x.L.eng}</span></td><td class="n"><span class="${x.h >= x.L.lim * .9 ? "low" : ""}">${fmtN(Math.round(x.h))} / ${fmtN(x.L.lim)} h</span></td></tr>`).join("")}</table>`;
+    eg.insertAdjacentHTML("beforeend", sec("x113ty", "Ember fleet type ratings", tr) + sec("x113hg", "Ember aircraft in the hangar", hs) + sec("x113rp", `Repeat defects${fl.length ? ` (${fl.length})` : ""}`, rp) + sec("x113q", `Parts quarantine${(E.quar || []).length ? ` (${E.quar.length})` : ""}`, qs) + sec("x113ns", "Night-shift line maintenance", ns) + sec("x113es", `Engine shop visits${V.some(v => v.state === "due") ? " (action needed)" : ""}`, es));
+  } catch (e) { console.error(e); } return r; })(renderEngDesk);
+
+// ---------- ticks ----------
+setInterval(() => { try { etyCourses(); quarTick(); nightRun(); engSvTick(); (ENG().rflag || []).filter(x => x.pending && !x.done && ST.fl[x.reg] && !ST.fl[x.reg].mx).forEach(rptDeep); } catch (e) { console.error(e); } }, 60000);
+POSTLOAD.push(() => setTimeout(() => { try { engAll().forEach(sEty); eTails().forEach(eHrs); nightCfg(); engSvTick(); quarTick(); } catch (e) { console.error(e); } }, 7000));
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.11.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.12");
+const APPVER = () => (window.NL_APPVERSION || "2.12.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.13");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

@@ -3,6 +3,20 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.13
+**Ember Cargo**
+- **Perishables:** flowers from Nairobi, salmon from Oslo, and fruit from Brazil, Peru and Morocco. Each load has a shelf-life countdown on the mission card. On time earns a £5,000 freshness bonus; late arrivals bring a claim; if the load spoils, it's written off.
+- **High-value secure cargo:** gold, banknotes, Old Master paintings, diamonds and platinum, with an armed escort and restricted stands. The loaded flight must be non-stop: any diversion or extra stop becomes a security incident.
+- **Oversize cargo:** Rolls-Royce engines from Derby, Formula 1 cars, satellites, transformers, yacht tenders and gearboxes. Where the destination has no main-deck loader, truck one in or hire a crane before you arrive.
+
+**Ember Engineering**
+- **Fleet type ratings:** engineers now hold Falcon 8X, AW139 and 777F ratings, with courses to add them. Falcon jobs, engine changes, C-checks and the night shift need rated engineers, or contractors are used.
+- **Hangar slots:** Ember's own C-checks, root-cause fixes and repaints take a bay at East Midlands. When every bay is full they go to a rented slot (Hamburg, Shannon, Prague or Bournemouth), which costs more and takes a day longer.
+- **Repeat defects:** a fault that comes back three times in 90 days is flagged. Choose a root-cause fix (2 days out of service) or keep patching (£2,500 each time it returns).
+- **Parts traceability:** parts without proper paperwork go into quarantine. On AOG jobs, wait, re-source through Ember Cargo, or fit the part anyway and risk the airline rejecting it.
+- **Night-shift line maintenance:** set the size of the night shift. It clears small faults and deferred (MEL) items by 06:00; if it runs short, aircraft with no-go faults start the day late.
+- **Engine shop visits:** Falcon and AW139 engines reach their overhaul limit. Fit an own, new or rented spare; Ember Cargo flies the old engine to Montréal and the overhauled one back.
+
 ## 1.12
 - **F-RAFA repositioned to Villacoublay (LFPV).** A one-off move back to its home base. If you're mid-mission in F-RAFA, it moves once that mission ends.
 
