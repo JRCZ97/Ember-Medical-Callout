@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.04
+- **Fixed: maps drawn at the wrong size.** The live flight map and the Fleet, Group, HQ and passport maps now redraw whenever their box changes size: switching between compact and full window, changing pages, resizing the window or opening and closing panels. Before, they could be left grey, cut off or only half drawn.
+
 ## 1.03
 - **Fixed: compact window.** It was built before the new layout, so it showed a squashed sidebar, the home page and every panel. It now shows just the live flight panel (map, flight data and the Full window button) in a small always-on-top window, whichever page you were on. Full window brings the normal layout back.
 

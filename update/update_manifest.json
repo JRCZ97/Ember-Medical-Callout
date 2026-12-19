@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.2.0",
-  "displayVersion": "1.03",
+  "version": "2.3.0",
+  "displayVersion": "1.04",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "1.03: compact window fixed for the new layout",
+  "notes": "1.04: maps redraw when their size changes",
   "released": "2026-12-19"
 }

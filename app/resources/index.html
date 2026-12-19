@@ -9253,9 +9253,19 @@ body.compact .livetop .pill2{font-size:12px}
 { const b = $("compactBtn"); if (b) b.addEventListener("click", () => setTimeout(() => { if (document.body.classList.contains("compact")) { try { showTab("call"); } catch (e) {} } else { try { renderHome && showTab(ST.tab || "home"); } catch (e) {} } }, 50)); }
 POSTLOAD.push(() => setTimeout(() => { try { if (ST.compact) showTab("call"); } catch (e) {} }, 300));
 
+// ==================== 1.03b: keep every map sized to its box (after compact, tab changes and window resizes) ====================
+function mapFix(M) { try { if (!M || !M._container || !M._container.offsetWidth) return; M.invalidateSize({pan: false}); M.eachLayer(l => { try { if (l.getMaplibreMap) { const g = l.getMaplibreMap(); g && g.resize(); l._update && l._update(); } } catch (e) {} }); } catch (e) {} }
+function mapsFix() { try { [typeof MAP !== "undefined" ? MAP : null, typeof FMAP !== "undefined" ? FMAP : null, typeof GMAP !== "undefined" ? GMAP : null, typeof HQM !== "undefined" ? HQM : null, window.PPMAP].forEach(mapFix); } catch (e) {} }
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => { clearTimeout(mapsFix._t); mapsFix._t = setTimeout(mapsFix, 120); }); ["map", "fleetmap", "gmap", "hqmap", "ppMap"].forEach(id => { const el = $(id); if (el) ro.observe(el); });
+  new MutationObserver(() => ["map", "fleetmap", "gmap", "hqmap", "ppMap"].forEach(id => { const el = $(id); if (el && !el._ro) { el._ro = 1; ro.observe(el); } })).observe(document.body, {childList: true, subtree: true}); }
+addEventListener("resize", () => { clearTimeout(mapsFix._w); mapsFix._w = setTimeout(mapsFix, 200); });
+{ const b = $("compactBtn"); if (b) b.addEventListener("click", () => [300, 900, 1800].forEach(t => setTimeout(mapsFix, t))); }
+{ const _st = showTab; showTab = function () { const r = _st.apply(this, arguments); [80, 400].forEach(t => setTimeout(mapsFix, t)); return r; }; }
+POSTLOAD.push(() => [500, 1500, 4000].forEach(t => setTimeout(mapsFix, t)));
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.2.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.03");
+const APPVER = () => (window.NL_APPVERSION || "2.3.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.04");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
