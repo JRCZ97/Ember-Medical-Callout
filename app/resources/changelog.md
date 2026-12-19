@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.08
+- **Settings panel scrolls again.** It now fits the window height, so you can scroll down to the fleet, pilot and update sections.
+
 ## 1.07
 - **Map tiles no longer need an API key.** The map provider started showing "API KEY REQUIRED"; the map now uses Esri's free grey basemaps (light and dark), and switches to OpenStreetMap by itself if those can't load.
 

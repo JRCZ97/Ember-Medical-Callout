@@ -9335,9 +9335,12 @@ function tileHook() { mapList().forEach(M => M.eachLayer(t => { if (!t._x106) re
 { const _b = baseSync; baseSync = function () { const r = _b.apply(this, arguments); try { tileHook(); } catch (e) { console.error(e); } return r; }; }
 setTimeout(() => { try { tileHook(); } catch (e) {} }, 1600);
 
+// ==================== 1.08: settings panel scrolls (held to the window height) ====================
+document.head.insertAdjacentHTML("beforeend", `<style>.app.u2 aside.side{top:0!important;bottom:0!important;height:auto!important;max-height:100vh!important;max-height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style>`);
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.6.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.07");
+const APPVER = () => (window.NL_APPVERSION || "2.7.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.08");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
