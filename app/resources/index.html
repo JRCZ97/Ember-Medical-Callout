@@ -9283,9 +9283,41 @@ setInterval(() => { try { mapTheme(); } catch (e) {} }, 3000);
 { const _st = showTab; showTab = function () { const r = _st.apply(this, arguments); [300, 1200].forEach(t => setTimeout(mapTheme, t)); return r; }; }
 POSTLOAD.push(() => [800, 2500, 6000].forEach(t => setTimeout(mapTheme, t)));
 
+// ==================== 1.06: map background without WebGL. Standard maps use image tiles (CARTO), which draw on any graphics card; the detailed vector map is optional ====================
+const MAPRAS = {light: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", dark: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", attr: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank">CARTO</a>'};
+const mapMode = () => (ST && ST.mapMode) || "raster";
+const mapList = () => { const o = []; try { [typeof MAP !== "undefined" ? MAP : null, typeof FMAP !== "undefined" ? FMAP : null, typeof GMAP !== "undefined" ? GMAP : null, typeof HQM !== "undefined" ? HQM : null, window.PPMAP].forEach(M => M && M.eachLayer && o.push(M)); } catch (e) {} return o; };
+document.head.insertAdjacentHTML("beforeend", `<style>.x106-dark{filter:brightness(1.25) sepia(.35) hue-rotate(185deg) saturate(2.2)}</style>`);
+function baseSync() { const mode = mapMode(), dark = isDarkUI();
+  mapList().forEach(M => { try {
+    const gl = [], ras = []; M.eachLayer(l => { if (l.getMaplibreMap) gl.push(l); if (l._x106) ras.push(l); });
+    const ac = M.attributionControl;
+    if (mode === "raster") {
+      gl.forEach(l => { try { M.removeLayer(l); } catch (e) {} });
+      if (ac && ac._attributions) Object.keys(ac._attributions).forEach(k => { if (/OpenFreeMap|OpenMapTiles/.test(k)) ac.removeAttribution(k); });
+      const url = dark ? MAPRAS.dark : MAPRAS.light;
+      if (!ras.length) { const t = L.tileLayer(url, {subdomains: "abcd", maxZoom: 19, attribution: MAPRAS.attr, className: dark ? "x106-dark" : "", zIndex: 0, updateWhenIdle: true, keepBuffer: 3}); t._x106 = dark ? "dark" : "light"; t.addTo(M); t.bringToBack(); }
+      else ras.forEach(t => { const want = dark ? "dark" : "light"; if (t._x106 !== want) { t._x106 = want; t.setUrl(url); const c = t.getContainer && t.getContainer(); if (c) c.classList.toggle("x106-dark", dark); } });
+    } else {
+      ras.forEach(t => { try { M.removeLayer(t); } catch (e) {} });
+      if (!gl.length && L.maplibreGL) { try { L.maplibreGL({style: "https://tiles.openfreemap.org/styles/positron"}).addTo(M); } catch (e) {} }
+    } } catch (e) { console.error(e); } });
+  try { const fb = document.querySelector("#map > p.foot"); if (fb && mode === "raster") fb.remove(); } catch (e) {} }
+// the vector layer adds its own credit line; skip it while the standard map is in use
+{ const P = L.Control.Attribution.prototype, add = P.addAttribution; P.addAttribution = function (t) { if (mapMode() === "raster" && /OpenFreeMap/.test(String(t))) return this; return add.call(this, t); }; }
+function mapModeUI() { const host = $("uAppear"); if (!host || $("x106Map")) return; const list = host.nextElementSibling; if (!list) return;
+  list.insertAdjacentHTML("beforeend", `<div class="segwrap" id="x106Map"><div class="seg" role="group" aria-label="Map background">${[["raster", "Standard"], ["vector", "Detailed (graphics card)"]].map(([k, n]) => `<button data-mapmode="${k}" aria-pressed="${mapMode() === k}">${n}</button>`).join("")}</div><div class="foot">Standard map tiles work on every computer. The detailed map draws with the graphics card and can show black on some PCs.</div></div>`); }
+document.addEventListener("click", e => { const b = e.target.closest("[data-mapmode]"); if (!b) return; ST.mapMode = b.dataset.mapmode; save(); document.querySelectorAll("[data-mapmode]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.mapmode === ST.mapMode))); baseSync(); [300, 1000].forEach(t => setTimeout(() => { try { mapsFix(); mapTheme(); } catch (e) {} }, t)); toast(ST.mapMode === "raster" ? "Standard map on." : "Detailed map on."); });
+new MutationObserver(() => setTimeout(baseSync, 40)).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+try { matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => setTimeout(baseSync, 40)); } catch (e) {}
+setInterval(() => { try { baseSync(); } catch (e) {} }, 3000);
+{ const _st = showTab; showTab = function () { const r = _st.apply(this, arguments); [60, 500].forEach(t => setTimeout(baseSync, t)); return r; }; }
+POSTLOAD.push(() => { mapModeUI(); [100, 1200, 4000].forEach(t => setTimeout(baseSync, t)); });
+setTimeout(() => { try { mapModeUI(); baseSync(); } catch (e) {} }, 1500);
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.4.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.05");
+const APPVER = () => (window.NL_APPVERSION || "2.5.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.06");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

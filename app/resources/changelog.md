@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.06
+- **Map fixed on PCs where it showed black.** The map background now uses standard image tiles, which work on every computer, instead of drawing with the graphics card. Night mode uses a dark navy version.
+- New setting under **Settings › Appearance**: *Map background*, either **Standard** (the default) or **Detailed (graphics card)** for the previous vector map.
+
 ## 1.05
 - **Fixed: black maps in dark mode.** The dark map style drew the land almost pure black. Maps now always load the light style, and dark and night modes repaint it in Ember navy: land in navy, darker sea, lighter roads and runways, and readable labels. Switching theme recolours the maps straight away, with no reload.
 
