@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.09
+- **Helicopter on the live map for Air Ambulance.** When you're flying an Air Ambulance helicopter or mission, the map shows a helicopter with a spinning rotor instead of a jet. It swaps back automatically for jets.
+
 ## 1.08
 - **Settings panel scrolls again.** It now fits the window height, so you can scroll down to the fleet, pilot and update sections.
 

@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.7.0",
-  "displayVersion": "1.08",
+  "version": "2.8.0",
+  "displayVersion": "1.09",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "1.08: settings panel scrolls",
+  "notes": "1.09: helicopter map icon",
   "released": "2026-12-19"
 }

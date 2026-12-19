@@ -1381,13 +1381,15 @@ function renderTiles() {
   if (el.children.length !== T.length) el.innerHTML = T.map(() => `<div class="tile"><small></small><b></b></div>`).join("");
   T.forEach(([k, x], i) => { const t = el.children[i], sm = t.firstElementChild, b = t.lastElementChild; if (sm.textContent !== k) sm.textContent = k; if (b.textContent !== x) b.textContent = x; });   // 0.32: no rebuild each frame (stops the flicker)
 }
-const planeIcon = h => L.divIcon({className: "", iconSize: [34, 34], iconAnchor: [17, 17], html: `<svg class="plane" width="34" height="34" viewBox="-17 -17 34 34" style="transform:rotate(${h}deg)"><path d="M0-15 2.2-5 14 2v3L2.2 1.5 1.5 10 5.5 13v2.4L0 14l-5.5 1.4V13l4-3-.7-8.5L-14 5V2L-2.2-5Z" fill="#17A398" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>`});
+const heliNow = () => { try { return (CUR && CUR.div === "heli") || ac().div === "heli"; } catch (e) { return false; } };
+const heliIcon = h => L.divIcon({className: "", iconSize: [38, 38], iconAnchor: [19, 19], html: `<svg class="plane heli" width="38" height="38" viewBox="-17 -17 34 34" style="transform:rotate(${h}deg)"><path d="M-1.1 3.5H1.1L.8 13.2H-.8Z" fill="#17A398" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><path d="M-4 12.6H4V14.4H-4Z" fill="#17A398" stroke="#fff" stroke-width=".9" stroke-linejoin="round"/><path d="M1.6 11.2V15.8" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/><path d="M0-10.5C3.2-10.5 4.8-7.5 4.8-3.8 4.8.6 3 4.4 0 4.4-3 4.4-4.8.6-4.8-3.8-4.8-7.5-3.2-10.5 0-10.5Z" fill="#17A398" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/><path d="M-2.6-6.6C-1.5-8.4 1.5-8.4 2.6-6.6L2-4.8H-2Z" fill="#0B3B3A" opacity=".75"/><g class="x109r"><circle r="15.2" fill="#17A398" fill-opacity=".10" stroke="#fff" stroke-opacity=".45" stroke-width=".6"/><path d="M-15 0H15M0-15V15" stroke="#0B3B3A" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round"/><path d="M-15 0H15M0-15V15" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></g><circle r="1.5" fill="#fff"/></svg>`});
+const planeIcon = h => heliNow() ? heliIcon(h) : L.divIcon({className: "", iconSize: [34, 34], iconAnchor: [17, 17], html: `<svg class="plane" width="34" height="34" viewBox="-17 -17 34 34" style="transform:rotate(${h}deg)"><path d="M0-15 2.2-5 14 2v3L2.2 1.5 1.5 10 5.5 13v2.4L0 14l-5.5 1.4V13l4-3-.7-8.5L-14 5V2L-2.2-5Z" fill="#17A398" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>`});
 function xpTick() {
   const v = XP.v; if (v.lat == null || v.lon == null) return;
   const now = Date.now(), refLo = XP.trail.length ? XP.trail[XP.trail.length - 1][1] : MAP ? MAP.getCenter().lng : v.lon, p = [v.lat, wrapLo(v.lon, refLo)];
   if (MAP) {
     if (!L_.plane) L_.plane = L.marker(p, {icon: planeIcon(v.hdg || 0), zIndexOffset: 1000, keyboard: false}).addTo(MAP);
-    else { L_.plane.setLatLng(p); const sv = L_.plane.getElement() && L_.plane.getElement().querySelector("svg"); if (sv) sv.style.transform = `rotate(${v.hdg || 0}deg)`; else L_.plane.setIcon(planeIcon(v.hdg || 0)); }
+    else { L_.plane.setLatLng(p); const sv = L_.plane.getElement() && L_.plane.getElement().querySelector("svg"); if (sv && sv.classList.contains("heli") === heliNow()) sv.style.transform = `rotate(${v.hdg || 0}deg)`; else L_.plane.setIcon(planeIcon(v.hdg || 0)); }
     if (now - XP.last > 2000) { XP.last = now; XP.trail.push(p); if (XP.trail.length > 4000) XP.trail.shift(); L_.trail.setLatLngs(XP.trail); }
     if (ST.sim.follow !== false) MAP.panTo(p, {animate: false});
   }
@@ -9338,9 +9340,12 @@ setTimeout(() => { try { tileHook(); } catch (e) {} }, 1600);
 // ==================== 1.08: settings panel scrolls (held to the window height) ====================
 document.head.insertAdjacentHTML("beforeend", `<style>.app.u2 aside.side{top:0!important;bottom:0!important;height:auto!important;max-height:100vh!important;max-height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style>`);
 
+// ==================== 1.09: helicopter icon on the live map for Air Ambulance ====================
+document.head.insertAdjacentHTML("beforeend", `<style>.plane.heli .x109r{animation:x109spin .45s linear infinite}@keyframes x109spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.plane.heli .x109r{animation:none}}</style>`);
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.7.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.08");
+const APPVER = () => (window.NL_APPVERSION || "2.8.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.09");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
