@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.90.0",
-  "displayVersion": "0.91",
+  "version": "1.91.0",
+  "displayVersion": "0.92",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.91: Engineering type ratings, approvals, deferred defects, fault-finding, spare engines, tools, paperwork, seasons, tenders, apprentices",
-  "released": "2026-12-18"
+  "notes": "0.92: Engineering lease returns, washes, repaints, repair shop, bays, warranty, customs, drones; Ember Group app icon",
+  "released": "2026-12-19"
 }

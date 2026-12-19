@@ -3,6 +3,19 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.92
+- **App icon:** the app, taskbar and tray icons are now the Ember Group feather mark (gold, blue, green and teal on navy). The tray menu reads "Open Ember Group Services".
+
+Ember Engineering:
+- **Lease-return inspections:** leasing companies pay for full inspections when aircraft come off lease: records, both engines borescoped, gear and paint. Bigger teams, 2–3 days away, well paid.
+- **Engine washes:** booked engine washes and on-wing checks.
+- **Repaints:** full repaints and post-lease repaints are now offered for the hangar.
+- **Repair shop:** a part fitted from the store comes back as an unserviceable unit with a serial number. Overhaul it (35% of new, 4–7 days, three times at most) or trade it for an exchange unit (60%, at once).
+- **Warranty claims:** units that fail early can be claimed back from the manufacturer. 80% is refunded if accepted; answers take 2–4 weeks.
+- **Hangar bays:** build a second and third bay at East Midlands, with their own offers (including repaints, C-checks and D-checks) and a 30-day bay calendar.
+- **Customs:** parts and tools crossing the UK–EU border, or leaving Europe, wait at customs unless you pay for priority clearance.
+- **Drones:** inspection drones per base take about 40 minutes off damage inspections and lease returns.
+
 ## 0.91
 Ember Engineering:
 - **Type ratings:** each engineer is rated on certain aircraft families (A320, 737, Embraer, turboprops and more). A job on a type nobody rested holds is covered by a rated contractor (£1,200). Train engineers on new types from the desk.
