@@ -1417,7 +1417,7 @@ function initMap() {
   const dark = isDarkUI();
   // OpenFreeMap vector tiles (free, no key), drawn by MapLibre inside Leaflet
   const ofm = st => `https://tiles.openfreemap.org/styles/${st}`, attrib = '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
-  if (L.maplibreGL) { try { L_.base = L.maplibreGL({style: ofm(dark ? "dark" : "positron")}).addTo(MAP); MAP.attributionControl.addAttribution(attrib); } catch (e) { L_.base = null; } }
+  if (L.maplibreGL) { try { L_.base = L.maplibreGL({style: ofm("positron")}).addTo(MAP); MAP.attributionControl.addAttribution(attrib); } catch (e) { L_.base = null; } }
   if (!L_.base) $("map").insertAdjacentHTML("beforeend", `<p class="foot" style="position:absolute;left:12px;bottom:8px;z-index:400">The map background needs graphics acceleration (WebGL). The route and aircraft still show.</p>`);
   $("map").addEventListener("click", e => { const a = e.target.closest("a[href^='http']"); if (a && DESK) { e.preventDefault(); Neutralino.os.open(a.href); } });
   L_.mission = L.layerGroup().addTo(MAP); L_.route = L.layerGroup().addTo(MAP);
@@ -2016,7 +2016,7 @@ function renderFleet() {
   $("fleetCards").innerHTML = AC.filter(a => inSec(a.reg)).map(a => card(a.reg)).join("") + (curApp() === "medical" ? `<h3 class="fsub">Relief aircraft: sent at random when a base aircraft is out of service</h3>` + RELIEF.map(r => card(r.reg)).join("") : "");
   if (!FMAP && typeof L !== "undefined" && !$("pane-fleet").hidden) {
     FMAP = L.map("fleetmap", {worldCopyJump: false}).setView([50, 0], 3);
-    if (L.maplibreGL) try { L.maplibreGL({style: `https://tiles.openfreemap.org/styles/${isDarkUI() ? "dark" : "positron"}`}).addTo(FMAP); FMAP.attributionControl.addAttribution('<a href="https://openfreemap.org">OpenFreeMap</a> &copy; OpenMapTiles Data from OpenStreetMap'); } catch (e) {}
+    if (L.maplibreGL) try { L.maplibreGL({style: "https://tiles.openfreemap.org/styles/positron"}).addTo(FMAP); FMAP.attributionControl.addAttribution('<a href="https://openfreemap.org">OpenFreeMap</a> &copy; OpenMapTiles Data from OpenStreetMap'); } catch (e) {}
     FL_ = L.layerGroup().addTo(FMAP);
   }
   if (FMAP) { FL_.clearLayers(); const cc = {ok: "#34C759", task: "#17A398", offer: "#D7262E", mx: "#FF9500", away: "#C8A058", rest: "#8a93ad"};
@@ -4571,7 +4571,7 @@ function restock(st, p) { if (fund() < PARTS[p][2]) { toast(`Not enough in the f
 let HQM = null, HQL = null;
 function renderHQ() {
   const el = $("hqmap"); if (!el || typeof L === "undefined") return;
-  if (!HQM) { HQM = L.map("hqmap", {worldCopyJump: true}).setView([35, -30], 2); if (L.maplibreGL) try { L.maplibreGL({style: `https://tiles.openfreemap.org/styles/${isDarkUI() ? "dark" : "positron"}`}).addTo(HQM); } catch (e) {} HQL = L.layerGroup().addTo(HQM); }
+  if (!HQM) { HQM = L.map("hqmap", {worldCopyJump: true}).setView([35, -30], 2); if (L.maplibreGL) try { L.maplibreGL({style: "https://tiles.openfreemap.org/styles/positron"}).addTo(HQM); } catch (e) {} HQL = L.layerGroup().addTo(HQM); }
   setTimeout(() => HQM.invalidateSize(), 50); HQL.clearLayers(); const now = Date.now(), today = [], alerts = [];
   AC.forEach(A => { const p = AP[A.base]; if (!p || !inSec(A.reg)) return; const [k, t] = fleetStatus(A.reg), ev = wxEvent(A, now), n = noticeOf(A.base);
     L.circleMarker([p.la, p.lo], {radius: 9, color: "#fff", weight: 2, fillColor: A.div === "defence" ? "#5E7A5A" : A.div ? "#C8A058" : "#17A398", fillOpacity: 1}).bindTooltip(`<b>${A.reg}</b> · ${esc(A.name)}<br>${A.base} · ${esc(t)}${ev ? `<br>Weather alert: ${ev.kind}` : ""}`, {direction: "top"}).addTo(HQL);
@@ -5768,7 +5768,7 @@ function renderPassport() {
   el.innerHTML = `<div class="ldstats">${[["Airports", ks.length], ["Countries", ctys.size], ["Continents", conts.size]].map(([k, v]) => `<div class="tile"><small>${k}</small><b>${v}</b></div>`).join("")}</div>
     <p class="why">Badges: ${B.map(([ok, t]) => `<span class="ppb${ok ? " on" : ""}">${t}</span>`).join(" ")}</p>
     <div class="ppg">${ks.sort((a, b) => S[a].first - S[b].first).map(k => `<div class="pps" title="${esc(AP[k].n)}"><b>${k}</b><small>${esc(AP[k].c)}</small><i>${dLocal(new Date(S[k].first), "Europe/London").replace(/^\w+ /, "")}${S[k].n > 1 ? ` · ×${S[k].n}` : ""}</i></div>`).join("") || `<p class="why">No stamps yet: land somewhere to get your first.</p>`}</div>`;
-  try { if (typeof L !== "undefined") { if (!window.PPMAP) { window.PPMAP = L.map("ppMap", {worldCopyJump: true, attributionControl: false}).setView([45, 0], 2); if (L.maplibreGL) try { L.maplibreGL({style: `https://tiles.openfreemap.org/styles/${isDarkUI() ? "dark" : "positron"}`}).addTo(PPMAP); } catch (e) {} window.PPL = L.layerGroup().addTo(PPMAP); }
+  try { if (typeof L !== "undefined") { if (!window.PPMAP) { window.PPMAP = L.map("ppMap", {worldCopyJump: true, attributionControl: false}).setView([45, 0], 2); if (L.maplibreGL) try { L.maplibreGL({style: "https://tiles.openfreemap.org/styles/positron"}).addTo(PPMAP); } catch (e) {} window.PPL = L.layerGroup().addTo(PPMAP); }
     PPL.clearLayers(); ks.forEach(k => L.circleMarker([AP[k].la, AP[k].lo], {radius: 5, color: "#fff", weight: 1.5, fillColor: "#17A398", fillOpacity: 1}).bindTooltip(`${k} · ${AP[k].c}`).addTo(PPL)); setTimeout(() => PPMAP.invalidateSize(), 50); } } catch (e) {}
 }
 
@@ -6882,7 +6882,7 @@ function renderGroupMap() {
   if (typeof L === "undefined") return; let box = $("gmapSec"); if (!box) { const p = $("pane-grp"); if (!p) return; p.insertAdjacentHTML("afterbegin", `<section class="log glass" id="gmapSec" aria-label="Live group map"><div class="logtop"><h2>Live map · every Ember aircraft</h2><span class="why"><span style="color:#17A398">●</span> Medical <span style="color:#B08A45">●</span> Aviation <span style="color:#5E7A5A">●</span> Defence <span style="color:#1F55C2">●</span> Air Ambulance <span style="color:#D9822B">●</span> Engineering · updates every 10 seconds</span></div><div id="gmap" style="height:420px;border-radius:14px;overflow:hidden"></div></section>`); }
   if ($("pane-grp").hidden) return;
   if (!GMAP) { GMAP = L.map("gmap", {worldCopyJump: true}).setView([52, 0], 4);
-    if (L.maplibreGL) try { L.maplibreGL({style: `https://tiles.openfreemap.org/styles/${isDarkUI() ? "dark" : "positron"}`}).addTo(GMAP); GMAP.attributionControl.addAttribution('<a href="https://openfreemap.org">OpenFreeMap</a> &copy; OpenMapTiles Data from OpenStreetMap'); } catch (e) {}
+    if (L.maplibreGL) try { L.maplibreGL({style: "https://tiles.openfreemap.org/styles/positron"}).addTo(GMAP); GMAP.attributionControl.addAttribution('<a href="https://openfreemap.org">OpenFreeMap</a> &copy; OpenMapTiles Data from OpenStreetMap'); } catch (e) {}
     GML = L.layerGroup().addTo(GMAP); }
   GML.clearLayers(); const pts = [];
   AC.concat(RELIEF.map(r => ({...r, div: undefined}))).forEach(a => { const P = acPos(a.reg); if (!P) return; const sec = a.div || "medical", fly = P.m && /way|simulator/.test(P.txt);
@@ -9263,9 +9263,29 @@ addEventListener("resize", () => { clearTimeout(mapsFix._w); mapsFix._w = setTim
 { const _st = showTab; showTab = function () { const r = _st.apply(this, arguments); [80, 400].forEach(t => setTimeout(mapsFix, t)); return r; }; }
 POSTLOAD.push(() => [500, 1500, 4000].forEach(t => setTimeout(mapsFix, t)));
 
+// ==================== 1.05: readable dark maps. Every map loads the light style; dark mode repaints it navy, so switching theme never reloads the map ====================
+{ const mk = L.maplibreGL; if (mk && !mk._x105) { L.maplibreGL = function (o) { o = Object.assign({}, o); if (typeof o.style === "string") o.style = o.style.replace(/\/styles\/dark$/, "/styles/positron"); return mk.call(this, o); }; L.maplibreGL._x105 = 1; } }
+const MAPDARK = [[/^background$/, "background", "background-color", "#1E2842"], [/water/, "fill", "fill-color", "#0B1328"], [/water/, "line", "line-color", "#0B1328"],
+  [/ice|glacier/, "fill", "fill-color", "#2A3452"], [/residential|urban|built/, "fill", "fill-color", "#242F4B"], [/wood|forest|park|grass|landcover|landuse/, "fill", "fill-color", "#202D46"],
+  [/building/, "fill", "fill-color", "#2B3654"], [/aeroway.*(area|apron)/, "fill", "fill-color", "#2E3A5A"], [/runway/, "line", "line-color", "#5A6788"], [/taxiway/, "line", "line-color", "#46526F"],
+  [/motorway|trunk/, "line", "line-color", "#4A5778"], [/major|primary|secondary/, "line", "line-color", "#3C4868"], [/minor|tertiary|street|service|track|path|road|highway|bridge|tunnel/, "line", "line-color", "#323D5B"],
+  [/rail/, "line", "line-color", "#3A4560"], [/boundary|admin/, "line", "line-color", "rgba(160,175,210,.45)"], [/.*/, "fill", "fill-color", "#222C47"]];
+function mapDarkPaint(g) { try { if (!g || !g.isStyleLoaded || !g.isStyleLoaded()) return; const dark = isDarkUI(); if (g._x105dark === dark) return; g._x105o = g._x105o || {};
+    (g.getStyle().layers || []).forEach(l => { const set = (prop, v) => { const k = l.id + "|" + prop; if (!(k in g._x105o)) { try { g._x105o[k] = g.getPaintProperty(l.id, prop); } catch (e) { g._x105o[k] = undefined; } } try { g.setPaintProperty(l.id, prop, dark ? v : g._x105o[k]); } catch (e) {} };
+      if (l.type === "symbol") { set("text-color", "#C9D2E8"); set("text-halo-color", "rgba(14,20,40,.85)"); return; }
+      const r = MAPDARK.find(([re, t]) => t === l.type && re.test(l.id)); if (r) set(r[2], r[3]); });
+    g._x105dark = dark; } catch (e) { console.error(e); } }
+function mapGLs() { const out = []; try { [typeof MAP !== "undefined" ? MAP : null, typeof FMAP !== "undefined" ? FMAP : null, typeof GMAP !== "undefined" ? GMAP : null, typeof HQM !== "undefined" ? HQM : null, window.PPMAP].forEach(M => { if (M && M.eachLayer) M.eachLayer(l => { try { if (l.getMaplibreMap) { const g = l.getMaplibreMap(); if (g) out.push(g); } } catch (e) {} }); }); } catch (e) {} return out; }
+function mapTheme() { mapGLs().forEach(g => { if (!g._x105) { g._x105 = 1; g.on("styledata", () => { g._x105dark = null; mapDarkPaint(g); }); } mapDarkPaint(g); }); }
+new MutationObserver(() => setTimeout(mapTheme, 30)).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+try { matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => setTimeout(mapTheme, 30)); } catch (e) {}
+setInterval(() => { try { mapTheme(); } catch (e) {} }, 3000);
+{ const _st = showTab; showTab = function () { const r = _st.apply(this, arguments); [300, 1200].forEach(t => setTimeout(mapTheme, t)); return r; }; }
+POSTLOAD.push(() => [800, 2500, 6000].forEach(t => setTimeout(mapTheme, t)));
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.3.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.04");
+const APPVER = () => (window.NL_APPVERSION || "2.4.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.05");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

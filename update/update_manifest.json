@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.3.0",
-  "displayVersion": "1.04",
+  "version": "2.4.0",
+  "displayVersion": "1.05",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "1.04: maps redraw when their size changes",
+  "notes": "1.05: readable navy maps in dark mode",
   "released": "2026-12-19"
 }

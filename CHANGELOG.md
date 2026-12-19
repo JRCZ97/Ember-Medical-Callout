@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.05
+- **Fixed: black maps in dark mode.** The dark map style drew the land almost pure black. Maps now always load the light style, and dark and night modes repaint it in Ember navy: land in navy, darker sea, lighter roads and runways, and readable labels. Switching theme recolours the maps straight away, with no reload.
+
 ## 1.04
 - **Fixed: maps drawn at the wrong size.** The live flight map and the Fleet, Group, HQ and passport maps now redraw whenever their box changes size: switching between compact and full window, changing pages, resizing the window or opening and closing panels. Before, they could be left grey, cut off or only half drawn.
 
