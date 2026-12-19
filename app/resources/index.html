@@ -8987,9 +8987,173 @@ apiFiles = (f => function () { const r = f.apply(this, arguments); try { const v
     if (r["status.json"].mission) r["status.json"].mission.vitals = v.available ? {heart_rate_bpm: v.heart_rate_bpm, spo2_percent: v.spo2_percent, status: v.status} : null;
     r["patients.json"].vitals = v; } catch (e) { console.error(e); } return r; })(apiFiles);
 
+// ==================== 1.01: Ember Cargo dangerous goods, live animals, night hub at East Midlands; disaster response, supply chain, Falcon recovery support, division achievements ====================
+DTYPES.cargo.push(["canim", "Live animals", 0], ["crec", "Falcon recovery support", 0]);
+Object.assign(LABEL, {canim: "Live animals", crec: "Falcon recovery support"}); Object.assign(COL, {canim: "#8C6D3F", crec: "#D9822B"});
+const X1 = {H: 3600000, D: 864e5, hourLon: t => +fmt(new Date(t), "Europe/London", {hour: "numeric", hourCycle: "h23"})};
+
+// ---------- 1. dangerous goods acceptance ----------
+const DGK = {
+  li: {name: "UN3480 Lithium ion batteries, Class 9", what: "spare batteries for electric vans", checks: [["State of charge", "30% or less", "26%", "45%"], ["Label", "Cargo Aircraft Only", "Cargo Aircraft Only label on two sides", "no Cargo Aircraft Only label"], ["Packaging", "undamaged", "intact UN-specification boxes", "one box crushed at a corner"], ["Shipper's declaration", "signed and complete", "signed and complete", "not signed"]]},
+  ice: {name: "UN1845 Dry ice, Class 9", what: "refrigerant packed around vaccine shipments", checks: [["Net weight marked", "on every package", "on every package", "missing on four packages"], ["Quantity", "1,500 kg or less on the main deck", "1,180 kg", "2,400 kg"], ["Ventilation note", "on the NOTOC for the crew", "on the NOTOC", "not on the NOTOC"]]},
+  rad: {name: "UN2915 Radioactive material, Type A package", what: "molybdenum-99 generators for hospital scanners", checks: [["Transport index", "10 or less per package", "TI 2.4", "TI 12"], ["Label category", "matches the transport index", "Yellow-II for TI 2.4", "White-I for TI 3.1"], ["Emergency contact", "on the declaration", "24-hour number given", "missing"], ["Separation", "away from crew and live animals", "planned in position 41P", "planned next to the animal stalls"]]}};
+function dgMake(m) { const legs = m.legs.map((L, i) => i).filter(i => (m.legs[i].freight || 0) > 0 && !m.legs[i].heli); if (!legs.length || Math.random() > .35) return;
+  const n = 1 + (Math.random() < .35 ? 1 : 0); m.dgs = [];
+  for (let j = 0; j < n; j++) { const k = pick(Object.keys(DGK)), D = DGK[k], bad = Math.random() < .4, fault = bad ? R(D.checks.length) : -1, kg = k === "ice" ? (bad && fault === 1 ? 2400 : 1180) : k === "li" ? 800 + R(10) * 100 : 120 + R(6) * 20;
+    m.dgs.push({k, leg: pick(legs), fault, kg, awb: `${String(100 + R(800))}-${String(1e7 + R(9e7)).slice(0, 8)}`, pick: null}); }
+  m.notes.push("Dangerous goods: check each shipment's paperwork on the mission card and accept or reject it before the leg departs. Accepting a bad one risks a fine or a grounded aircraft."); }
+function dgHTML(m) { if (!m.dgs || !m.dgs.length) return ""; const live = ["offer", "active"].includes(m.status);
+  return m.dgs.map((g, n) => { const D = DGK[g.k], L = m.legs[g.leg], open = live && g.pick == null && !(m.flown && m.flown[g.leg]);
+    return `<div class="cgbox"><b>Dangerous goods · ${esc(D.name)}</b><p class="why" style="margin:4px 0">Air waybill ${g.awb} · ${esc(D.what)} · ${fmtN(g.kg)} kg on ${esc(L.cs)} ${L.a}–${L.b}</p><table class="stopt"><tr><th>Check</th><th>Rule</th><th>On the paperwork</th></tr>${D.checks.map((c, i) => `<tr><td>${esc(c[0])}</td><td>${esc(c[1])}</td><td>${esc(i === g.fault ? c[3] : c[2])}</td></tr>`).join("")}</table>
+      ${open ? `<button class="ghost" data-dg="${n}:acc">Accept</button> <button class="ghost" data-dg="${n}:rej">Reject</button>` : g.pick ? `<p class="why">${g.pick === "acc" ? "Accepted" : "Rejected"}${g.res ? `: ${esc(g.res)}` : "."}</p>` : `<p class="why">Not checked: left behind.</p>`}</div>`; }).join(""); }
+function dgSettle(m) { (m.dgs || []).forEach(g => { if (g.done) return; g.done = 1; const bad = g.fault >= 0, D = DGK[g.k];
+    if (g.pick === "acc" && bad) { if (Math.random() < .6) { const fine = 12000 + R(29) * 1000; addAdj(`Dangerous goods fine: ${D.name.split(",")[0]} (${g.awb})`, -fine, "other"); g.res = `the authority found the error at ${m.legs[g.leg].b}: fine of ${money(fine, "GBP")}`;
+        if (Math.random() < .4) { try { mxStart(m.ac, "dg", "Dangerous goods incident: hold inspection and authority investigation", 24); g.res += ", and the aircraft is grounded for 24 hours"; } catch (e) {} }
+        addNews("group", `Dangerous goods breach on ${m.ac}`, `A shipment of ${D.what} accepted by Ember Cargo didn't meet the rules. ${g.res[0].toUpperCase() + g.res.slice(1)}.`); } else g.res = "it flew without anyone noticing, this time"; }
+    else if (g.pick === "acc") { (m.xrev = m.xrev || []).push({label: `Dangerous goods handling: ${D.name.split(",")[0]}`, gbp: 2500}); g.res = "handling fee earned"; }
+    else if (bad) g.res = "the right call: the shipper has to fix it"; else g.res = "the paperwork was fine: the shipper has complained"; }); }
+
+// ---------- 2. live animals ----------
+const ANIM = [["racehorses", "Racehorses in jet stalls, with grooms", 12, 18, 14000, ["Groom", "Equine vet"]], ["giraffes", "A pair of giraffes in tall crates for a zoo transfer", 15, 24, 9000, ["Zoo keeper", "Zoo vet"]], ["chicks", "60,000 day-old chicks in ventilated boxes", 24, 30, 11000, ["Hatchery handler"]],
+  ["cattle", "Breeding cattle in livestock pens", 8, 16, 42000, ["Stockman", "Livestock vet"]], ["rhinos", "Two rhinos for a conservation transfer", 15, 22, 7000, ["Conservation vet", "Ranger"]], ["dogs", "Police and rescue dogs in kennels", 15, 22, 1500, ["Dog handler"]]];
+const ANDEST = {racehorses: ["OMDB", "VHHH", "KJFK", "YSSY", "LFPG"], giraffes: ["FAOR", "HKJK", "EDDF", "LIRF"], chicks: ["OMDB", "HKJK", "LTFM", "OEJN"], cattle: ["OERK", "OKBK", "OMDB", "LTAC"], rhinos: ["FAOR", "HKJK", "HTDA"], dogs: ["EDDF", "LFPG", "LEMD", "EHAM"]};
+function buildAnim(call, A) { const [k, what, tmin, tmax, kg, roles] = pick(ANIM), d = pick((ANDEST[k] || []).filter(x => cargoOK(x) && nm(A.base, x) < 4800)) || pick(["OMDB", "EDDF", "LFPG"].filter(cargoOK)); if (!d) return null;
+  const ppl = [{...person(null, 28, 55), role: "Loadmaster"}, ...crewC(roles.length + (k === "racehorses" ? 2 : 0), roles)];
+  const m = cargoLegs(A, call, [[A.base, d, ppl, `Live animals: ${what.toLowerCase()} (${fmtN(kg)} kg) to ${where(d)}`, 150, kg], [d, A.base, [ppl[0]], "Empty back to East Midlands", 0, 0]], "canim", 2, "Live animals", "Live-animal shipper");
+  m.cg = {kind: "anim", what, kg}; animMake(m, k, what, tmin, tmax, [0]); return m; }
+function animMake(m, k, what, tmin, tmax, legs) { m.animals = {k, what, tmin, tmax, legs, set: null};
+  m.notes.push(`Live animals: set the main-deck temperature on the mission card (${tmin} to ${tmax} °C for this load). Fly gently: no more than 25° of bank, climbs and descents under about 1,500 ft a minute and a smooth landing. The animal welfare score comes from the ride.`); }
+function animHTML(m) { const a = m.animals; if (!a) return ""; const live = ["offer", "active"].includes(m.status) && !(m.flown && m.flown[a.legs[0]]);
+  return `<div class="cgbox"><b>Live animals · ${esc(a.what)}</b><p class="why" style="margin:4px 0">Main-deck temperature: ${a.set != null ? `<b>${a.set} °C</b>${a.set < a.tmin || a.set > a.tmax ? " (outside the safe range)" : ""}` : "not set"} · safe range ${a.tmin} to ${a.tmax} °C. Gentle flying: bank 25° max, smooth climbs, descents and landing.${a.welfare != null ? ` · <b>Welfare ${a.welfare}/100</b>` : ""}</p>
+    ${live ? [4, 8, 12, 16, 20, 24, 28].map(t => `<button class="ghost" data-anim="${t}"${a.set === t ? ' aria-pressed="true"' : ""}>${t} °C</button>`).join(" ") : ""}</div>`; }
+function animSettle(m) { const a = m.animals; if (!a || a.welfare != null) return; const rides = a.legs.map(i => (m.ride || {})[i]).filter(Boolean);
+  let w = rides.length ? rides.reduce((s, r) => s + r.score, 0) / rides.length : 80; if (a.set == null) w -= 20; else if (a.set < a.tmin || a.set > a.tmax) w -= 30; a.welfare = Math.max(0, Math.round(w));
+  if (a.welfare >= 85) (m.xrev = m.xrev || []).push({label: "Animal welfare bonus from the shipper", gbp: 4000});
+  else if (a.welfare < 60) addNews("group", "Animal welfare complaint against Ember Cargo", `The shipper of ${a.what.toLowerCase()} reported a rough journey on ${m.ac} (welfare score ${a.welfare}/100).`); }
+
+// ---------- 3. night hub at East Midlands ----------
+const HUBON = [["QTR8121", "Doha"], ["SVA937", "Riyadh"], ["HGO311", "Hong Kong"], ["DHK063", "Leipzig"], ["BCS7MA", "Brussels"], ["UPS217", "Cologne"], ["CLX792", "Luxembourg"], ["ABR2EM", "Dublin"]];
+function hubMake(m) { const L = m.legs[m.legs.length - 1]; if (!L || L.b !== "EGNX" || !(L.freight > 0)) return; const h = X1.hourLon(L.arr); if (!(h >= 21 || h < 5)) return;
+  const cut = L.arr + 60 * 60000, onward = HUBON.slice().sort(() => Math.random() - .5).slice(0, 3).map((x, j) => ({cs: x[0], to: x[1], dep: cut + (15 + j * 25) * 60000, t: Math.round(L.freight / 1000 * (.15 + Math.random() * .15))}));
+  m.hub = {cut, onward}; m.notes.push(`Night hub at East Midlands: ${onward.map(o => `${o.t} t connects to ${o.cs} for ${o.to} at ${tLocal(new Date(o.dep), "Europe/London")}`).join("; ")}. The sort needs about an hour, so arrive on time or the freight misses its flights.`); }
+function hubSettle(m) { const H = m.hub; if (!H || H.done) return; H.done = 1; const i = m.legs.length - 1, arr = (m.flownAt && m.flownAt[i]) || m.legs[i].arr, ready = arr + 60 * 60000;
+  H.missed = H.onward.filter(o => ready > o.dep); if (H.missed.length) { const t = H.missed.reduce((a, o) => a + o.t, 0); (m.xcost = m.xcost || []).push({cat: "Cargo", label: `Missed hub connections: ${t} t rebooked on later flights`, gbp: 3500 * H.missed.length + t * 120});
+    addNews("group", "Freight misses its connections at East Midlands", `${m.legs[i].cs} arrived late into the night sort: ${H.missed.map(o => `${o.t} t for ${o.to}`).join(", ")} missed ${H.missed.length > 1 ? "their flights" : "its flight"}.`); }
+  else (m.xrev = m.xrev || []).push({label: "Night hub: every connection made", gbp: 2500}); }
+
+// ---------- 6. Falcon recovery support ----------
+const FALCON = a => !a.div || ["aviation", "defence", "maint"].includes(a.div);
+function buildRec(call, A) { const cand = AC.filter(a => FALCON(a) && ST.fl && ST.fl[a.reg] && ST.fl[a.reg].mx && ST.fl[a.reg].mx.until > Date.now() + 12 * X1.H); if (!cand.length) return null;
+  const F = pick(cand), at0 = locAny(F.reg) || F.base, at = cargoOK(at0) ? at0 : (Object.keys(AP).filter(cargoOK).sort((x, y) => nm(at0, x) - nm(at0, y))[0]); if (!at) return null;
+  const team = crewC(4, ["Ember Engineering B1 engineer", "Ember Engineering B1 engineer", "Engine specialist", "Ember Engineering B2 engineer"]), kg = 1600 + 2500;
+  const m = cargoLegs(A, call, [[A.base, at, [{...person(null, 28, 55), role: "Loadmaster"}, ...team], `Falcon recovery support for ${F.reg} (${SECN[appOf(F)]}): a spare PW307D on its stand, ${fmtN(2500)} kg of tooling and four Ember engineers to ${where(at)}${at !== at0 ? `, then by road to ${at0}` : ""}`, 120, kg], [at, A.base, [{...person(null, 28, 55), role: "Loadmaster"}], "The removed engine flown home for repair", 0, 1600]], "crec", 1, "Falcon recovery support", `${SECN[appOf(F)]} (${F.reg})`);
+  m.cg = {kind: "rec", reg: F.reg, at: at0, kg}; m.notes.push(`${F.reg} is out of service (${ST.fl[F.reg].mx.reason}). Get the engine and team there and it returns to service about a day sooner.`); return m; }
+
+// ---------- 7. disaster response across the group ----------
+const DISAS = [["Earthquake in central Italy", "LIRF", null], ["Floods in the Rhineland", "EDDK", null], ["Storm and flooding in North West England", "EGCC", "G-EMHA"], ["Landslides in western Norway", "ENBR", "LN-EMH"], ["Wildfires on Rhodes", "LGRP", null], ["Earthquake in western Turkey", "LTBJ", null], ["Floods in southern Spain", "LEMG", null]];
+function disNew() { const [name, apt, heli] = pick(DISAS.filter(d => AP[d[1]])); const roles = {cargo: 0, medical: 0, defence: 0}; if (heli && AC.some(a => a.reg === heli)) roles.heli = 0;
+  ST.dis = {id: Date.now(), name, apt, heli, roles, start: Date.now(), until: Date.now() + 4 * X1.D}; addNews("group", `Disaster response: ${name}`, `Ember Group activates its disaster plan. Ember Cargo flies a field hospital, Ember Medical evacuates patients, Ember Defence evacuates citizens${heli ? " and Ember Air Ambulance flies local rescues" : ""}. The jobs come up as call-outs in each division over the next four days.`); toast(`Disaster response: ${name}. Jobs are coming up in every division.`); save(); }
+function disTick() { const D = ST.dis, now = Date.now();
+  if (D && !D.over && (now > D.until || Object.values(D.roles).every(Boolean))) { D.over = now; const done = Object.values(D.roles).filter(Boolean).length, all = Object.keys(D.roles).length, pct = Math.round(done / all * 100);
+    if (done === all) { addAdj(`Disaster response complete: ${D.name}`, 50000, "contract"); ST.disDone = (ST.disDone || 0) + 1; }
+    addNews("group", `Disaster response ${done === all ? "complete" : "ends"}: ${D.name}`, `${done} of ${all} division tasks flown (${pct}%).${done === all ? " A £50,000 grant from the government and aid partners." : ""}`); save(); }
+  if ((!D || (D.over && now - D.over > 10 * X1.D)) && Math.random() < 1 / 1100) disNew(); }
+function disRole(A) { return !A ? null : A.div === "cargo" ? "cargo" : !A.div ? "medical" : A.div === "defence" ? "defence" : A.div === "heli" ? (ST.dis && ST.dis.heli === A.reg ? "heli" : null) : null; }
+function buildDis(call, A) { const D = ST.dis, role = disRole(A); if (!D || D.over || !role || D.roles[role] == null || D.roles[role]) return null; const d = D.apt; let m = null;
+  if (role === "cargo") { const at = cargoOK(d) ? d : Object.keys(AP).filter(cargoOK).sort((x, y) => nm(d, x) - nm(d, y))[0];
+    m = cargoLegs(A, call, [[A.base, at, [{...person(null, 28, 55), role: "Loadmaster"}, ...crewC(2, ["Ember Medical field hospital lead", "Aid agency logistician"])], `Disaster response (${D.name}): a field hospital, generators and water units, 68,000 kg, to ${where(at)}`, 150, 68000], [at, A.base, [{...person(null, 28, 55), role: "Loadmaster"}], "Empty back to East Midlands", 0, 0]], "crelief", 1, "Disaster response: field hospital", "Ember Group disaster response"); m.cg = {kind: "relief", d: at, kg: 68000}; }
+  else if (role === "medical") { if (!rwOK(d)) return null; const team = [{...person(null, 32, 60), role: "Flight doctor"}, {...person(null, 26, 55), role: "Flight nurse"}], pts = [{...person(null, 20, 80), role: "Patient"}, {...person(null, 20, 80), role: "Patient"}];
+    m = mkMission(A, call, [[A.base, d, team, `Disaster response (${D.name}): medical team to ${where(d)}`, 120], [d, A.base, [...pts, ...team], `Two injured patients evacuated home from the disaster zone`, 0]], "rep", 1); m.label = "Disaster response: patient evacuation"; m = post(m, A); }
+  else if (role === "defence") { if (!rwOK(d)) return null; const sec = [{...person(null, 30, 50), role: "Consular officer"}], civ = Array.from({length: 10 + R(4)}, () => ({...person(null, 4, 80), role: "Evacuee"}));
+    m = mkMission(A, call, [[A.base, d, sec, `Disaster response (${D.name}): consular team to ${where(d)}`, 150], [d, A.base, [...civ, ...sec], `${civ.length} stranded citizens evacuated home`, 0]], "evac", 1); m.div = A.div; m.ref = m.ref.replace(/^EMM/, "EMD"); m.label = "Disaster response: citizen evacuation"; m.client = "Foreign Office crisis centre"; m = post(m, A); }
+  else if (role === "heli") { m = buildHeli("hems", call, A); if (m) { m.label = "Disaster response: local rescue"; m.notes.push(`Part of the ${D.name} response: roads are cut, so the helicopter is the only way in.`); } }
+  if (m) { m.dis = D.id; m.disRole = role; } return m; }
+
+// ---------- 8. supply-chain stock levels ----------
+const SUP = () => { ST.sup = ST.sup || {eng: 80, med: 80, t: Date.now()}; return ST.sup; };
+function supTick() { const S = SUP(), h = (Date.now() - S.t) / X1.H; if (h < .25) return; S.eng = Math.max(0, S.eng - h * .06); S.med = Math.max(0, S.med - h * .06); S.t = Date.now();
+  ["eng", "med"].forEach(k => { if (S[k] < 30 && !S["warn" + k]) { S["warn" + k] = 1; addNews("group", `${k === "eng" ? "Engineering stores" : "Medical kit stocks"} running low`, `Stock is at ${Math.round(S[k])}%. Fly an Ember Cargo ${k === "eng" ? "parts collection" : "medical supplies"} job to restock, or the ${k === "eng" ? "AOG jobs" : "medical missions"} start to suffer.`); } if (S[k] >= 40) S["warn" + k] = 0; }); }
+{ const _ep = engPost; engPost = function (m, A) { const r = _ep.apply(this, arguments); try { if (r && r.aog && SUP().eng < 30) { (r.xcost = r.xcost || []).push({cat: "Parts", label: "Stores shortage: part bought outside at short notice", gbp: 3000}); shiftLegs(r, 0, 45 * 60000); r.notes.push(`Engineering stores at ${Math.round(SUP().eng)}%: the part has to be bought outside, 45 minutes later and £3,000 dearer. An Ember Cargo parts collection would restock the stores.`); } } catch (e) {} return r; }; }
+
+// ---------- build hook, card, settlement ----------
+{ const _b = build; build = function (type, call, A_, retry) { const A = A_ || ac(); let m = null;
+    try { if (ST.dis && !ST.dis.over && (type === "any") && disRole(A) && Math.random() < .55) m = buildDis(call, A);
+      if (!m && A && A.div === "cargo") { let t = type; if (t === "any") { const S = SUP(), r = Math.random(); t = S.eng < 40 && r < .35 ? "cparts" : S.med < 40 && r < .7 ? "cmed" : r < .08 ? "canim" : r < .14 ? "crec" : "any"; }
+        if (t === "canim") m = buildAnim(call, A); else if (t === "crec") m = buildRec(call, A); else if (t !== "any" && t !== type) m = buildCargo(t, call, A);
+        if (m) { m = post(m, A); } } } catch (e) { console.error(e); m = null; }
+    if (!m) m = _b(["canim", "crec"].includes(type) ? "any" : type, call, A_, retry);
+    try { if (m && m.div === "cargo") { if (!m.animals && m.cg && /horse/.test(m.cg.what || "")) animMake(m, "racehorses", m.cg.what, 12, 18, [0]); if (!m.dgs) dgMake(m); if (!m.hub) hubMake(m); }
+      if (m && !m.div && m.legs.some(hasPatient) && SUP().med < 30) { (m.xcost = m.xcost || []).push({cat: "Medical", label: "Medical kit shortage: emergency consumables bought locally", gbp: 900}); m.notes.push(`Medical kit stocks at ${Math.round(SUP().med)}%: some consumables had to be bought locally at a premium. An Ember Cargo medical supplies job would restock the bases.`); } } catch (e) { console.error(e); }
+    return m; }; }
+{ const _rh = realismHTML; realismHTML = function (m) { let h = _rh(m); try { if (m) { h += dgHTML(m) + animHTML(m);
+      if (m.hub) h += `<div class="cgbox"><b>Night hub at East Midlands</b><p class="why" style="margin:4px 0">${m.hub.onward.map(o => `${o.t} t → ${esc(o.cs)} ${esc(o.to)} ${tLocal(new Date(o.dep), "Europe/London")}`).join(" · ")}. Freight must be on the ground by ${tLocal(new Date(m.hub.onward[0].dep - 60 * 60000), "Europe/London")}.${m.hub.missed ? ` <b>${m.hub.missed.length ? `${m.hub.missed.length} connection${m.hub.missed.length > 1 ? "s" : ""} missed` : "All connections made"}</b>` : ""}</p></div>`;
+      if (m.dis && ST.dis && ST.dis.id === m.dis) h += `<div class="cgbox"><b>Disaster response · ${esc(ST.dis.name)}</b><p class="why" style="margin:4px 0">One of the group's tasks: ${Object.entries(ST.dis.roles).map(([k, v]) => `${{cargo: "Cargo field hospital", medical: "Medical evacuation", defence: "Defence evacuation", heli: "Air Ambulance rescues"}[k]} ${v ? "✓" : "…"}`).join(" · ")}</p></div>`; } } catch (e) {} return h; }; }
+document.addEventListener("click", e => { const b = e.target.closest("[data-dg],[data-anim]"); if (!b || !CUR) return; const m = CUR;
+  if (b.dataset.dg) { const [n, v] = b.dataset.dg.split(":"), g = m.dgs && m.dgs[+n]; if (!g || g.pick) return; g.pick = v; }
+  else if (m.animals) m.animals.set = +b.dataset.anim;
+  save(); renderCard(m); });
+{ const _af = afterFlight; afterFlight = function (m) { const r = _af.apply(this, arguments); try { if (m && m.status === "done" && !m.x101) { m.x101 = 1;
+      if (m.dgs) dgSettle(m); if (m.animals) animSettle(m); if (m.hub) hubSettle(m);
+      if (m.dis && ST.dis && ST.dis.id === m.dis && m.disRole) { ST.dis.roles[m.disRole] = Date.now(); disTick(); }
+      const S = SUP(); if (m.cg && m.cg.kind === "parts") S.eng = Math.min(100, S.eng + 40); if (m.cg && m.cg.kind === "med") S.med = Math.min(100, S.med + 40); if (m.div === "maint") S.eng = Math.max(0, S.eng - 2); if (!m.div && m.legs.some(hasPatient)) S.med = Math.max(0, S.med - 1.5);
+      if (m.cg && m.cg.kind === "rec") { const f = ST.fl[m.cg.reg]; if (f && f.mx) { f.mx.until = Math.max(Date.now() + 2 * X1.H, f.mx.until - 24 * X1.H); addNews("group", `${m.cg.reg} back sooner thanks to Ember Cargo`, `The spare engine and team flown out by ${m.ac} cut about a day off the repair at ${m.cg.at}.`); } }
+      achTick(); save(); } } catch (e) { console.error(e); } return r; }; }
+{ const _oe = outcomeExtra; outcomeExtra = function (m, o) { const r = _oe(m, o); try {
+      (m.dgs || []).forEach(g => { const bad = g.fault >= 0; if (g.pick === "acc" && bad) { o.score -= 15; o.notes.push("Dangerous goods with faulty paperwork were accepted."); } else if (g.pick === "rej" && !bad) { o.score -= 4; o.notes.push("A valid dangerous goods shipment was rejected."); } else if (g.pick) { o.score += 3; o.notes.push("Dangerous goods checked correctly."); } else { o.score -= 3; o.notes.push("A dangerous goods shipment was never checked."); } });
+      if (m.animals && m.animals.welfare != null) { o.score += m.animals.welfare >= 85 ? 4 : m.animals.welfare < 60 ? -10 : 0; o.notes.push(`Animal welfare ${m.animals.welfare}/100.`); }
+      if (m.hub && m.hub.missed) o.notes.push(m.hub.missed.length ? `${m.hub.missed.length} hub connection${m.hub.missed.length > 1 ? "s" : ""} missed at East Midlands.` : "Every hub connection made.");
+    } catch (e) {} return r; }; }
+
+// ---------- 14. achievements for every division ----------
+const ACH = [];
+const achA = (id, div, title, desc, fn) => ACH.push({id, div, title, desc, fn});
+const achDone = () => ST.log.filter(m => m.status === "done" && (!m.pilot || m.pilot === ST.pilot));
+const achCnt = (L, f) => L.filter(f).length;
+achA("med1", "medical", "First Patient", "Fly your first patient for Ember Medical", L => [achCnt(L, m => !m.div && m.legs.some(hasPatient)), 1]);
+achA("med100", "medical", "Hundred Lives", "Fly 100 patient missions", L => [achCnt(L, m => !m.div && m.legs.some(hasPatient)), 100]);
+achA("medpaed", "medical", "Little Lives", "Fly 5 paediatric retrievals", L => [achCnt(L, m => m.type === "paed"), 5]);
+achA("medbio", "medical", "Sealed Pod", "Fly a biocontainment transfer", L => [achCnt(L, m => m.type === "bio"), 1]);
+achA("avn1", "aviation", "First Charter", "Fly your first Ember Aviation charter", L => [achCnt(L, m => m.div === "aviation"), 1]);
+achA("avnsport", "aviation", "Away Day", "Fly 5 sports team away trips", L => [achCnt(L, m => m.sport), 5]);
+achA("avnmgd", "aviation", "Trusted With the Keys", "Fly 5 managed-aircraft trips", L => [achCnt(L, m => m.mgd), 5]);
+achA("def1", "defence", "First Tasking", "Fly your first Ember Defence tasking", L => [achCnt(L, m => m.div === "defence"), 1]);
+achA("defnato", "defence", "On the Package", "Fly 3 NATO exercise slots", L => [achCnt(L, m => m.natoId), 3]);
+achA("defevac", "defence", "Bring Them Home", "Fly 5 evacuations", L => [achCnt(L, m => m.div === "defence" && m.type === "evac"), 5]);
+achA("heli1", "heli", "First Scene", "Fly your first scene response", L => [achCnt(L, m => m.div === "heli" && m.type === "hems"), 1]);
+achA("helihoist", "heli", "On the Wire", "Fly 3 hoist or winch rescues", L => [achCnt(L, m => m.winch), 3]);
+achA("helilz", "heli", "Good Spot", "Choose a hazard-free landing site 10 times", L => [achCnt(L, m => m.lz && m.lz.pick != null && !m.lz.bad && m.lz.opts[m.lz.pick].risk <= 1), 10]);
+achA("eng1", "maint", "First AOG", "Fly your first Ember Engineering job", L => [achCnt(L, m => m.div === "maint"), 1]);
+achA("engboro", "maint", "Sharp Eyes", "Judge 5 borescope or strike inspections correctly", L => [achCnt(L, m => (m.boro && m.boro.ok) || (m.strk && m.strk.ok)), 5]);
+achA("eng25", "maint", "Back in Service", "Fly 25 Engineering jobs", L => [achCnt(L, m => m.div === "maint"), 25]);
+achA("cg1", "cargo", "First Freight", "Fly your first Ember Cargo job", L => [achCnt(L, m => m.div === "cargo"), 1]);
+achA("cg100t", "cargo", "Hundred Tonnes", "Move 100 tonnes of freight", L => [Math.round(L.filter(m => m.div === "cargo").reduce((a, m) => a + m.legs.reduce((s, x) => s + (x.freight || 0), 0), 0) / 1000), 100]);
+achA("cg1000t", "cargo", "Heavy Lifter", "Move 1,000 tonnes of freight", L => [Math.round(L.filter(m => m.div === "cargo").reduce((a, m) => a + m.legs.reduce((s, x) => s + (x.freight || 0), 0), 0) / 1000), 1000]);
+achA("cgrelief", "cargo", "Lifeline", "Fly your first relief flight", L => [achCnt(L, m => m.cg && m.cg.kind === "relief"), 1]);
+achA("cgparts", "cargo", "Stores Run", "Fly 10 parts collections for Engineering", L => [achCnt(L, m => m.cg && m.cg.kind === "parts"), 10]);
+achA("cgdg", "cargo", "By the Book", "Check 10 dangerous goods shipments correctly", L => [L.reduce((a, m) => a + (m.dgs || []).filter(g => g.pick && ((g.pick === "acc") === (g.fault < 0))).length, 0), 10]);
+achA("cganim", "cargo", "Gentle Hands", "Score 85 or more for animal welfare 3 times", L => [achCnt(L, m => m.animals && m.animals.welfare >= 85), 3]);
+achA("cghub", "cargo", "Night Sort", "Make every hub connection on 5 night flights", L => [achCnt(L, m => m.hub && m.hub.missed && !m.hub.missed.length), 5]);
+achA("grpdis", "group", "All Hands", "Complete a disaster response with every division", () => [ST.disDone || 0, 1]);
+achA("grpall", "group", "Whole Group", "Fly at least one job in all six divisions", L => [["medical", "aviation", "defence", "heli", "maint", "cargo"].filter(d => L.some(m => (m.div || "medical") === d)).length, 6]);
+function achTick() { try { const L = achDone(); ST.ach = ST.ach || {}; const k = ST.pilot || "p"; ST.ach[k] = ST.ach[k] || {}; const got = ST.ach[k];
+    ACH.forEach(a => { if (got[a.id]) return; const [v, t] = a.fn(L); if (v >= t) { got[a.id] = Date.now(); toast(`Achievement: ${a.title}`); addNews("group", `Achievement unlocked: ${a.title}`, `${pilotName(ST.pilot)}: ${a.desc}.`); } }); } catch (e) { console.error(e); } }
+function achHTML() { const L = achDone(), got = ((ST.ach || {})[ST.pilot || "p"]) || {}, n = ACH.filter(a => got[a.id]).length;
+  const groups = [["medical", "Ember Medical"], ["aviation", "Ember Aviation"], ["defence", "Ember Defence"], ["heli", "Ember Air Ambulance"], ["maint", "Ember Engineering"], ["cargo", "Ember Cargo"], ["group", "Ember Group"]];
+  return `<p class="why">${n} of ${ACH.length} unlocked.</p>` + groups.map(([d, t]) => `<h4 style="margin:10px 0 6px;color:${SECCOL[d] || "var(--ink)"}">${t}</h4><div class="x1-ach">${ACH.filter(a => a.div === d).map(a => { const [v, tt] = a.fn(L), ok = !!got[a.id];
+      return `<div class="x1-a${ok ? " on" : ""}" style="--c:${SECCOL[d] || "#8A8F9C"}"><b>${ok ? "★" : "☆"} ${esc(a.title)}</b><small>${esc(a.desc)}</small><div class="x1-p"><i style="width:${Math.min(100, v / tt * 100)}%"></i></div><small>${fmtN(Math.min(v, tt))} / ${fmtN(tt)}</small></div>`; }).join("")}</div>`).join(""); }
+document.head.insertAdjacentHTML("beforeend", `<style>.x1-ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.x1-a{border-radius:12px;padding:10px 12px;background:var(--fill);display:flex;flex-direction:column;gap:3px;opacity:.8}.x1-a.on{opacity:1;box-shadow:inset 3px 0 0 var(--c)}.x1-a b{font-size:13.5px}.x1-a small{color:var(--mute);font-size:12px}.x1-p{height:5px;border-radius:3px;background:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12));overflow:hidden}.x1-p i{display:block;height:100%;background:var(--c)}</style>`);
+{ const _rc = renderCareer; renderCareer = function () { const r = _rc.apply(this, arguments); try { let el = $("x1Ach"); if (!el) { const host = $("carBadges"); if (!host) return r; host.insertAdjacentHTML("afterend", `<h3 class="fsub">Division achievements</h3><div id="x1Ach"></div>`); el = $("x1Ach"); } el.innerHTML = achHTML(); } catch (e) { console.error(e); } return r; }; }
+
+// ---------- home: disaster and stock levels ----------
+{ const _rh = renderHome; renderHome = function () { _rh(); try { const g = document.querySelector("#pane-home .u-grid"); if (!g) return; const S = SUP(), D = ST.dis, bar = (k, v) => `<div style="flex:1;min-width:200px"><small class="why">${k} · ${Math.round(v)}%</small><div class="x1-p" style="height:8px;--c:${v < 30 ? "var(--red)" : v < 50 ? "#C77700" : "#1E9E4A"}"><i style="width:${v}%"></i></div></div>`;
+      const dis = D && !D.over ? `<div class="x96-r" style="grid-column:1/-1;box-shadow:inset 3px 0 0 var(--red)"><b>Disaster response · ${esc(D.name)} · until ${esc(fmt(new Date(D.until), "Europe/London", {weekday: "short", day: "numeric", month: "short"}))}</b><small>${Object.entries(D.roles).map(([k, v]) => `${{cargo: "Cargo: field hospital", medical: "Medical: patient evacuation", defence: "Defence: citizen evacuation", heli: "Air Ambulance: local rescues"}[k]} ${v ? "✓ flown" : "· waiting"}`).join(" · ")}. The jobs come up as call-outs in each division; fly them all for a £50,000 grant.</small></div>` : "";
+      g.insertAdjacentHTML("beforeend", `<section class="u-card glass" style="grid-column:1/-1"><div class="u-ch"><h3>Group supply chain</h3><span class="why">Ember Cargo keeps the other divisions stocked</span></div><div class="x96-l">${dis}<div class="x96-r" style="grid-column:1/-1"><div style="display:flex;gap:16px;flex-wrap:wrap">${bar("Engineering stores", S.eng)}${bar("Medical kit", S.med)}</div><small>Stocks run down every day and with every job. A Cargo parts collection restocks Engineering; a medical supplies job restocks Medical. Below 30%, AOG jobs and medical missions cost more and take longer.</small></div></div></section>`); } catch (e) { console.error(e); } }; }
+setInterval(() => { try { if (!LOADED) return; supTick(); disTick(); } catch (e) {} }, 5 * 60000);
+POSTLOAD.push(() => setTimeout(() => { try { supTick(); disTick(); achTick(); } catch (e) {} }, 6000));
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.99.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.00");
+const APPVER = () => (window.NL_APPVERSION || "2.0.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.01");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

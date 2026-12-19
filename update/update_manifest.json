@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.99.0",
-  "displayVersion": "1.00",
+  "version": "2.0.0",
+  "displayVersion": "1.01",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "1.00: removed the in-flight fuel monitor and minimum-fuel warning",
+  "notes": "1.01: dangerous goods, live animals, night hub, Falcon recovery, disaster response, supply chain, achievements",
   "released": "2026-12-19"
 }

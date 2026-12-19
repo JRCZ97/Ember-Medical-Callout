@@ -3,6 +3,18 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.01
+Ember Cargo:
+- **Dangerous goods acceptance:** lithium batteries, dry ice and radioactive isotopes for hospitals come with paperwork on the mission card. Check each line against the rules and accept or reject it before the leg departs. Accepting a bad shipment can bring a fine of £12,000 to £40,000 and sometimes a 24-hour grounding. Rejecting a good one upsets the shipper.
+- **Live animals:** racehorses, giraffes, day-old chicks, cattle, rhinos and working dogs. Set the main-deck temperature for the load and fly gently. The animal welfare score comes from your ride quality, with a bonus at 85 or more.
+- **Night hub at East Midlands:** freight arriving at night connects to onward flights in the sort. Arrive late and it misses them; make every connection for a bonus.
+- **Falcon recovery support:** when an Ember Falcon is out of service, Cargo flies a spare engine, tooling and four engineers to it. The Falcon comes back about a day sooner.
+
+Across the group:
+- **Disaster response:** now and then a major event starts a four-day operation. Cargo flies a field hospital, Medical evacuates patients, Defence evacuates citizens and, when it's in range, Air Ambulance flies local rescues. Fly every part for a £50,000 grant.
+- **Supply chain:** Engineering stores and Medical kit run down every day and with every job. Cargo parts collections and medical supplies jobs restock them. Below 30%, AOG jobs cost more and start later, and medical missions buy consumables locally. Stock levels are on the home page.
+- **Achievements:** 26 achievements across all six divisions and the group, with progress bars, in Career.
+
 ## 1.00
 - **Removed: in-flight fuel monitor and minimum-fuel warning.** The fuel monitor panel in the EFB and the Ember Ops "below final reserve" and minimum-fuel calls were not calculating correctly, so they're gone. Missions are no longer marked down for it. Planned fuel on the mission card and load sheet is unchanged.
 
