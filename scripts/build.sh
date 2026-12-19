@@ -19,10 +19,11 @@ rm -rf dist && neu build --release
 # auto-update files, read by the app from GitHub
 cp dist/EmberMedicalCallout/resources.neu "$ROOT/update/resources.neu"
 node -e "
-const fs = require('fs');
+const fs = require('fs'), buf = fs.readFileSync('$ROOT/update/resources.neu');
 fs.writeFileSync('$ROOT/update/update_manifest.json', JSON.stringify({
   applicationId: '$APPID', version: '$VERSION', displayVersion: '$DISPLAY',
   resourcesURL: 'https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu',
+  size: buf.length, sha256: require('crypto').createHash('sha256').update(buf).digest('hex'),
   notes: process.argv[1], released: new Date().toISOString().slice(0, 10)
 }, null, 2) + '\n');" "$NOTES"
 # full Windows download

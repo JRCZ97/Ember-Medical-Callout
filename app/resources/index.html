@@ -2103,7 +2103,7 @@ async function backupNow(auto) {
 async function restoreFrom(text) {
   let j; try { j = JSON.parse(text); } catch (e) { toast("That file isn't an Ember Medical backup."); return; }
   if (!j || j.app !== "EmberMedicalCallout" || !j.state || !Array.isArray(j.state.log)) { toast("That file isn't an Ember Medical backup."); return; }
-  ST = j.state; save(); toast(`Restored the backup from ${dLocal(new Date(j.at), "Europe/London")}. Reloading…`); setTimeout(() => location.reload(), 1200);
+  ST = j.state; save(); toast(`Restored the backup from ${dLocal(new Date(j.at), "Europe/London")}. Reloading…`); setTimeout(() => appReload(), 1200);
 }
 async function restorePick() {
   if (!DESK) { const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json"; inp.onchange = () => { const f = inp.files[0]; if (f) f.text().then(restoreFrom); }; inp.click(); return; }
@@ -6288,13 +6288,13 @@ function impMerge() {
   const lt = new Set((ST.landings || []).map(l => l.t)); ST.landings = (ST.landings || []).concat((P.S.landings || []).filter(l => l && !lt.has(l.t))).sort((a, b) => a.t - b.t).slice(-3000);
   logTrim(); save(); $("impDlg").hidden = true; IMP = null;
   addNews("ember", `${P.add.length} earlier flights restored`, `Flights from ${dLocal(new Date(P.first), "Europe/London")} to ${dLocal(new Date(P.last), "Europe/London")} were added from a previous save.`);
-  toast(`Added ${P.add.length} flights from the previous save. Reloading…`); setTimeout(() => location.reload(), 1200);
+  toast(`Added ${P.add.length} flights from the previous save. Reloading…`); setTimeout(() => appReload(), 1200);
 }
 async function impReplace() {
   const P = IMP; if (!P) return; try { await backupNow(true); } catch (e) {}
   const S = P.S; S.reset051 = S.reset051 || 1; S.offer = null; S.active = null; (S.log || []).forEach(m => { if (["offer", "active"].includes(m.status)) m.status = "abandoned"; });
   ST = Object.assign({}, ST, S); logTrim(); save(); $("impDlg").hidden = true;
-  toast(`Replaced your save with ${P.name || "the previous save"}. Reloading…`); setTimeout(() => location.reload(), 1500);
+  toast(`Replaced your save with ${P.name || "the previous save"}. Reloading…`); setTimeout(() => appReload(), 1500);
 }
 document.addEventListener("click", e => { let b; const g = s => e.target.closest(s);
   if ((b = g("[data-ferry]"))) { ferryStart(b.dataset.ferry); return; }
@@ -6707,7 +6707,7 @@ async function goodGet(key) { try { return JSON.parse(await Neutralino.storage.g
 async function goodPut(key) { if (!DESK || !LOADED) return; try { await Neutralino.storage.setData(key, JSON.stringify({at: Date.now(), ver: DISPVER(), state: ST})); } catch (e) {} }
 function bannerShow(html) { let b = $("saveBan"); if (!b) { document.body.insertAdjacentHTML("beforeend", `<div id="saveBan" role="alert" style="position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:80;max-width:min(720px,94vw);background:var(--glass2,#fff);backdrop-filter:blur(18px);border:2px solid var(--tint);border-radius:16px;padding:12px 16px;box-shadow:0 12px 40px rgba(0,0,0,.3)"></div>`); b = $("saveBan"); } b.innerHTML = html; b.hidden = false; }
 function bannerHide() { const b = $("saveBan"); if (b) b.hidden = true; }
-async function restoreSnap(key) { const g = await goodGet(key); if (!g || !g.state) { toast("Nothing to restore."); return; } ST = Object.assign({}, g.state, {lastRunVer: DISPVER()}); save(); toast(`Restored your save from ${dLocal(new Date(g.at), "Europe/London")}. Reloading…`); setTimeout(() => location.reload(), 1200); }
+async function restoreSnap(key) { const g = await goodGet(key); if (!g || !g.state) { toast("Nothing to restore."); return; } ST = Object.assign({}, g.state, {lastRunVer: DISPVER()}); save(); toast(`Restored your save from ${dLocal(new Date(g.at), "Europe/London")}. Reloading…`); setTimeout(() => appReload(), 1200); }
 POSTLOAD.push(() => { if (!DESK) return; setTimeout(async () => {
   const good = await goodGet(GOODKEY), pre = await goodGet(PREKEY), n = ST.log.length, gn = good && good.state ? (good.state.log || []).length : 0;
   const shrunk = good && gn > 0 && (n === 0 || (gn >= 10 && n < gn * .5));
@@ -9343,9 +9343,18 @@ document.head.insertAdjacentHTML("beforeend", `<style>.app.u2 aside.side{top:0!i
 // ==================== 1.09: helicopter icon on the live map for Air Ambulance ====================
 document.head.insertAdjacentHTML("beforeend", `<style>.plane.heli .x109r{animation:x109spin .45s linear infinite}@keyframes x109spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.plane.heli .x109r{animation:none}}</style>`);
 
+// ==================== 1.10: safer updates. The new version is checked (size and fingerprint) before it's written, and the app restarts as soon as it's idle, because pages reloaded before a restart read the new file with the old index ====================
+function appReload() { try { if (installed && DESK) { save(); Neutralino.app.restartProcess(); return; } } catch (e) {} location.reload(); }
+function updIdle() { try { return !ST.active && !(XP && XP.air); } catch (e) { return false; } }
+let UPDT = null;
+function updAutoRestart() { if (UPDT) return; const go = () => { UPDT = null; if (!updIdle()) { UPDT = setTimeout(go, 30000); return; }
+    toast("Update installed. Restarting in 10 seconds to finish it…"); UPDT = setTimeout(() => { if (updIdle()) { try { save(); } catch (e) {} Neutralino.app.restartProcess(); } else { UPDT = null; updAutoRestart(); } }, 10000); };
+  UPDT = setTimeout(go, 1500); }
+window.addEventListener("keydown", e => { if (!installed || !DESK) return; const k = e.key; if (k === "F5" || ((e.ctrlKey || e.metaKey) && (k === "r" || k === "R"))) { e.preventDefault(); e.stopPropagation(); appReload(); } }, true);
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.8.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.09");
+const APPVER = () => (window.NL_APPVERSION || "2.9.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.10");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
@@ -9362,12 +9371,14 @@ async function checkUpdates(manual) {
     if (!res.ok) throw new Error("download failed");
     const buf = await res.arrayBuffer();
     if (buf.byteLength < 50000) throw new Error("download too small");
+    if (man.size && buf.byteLength !== man.size) throw new Error("download incomplete");
+    if (man.sha256 && window.crypto && crypto.subtle) { const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map(b => b.toString(16).padStart(2, "0")).join(""); if (h !== man.sha256) throw new Error("download didn't match"); }
     try { await backupNow("update"); } catch (e) {}
     try { await goodPut(PREKEY); } catch (e) {}
     const path = `${window.NL_PATH}/resources.neu`;
     try { await Neutralino.filesystem.copy(path, `${path}.bak`, {overwrite: true}); } catch (e) {}
     await Neutralino.filesystem.writeBinaryFile(path, buf);
-    installed = man.displayVersion || man.version; updating = false;
+    installed = man.displayVersion || man.version; updating = false; try { updAutoRestart(); } catch (e) {}
     const notes = man.notes ? ` ${man.notes}` : "";
     $("updTxt").textContent = `Ember Group Services ${man.displayVersion || man.version} has been installed.${notes} Restart to use it.`;
     $("updBtn").hidden = false; $("upd").classList.add("show");

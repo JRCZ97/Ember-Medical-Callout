@@ -3,6 +3,12 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.10
+- **Safer updates.** Fixes the app showing garbled text and losing its layout after an update.
+  - Each download is checked against its exact size and fingerprint before it's installed, so an incomplete or damaged download is never used.
+  - Once an update is installed, the app restarts by itself as soon as you're not on a mission or flying (with a 10-second warning).
+  - Reloading the window (F5 or Ctrl+R) after an update now restarts the app properly instead.
+
 ## 1.09
 - **Helicopter on the live map for Air Ambulance.** When you're flying an Air Ambulance helicopter or mission, the map shows a helicopter with a spinning rotor instead of a jet. It swaps back automatically for jets.
 
