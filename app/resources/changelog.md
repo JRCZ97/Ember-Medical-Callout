@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.03
+- **Fixed: compact window.** It was built before the new layout, so it showed a squashed sidebar, the home page and every panel. It now shows just the live flight panel (map, flight data and the Full window button) in a small always-on-top window, whichever page you were on. Full window brings the normal layout back.
+
 ## 1.02
 Ember Cargo:
 - **ULD fleet tracking:** Ember Cargo owns 140 pallets and containers (ULDs), about 37 to a full 777F load.

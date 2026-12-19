@@ -9237,9 +9237,25 @@ document.addEventListener("click", e => { let b = e.target.closest("[data-uld]")
 setInterval(() => { try { if (LOADED) { uldTick(); peakTick(); } } catch (e) {} }, 10 * 60000);
 POSTLOAD.push(() => setTimeout(() => { try { uldTick(); peakTick(); } catch (e) {} }, 6500));
 
+// ==================== 1.03: compact window works with the new layout ====================
+document.head.insertAdjacentHTML("beforeend", `<style>
+body.compact .u-rail,body.compact .u-top,body.compact .x96-ov{display:none!important}
+body.compact .pane:not(#pane-call){display:none!important}
+body.compact #pane-call>:not(.live):not(#toast):not(style){display:none!important}
+body.compact .app.u2{grid-template-columns:minmax(0,1fr)!important;padding:8px!important;min-height:0}
+body.compact .main{padding:0!important;gap:8px}
+body.compact #pane-call{display:flex!important;flex-direction:column;gap:8px}
+body.compact .live{margin:0}
+body.compact .livetop{flex-wrap:wrap;gap:6px}
+body.compact .livetop .pill2{font-size:12px}
+</style>`);
+// the compact window always shows the live flight, whichever page was open
+{ const b = $("compactBtn"); if (b) b.addEventListener("click", () => setTimeout(() => { if (document.body.classList.contains("compact")) { try { showTab("call"); } catch (e) {} } else { try { renderHome && showTab(ST.tab || "home"); } catch (e) {} } }, 50)); }
+POSTLOAD.push(() => setTimeout(() => { try { if (ST.compact) showTab("call"); } catch (e) {} }, 300));
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.1.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.02");
+const APPVER = () => (window.NL_APPVERSION || "2.2.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.03");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

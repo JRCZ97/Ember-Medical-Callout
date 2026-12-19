@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.1.0",
-  "displayVersion": "1.02",
+  "version": "2.2.0",
+  "displayVersion": "1.03",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "1.02: Ember Cargo ULD fleet tracking and seasonal peaks",
+  "notes": "1.03: compact window fixed for the new layout",
   "released": "2026-12-19"
 }
