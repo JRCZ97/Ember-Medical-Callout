@@ -3,6 +3,21 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.95
+Ember Engineering:
+- **Airworthiness directives:** now and then an AD orders an inspection across a whole aircraft type. AD inspections make up a quarter of jobs for 21 days, with a £20,000 bonus for finishing the target in time.
+- **Volcanic ash:** eruptions at Katla, Hekla, Grímsvötn or Etna bring a week of engine and windscreen inspections near the volcano.
+- **Delivery flights:** fly an acceptance team to the Toulouse or Hamburg factory for an airline's new Airbus or ATR, then on to the airline's home airport.
+- **Insurance surveys:** damage surveys after hail, ground collisions or jet blast, sometimes several aircraft at once.
+- **Aircraft weighing:** weight and balance checks with Ember's platform scales.
+- **Upgrade projects:** Wi-Fi and satcom, avionics and cabin upgrades are offered for the hangar bays.
+- **Part-outs:** buy end-of-life airliners, strip them over about three weeks, stock the store and sell the rest.
+- **Suspect parts:** parts from spares centres occasionally arrive with doubtful paperwork. Quarantine and replace them, or fit them and risk an audit.
+- **Dangerous goods:** fire-extinguisher bottles, oxygen bottles and lithium batteries travel under a shipper's declaration, with only crew and engineers on board.
+- **Mobile workshop containers:** tooling goes by road to multi-day jobs, so the jet flies light.
+- **Avionics bench:** B2 engineers repair air-data computers and weather-radar units in-house.
+- **Night AOG desk:** staff it for £280 a night, or night calls wait about 30 minutes for a callback.
+
 ## 0.94
 - **New Defence aircraft:** 3A-MGA, Ember Defence Monaco, flying for the Government of Monaco from Nice Côte d'Azur (LFMN).
 - **Callsign:** 3AMGA ("Three Alpha Mike Golf Alpha") on every flight, VIP flights included.

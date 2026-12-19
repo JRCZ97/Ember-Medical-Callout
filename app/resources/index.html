@@ -7411,7 +7411,7 @@ Object.assign(LABEL, {fleet: "Ember fleet support", ferry: "Maintenance ferry", 
 const ENG = () => { ST.eng = ST.eng || {}; const E = ST.eng; E.contracts = E.contracts || {}; E.store = E.store || {}; E.staff = E.staff || []; E.follow = E.follow || []; E.saved = E.saved || 0; E.paid = E.paid || {}; return E; };
 // ---------- parts stores, one per Engineering base ----------
 const STOCK = {windscreen: ["Cockpit windscreen", 18000], brake: ["Main-wheel brake assembly", 22000], starter: ["Starter valve", 6500], hyd: ["Hydraulic pump", 14000], apu: ["APU starter generator", 9500], flap: ["Flap actuator", 16000], nws: ["Nose-wheel steering actuator", 12500], adc: ["Air-data computer", 21000], wheel: ["Main-wheel and tyre assembly", 4800], fuelpump: ["Fuel pump and seal kit", 7200]};
-const storeKey = part => /windscreen/.test(part) ? "windscreen" : /brake/.test(part) ? "brake" : /starter valve/.test(part) ? "starter" : /hydraulic pump/.test(part) ? "hyd" : /APU/.test(part) ? "apu" : /flap actuator/.test(part) ? "flap" : /steering/.test(part) ? "nws" : /air-data/.test(part) ? "adc" : /wheel and tyre/.test(part) ? "wheel" : /fuel pump/.test(part) ? "fuelpump" : null;
+const storeKey = part => /weather-radar/.test(part) ? "radar" : /windscreen/.test(part) ? "windscreen" : /brake/.test(part) ? "brake" : /starter valve/.test(part) ? "starter" : /hydraulic pump/.test(part) ? "hyd" : /APU/.test(part) ? "apu" : /flap actuator/.test(part) ? "flap" : /steering/.test(part) ? "nws" : /air-data/.test(part) ? "adc" : /wheel and tyre/.test(part) ? "wheel" : /fuel pump/.test(part) ? "fuelpump" : null;
 const engStore = base => { const E = ENG(); if (!E.store[base]) E.store[base] = Object.fromEntries(Object.keys(STOCK).map(k => [k, 1 + R(2)])); return E.store[base]; };
 const engStock = (base, k) => engStore(base)[k] || 0;
 // ---------- engineer roster, one per Engineering base ----------
@@ -7979,6 +7979,111 @@ renderEngDesk = (f => function () { const r = f.apply(this, arguments); try { co
     eg.insertAdjacentHTML("beforeend", sec("bays", `Hangar bays (${(E.hangar ? 1 : 0) + E.hx.length}/${E.bays} in use)`, hb) + sec("shop", `Repair shop${E.unsv.length ? ` (${E.unsv.length})` : ""}`, shop) + sec("drone", "Drones and customs", dc));
   } catch (e) { console.error(e); } return r; })(renderEngDesk);
 
+// ==================== 0.95: Engineering: airworthiness directives, volcanic ash, delivery flights, insurance surveys, weighing, upgrade projects, part-outs, suspect parts, dangerous goods, mobile workshops, avionics bench, night desk ====================
+DTYPES.maint.push(["camp", "Campaign inspection", 0], ["deliv", "Delivery flight", 0], ["survey", "Insurance survey", 0], ["weigh", "Aircraft weighing", 0]);
+Object.assign(LABEL, {camp: "Campaign inspection", deliv: "Delivery flight", survey: "Insurance survey", weigh: "Aircraft weighing"}); Object.assign(COL, {camp: "#A33B3B", deliv: "#2E6FB5", survey: "#7A5C2E", weigh: "#5E7A5A"});
+STOCK.radar = STOCK.radar || ["Weather-radar transceiver", 19000];
+const AVIONICS = ["adc", "radar"];
+const AL_HUB = {"British Airways": "EGLL", "BA CityFlyer": "EGLC", "easyJet": "EGGW", "Jet2": "EGNM", "Ryanair": "EIDW", "TUI": "EGCC", "Loganair": "EGPF", "Wizz Air": "LHBP", "Aer Lingus": "EIDW", "Lufthansa": "EDDF", "Air France": "LFPG", "SAS": "EKCH", "Norwegian": "ENGM", "KLM": "EHAM", "KLM Cityhopper": "EHAM", "Transavia": "EHAM", "Emirates": "OMDB", "Qatar Airways": "OTHH", "Vueling": "LEBL", "Iberia": "LEMD", "Finnair": "EFHK", "airBaltic": "EVRA", "SWISS": "LSZH", "Austrian": "LOWW", "TAP Air Portugal": "LPPT", "Condor": "EDDF", "Aegean": "LGAV", "LOT Polish Airlines": "EPWA", "Volotea": "LFRS", "ITA Airways": "LIRF", "Widerøe": "ENBO", "Aurigny": "EGJB", "Martinair (KLM Cargo)": "EHAM", "Cargolux": "ELLX"};
+const VOLC = [["Katla", 63.63, -19.05, "Iceland"], ["Hekla", 63.99, -19.67, "Iceland"], ["Grímsvötn", 64.42, -17.33, "Iceland"], ["Etna", 37.75, 14.99, "Italy"]];
+const fee = (m, label, gbp) => { m.feeJob = {label, gbp: Math.round(gbp / 100) * 100}; return m; };
+// ---------- campaigns: airworthiness directives and volcanic ash ----------
+function campTick() { const E = ENG(), now = Date.now();
+  if (E.camp && E.camp.until <= now) { const c = E.camp; if (c.kind === "ad") { if (c.done >= c.target) { addAdj(`AD campaign bonus: ${c.fam} inspections`, 20000, "contract"); addNews("group", `Ember Engineering completes the ${c.fam} AD campaign`, `${c.done} aircraft inspected before the deadline: a £20,000 bonus from the contract airlines.`); } else addNews("group", `AD campaign closes: ${c.done} of ${c.target} inspections`, "The airlines finished the rest with other maintenance companies."); } else addNews("group", `Ash campaign ends`, `${c.done} aircraft inspected after the ${c.volcano} eruption.`); E.camp = null; save(); }
+  if (!E.camp && now - (E.campT || now - 20 * 864e5) > 12 * 864e5 && Math.random() < .04) { E.campT = now;
+    if (Math.random() < .65) { const fams = engAppr().filter(f => f !== "Turboprop"), fam = pick(fams.length ? fams : ["A320"]), what = pick(["the rear pressure bulkhead", "the elevator actuator attachments", "the main landing-gear side braces", "the engine pylon aft mounts", "the wing slat tracks", "the cargo door latches"]);
+      E.camp = {kind: "ad", fam, what, title: `AD ${new Date().getFullYear()}-${String(100 + R(800)).padStart(4, "0")}: inspect ${what} on every ${fam}`, target: 6 + R(5), done: 0, until: now + 21 * 864e5}; addNews("group", `Airworthiness directive: ${E.camp.title}`, `Operators have 21 days. Ember Engineering can take on ${E.camp.target} inspections for its airlines; finish them all in time for a bonus.`); toast(`New airworthiness directive: every ${fam} needs inspecting.`); }
+    else { const [v, la, lo, c] = pick(VOLC); E.camp = {kind: "ash", volcano: v, la, lo, country: c, done: 0, until: now + 7 * 864e5}; addNews("group", `${v} erupts: ash campaign for Ember Engineering`, `Aircraft that flew near the ash cloud need engine borescopes and windscreen checks. Expect a week of inspection work around ${c}.`); toast(`${v} has erupted: ash inspections are coming in.`); }
+    save(); } }
+function engCamp(call, A) { const E = ENG(), c = E.camp; if (!c) return null; let al, alt, pre, stuck;
+  if (c.kind === "ad") { for (let i = 0; i < 40; i++) { [al, alt, pre] = engAirline(); if (famOf(alt) === c.fam) break; } if (famOf(alt) !== c.fam) { const x = pick(AIRL.filter(y => famOf(y[1]) === c.fam)); if (!x) return null; [al, alt, pre] = x; } stuck = aogDest(A, alt); }
+  else { [al, alt, pre] = engAirline(); const L = Object.keys(AP).filter(k => AP[k].la != null && rwOK(k) && AP[k].rw >= acRw(alt) && k !== A.base && (x => x > 0 && x < 550)(dist(c.la, c.lo, AP[k].la, AP[k].lo))); stuck = L.length ? pick(L) : aogDest(A, alt); }
+  if (!stuck) return null; const reg = realReg(al, alt, pre), team = engTeam(A, c.kind === "ash" ? ["ENG", "B1"] : ["B1", "B1"]), wait = 120 + R(4) * 15, job = c.kind === "ad" ? `the AD inspection of ${c.what}` : `an ash inspection after the ${c.volcano} eruption: engine borescopes and windscreens`;
+  const m = aogMission(A, call, "camp", 2, [[A.base, stuck, team, `${c.kind === "ad" ? "Airworthiness directive" : "Volcanic ash"}: ${al} ${alt} ${reg} at ${where(stuck)}, ${job}`, wait], [stuck, A.base, team, "Team flown home after the inspection", 0]], c.kind === "ad" ? "AD inspection" : "Ash inspection",
+    {al, alt, reg, stuck, fault: job, part: c.kind === "ad" ? "inspection kit" : "borescope and inspection kit", kg: 40, pax: 0, cost: 0, slack: 120, eng: team.length, team, fix: wait / 60});
+  m.camp = c.kind; return fee(m, `${al}: ${c.kind === "ad" ? `AD inspection (${c.fam})` : "ash inspection"} on ${reg}`, c.kind === "ad" ? 11000 : 14000); }
+// ---------- delivery flights (Airbus and ATR, from Toulouse or Hamburg) ----------
+function engDeliv(call, A) { let al, alt, pre; for (let i = 0; i < 40; i++) { [al, alt, pre] = engAirline(); if (/^Airbus A3[123]|^Airbus A350|^ATR/.test(alt) && AL_HUB[al]) break; } if (!(/^Airbus A3[123]|^Airbus A350|^ATR/.test(alt) && AL_HUB[al])) return null;
+  const fac = /A321|A320neo|A319/.test(alt) && Math.random() < .6 ? "EDHI" : "LFBO", hub = AL_HUB[al], reg = realReg(al, alt, pre), team = engTeam(A, ["B1", "B2"]), wait = 300 + R(4) * 30;
+  if (!AP[fac] || !AP[hub] || hub === fac) return null;
+  const steps = [[A.base, fac, team, `Delivery: acceptance team flown to the ${fac === "LFBO" ? "Toulouse" : "Hamburg"} factory for ${al}'s new ${alt} ${reg}. Ground run, records and cabin checks before the airline signs`, wait], [fac, hub, team, `Escort flight: the team flies ahead to ${where(hub)}, where the new aircraft is handed over and entered into service`, 30], [hub, A.base, team, "Team flown home", 0]];
+  const m = aogMission(A, call, "deliv", 3, hub === A.base ? steps.slice(0, 2) : steps, "Delivery flight", {al, alt, reg, stuck: fac, fault: `the acceptance of a new ${alt}`, part: "acceptance kit", kg: 25, pax: 0, cost: 0, slack: 240, eng: team.length, team, fix: wait / 60});
+  m.deliv = {fac, hub}; return fee(m, `${al}: delivery acceptance of ${reg}`, 18000 + R(6) * 1000); }
+// ---------- insurance surveys and aircraft weighing ----------
+function engSurvey(call, A) { const [al, alt, pre] = engAirline(), stuck = aogDest(A, alt), why = pick(["a hailstorm", "a ground collision with a catering truck", "a jet-blast incident on the apron", "a hangar door striking a wingtip"]), n = /hail/.test(why) ? 2 + R(3) : 1, team = engTeam(A, ["B1", "B2"]), wait = 90 + n * 45;
+  const regs = Array.from({length: n}, () => realReg(al, alt, pre)), reg = [...new Set(regs)].join(", "), insurer = pick(["Harbour Aviation Underwriters", "Northgate Marine & Aviation", "Celtic Aviation Insurance"]);
+  const m = aogMission(A, call, "survey", 2, [[A.base, stuck, team, `Insurance survey for ${insurer}: ${n} ${al} ${alt}${n > 1 ? "s" : ""} (${reg}) at ${where(stuck)} after ${why}. Damage survey, photographs and a repair estimate`, wait], [stuck, A.base, team, "Surveyors flown home", 0]], "Insurance survey",
+    {al: insurer, alt, reg, stuck, fault: `a damage survey after ${why}`, part: "survey kit and cameras", kg: 30, pax: 0, cost: 0, slack: 180, eng: team.length, team, fix: wait / 60});
+  return fee(m, `${insurer}: damage survey of ${n} aircraft at ${stuck}`, 4500 * n + 3000); }
+function engWeigh(call, A) { const [al, alt, pre] = engAirline(), stuck = aogDest(A, alt), reg = realReg(al, alt, pre), team = engTeam(A, ["B1", "B1"]), wait = 180;
+  const m = aogMission(A, call, "weigh", 3, [[A.base, stuck, team, `Aircraft weighing for ${al}: ${alt} ${reg} at ${where(stuck)}. Platform scales under each wheel, then a new weight and balance report`, wait], [stuck, A.base, team, "Team and scales flown home", 0]], "Aircraft weighing",
+    {al, alt, reg, stuck, fault: "a periodic weight and balance check", part: "aircraft weighing scales", kg: 240, pax: 0, cost: 0, slack: 90, eng: team.length, team, fix: 3});
+  return fee(m, `${al}: weight and balance check on ${reg}`, 6500); }
+{ const _b = build; build = function (type, call, A_, retry) { const A = A_ || ac();
+    if (A && A.div === "maint") { const E = ENG(); let t = type; if (type === "any") t = wpick(["camp", "deliv", "survey", "weigh", "x"], [E.camp ? 25 : 0, 4, 4, 5, E.camp ? 62 : 87]);
+      if (["camp", "deliv", "survey", "weigh"].includes(t)) { try { const m = t === "camp" ? engCamp(call, A) : t === "deliv" ? engDeliv(call, A) : t === "survey" ? engSurvey(call, A) : engWeigh(call, A); if (m) { GO_DEST = null; GO_ROUTE = null; return engPost(m, A); } } catch (e) { console.error(e); } return _b("aog", call, A_, retry); } }
+    return _b(type, call, A_, retry); }; }
+{ const _f = finance; finance = function (m) { const r = _f(m); try { if (m && m.div === "maint" && r && m.feeJob) { const loc = v => v / FX[r.cur], bh = r.bh || 0;
+      r.rev = [{label: m.feeJob.label, v: loc(m.feeJob.gbp)}, {label: `Flying: ${bh.toFixed(1)} block hours at ${money(loc(4200), r.cur)}`, v: loc(bh * 4200)}]; r.revenue = r.rev.reduce((a, x) => a + x.v, 0); r.margin = r.revenue - r.cost; r.pct = r.revenue ? r.margin / r.revenue * 100 : 0; r.gbp = {cost: r.cost * FX[r.cur], revenue: r.revenue * FX[r.cur], margin: r.margin * FX[r.cur]}; } } catch (e) {} return r; }; }
+// ---------- dangerous goods ----------
+AOGF0.push(["a discharged engine fire-extinguisher bottle", "fire-extinguisher bottle", 14, 1, 2], ["a failed crew oxygen bottle", "crew oxygen bottle", 16, 1, 2], ["a swollen lithium main battery", "lithium main battery", 28, 1, 2]); seasonApply();
+const DGP = /fire-extinguisher bottle|oxygen bottle|lithium/;
+// ---------- hooks on every job: DG, suspect parts, mobile workshops, night desk ----------
+{ const _ep = engPost; engPost = function (m, A) { const r = _ep(m, A); try { if (!r || !r.aog) return r; const E = ENG(), now = Date.now();
+      if (DGP.test(r.aog.part || "")) { r.dg = true; r.xcost = (r.xcost || []).concat([{cat: "Parts", label: `Dangerous goods: shipper's declaration and packaging for the ${r.aog.part}`, gbp: 180}]);
+        r.notes.push(`Dangerous goods: the ${r.aog.part} travels under a shipper's declaration in approved packaging, in the hold, with the captain notified (NOTOC). Only crew and engineers on board.`); r.legs.forEach((L, i) => { if (i <= r.aog.leg) L.ppl = (L.ppl || []).filter(p => !/passenger/i.test(p.role || "")); }); }
+      if (r.aog.sup && Math.random() < .06) { r.suspect = {state: "open"}; r.notes.push("Suspect part: the paperwork for the part from the spares centre doesn't match the part number. Decide on the mission card."); }
+      const heavy = /team|engine|recovery|lease/i.test(`${r.type} ${r.label}`) && (r.aog.kg || 0) >= 150; E.cont = E.cont || 0; E.contUse = (E.contUse || []).filter(c => c.until > now);
+      if (heavy && E.cont > E.contUse.length) { const days = Math.max(2, Math.round((r.aog.fix || 24) / 24) + 1); E.contUse.push({apt: r.aog.stuck, until: now + days * 864e5, ref: r.ref}); const kg0 = r.aog.kg; r.aog.kg = 40; r.legs.forEach((L, i) => { if (i <= r.aog.leg && L.cargo) L.cargo = 40; });
+        r.xcost = (r.xcost || []).concat([{cat: "Engineering", label: `Mobile workshop container trucked to ${r.aog.stuck}`, gbp: 3000}]); r.notes.push(`Mobile workshop: a container with the tooling (${kg0} kg) goes to ${r.aog.stuck} by road, so the jet flies light. It stays on site for about ${days} days.`); r.aog.cont = true; }
+      const hr = +fmt(new Date(r.call), "Europe/London", {hour: "numeric", hourCycle: "h23"}); if ((hr >= 22 || hr < 6) && !r.aog.internal) { if (E.nightDesk) r.notes.push("Night desk: the duty manager took the call and had the team moving within minutes."); else { shiftLegs(r, 0, 30 * 60000); r.notes.push("No night desk: the call waited about 30 minutes for a callback before the team was called out."); } }
+    } catch (e) { console.error(e); } return r; }; }
+// suspect parts on the mission card
+{ const _rh = realismHTML; realismHTML = function (m) { let h = _rh(m), x = ""; try { if (m.suspect && (m.status === "active" || m.status === "offer")) { const S = m.suspect;
+      x += `<div class="aogbox"><b>Suspect part</b><p class="why" style="margin:4px 0 6px">${S.state === "open" ? "The Form 1 certificate doesn't match the part number on the box. Quarantine it and get a replacement, or fit it anyway?" : S.state === "quar" ? "Quarantined and reported. A replacement with proper paperwork was rushed out: 45 minutes and the courier cost." : "Fitted despite the paperwork. If it was an unapproved part, expect trouble."}</p>${S.state === "open" ? `<button class="ghost" data-susp="quar">Quarantine and replace</button> <button class="ghost" data-susp="fit">Fit it anyway</button>` : ""}</div>`; } } catch (e) {} return h + x; }; }
+document.addEventListener("click", e => { const b = e.target.closest("[data-susp]"); if (!b || !CUR || !CUR.suspect || CUR.suspect.state !== "open") return; const m = CUR, E = ENG();
+  if (b.dataset.susp === "quar") { m.suspect.state = "quar"; const j = Math.max(0, m.aog.leg); if (!(m.flown && m.flown[j])) shiftLegs(m, j, 45 * 60000); m.xcost = (m.xcost || []).concat([{cat: "Parts", label: "Replacement part with proper paperwork, rushed by courier", gbp: 2400}]); m.notes.push("Suspect part quarantined and reported to the authority."); }
+  else { m.suspect.state = "fit"; if (Math.random() < .4) { E.paperRisk = (E.paperRisk || 0) + 2; addNews("group", "Unapproved part found on an airliner", `A part fitted by Ember Engineering on ${m.aog.reg} has been found to be unapproved. The aircraft is grounded while it's replaced.`); } m.notes.push("Suspect part fitted without proper paperwork."); }
+  save(); renderCard(m); });
+{ const _oe = outcomeExtra; outcomeExtra = function (m, o) { const r = _oe(m, o); try { if (m.suspect) { if (m.suspect.state === "quar") { o.score += 3; o.notes.push("Suspect part quarantined: the right call."); } else if (m.suspect.state === "fit") { o.score -= 8; o.notes.push("Suspect part fitted anyway."); } } } catch (e) {} return r; }; }
+// ---------- upgrade projects in the hangar ----------
+HCHK.push(["Wi-Fi and satcom installation", 12, 3, 95000], ["avionics upgrade (ADS-B and datalink)", 10, 3, 80000]); HX.push(["Wi-Fi and satcom installation", 12, 3, 95000], ["avionics upgrade (ADS-B and datalink)", 10, 3, 80000], ["cabin upgrade with new seats", 9, 3, 70000]);
+// ---------- part-outs: end-of-life airliners stripped for parts ----------
+const POUT = [["Airbus A319", 2001, 420000], ["Airbus A320", 2003, 520000], ["Boeing 737-800", 2004, 560000], ["ATR 72-500", 2002, 260000], ["Embraer 190", 2008, 380000], ["Airbus A321", 2002, 600000]];
+function poutTick() { const E = ENG(), now = Date.now(); if (!E.pofr || E.pofr.until < now) { const [t, y, p] = pick(POUT); E.pofr = {t, y, price: Math.round(p * (.85 + Math.random() * .3) / 5000) * 5000, msn: 1000 + R(4000), until: now + 5 * 864e5}; }
+  (E.pout || []).filter(x => x.until <= now && !x.done).forEach(x => { x.done = true; const base = "EGNX", st = engStore(base), got = []; for (let i = 0; i < 4 + R(3); i++) { const k = pick(Object.keys(STOCK)); st[k] = (st[k] || 0) + 1; got.push(STOCK[k][0]); }
+    addAdj(`Part-out sales: ${x.t} MSN ${x.msn}`, x.value, "contract"); addNews("group", `Part-out finished: ${x.t} MSN ${x.msn}`, `${got.length} parts went into the East Midlands store (${[...new Set(got)].join(", ")}) and the rest sold for ${money(x.value, "GBP")}.`); toast(`Part-out finished: ${money(x.value, "GBP")} in sales.`); });
+  E.pout = (E.pout || []).filter(x => !x.done || now - x.until < 3 * 864e5); }
+// ---------- ticks: campaigns, part-outs, night desk wages ----------
+function nightTick() { const E = ENG(), d = new Date().toISOString().slice(0, 10); if (E.nightDesk && E.nightPaid !== d) { E.nightPaid = d; addAdj("Night AOG desk: duty manager", -280, "crew"); } }
+setInterval(() => { try { campTick(); poutTick(); nightTick(); } catch (e) { console.error(e); } }, 60000);
+POSTLOAD.push(() => setTimeout(() => { try { campTick(); poutTick(); nightTick(); } catch (e) {} }, 7000));
+// ---------- desk ----------
+document.addEventListener("click", e => { let b; const g = s => e.target.closest(s), E = ENG();
+  if ((b = g("[data-poutbuy]")) && E.pofr) { const o = E.pofr; addAdj(`Bought for part-out: ${o.t} MSN ${o.msn}`, -o.price, "invest"); E.pout = (E.pout || []).concat([{...o, until: Date.now() + (18 + R(8)) * 864e5, value: Math.round(o.price * (1.15 + Math.random() * .35) / 1000) * 1000}]); E.pofr = null; poutTick(); save(); renderEngDesk(); toast(`${o.t} bought: teardown takes about three weeks.`); return; }
+  if (g("[data-contbuy]")) { if ((E.cont || 0) >= 2) return; addAdj("Mobile workshop container", -60000, "invest"); E.cont = (E.cont || 0) + 1; save(); renderEngDesk(); toast("Mobile workshop container ready."); return; }
+  if (g("[data-benchbuy]")) { if (E.bench) return; addAdj("Avionics repair bench", -45000, "invest"); E.bench = true; save(); renderEngDesk(); toast("Avionics bench set up at East Midlands."); return; }
+  if ((b = g("[data-bench]"))) { const S = engShop(), u = S.unsv.find(x => x.id === b.dataset.bench); if (!u) return; const b2 = engStaff(u.base).find(s => !engBusy(s, Date.now()) && lics(s).includes("B2")); if (!b2) { toast(`No rested B2 engineer at ${u.base} for the bench.`); return; }
+    b2.hangarUntil = Date.now() + 864e5; b2.jobs = (b2.jobs || 0) + 1; addAdj(`Bench repair: ${STOCK[u.k][0]} ${u.sn}`, -Math.round(STOCK[u.k][1] * .15), "parts"); S.ovh.push({k: u.k, sn: u.sn, base: u.base, n: u.n + 1, until: Date.now() + 2 * 864e5}); S.unsv = S.unsv.filter(x => x !== u); save(); renderEngDesk(); toast(`${b2.t} ${b2.n} repairs ${u.sn} on the bench: back in 2 days.`); return; }
+});
+document.addEventListener("change", e => { const t = e.target; if (t && t.id === "engNight") { ENG().nightDesk = t.checked; save(); nightTick(); toast(t.checked ? "Night AOG desk staffed: £280 a night." : "Night desk unstaffed: night calls wait for a callback."); } });
+renderEngDesk = (f => function () { const r = f.apply(this, arguments); try { const el = $("engDesk"); if (!el || el.hidden) return r; const A = ac(); if (!A || A.div !== "maint") return r;
+    const E = ENG(), now = Date.now(), open = ST.engOpen || {}, eg = el.querySelector(".eg"); if (!eg) return r; poutTick(); const dd = t => dLocal(new Date(t), "Europe/London").replace(/^\w+, /, "").replace(/ \d{4}$/, "");
+    const sec = (k, title, body) => `<details class="ec" data-engsec="${k}"${open[k] ? " open" : ""}><summary><b>${title}</b></summary>${body}</details>`;
+    const c = E.camp; const camp = c ? (c.kind === "ad" ? `<p><b>${esc(c.title)}</b></p><p class="why">${c.done} of ${c.target} inspections done · closes ${dd(c.until)}. All ${c.target} in time earns a £20,000 bonus. AD jobs make up about a quarter of call-outs until then.</p>` : `<p><b>${esc(c.volcano)} eruption</b>: ash inspections around ${esc(c.country)} until ${dd(c.until)}.</p><p class="why">${c.done} aircraft inspected so far. Engine borescopes and windscreen checks, £14,000 each.</p>`) : `<p class="why">No campaign running. Airworthiness directives and volcanic eruptions bring a rush of inspection jobs when they happen.</p>`;
+    // apprentice of the campaign counter is kept on completion
+    const po = (E.pout || []), o = E.pofr;
+    const pout = `${o ? `<table><tr><td><b>${esc(o.t)}</b>, ${o.y}, MSN ${o.msn}<br><span class="why">End of life, for sale until ${dd(o.until)}. About three weeks to strip; parts go to the East Midlands store and the rest is sold.</span></td><td><button class="ghost" data-poutbuy>Buy ${money(o.price, "GBP")}</button></td></tr></table>` : ""}${po.length ? `<table>${po.map(x => `<tr><td>${esc(x.t)} MSN ${x.msn}</td><td>${x.done ? `<span class="ok">Finished</span>` : `teardown until ${dd(x.until)}`}</td></tr>`).join("")}</table>` : ""}`;
+    const S = engShop(), av = S.unsv.filter(u => AVIONICS.includes(u.k));
+    const ws = `<table><tr><td>Mobile workshop containers<br><span class="why">Tooling goes by road to multi-day jobs (repair teams, engine changes, recoveries, lease returns), so the jet flies light. ${E.cont || 0} owned${(E.contUse || []).filter(x => x.until > now).length ? `, ${(E.contUse || []).filter(x => x.until > now).map(x => `at ${x.apt} until ${dd(x.until)}`).join(", ")}` : ""}.</span></td><td>${(E.cont || 0) < 2 ? `<button class="ghost" data-contbuy>Buy ${money(60000, "GBP")}</button>` : ""}</td></tr>
+      <tr><td>Avionics repair bench<br><span class="why">B2 engineers repair air-data computers and weather-radar units in-house: 15% of a new unit, 2 days.</span></td><td>${E.bench ? `<span class="ok">Set up</span>` : `<button class="ghost" data-benchbuy>Set up ${money(45000, "GBP")}</button>`}</td></tr></table>
+      ${E.bench && av.length ? `<table>${av.map(u => `<tr><td>${esc(STOCK[u.k][0])} ${esc(u.sn)}</td><td><button class="ghost" data-bench="${u.id}">Bench repair ${money(STOCK[u.k][1] * .15, "GBP")}</button></td></tr>`).join("")}</table>` : ""}
+      <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px"><input type="checkbox" id="engNight"${E.nightDesk ? " checked" : ""}> Staff the AOG desk overnight (£280 a night)</label><p class="why">Without a night desk, calls between 22:00 and 06:00 wait about 30 minutes for a callback.</p>`;
+    eg.insertAdjacentHTML("beforeend", sec("camp", `Campaigns${c ? (c.kind === "ad" ? ` · AD ${c.done}/${c.target}` : " · ash") : ""}`, camp) + sec("pout", `Part-outs${po.filter(x => !x.done).length ? ` (${po.filter(x => !x.done).length})` : ""}`, pout) + sec("ws", "Workshop and night desk", ws));
+  } catch (e) { console.error(e); } return r; })(renderEngDesk);
+// campaign counter
+{ const _af = afterFlight; afterFlight = function (m) { const r = _af.apply(this, arguments); try { if (m && m.status === "done" && m.div === "maint" && m.camp && !m.e95) { m.e95 = 1; const E = ENG(); if (E.camp && E.camp.kind === m.camp) { E.camp.done++; save(); } } } catch (e) {} return r; }; }
+
 // ==================== 0.88: new layout: navigation rail, top bar, homepage and dark mode ====================
 const UIP = {
   home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
@@ -8313,8 +8418,8 @@ setInterval(() => { try { applyTheme(uiTheme()); uiThemeUI(); if (ST.tab === "ho
 try { uiNav(); showTab("home"); [1200, 3500, 8000].forEach(t => setTimeout(() => { try { if (ST.tab === "home") { renderHome(); uiNav(); } } catch (e) {} }, t)); } catch (e) { console.error(e); }
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.93.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.94");
+const APPVER = () => (window.NL_APPVERSION || "1.94.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.95");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
