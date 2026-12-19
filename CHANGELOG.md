@@ -3,6 +3,19 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.97
+Ember Engineering:
+- **Borescope inspections:** judge the borescope image against the limits, then release the engine, set a repeat inspection in 50 cycles, or remove it. Removing an engine that needs it books the engine change; releasing one that doesn't pass leads to an in-flight shutdown and an audit.
+- **Bird and lightning strike inspections:** measure dents, burns and tip curl against the manual's limits and decide whether the aircraft flies today. A correct release earns a 20% bonus; damage beyond limits needs a repair.
+- **Cannibalisation:** when a part would come from a spares centre, you can take it off a part-out aircraft, a customer aircraft in the hangar or another of the airline's aircraft, and fly direct. It's quicker, but brings paperwork, a delayed hangar job or a replacement for the donor.
+- **Weather limits:** gusts, freezing rain, snow or thunderstorms can stop outdoor work. Hire hangar space where there is some, or wait it out.
+- **Tyre and brake shop:** frequent wheel and brake change jobs, using a shelf of tyres and brake units for each aircraft family on the Engineering desk. With nothing on the shelf, parts cost 25% more and take 40 minutes longer.
+- **Warranty recovery:** parts that fail early can be claimed back from the manufacturer. Chase any missing record before submitting, or the claim is likely to be rejected.
+- **Lease returns:** inspect an aircraft going back to its lessor against the return conditions. Fix each shortfall on site for extra fee and hours, or leave it for compensation; fix them all for a first-time acceptance bonus.
+
+Fixes:
+- Extra costs on some missions (contract engineers, night-stops, disruption fuel and others) were counted twice in 0.96. They're now counted once.
+
 ## 0.96
 - **What's new:** after each update, a pop-up lists the changes since the version you last used.
 - **Coming up:** a new card on the home page shows the sports season, the NATO exercise calendar, managed aircraft and any airspace disruption.

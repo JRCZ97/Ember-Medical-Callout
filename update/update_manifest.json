@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.95.0",
-  "displayVersion": "0.96",
+  "version": "1.96.0",
+  "displayVersion": "0.97",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.96: biocontainment, jet-to-helicopter handovers, paediatric retrieval, sports charters, managed aircraft, NATO calendar, scene landing sites, airspace disruption, What's new pop-up",
+  "notes": "0.97: borescope, strike inspections, cannibalisation, weather limits, tyre and brake shop, warranty recovery, lease returns",
   "released": "2026-12-19"
 }
