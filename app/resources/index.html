@@ -2074,7 +2074,7 @@ function renderPilots() {
 const DIG = {"0": "zero", "1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "niner"};
 const NATO = {A: "alpha", B: "bravo", C: "charlie", D: "delta", E: "echo", F: "foxtrot", G: "golf", H: "hotel", J: "juliett", K: "kilo", L: "lima", M: "mike", N: "november", P: "papa", R: "romeo", S: "sierra", T: "tango", U: "uniform", V: "victor", W: "whiskey", X: "x-ray", Y: "yankee"};
 const TELS = {EMV: "Ember Med", EMA: "Ember", EMD: "Ember", SUI: "Swiss Air Force", IRL: "Irish", GAF: "German Air Force", CTM: "Cotam"};   // Ember Aviation and Ember Defence both fly as EMA, callsign "Ember"
-const spokenCS = cs => `${TELS[cs.slice(0, 3)] || "Ember"} ${cs.slice(3).split("").map(d => DIG[d] || NATO[d] || d).join(" ")}`;
+const spokenCS = cs => /^3A[A-Z]{3}$/.test(cs) ? cs.split("").map(d => DIG[d] || NATO[d] || d).join(" ") : `${TELS[cs.slice(0, 3)] || "Ember"} ${cs.slice(3).split("").map(d => DIG[d] || NATO[d] || d).join(" ")}`;
 function say(txt) {
   if (!OPT().voice || !window.speechSynthesis) return;
   try { const u = new SpeechSynthesisUtterance(txt), v = speechSynthesis.getVoices().find(x => /en[-_]GB/i.test(x.lang)) || speechSynthesis.getVoices().find(x => /^en/i.test(x.lang)); if (v) u.voice = v; u.rate = 1; u.pitch = 1; speechSynthesis.speak(u); } catch (e) {}
@@ -5209,7 +5209,7 @@ function equipTick() {
 }
 
 // ---------- 5. heavy maintenance and ageing ----------
-const builtYr = reg => { const A = AC.find(a => a.reg === reg); return A && (A.special || A.second || /^(G-EAVE|G-EDEG|LN-EDN|296|T-798|18\+08|F-RAFA)$/.test(reg)) ? 2025 : 2015 + Math.floor(seedRand("built" + reg)() * 9); };
+const builtYr = reg => { const A = AC.find(a => a.reg === reg); return A && (A.special || A.second || /^(G-EAVE|G-EDEG|LN-EDN|296|T-798|18\+08|F-RAFA|3A-MGA)$/.test(reg)) ? 2025 : 2015 + Math.floor(seedRand("built" + reg)() * 9); };
 const ageOf = reg => Math.max(0, new Date().getUTCFullYear() - builtYr(reg));
 const ageFac = reg => Math.round((1 + .03 * ageOf(reg)) * 100) / 100;
 const HEAVY_Y = 3 * 365 * 864e5;
@@ -5540,7 +5540,7 @@ function newsSecOK(n) { if (ST.newsAll) return true; const s = newsSec(n); retur
 { const _post = post; post = function (m, A) { const r = _post(m, A); try {
     if (m.div === "aviation" && m.regular == null && Math.random() < .4) { m.regular = R(REGULARS.length); m.prefs = []; const p0 = m.legs[0].ppl[0]; if (p0) { const [t, ...n] = REGULARS[m.regular][0].split(" "); p0.t = t; p0.n = n.join(" "); } }
     dipSetup(m, A || AC.find(a => a.reg === m.ac));
-    if (m.vipgov) { const one = /^(Prime Minister|Taoiseach|President of the Confederation|Chancellor)$/.test(m.vipgov.role), dg = desig(AC.find(a => a.reg === m.ac)); if (dg === "IRL") { m.legs.forEach(L => L.cs = "IRL296"); m.cs = m.legs.map(L => L.cs); } else if (dg === "CTM") { const A = AC.find(a => a.reg === m.ac), pres = m.vipgov.role === "President of the Republic", cs = pres ? "CTM001" : randCS(A, new Set(["CTM001"])); m.legs.forEach(L => L.cs = cs); m.cs = cs; if (pres) m.notes.push(`Special callsign CTM001 ("Cotam Zero Zero One") for the President of the Republic.`); } else { const cs = dg + (one ? "01" : "02"); m.legs.forEach(L => L.cs = cs); m.cs = cs; m.notes.push(`Special callsign ${cs} ("${TELS[cs.slice(0, 3)] || "Ember"} ${one ? "Zero One" : "Zero Two"}") for the principal's flights.`); } }
+    if (m.vipgov) { const one = /^(Prime Minister|Taoiseach|President of the Confederation|Chancellor)$/.test(m.vipgov.role), dg = desig(AC.find(a => a.reg === m.ac)); if (dg === "IRL" || dg === "3AMGA") { m.legs.forEach(L => L.cs = dg === "IRL" ? "IRL296" : "3AMGA"); m.cs = m.legs.map(L => L.cs); } else if (dg === "CTM") { const A = AC.find(a => a.reg === m.ac), pres = m.vipgov.role === "President of the Republic", cs = pres ? "CTM001" : randCS(A, new Set(["CTM001"])); m.legs.forEach(L => L.cs = cs); m.cs = cs; if (pres) m.notes.push(`Special callsign CTM001 ("Cotam Zero Zero One") for the President of the Republic.`); } else { const cs = dg + (one ? "01" : "02"); m.legs.forEach(L => L.cs = cs); m.cs = cs; m.notes.push(`Special callsign ${cs} ("${TELS[cs.slice(0, 3)] || "Ember"} ${one ? "Zero One" : "Zero Two"}") for the principal's flights.`); } }
     if (m.pair) { m.legs.forEach(L => L.cs = "EMA1"); m.cs = "EMA1"; }
   } catch (e) { console.error(e); } return r; }; }
 { const _rh = realismHTML; realismHTML = function (m) { const h = _rh(m); let x = quoteHTML(m) + prefsHTML(m) + dipHTML(m);
@@ -6936,6 +6936,16 @@ if (!AC.some(a => a.reg === "F-RAFA")) AC.push({div: "defence", reg: "F-RAFA", n
   missionCS = function (A, n, used) { if (desig(A) === "CTM") for (let t = 0; t < 400; t++) { const s0 = 100 + R(900 - n); const L = Array.from({length: n}, (_, k) => "CTM" + (s0 + k)); if (!used || !L.some(c => used.has(c))) { if (used) L.forEach(c => used.add(c)); return L; } } return _mc.apply(this, arguments); }; }
 { const _xa = xferApply; xferApply = function (reg, to) { _xa.apply(this, arguments); const A = AC.find(a => a.reg === reg); if (A && reg === "F-RAFA" && A.div === "defence") A.icao = "CTM"; }; }
 
+// ==================== 0.94: 3A-MGA, Government of Monaco at Nice, flying as 3AMGA on every flight ====================
+if (!AC.some(a => a.reg === "3A-MGA")) AC.push({div: "defence", reg: "3A-MGA", name: "Ember Defence Monaco", ab: "MC", base: "LFMN", tz: "Europe/Monaco", home: ["Monaco"], icao: "3AMGA", cs: [6601, 6699], cs1: [6601, 6649], pos: [6690, 6699], sn: "646", selcal: "KR-AM", hex: "4D4012", lead: ["M.", "Louis", "Rey"], hosp: "Ember Defence Monaco, Nice Côte d'Azur", payer: "Government of Monaco support contract", spirit: "Ember Defence", cur: "EUR",
+  names: {M: ["Louis", "Pierre", "Jean", "Nicolas", "Antoine", "Marc", "Philippe", "Lucas", "Hugo", "Thomas"], F: ["Charlotte", "Marie", "Claire", "Sophie", "Camille", "Julie", "Laure", "Chiara", "Elena", "Céline"], S: ["Rossi", "Bianchi", "Martin", "Bernard", "Rey", "Fabre", "Laurent", "Gallo", "Moreau", "Ricci", "Durand", "Leroux", "Barbier", "Giordano"]}});
+VIPGOV.Monaco = VIPGOV.Monaco || [["the Sovereign Prince of Monaco", "Sovereign Prince"], ["the Minister of State", "Minister of State"], ["the Government Councillor for External Relations", "Foreign Minister"], ["the President of the National Council", "National Council President"], ["a visiting President", "President"]];
+TELS["3AMGA"] = TELS["3AMGA"] || "Three Alpha Mike Golf Alpha";
+{ const _rc = randCS, _mc = missionCS;   // the registration is the callsign on every flight
+  randCS = function (A, used) { return desig(A) === "3AMGA" ? "3AMGA" : _rc.apply(this, arguments); };
+  missionCS = function (A, n, used) { return desig(A) === "3AMGA" ? Array.from({length: n}, () => "3AMGA") : _mc.apply(this, arguments); }; }
+{ const _xa = xferApply; xferApply = function (reg, to) { _xa.apply(this, arguments); const A = AC.find(a => a.reg === reg); if (A && reg === "3A-MGA" && A.div === "defence") A.icao = "3AMGA"; }; }
+
 // ==================== 0.74: aircraft data API for X-Plane ====================
 // The app's own local web server publishes the live mission as JSON at http://127.0.0.1:<port>/api/v1/<key>/…
 // The files are written to Documents/Ember Medical/X-Plane API and mounted behind the key; a wrong key gets 404.
@@ -8303,8 +8313,8 @@ setInterval(() => { try { applyTheme(uiTheme()); uiThemeUI(); if (ST.tab === "ho
 try { uiNav(); showTab("home"); [1200, 3500, 8000].forEach(t => setTimeout(() => { try { if (ST.tab === "home") { renderHome(); uiNav(); } } catch (e) {} }, t)); } catch (e) { console.error(e); }
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.92.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.93");
+const APPVER = () => (window.NL_APPVERSION || "1.93.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.94");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

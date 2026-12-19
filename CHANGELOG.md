@@ -3,6 +3,11 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.94
+- **New Defence aircraft:** 3A-MGA, Ember Defence Monaco, flying for the Government of Monaco from Nice Côte d'Azur (LFMN).
+- **Callsign:** 3AMGA ("Three Alpha Mike Golf Alpha") on every flight, VIP flights included.
+- **Monaco government passengers:** the Sovereign Prince, the Minister of State, the Government Councillor for External Relations and the President of the National Council.
+
 ## 0.93
 - **Home:** "Missions today" now counts only missions completed since midnight, not every call-out received.
 
