@@ -3,6 +3,13 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.11
+- **Approach briefings use real data.** Briefings used to make up the runway from the wind direction and pick ILS or RNAV at random.
+  - Runways: the real runways for every airport in the app (from OurAirports), with true headings and lengths. The briefing picks the runway most into wind, skipping any too short for your aircraft, and gives the headwind and crosswind.
+  - Approach type: ILS and localiser approaches are read from your own X-Plane navigation data, using Navigraph data in Custom Data if you have it. The app finds X-Plane from the folder set in Liveries; runways without an ILS are briefed as RNAV (GNSS).
+  - Made-up taxiways and stand numbers removed.
+  - The EFB chart list shows the airport's real runways.
+
 ## 1.10
 - **Safer updates.** Fixes the app showing garbled text and losing its layout after an update.
   - Each download is checked against its exact size and fingerprint before it's installed, so an incomplete or damaged download is never used.

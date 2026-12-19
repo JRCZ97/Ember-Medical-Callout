@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.9.0",
-  "displayVersion": "1.10",
+  "version": "2.10.0",
+  "displayVersion": "1.11",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5390284,
-  "sha256": "a320fd8037d2eb4a25c72a31e910711060ce59aebcbb7910dd9d98e5513655e9",
-  "notes": "1.10: safer updates (verified download, automatic restart)",
+  "size": 5541616,
+  "sha256": "6ad46331f6855eda6e3e9106f7157b97403f27901e566d751b7481baaea93fe7",
+  "notes": "1.11: real runways and ILS in approach briefings",
   "released": "2026-12-19"
 }
