@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "1.91.0",
-  "displayVersion": "0.92",
+  "version": "1.92.0",
+  "displayVersion": "0.93",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "0.92: Engineering lease returns, washes, repaints, repair shop, bays, warranty, customs, drones; Ember Group app icon",
+  "notes": "0.93: Missions today counts completed missions",
   "released": "2026-12-19"
 }

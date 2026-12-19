@@ -8199,7 +8199,7 @@ function renderHome() {
   const el = $("pane-home"); if (!el || el.hidden) return;
   try {
     const now = Date.now(), secs = UIDIV.map(x => x[0]), S = {}; secs.forEach(s => { try { S[s] = secStats(s); } catch (e) { S[s] = {n: 0, air: 0, missions: 0, rev: 0}; } });
-    const act = ST.log.filter(m => m.status === "active"), off = ST.log.filter(m => m.status === "offer"), today = ST.log.filter(m => now - m.call < 864e5 && m.status !== "declined").length;
+    const act = ST.log.filter(m => m.status === "active"), off = ST.log.filter(m => m.status === "offer"), today = (() => { const d0 = new Date(); d0.setHours(0, 0, 0, 0); return ST.log.filter(m => m.status === "done" && (m.doneAt || m.call) >= d0.getTime()).length; })();   // 0.93: completed missions only, since midnight
     const rev = secs.reduce((a, s) => a + (S[s].rev || 0), 0), alerts = uiAlerts();
     const h1 = document.querySelector(".top h1"); if (h1) h1.textContent = uiGreet();
     const cm = (ST.active && byId(ST.active)) || act[0] || (ST.offer && byId(ST.offer)) || off[0] || null;
@@ -8303,8 +8303,8 @@ setInterval(() => { try { applyTheme(uiTheme()); uiThemeUI(); if (ST.tab === "ho
 try { uiNav(); showTab("home"); [1200, 3500, 8000].forEach(t => setTimeout(() => { try { if (ST.tab === "home") { renderHome(); uiNav(); } } catch (e) {} }, t)); } catch (e) { console.error(e); }
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "1.91.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "0.92");
+const APPVER = () => (window.NL_APPVERSION || "1.92.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "0.93");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

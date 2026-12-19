@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 0.93
+- **Home:** "Missions today" now counts only missions completed since midnight, not every call-out received.
+
 ## 0.92
 - **App icon:** the app, taskbar and tray icons are now the Ember Group feather mark (gold, blue, green and teal on navy). The tray menu reads "Open Ember Group Services".
 
