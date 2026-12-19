@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.07
+- **Map tiles no longer need an API key.** The map provider started showing "API KEY REQUIRED"; the map now uses Esri's free grey basemaps (light and dark), and switches to OpenStreetMap by itself if those can't load.
+
 ## 1.06
 - **Map fixed on PCs where it showed black.** The map background now uses standard image tiles, which work on every computer, instead of drawing with the graphics card. Night mode uses a dark navy version.
 - New setting under **Settings › Appearance**: *Map background*, either **Standard** (the default) or **Detailed (graphics card)** for the previous vector map.

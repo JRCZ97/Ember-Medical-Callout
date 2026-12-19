@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.5.0",
-  "displayVersion": "1.06",
+  "version": "2.6.0",
+  "displayVersion": "1.07",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "1.06: map background uses image tiles (fixes black map)",
+  "notes": "1.07: keyless map tiles",
   "released": "2026-12-19"
 }

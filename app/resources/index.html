@@ -9315,9 +9315,29 @@ setInterval(() => { try { baseSync(); } catch (e) {} }, 3000);
 POSTLOAD.push(() => { mapModeUI(); [100, 1200, 4000].forEach(t => setTimeout(baseSync, t)); });
 setTimeout(() => { try { mapModeUI(); baseSync(); } catch (e) {} }, 1500);
 
+// ==================== 1.07: keyless map tiles. CARTO now needs a key, so the map uses Esri's grey canvas tiles, falling back to OpenStreetMap ====================
+const TILESRC = {
+  light: [{u: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", z: 16, a: 'Tiles &copy; <a href="https://www.esri.com" target="_blank">Esri</a> &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'},
+          {u: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", z: 19, a: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors'}],
+  dark: [{u: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", z: 16, a: 'Tiles &copy; <a href="https://www.esri.com" target="_blank">Esri</a> &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'},
+         {u: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", z: 19, inv: 1, a: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors'}]};
+let TILEIDX = 0;
+document.head.insertAdjacentHTML("beforeend", `<style>.x106-dark{filter:sepia(.25) hue-rotate(185deg) saturate(1.6) brightness(1.1)}.x107-inv{filter:invert(1) hue-rotate(200deg) brightness(.9) saturate(.6)}</style>`);
+function tileApply(t, M) { const dark = isDarkUI(), src = TILESRC[dark ? "dark" : "light"], p = src[Math.min(TILEIDX, src.length - 1)], key = (dark ? "d" : "l") + TILEIDX;
+  if (t._x107 === key) return; const old = t._x107a; t._x107 = key; t._x107a = p.a;
+  t.options.maxNativeZoom = p.z; t.options.subdomains = "abc";
+  const ac = M && M.attributionControl; if (ac) { if (old) ac.removeAttribution(old); ac.removeAttribution(MAPRAS.attr); ac.addAttribution(p.a); }
+  t.setUrl(p.u); const c = t.getContainer && t.getContainer(); if (c) { c.classList.toggle("x106-dark", dark && !p.inv); c.classList.toggle("x107-inv", !!p.inv); } }
+function tileHook() { mapList().forEach(M => M.eachLayer(t => { if (!t._x106) return;
+  if (!t._x107h) { t._x107h = 1; let ok = 0, bad = 0;
+    t.on("tileload", () => { ok++; }); t.on("tileerror", () => { if (++bad >= 4 && ok === 0 && TILEIDX < 1) { TILEIDX = 1; console.warn("Map tiles: switching to OpenStreetMap"); mapList().forEach(M2 => M2.eachLayer(x => x._x106 && tileApply(x, M2))); } }); }
+  tileApply(t, M); })); }
+{ const _b = baseSync; baseSync = function () { const r = _b.apply(this, arguments); try { tileHook(); } catch (e) { console.error(e); } return r; }; }
+setTimeout(() => { try { tileHook(); } catch (e) {} }, 1600);
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.5.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.06");
+const APPVER = () => (window.NL_APPVERSION || "2.6.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.07");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
