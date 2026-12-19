@@ -1,8 +1,8 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.0.0",
-  "displayVersion": "1.01",
+  "version": "2.1.0",
+  "displayVersion": "1.02",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "notes": "1.01: dangerous goods, live animals, night hub, Falcon recovery, disaster response, supply chain, achievements",
+  "notes": "1.02: Ember Cargo ULD fleet tracking and seasonal peaks",
   "released": "2026-12-19"
 }

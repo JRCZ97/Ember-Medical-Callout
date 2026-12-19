@@ -3,6 +3,16 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.02
+Ember Cargo:
+- **ULD fleet tracking:** Ember Cargo owns 140 pallets and containers (ULDs), about 37 to a full 777F load.
+  - **Where they go:** they travel with the freight, and some are kept by handlers abroad. Empties only partly come home on return legs, and a few each trip go away for repair.
+  - **Running short:** if a departure doesn't have enough ULDs, choose on the mission card to hire them locally, truck empties in from a nearby airport, or fly short and offload freight. Outbound legs carry empties for the load coming back.
+  - **Bringing them home:** the home page shows where they are and lets you bring them back by road (Europe, 2 days) or partner airline (4 days).
+- **Seasonal peaks:** Chinese New Year, Valentine's flowers, Mothering Sunday, the mango season, international Mother's Day, Chilean cherries, Black Friday and Christmas e-commerce.
+  - **Rates and routes:** during a peak, freight charter rates rise by 25% to 60% and charters come from the peak routes, such as Hong Kong, Shanghai, Nairobi and Santiago.
+  - **Peak contracts:** about three weeks before a peak, a forwarder offers a block of charters with a bonus on every flight and a penalty for each one not flown. Sign or decline it on the home page.
+
 ## 1.01
 Ember Cargo:
 - **Dangerous goods acceptance:** lithium batteries, dry ice and radioactive isotopes for hospitals come with paperwork on the mission card. Check each line against the rules and accept or reject it before the leg departs. Accepting a bad shipment can bring a fine of £12,000 to £40,000 and sometimes a 24-hour grounding. Rejecting a good one upsets the shipper.

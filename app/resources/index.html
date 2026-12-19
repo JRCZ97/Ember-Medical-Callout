@@ -9151,9 +9151,95 @@ document.head.insertAdjacentHTML("beforeend", `<style>.x1-ach{display:grid;grid-
 setInterval(() => { try { if (!LOADED) return; supTick(); disTick(); } catch (e) {} }, 5 * 60000);
 POSTLOAD.push(() => setTimeout(() => { try { supTick(); disTick(); achTick(); } catch (e) {} }, 6000));
 
+// ==================== 1.02: Ember Cargo ULD fleet tracking and seasonal peaks ====================
+// ---------- ULDs: pallets and containers that end up scattered round the network ----------
+const ULDK = 3500, ULDCAP = 37, ULDFLEET = 140;
+const ULD = () => { ST.uld = ST.uld || {at: {EGNX: ULDFLEET}, rep: 0, hired: 0, moves: []}; return ST.uld; };
+const uldNeed = kg => Math.ceil((kg || 0) / ULDK);
+const uldAt = k => ULD().at[k] || 0;
+const EUROPE_ULD = k => AP[k] && EUROPE.has(AP[k].k);
+function uldTick() { const U = ULD(), now = Date.now(); (U.moves || []).filter(x => x.until <= now && !x.done).forEach(x => { x.done = 1; U.at[x.to] = (U.at[x.to] || 0) + x.n; if (x.rep) U.rep = Math.max(0, U.rep - x.n); });
+  U.moves = (U.moves || []).filter(x => !x.done || now - x.until < 3 * 864e5); }
+function uldPlan(m) { const idx = m.legs.reduce((bi, L, i) => (L.freight || 0) > (m.legs[bi].freight || 0) ? i : bi, 0), L = m.legs[idx]; if (!(L.freight > 0)) return;
+  const need = uldNeed(L.freight); let have = uldAt(L.a), carry = 0;
+  if (L.a !== "EGNX" && idx > 0 && m.legs[0].a === "EGNX") { const used = Math.max(0, ...m.legs.slice(0, idx).map(P => uldNeed(P.freight))); carry = Math.max(0, Math.min(uldAt("EGNX") - used, ULDCAP - used, need - have)); have += carry; }
+  m.uld = {i: idx, apt: L.a, need, have, carry, pick: null};
+  if (have >= need) m.notes.push(`ULDs: ${need} pallets and containers for ${L.cs} at ${L.a}${carry ? `, ${carry} of them flown out empty from East Midlands on the leg before` : ""}.`);
+  else m.notes.push(`ULD shortage at ${L.a}: ${L.cs} needs ${need} pallets and containers but only ${have} can be there${carry ? ` (including ${carry} flown out empty)` : ""}. Choose on the mission card: hire the rest locally, truck empties in, or fly short.`); }
+function uldOptions(m) { const U = m.uld; if (!U || U.have >= U.need) return []; const short = U.need - U.have, near = Object.keys(ULD().at).filter(k => k !== U.apt && uldAt(k) >= short && EUROPE_ULD(k) && EUROPE_ULD(U.apt) && nm(k, U.apt) < 700).sort((a, b) => nm(a, U.apt) - nm(b, U.apt))[0];
+  const o = [{k: "hire", t: `Hire ${short} locally · ${money(short * 180, "GBP")}`}]; if (near) o.push({k: "truck:" + near, t: `Truck ${short} from ${near} · ${money(short * 95 + 600, "GBP")}, +${Math.round(nm(near, U.apt) / 45 * 60 / 15) * 15 + 30} min`}); o.push({k: "short", t: `Fly with ${U.have} only · offload ${fmtN(short * ULDK)} kg`}); return o; }
+function uldPick(m, k) { const U = m.uld; if (!U || U.pick || (m.flown && m.flown[U.i])) return; const short = U.need - U.have, L = m.legs[U.i]; U.pick = k;
+  if (k === "hire") (m.xcost = m.xcost || []).push({cat: "Cargo", label: `${short} ULDs hired at ${U.apt}`, gbp: short * 180});
+  else if (k.startsWith("truck:")) { const from = k.slice(6), mins = Math.round(nm(from, U.apt) / 45 * 60 / 15) * 15 + 30; (m.xcost = m.xcost || []).push({cat: "Cargo", label: `${short} empty ULDs trucked from ${from} to ${U.apt}`, gbp: short * 95 + 600}); shiftLegs(m, U.i, mins * 60000); U.from = from; }
+  else if (k === "short") { const off = short * ULDK; L.freight = Math.max(0, L.freight - off); U.need = U.have; m.notes.push(`${fmtN(off)} kg offloaded at ${U.apt}: not enough ULDs.`); } save(); renderCard(m); }
+function uldSettle(m) { const U0 = m.uld; if (!m.legs.some(L => L.freight)) return; const U = ULD();
+  if (U0 && U0.pick == null && U0.have < U0.need) uldPick(m, "hire");
+  if (U0 && U0.carry) { const c = Math.min(U0.carry, uldAt("EGNX")); U.at.EGNX -= c; U.at[U0.apt] = (U.at[U0.apt] || 0) + c; }
+  if (U0 && U0.from) { const s = U0.need - U0.have; U.at[U0.from] = Math.max(0, (U.at[U0.from] || 0) - s); U.at[U0.apt] = (U.at[U0.apt] || 0) + s; }
+  m.legs.forEach((L, i) => { const n = Math.min(uldNeed(L.freight), Math.max(0, uldAt(L.a)), ULDCAP); if (!n) return; U.at[L.a] -= n;
+    const dmg = Math.round(n * (.02 + Math.random() * .03)), kept = n - dmg; U.at[L.b] = (U.at[L.b] || 0) + kept; if (dmg) { U.rep += dmg; U.moves.push({n: dmg, to: "EGNX", until: Date.now() + (5 + R(5)) * 864e5, rep: 1}); } });
+  // empties ride home on the next leg back to base only if there's room and the local handler releases them
+  m.legs.forEach(L => { if (L.b !== "EGNX" || L.a === "EGNX") return; const room = ULDCAP - uldNeed(L.freight), back = Math.min(room, Math.round(uldAt(L.a) * (.35 + Math.random() * .4))); if (back > 0) { U.at[L.a] -= back; U.at.EGNX = (U.at.EGNX || 0) + back; } });
+  Object.keys(U.at).forEach(k => { if (U.at[k] <= 0 && k !== "EGNX") delete U.at[k]; }); }
+function uldHome(k, how) { const U = ULD(), n = uldAt(k); if (!n || k === "EGNX") return; const eu = EUROPE_ULD(k), cost = how === "truck" ? n * 90 + 400 : n * 60, days = how === "truck" ? 2 : 4;
+  if (how === "truck" && !eu) return; addAdj(`${n} ULDs returned from ${k} by ${how === "truck" ? "road" : "partner airline"}`, -cost, "parts"); U.at[k] = 0; delete U.at[k]; U.moves.push({n, to: "EGNX", until: Date.now() + days * 864e5});
+  toast(`${n} ULDs on their way home from ${k}: back in ${days} days.`); save(); renderHome(); }
+
+// ---------- seasonal peaks ----------
+// [id, name, start month/day, end month/day, mult, routes [origin, goods, kg, direction]]
+const PEAKS = [["cny", "Chinese New Year electronics rush", [1, 5], [2, 10], 1.35, [["ZSPD", "phones and electronics from Shanghai before the factories close", 98000, "in"], ["VHHH", "e-commerce parcels from Hong Kong before the holiday", 96000, "in"]]],
+  ["val", "Valentine's Day flowers", [1, 25], [2, 13], 1.5, [["HKJK", "roses from Kenya for Valentine's Day", 82000, "in"], ["SKBO", "roses and carnations from Colombia", 80000, "in"]]],
+  ["mum", "Mothering Sunday flowers (UK)", [2, 25], [3, 28], 1.3, [["HKJK", "flowers from Kenya for Mothering Sunday", 80000, "in"], ["EHAM", "Dutch flowers trucked through the Schiphol auctions", 60000, "in"]]],
+  ["mango", "Mango and fresh-fruit season", [4, 10], [6, 20], 1.25, [["VABB", "Alphonso mangoes from Mumbai", 78000, "in"], ["OPKC", "mangoes from Karachi", 76000, "in"]]],
+  ["mday", "Mother's Day flowers (international)", [4, 25], [5, 10], 1.35, [["HKJK", "roses from Kenya for Mother's Day", 82000, "in"], ["SEQM", "roses from Ecuador", 80000, "in"]]],
+  ["cherry", "Chilean cherry season", [11, 20], [1, 25], 1.4, [["SCEL", "cherries from Chile for the Asian new year, via East Midlands", 90000, "in"]]],
+  ["bf", "Black Friday e-commerce", [11, 10], [11, 30], 1.45, [["VHHH", "Black Friday parcels from Hong Kong", 98000, "in"], ["ZSPD", "Black Friday electronics from Shanghai", 98000, "in"], ["KORD", "US online orders for UK customers", 90000, "in"]]],
+  ["xmas", "Christmas e-commerce peak", [12, 1], [12, 22], 1.6, [["VHHH", "Christmas parcels from Hong Kong", 99000, "in"], ["ZSPD", "Christmas toys and electronics from Shanghai", 98000, "in"], ["KJFK", "Christmas mail and parcels from New York", 85000, "in"], ["OMDB", "Christmas gifts and luxury goods through Dubai", 80000, "in"]]]];
+const pkMD = d => (d.getMonth() + 1) * 100 + d.getDate();
+function peakOn(p, d) { const a = p[2][0] * 100 + p[2][1], b = p[3][0] * 100 + p[3][1], x = pkMD(d); return a <= b ? x >= a && x <= b : x >= a || x <= b; }
+function peakDates(p, from) { const y = from.getFullYear(); for (const yy of [y - 1, y, y + 1]) { const s = new Date(yy, p[2][0] - 1, p[2][1]), e = new Date(p[3][0] < p[2][0] ? yy + 1 : yy, p[3][0] - 1, p[3][1], 23, 59); if (+e >= +from) return [s, e]; } return [new Date(), new Date()]; }
+const peakNow = (d = new Date()) => PEAKS.filter(p => peakOn(p, d));
+const PK = () => { ST.peakc = ST.peakc || []; return ST.peakc; };
+function peakTick() { const now = new Date(), C = PK();
+  PEAKS.forEach(p => { const [s, e] = peakDates(p, now), lead = +s - now; if (lead > 0 && lead < 21 * 864e5 && !C.some(c => c.p === p[0] && c.e === +e)) {
+      const n = 3 + R(4), bonus = Math.round(12000 * p[4] / 1000) * 1000; C.push({id: "PK" + Date.now() + R(999), p: p[0], name: p[1], s: +s, e: +e, n, bonus, pen: 15000, st: "offer", done: 0}); addNews("group", `Peak season ahead: ${p[1]}`, `A forwarder offers Ember Cargo a block of ${n} charters from ${fmt(s, "Europe/London", {day: "numeric", month: "short"})} to ${fmt(e, "Europe/London", {day: "numeric", month: "short"})}: ${money(bonus, "GBP")} extra a flight, ${money(15000, "GBP")} for each one not flown. Sign it on the home page.`); } });
+  C.forEach(c => { if (c.st === "offer" && Date.now() > c.s) c.st = "lapsed"; if (c.st === "signed" && Date.now() > c.e) { c.st = "closed"; const miss = Math.max(0, c.n - c.done); if (miss) addAdj(`Peak contract shortfall: ${c.name} (${miss} of ${c.n} flights not flown)`, -miss * c.pen, "contract"); addNews("group", `Peak season ends: ${c.name}`, `${c.done} of ${c.n} contracted charters flown${miss ? `; ${money(miss * c.pen, "GBP")} paid for the shortfall` : ""}.`); } });
+  ST.peakc = C.filter(c => !(["lapsed", "closed"].includes(c.st) && Date.now() - c.e > 30 * 864e5)); }
+function peakSign(id, yes) { const c = PK().find(x => x.id === id); if (!c || c.st !== "offer") return; c.st = yes ? "signed" : "declined"; toast(yes ? `Signed: ${c.n} ${c.name} charters.` : "Peak contract declined."); save(); renderHome(); }
+function peakApply(m) { if (!m || m.div !== "cargo" || !m.cg || m.cg.kind !== "chart") return; const P = peakNow(new Date(m.call)); if (!P.length) return; const p = P.find(q => q[5].some(r => (m.cg.what || "") === r[1])) || P[0];
+  m.cg.peak = p[0]; m.cg.mult = p[4]; const c = PK().find(x => x.p === p[0] && x.st === "signed" && x.done < x.n); if (c) m.cg.pc = c.id;
+  const bh = m.legs.reduce((a, L) => a + L.blk, 0) / 60; (m.xrev = m.xrev || []).push({label: `Peak season rates: ${p[1]} (+${Math.round((p[4] - 1) * 100)}%)`, gbp: Math.round(bh * 16500 * (p[4] - 1) / 100) * 100});
+  if (c) m.xrev.push({label: `Peak contract: ${c.name}, flight ${c.done + 1} of ${c.n}`, gbp: c.bonus});
+  m.notes.push(`${p[1]}: freight rates are ${Math.round((p[4] - 1) * 100)}% up${c ? `, and this flight counts towards your signed contract (${c.done} of ${c.n} flown)` : ""}.`); }
+// during a peak, freight charters come from the peak routes
+{ const _bc = buildCargo; buildCargo = function (type, call, A) { const P = peakNow(new Date(call));
+    if (P.length && (type === "cchart" || (type === "any" && Math.random() < .45))) { const p = pick(P), rt = p[5].filter(r => cargoOK(r[0]) && nm(A.base, r[0]) < 9000); if (rt.length) { const [o, what, kg] = pick(rt), lm = {...person(null, 28, 55), role: "Loadmaster"};
+        const m = cargoLegs(A, call, [[A.base, o, [lm], `Positioning to ${where(o)} for the ${p[1].toLowerCase()} (light, with a few export pallets)`, 180, 8000], [o, A.base, [lm], `Freight charter: ${what}, ${fmtN(kg)} kg`, 0, kg]], "cchart", 3, "Freight charter", "Peak-season forwarder");
+        m.cg = {kind: "chart", what, kg}; m.notes.push(`Load: ${fmtN(Math.max(...m.legs.map(L => L.freight || 0)))} kg of freight at most on any leg (maximum payload about ${fmtN(W7.PAY)} kg). Check the load sheet before departure.`); return m; } }
+    return _bc.apply(this, arguments); }; }
+// ---------- hooks ----------
+{ const _b = build; build = function (type, call, A_, retry) { const m = _b.apply(this, arguments); try { if (m && m.div === "cargo") { if (!m.uld) uldPlan(m); if (!m.cg || m.cg.mult == null) peakApply(m); } } catch (e) { console.error(e); } return m; }; }
+{ const _af = afterFlight; afterFlight = function (m) { const r = _af.apply(this, arguments); try { if (m && m.div === "cargo" && m.status === "done" && !m.x102) { m.x102 = 1; uldSettle(m);
+      if (m.cg && m.cg.pc) { const c = PK().find(x => x.id === m.cg.pc); if (c && c.st === "signed") c.done++; } save(); } } catch (e) { console.error(e); } return r; }; }
+{ const _rh = realismHTML; realismHTML = function (m) { let h = _rh(m); try { if (m && m.uld) { const U = m.uld, live = ["offer", "active"].includes(m.status), o = live && U.pick == null ? uldOptions(m) : [];
+      h += `<div class="cgbox"><b>ULDs at ${esc(U.apt)}</b><p class="why" style="margin:4px 0">${U.need} pallets and containers needed, ${U.have} at ${esc(U.apt)}${U.have >= U.need ? "." : `: ${U.need - U.have} short.`}${U.pick ? ` ${U.pick === "hire" ? "Hired locally." : U.pick === "short" ? "Flying short: freight offloaded." : `Trucked in from ${esc(U.from)}.`}` : ""}</p>${o.map(x => `<button class="ghost" data-uld="${esc(x.k)}">${esc(x.t)}</button>`).join(" ")}</div>`; }
+      if (m && m.cg && m.cg.peak) { const p = PEAKS.find(x => x[0] === m.cg.peak); h += `<div class="cgbox"><b>Peak season · ${esc(p[1])}</b><p class="why" style="margin:4px 0">Rates ${Math.round((p[4] - 1) * 100)}% up${m.cg.pc ? "; counts towards your signed peak contract" : ""}.</p></div>`; } } catch (e) {} return h; }; }
+document.addEventListener("click", e => { let b = e.target.closest("[data-uld]"); if (b && CUR) { uldPick(CUR, b.dataset.uld); return; }
+  b = e.target.closest("[data-uldhome]"); if (b) { const [k, how] = b.dataset.uldhome.split(":"); uldHome(k, how); return; }
+  b = e.target.closest("[data-peak]"); if (b) { const [id, v] = b.dataset.peak.split(":"); peakSign(id, v === "y"); } });
+{ const _rh = renderHome; renderHome = function () { _rh(); try { const g = document.querySelector("#pane-home .u-grid"); if (!g) return; uldTick(); const U = ULD(), tot = Object.values(U.at).reduce((a, x) => a + x, 0), home = uldAt("EGNX"), away = Object.entries(U.at).filter(([k, n]) => k !== "EGNX" && n > 0).sort((a, b) => b[1] - a[1]);
+      const transit = (U.moves || []).filter(x => !x.done).reduce((a, x) => a + x.n, 0), P = peakNow(), C = PK().filter(c => ["offer", "signed"].includes(c.st));
+      const peakRows = (P.length ? `<div class="x96-r"><b>Peak season now: ${P.map(p => esc(p[1])).join(", ")}</b><small>Freight charter rates up to ${Math.round((Math.max(...P.map(p => p[4])) - 1) * 100)}% higher, and charters come from the peak routes.</small></div>` : "") +
+        C.map(c => `<div class="x96-r"><b>${c.st === "signed" ? "Signed" : "Offer"} · ${esc(c.name)} · ${c.n} charters</b><small>${esc(fmt(new Date(c.s), "Europe/London", {day: "numeric", month: "short"}))} to ${esc(fmt(new Date(c.e), "Europe/London", {day: "numeric", month: "short"}))}. ${money(c.bonus, "GBP")} extra a flight; ${money(c.pen, "GBP")} for each not flown.${c.st === "signed" ? ` ${c.done} of ${c.n} flown.` : ""}</small>${c.st === "offer" ? `<span><button class="btn accept" data-peak="${c.id}:y" style="min-height:30px">Sign</button> <button class="u-lnk" data-peak="${c.id}:n">Decline</button></span>` : ""}</div>`).join("");
+      g.insertAdjacentHTML("beforeend", `<section class="u-card glass" style="grid-column:1/-1"><div class="u-ch"><h3>Ember Cargo · ULDs and peak season</h3><span class="why">${ULDFLEET} pallets and containers in the fleet</span></div><div class="x96-l">
+        <div class="x96-r"><b>${home} at East Midlands${home < 30 ? " · running short" : ""}</b><small>${tot} around the network${transit ? `, ${transit} on their way home` : ""}${U.rep ? `, ${U.rep} being repaired` : ""}. A full 777F load needs about ${ULDCAP}. Some are kept by handlers abroad; bring them home before East Midlands runs out.</small></div>
+        ${away.slice(0, 6).map(([k, n]) => `<div class="x96-r"><b>${n} at ${esc(k)} · ${esc(AP[k] ? AP[k].c : "")}</b><small>${EUROPE_ULD(k) ? `By road: ${money(n * 90 + 400, "GBP")}, 2 days.` : ""} By partner airline: ${money(n * 60, "GBP")}, 4 days.</small><span>${EUROPE_ULD(k) ? `<button class="u-lnk" data-uldhome="${k}:truck">Truck home</button> ` : ""}<button class="u-lnk" data-uldhome="${k}:air">Fly home</button></span></div>`).join("")}${peakRows}</div></section>`); } catch (e) { console.error(e); } }; }
+setInterval(() => { try { if (LOADED) { uldTick(); peakTick(); } } catch (e) {} }, 10 * 60000);
+POSTLOAD.push(() => setTimeout(() => { try { uldTick(); peakTick(); } catch (e) {} }, 6500));
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.0.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.01");
+const APPVER = () => (window.NL_APPVERSION || "2.1.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.02");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
