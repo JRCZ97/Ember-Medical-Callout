@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.10.0",
-  "displayVersion": "1.11",
+  "version": "2.11.0",
+  "displayVersion": "1.12",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5541616,
-  "sha256": "6ad46331f6855eda6e3e9106f7157b97403f27901e566d751b7481baaea93fe7",
-  "notes": "1.11: real runways and ILS in approach briefings",
+  "size": 5542575,
+  "sha256": "76ef57264987e1216b5a6a5fb8a3a45275c589ca8d3d41d442a2d3153532abcf",
+  "notes": "1.12: F-RAFA repositioned to LFPV",
   "released": "2026-12-19"
 }

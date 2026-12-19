@@ -3,6 +3,9 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.12
+- **F-RAFA repositioned to Villacoublay (LFPV).** A one-off move back to its home base. If you're mid-mission in F-RAFA, it moves once that mission ends.
+
 ## 1.11
 - **Approach briefings use real data.** Briefings used to make up the runway from the wind direction and pick ILS or RNAV at random.
   - Runways: the real runways for every airport in the app (from OurAirports), with true headings and lengths. The briefing picks the runway most into wind, skipping any too short for your aircraft, and gives the headwind and crosswind.

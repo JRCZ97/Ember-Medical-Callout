@@ -9410,9 +9410,15 @@ function chartsFor(k) {
 POSTLOAD.push(() => setTimeout(() => { navLoad().catch(() => {}); }, 6000));
 setInterval(() => { if (!NAVILS) navLoad().catch(() => {}); }, 10 * 60000);
 
+// ==================== 1.12: one-off reposition of F-RAFA to its base, Villacoublay (LFPV), as asked ====================
+function rafaFix() { try { if (ST.rafaLfpv1) return; if (!ST.mig076) return void setTimeout(rafaFix, 700); const busy = ST.active && (byId(ST.active) || {}).ac === "F-RAFA"; if (busy) return;
+  ST.loc = ST.loc || {}; const from = ST.loc["F-RAFA"]; ST.loc["F-RAFA"] = "LFPV"; ST.rafaLfpv1 = 1; save();
+  if (from && from !== "LFPV") { try { addNews("defence", "F-RAFA repositioned to Villacoublay", `F-RAFA has been moved from ${from} back to its base at Vélizy-Villacoublay (LFPV).`); } catch (e) {} setTimeout(() => toast(`F-RAFA has been repositioned from ${from} to LFPV.`), 4000); } } catch (e) { console.error(e); } }
+POSTLOAD.push(() => setTimeout(rafaFix, 1500));
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.10.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.11");
+const APPVER = () => (window.NL_APPVERSION || "2.11.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.12");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
