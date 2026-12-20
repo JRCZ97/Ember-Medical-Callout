@@ -1875,7 +1875,7 @@ async function briefingPDF(m, open) {
   K.h2("Crew");
   const cr = m.crew || {}; K.table([["Role", X0], ["Name", X0 + 40], ["Duty (28 days)", X1, "right"]], [["Captain", crewName(cr.cpt), cr.cpt ? `${duty28(cr.cpt).toFixed(1)} h` : "–"], ["First Officer", crewName(cr.fo), cr.fo ? `${duty28(cr.fo).toFixed(1)} h` : "–"], ...(m.type === "org" ? [["Retrieval team", "Provided by the transplant service", ""]] : m.type === "neo" ? [["Neonatal team", "Hospital neonatal transport team", ""]] : [["Flight doctor", crewName(cr.doc), ""], ["Flight nurse", crewName(cr.nurse), ""]])]);
   K.h2("Airports, runways and daylight");
-  [...new Set([m.legs[0].a, ...m.legs.map(L => L.b)])].forEach(k => { const st = sunTimes(k, m.legs[0].dep), a = AP[k]; K.para(`${k} ${a ? a.n : ""}: longest runway ${rwOf(k) ? fmtN(rwOf(k)) + " m" : "unknown"}${rwOf(k) && rwOf(k) < rwMin(k) ? " (below the Falcon 8X minimum)" : ""}. ${st.polar ? st.polar : `Sunrise ${st.rise ? tLocal(new Date(st.rise), a.tz) : "-"}, sunset ${st.set ? tLocal(new Date(st.set), a.tz) : "-"} local`}.`, 8.6); });
+  [...new Set([m.legs[0].a, ...m.legs.map(L => L.b)])].forEach(k => { const st = sunTimes(k, m.legs[0].dep), a = AP[k]; K.para(`${k} ${a ? a.n : ""}: longest runway ${rwOf(k) ? fmtN(rwOf(k)) + " m" : "unknown"}${m.div !== "heli" && rwOf(k) && rwOf(k) < rwMin(k) ? " (below the Falcon 8X minimum)" : ""}. ${st.polar ? st.polar : `Sunrise ${st.rise ? tLocal(new Date(st.rise), a.tz) : "-"}, sunset ${st.set ? tLocal(new Date(st.set), a.tz) : "-"} local`}.`, 8.6); });
   K.h2("Route and times");
   K.table([["Callsign", X0], ["From", X0 + 22], ["To", X0 + 40], ["ETD (UTC)", X0 + 58], ["ETA (UTC)", X0 + 86], ["Block", 140, "right"], ["Level", 158, "right"], ["NM", 172, "right"], ["Alternate", X1, "right"]],
     m.legs.map(L => { const z = d => `${String(new Date(d).getUTCHours()).padStart(2, "0")}${String(new Date(d).getUTCMinutes()).padStart(2, "0")}Z ${String(new Date(d).getUTCDate()).padStart(2, "0")}`; return [L.cs, L.a, L.b, z(L.dep), z(L.arr), hm(L.blk), `FL${String(L.fl).padStart(3, "0")}`, L.d, altFor(L.b) || "-"]; }), {boldFirst: true});
@@ -1887,7 +1887,7 @@ async function briefingPDF(m, open) {
   K.table([["Leg", X0], ["Payload", 70, "right"], ["Block fuel", 94, "right"], ["ZFW", 116, "right"], ["TOW / limit", 150, "right"], ["LW / limit", X1, "right"]],
     m.legs.map((L, i) => { const x = legLoad(m, L, i); return [`${L.cs} ${L.a}-${L.b}`, `${x.payload} (${x.pax} POB)`, x.fuel, x.zfw, `${x.tow} / ${x.towLim}`, `${x.lw} / ${x.lwLim}`]; }), {sz: 8});
   m.legs.forEach((L, i) => { const x = legLoad(m, L, i); if (x.warn.length) K.para(`WARNING ${L.cs}: ${x.warn.join("; ")}.`, 8.4, K.RED, "bold"); });
-  K.para("Falcon 8X planning: 1,050 kg/h average burn, final reserve 30 minutes, basic operating weight 16,800 kg, maximum take-off weight 33,113 kg. Check against your SimBrief OFP.", 7.5, K.MUTE);
+  K.para(m.div === "heli" ? "AW139 planning: 520 kg/h average burn, final reserve 180 kg (about 20 minutes), basic operating weight 4,600 kg with the HEMS fit, maximum take-off weight 6,400 kg, fuel capacity about 1,250 kg." : "Falcon 8X planning: 1,050 kg/h average burn, final reserve 30 minutes, basic operating weight 16,800 kg, maximum take-off weight 33,113 kg. Check against your SimBrief OFP.", 7.5, K.MUTE);
   K.h2(`Weather${m.wx && Object.values(m.wx.apts)[0].sim ? " (simulated)" : " (live METAR / TAF, aviationweather.gov)"}`);
   Object.entries(m.wx ? m.wx.apts : {}).forEach(([k, w]) => { K.need(12); K.font("bold", 8.8); K.col(K.INK); K.T(`${k}  ${w.cat}`, X0, K.y); K.y += 4.2; K.para(w.raw || "No report", 8, K.INK, "courier"); if (w.taf) K.para(w.taf, 7.6, K.MUTE, "courier"); });
   if (m.wx && m.wx.fog.length) K.para(`WARNING: ${m.wx.fog.map(i => m.legs[i].b).join(", ")} below landing minima (fog). Extra fuel of 400 kg added. Decide on delay, diversion or cancellation in the app.`, 8.8, K.RED, "bold");
@@ -3472,7 +3472,7 @@ function legLoad(m, L, i) {
 function loadHTML(m) {
   if (m.status === "plan") return ""; const rows = m.legs.map((L, i) => [L, legLoad(m, L, i)]), any = rows.some(([, x]) => x.warn.length);
   return `<div class="sub"><details${any ? " open" : ""}><summary><h3 style="display:inline">Load sheet${any ? ' <span style="color:var(--red)">· check weights</span>' : ""}</h3></summary><div class="scroll"><table><thead><tr><th>Leg</th><th class="n">Payload</th><th class="n">Block fuel</th><th class="n">ZFW</th><th class="n">TOW / limit</th><th class="n">LW / limit</th></tr></thead><tbody>${rows.map(([L, x]) => `<tr><td><span class="code">${L.cs}</span> ${L.a}–${L.b}</td><td class="n num">${fmtN(x.payload)} kg<div class="why">${x.pax} on board</div></td><td class="n num">${fmtN(x.fuel)}</td><td class="n num">${fmtN(x.zfw)}</td><td class="n num${x.tow > x.towLim ? " bad" : ""}">${fmtN(x.tow)} / ${fmtN(x.towLim)}</td><td class="n num${x.lw > x.lwLim ? " bad" : ""}">${fmtN(x.lw)} / ${fmtN(x.lwLim)}</td></tr>${x.warn.length ? `<tr><td colspan="6" class="opsn warn">${esc(L.cs)}: ${esc(x.warn.join("; "))}.</td></tr>` : ""}`).join("")}</tbody></table></div>
-    ${m.div === "cargo" ? `<p class="why">Boeing 777F: operating empty weight ${fmtN(W7.OEW)} kg, maximum zero-fuel ${fmtN(W7.MZFW)} kg, take-off ${fmtN(W7.MTOW)} kg, landing ${fmtN(W7.MLW)} kg, fuel ${fmtN(W7.MAXF)} kg, payload about ${fmtN(W7.PAY)} kg. Short, hot or wet runways lower the limits.</p>` : `<p class="why">Falcon 8X: basic operating weight ${fmtN(WT.BOW)} kg with crew, maximum zero-fuel ${fmtN(WT.MZFW)} kg, take-off ${fmtN(WT.MTOW)} kg, landing ${fmtN(WT.MLW)} kg, fuel ${fmtN(WT.MAXF)} kg. Short, hot or wet runways lower the limits.</p>`}</details></div>`;
+    ${m.div === "cargo" ? `<p class="why">Boeing 777F: operating empty weight ${fmtN(W7.OEW)} kg, maximum zero-fuel ${fmtN(W7.MZFW)} kg, take-off ${fmtN(W7.MTOW)} kg, landing ${fmtN(W7.MLW)} kg, fuel ${fmtN(W7.MAXF)} kg, payload about ${fmtN(W7.PAY)} kg. Short, hot or wet runways lower the limits.</p>` : m.div === "heli" ? `<p class="why">AW139: basic operating weight 4,600 kg with crew and the HEMS fit, maximum take-off and landing 6,400 kg, fuel about 1,250 kg. Payload includes about 350 kg of medical equipment.</p>` : `<p class="why">Falcon 8X: basic operating weight ${fmtN(WT.BOW)} kg with crew, maximum zero-fuel ${fmtN(WT.MZFW)} kg, take-off ${fmtN(WT.MTOW)} kg, landing ${fmtN(WT.MLW)} kg, fuel ${fmtN(WT.MAXF)} kg. Short, hot or wet runways lower the limits.</p>`}</details></div>`;
 }
 
 // ---------- newsroom ----------
@@ -9498,7 +9498,7 @@ function bigSettle(m) { const B = m.big; if (!B || B.res) return;
 const ETY = {Falcon: ["Dassault Falcon 8X", 9000, 6], AW139: ["Leonardo AW139", 8000, 5], "777F": ["Boeing 777F", 15000, 8]};
 const etyOf = reg => { const A = AC.find(a => a.reg === reg) || {}; return A.div === "heli" || /AW139/.test(A.type || "") ? "AW139" : /777/.test(A.type || "") ? "777F" : "Falcon"; };
 const sEty = s => { if (!s.etypes) { const r = seedRand(s.id + "ety"); s.etypes = []; if (r() < .7) s.etypes.push("Falcon"); if (r() < .35) s.etypes.push("AW139"); if (r() < .12) s.etypes.push("777F"); if (!s.etypes.length) s.etypes.push("Falcon"); } return s.etypes; };
-const engAll = () => { try { engStaff("EGNX"); engStaff("EDDH"); engStaff("LFBD"); } catch (e) {} return ENG().staff; };
+const engAll = () => { try { engStaff("EGNX"); engStaff("EDDH"); engStaff("LFBD"); engStaff("EINN"); engStaff("LSZH"); engStaff("LEMD"); } catch (e) {} return ENG().staff; };
 const ratedFree = (ty, lic, t) => engAll().filter(s => sEty(s).includes(ty) && (!lic || lics(s).includes(lic)) && !engBusy(s, t || Date.now()));
 function etyCourses() { const now = Date.now(); engAll().forEach(s => { if (s.ecourse && s.ecourse.until <= now) { sEty(s); s.etypes = [...new Set(s.etypes.concat([s.ecourse.ty]))]; addNews("staff", `${s.t} ${s.n} gains a ${ETY[s.ecourse.ty][0]} rating`, `${s.t} ${s.n} at ${s.base} can now sign off work on Ember's ${ETY[s.ecourse.ty][0]} fleet.`); s.ecourse = null; } }); }
 const ownTails = () => allTails().filter(r => ST.fl[r] && !(AC.find(a => a.reg === r) || {}).acmi);
@@ -10006,9 +10006,90 @@ apiFiles = (f => function () { const r = f.apply(this, arguments); try {
       const N = o2Need(m); mj.oxygen = {needed_litres: N.litres, flow_l_min: N.flow, available_litres: o2Avail(m, medSup(m.tail || m.ac)), spare_cylinders: m.spares || 0}; if (m.blood) mj.blood_given = {red_cells: m.blood.rbc, plasma: m.blood.ffp}; }
   } catch (e) { console.error(e); } return r; })(apiFiles);
 
+
+// ==================== 1.19: Ember Engineering Shannon, Zurich and Madrid; Air Ambulance golden hour and joint rescues; AW139 load sheet ====================
+[{reg: "EI-EMS", name: "Ember Engineering Shannon", ab: "EI", base: "EINN", tz: "Europe/Dublin", home: ["Ireland"], cs: [6301, 6399], cs1: [6301, 6349], pos: [6390, 6399], sn: "649", selcal: "HK-CS", hex: "4CA9E5", lead: ["Mr", "Ciarán", "Brennan"], hosp: "Ember Engineering, Shannon", cur: "EUR",
+  names: {M: ["Ciarán", "Seán", "Darragh", "Eoin", "Cian", "Niall", "Pádraig", "Conor", "Rory", "Diarmuid"], F: ["Aoife", "Niamh", "Siobhán", "Róisín", "Orla", "Ciara", "Sinéad", "Clodagh", "Gráinne", "Méabh"], S: ["Murphy", "Kelly", "O'Sullivan", "Walsh", "O'Brien", "Byrne", "Ryan", "O'Connor", "O'Neill", "Brennan", "Doyle", "Lynch"]}},
+ {reg: "HB-JEM", name: "Ember Engineering Zurich", ab: "ZH", base: "LSZH", tz: "Europe/Zurich", home: ["Switzerland"], cs: [6401, 6499], cs1: [6401, 6449], pos: [6490, 6499], sn: "653", selcal: "HL-DR", hex: "4B1A7C", lead: ["Herr", "Reto", "Brunner"], hosp: "Ember Engineering, Zurich", cur: "CHF",
+  names: {M: ["Lukas", "Reto", "Urs", "Beat", "Matthias", "Simon", "Marco", "Daniel", "Fabian", "Patrick"], F: ["Corinne", "Nadine", "Sandra", "Andrea", "Martina", "Barbara", "Simone", "Ursula", "Claudia", "Seraina"], S: ["Müller", "Meier", "Schmid", "Keller", "Weber", "Huber", "Brunner", "Gerber", "Baumann", "Frei", "Zürcher", "Kälin"]}},
+ {reg: "EC-EMG", name: "Ember Engineering Madrid", ab: "MD", base: "LEMD", tz: "Europe/Madrid", home: ["Spain"], cs: [6501, 6599], cs1: [6501, 6549], pos: [6590, 6599], sn: "654", selcal: "HM-ES", hex: "3443D2", lead: ["Sr.", "Javier", "Moreno"], hosp: "Ember Engineering, Madrid", cur: "EUR",
+  names: {M: ["Javier", "Alejandro", "Pablo", "Sergio", "Daniel", "Álvaro", "Diego", "Jorge", "Rubén", "Iván"], F: ["Lucía", "Marta", "Elena", "Laura", "Paula", "Carmen", "Sara", "Irene", "Cristina", "Nuria"], S: ["García", "Fernández", "López", "Martínez", "Sánchez", "Pérez", "Gómez", "Ruiz", "Hernández", "Díaz", "Moreno", "Álvarez"]}}]
+  .forEach(x => { if (!AC.some(a => a.reg === x.reg)) AC.push({div: "maint", icao: "EMA", payer: "AOG support contract", spirit: "Ember Engineering", ...x}); });
+
+// ---------- AW139 load sheet: helicopter weights, not the Falcon's ----------
+const HWT = {AW139: {BOW: 4600, MTOW: 6400, MLW: 6400, MAXF: 1250}};
+{ const _ll = legLoad; legLoad = function (m, L, i) { if (!L || !(L.heli || (m && m.div === "heli"))) return _ll.apply(this, arguments);
+    const W = HWT.AW139, pax = L.ppl.length, f = fuelFor({...L, heli: true}, 0), kit = 350 + (hasPatient(L) ? 60 : 0), payload = pax * 90 + kit, zfw = W.BOW + payload, fuel = f.block, tow = zfw + fuel - f.taxi, lw = tow - f.trip;
+    const warn = []; if (fuel > W.MAXF) warn.push(`needs ${fmtN(fuel)} kg of fuel, more than the AW139's tanks hold: plan a refuelling stop`);
+    if (tow > W.MTOW) warn.push(`take-off weight ${fmtN(tow - W.MTOW)} kg over the AW139's maximum: take less fuel or offload`); if (lw > W.MLW) warn.push(`landing weight ${fmtN(lw - W.MLW)} kg over the limit`);
+    return {pax, kit, payload, zfw, fuel, tow, lw, towLim: W.MTOW, lwLim: W.MLW, warn}; }; }
+
+// ---------- 5. the golden hour: 999 call to hospital ----------
+const GHT = {resp: 25, scene: 20, total: 60};
+const ghLeg = m => m && m.div === "heli" && m.type === "hems" ? m.legs.findIndex((L, i) => i > 0 && hasPatient(L)) : -1;
+const ghMin = (a, b) => a && b ? Math.max(0, Math.round((b - a) / 60000)) : null;
+function ghTick() { const m = ST.active ? byId(ST.active) : null, pl = ghLeg(m); if (pl < 1) return; const now = Date.now(), G = m.gh = m.gh || {}; let ch = false;
+  if (m.flown && m.flown[pl - 1] && !G.scene) { G.scene = now; ch = true; }
+  if (G.scene && !G.off && flyingNow(m, pl)) { G.off = now; ch = true; }
+  if (m.flown && m.flown[pl] && !G.hosp) { G.hosp = now; if (!G.off) G.off = now - m.legs[pl].blk * 60000; ch = true; const r = ghRes(m);
+    toast(`Golden hour: patient at hospital ${r.total} min after the 999 call ${r.total <= GHT.total ? "✓ within the hour" : "✗ over the hour"} · ${r.scene} min on scene.`); }
+  if (ch) { save(); try { if (CUR === m) renderCard(m); } catch (e) {} } }
+function ghRes(m) { const G = m.gh || {}, tgtScene = m.joint ? m.joint.wait + 10 : GHT.scene; return {resp: ghMin(m.call, G.scene), scene: ghMin(G.scene, G.off), total: ghMin(m.call, G.hosp), tgtScene}; }
+function ghHTML(m) { const pl = ghLeg(m); if (pl < 1 || !["active", "done"].includes(m.status)) return ""; const r = ghRes(m), G = m.gh || {}, now = Date.now();
+  const ok = (v, t) => v == null ? "" : v <= t ? ` <span style="color:var(--green,#1a9e5a)">✓</span>` : ` <span style="color:var(--red)">✗</span>`;
+  const row = (l, v, t, live) => `<tr><td>${l}</td><td class="n num">${v != null ? v + " min" : live ? `<span data-ghclock="${live}">${ghMin(live, now)} min</span> so far` : "–"}</td><td class="n why">target ${t} min${ok(v, t)}</td></tr>`;
+  return `<div class="cgbox"><b>Golden hour</b><span class="why"> · 999 call at ${hhmm(m.call)}${!G.hosp && m.status === "active" ? ` · patient due at hospital by ${hhmm(m.call + 3600000)}` : ""}</span>
+    <table style="width:100%;margin-top:4px">${row("Call to on scene", r.resp, GHT.resp, !G.scene && m.status === "active" ? m.call : 0)}${row(m.joint ? "On scene (joint rescue)" : "Time on scene", r.scene, r.tgtScene, G.scene && !G.off ? G.scene : 0)}${row("Call to hospital", r.total, GHT.total, !G.hosp && m.status === "active" ? m.call : 0)}</table></div>`; }
+function ghStats() { const L = (ST.log || []).filter(m => m.status === "done" && m.gh && m.gh.hosp).map(ghRes); if (!L.length) return null;
+  const avg = k => Math.round(L.reduce((a, r) => a + (r[k] || 0), 0) / L.length);
+  return {jobs: L.length, within: Math.round(L.filter(r => r.total <= GHT.total).length / L.length * 100), resp: avg("resp"), scene: avg("scene"), total: avg("total"), best: Math.min(...L.map(r => r.total))}; }
+{ const _rc = renderCareer; renderCareer = function () { const r = _rc.apply(this, arguments); try { const st = $("carStats"); if (st) { let el = $("ghCareer"); const S = ghStats();
+      if (!el) { st.insertAdjacentHTML("afterend", `<div id="ghCareer" style="margin-top:12px"></div>`); el = $("ghCareer"); }
+      el.innerHTML = S ? `<h3 style="margin:0 0 6px">Air Ambulance golden hour</h3><p class="why" style="margin:0">${S.jobs} scene job${S.jobs > 1 ? "s" : ""} · <b>${S.within}%</b> at hospital within the hour · average ${S.total} min call to hospital (best ${S.best}) · ${S.resp} min call to scene · ${S.scene} min on scene</p>` : ""; } } catch (e) {} return r; }; }
+setInterval(() => { document.querySelectorAll("[data-ghclock]").forEach(e => { e.textContent = `${ghMin(+e.dataset.ghclock, Date.now())} min`; }); }, 10000);
+
+// ---------- 6. joint rescues with mountain rescue, the coastguard and the fire service ----------
+const JOINT = {
+  mrt: {rx: /fell|crag|climber|walker|hiker|mountain|skier|off-piste|trail|biker/i, p: .6, wait: [20, 40], agency: "mountain rescue",
+    teams: {nw: ["Patterdale Mountain Rescue Team", "Keswick Mountain Rescue Team", "Langdale Ambleside Mountain Rescue Team", "Bolton Mountain Rescue Team", "Rossendale and Pendle Mountain Rescue Team"], sc: ["Lochaber Mountain Rescue Team", "Cairngorm Mountain Rescue Team", "Arrochar Mountain Rescue Team"], no: ["Norsk Folkehjelp", "Røde Kors Hjelpekorps", "Norsk Alpin Redningsgruppe"]},
+    rv: ["the valley car park", "the mountain rescue team's vehicle at the road end", "a flat field below the crag", "the youth hostel car park"], what: "carrying the patient down on a stretcher"},
+  cg: {rx: /swimmer|water|boat|skerries|kayak|sea|beach|cliff|icy/i, p: .6, wait: [10, 25], agency: "coastguard",
+    teams: {nw: ["HM Coastguard Rescue Team and the RNLI lifeboat"], sc: ["HM Coastguard Rescue Team and the RNLI lifeboat"], no: ["Redningsselskapet rescue boat"]},
+    rv: ["the lifeboat station", "the harbour car park", "the beach car park", "the coastguard station"], what: "bringing the casualty ashore"},
+  fire: {rx: /collision|tractor|car against|struck|lorry|building site|fall from height|motorcyclist/i, p: .3, wait: [10, 25], agency: "fire and rescue",
+    teams: {nw: ["Lancashire Fire and Rescue", "Greater Manchester Fire and Rescue", "Cumbria Fire and Rescue"], sc: ["Scottish Fire and Rescue Service"], no: ["the local brannvesen"]},
+    rv: ["the road beside the scene", "a lay-by at the scene", "the field next to the scene"], what: "freeing the patient (technical rescue)"}};
+function jointShape(m, A) {
+  if (!m || m.type !== "hems" || m.winch || m.joint || m.legs.length < 3) return; const pl = ghLeg(m); if (pl !== 1) return;
+  const why = m.legs[0].why + " " + m.legs[1].why, k = Object.keys(JOINT).find(k => JOINT[k].rx.test(why)); if (!k || Math.random() > JOINT[k].p) return;
+  const J = JOINT[k], team = pick(J.teams[A.region] || J.teams.nw), rv = pick(J.rv), wait = J.wait[0] + R(J.wait[1] - J.wait[0] + 1);
+  m.joint = {kind: k, agency: J.agency, team, rv, wait, what: J.what}; shiftFrom(m, 1, wait);
+  m.legs[0].why += `. Joint rescue: rendezvous with ${team} at ${rv}`; m.legs[1].why += ` (handed over by ${team})`;
+  (m.notes = m.notes || []).push(`Joint rescue with ${team}: they are ${J.what}. Land at ${rv} and expect about ${wait} minutes on the ground before the handover. Talk to them on the shared rescue channel when you're 5 minutes out.`);
+}
+{ const _bh = buildHeli; buildHeli = function (type, call, A) { const m = _bh.apply(this, arguments); try { if (m && A) jointShape(m, A); } catch (e) { console.error(e); } return m; }; }
+function jointTick() { const m = ST.active ? byId(ST.active) : null; if (!m || !m.joint) return; const J = m.joint, now = Date.now(); let ch = false;
+  if (!J.land && m.flown && m.flown[0]) { J.land = now; J.due = now + J.wait * 60000; ch = true; toast(`At the rendezvous. ${J.team}: patient with you in about ${J.wait} minutes.`); say(`${spokenCS(m.legs[0].cs)}, ${J.team}. We're ${J.what}. With you in about ${J.wait} minutes.`); }
+  if (J.land && !J.handed && now >= J.due) { J.handed = now; ch = true; const t = `${J.team} at the rendezvous with the patient. Handover complete: load up and go.`; toast(t); notify("Ember Air Ambulance · joint rescue", t); say(`${J.team}. We're at the aircraft with the patient.`); }
+  if (ch) { save(); try { if (CUR === m) renderCard(m); } catch (e) {} } }
+function jointHTML(m) { const J = m.joint; if (!J) return ""; const now = Date.now();
+  const st = J.handed ? `Patient handed over at ${hhmm(J.handed)}.` : J.land ? `At the rendezvous. Patient due at about <b>${hhmm(J.due)}</b> (<span>${Math.max(0, Math.ceil((J.due - now) / 60000))} min</span>).` : `Rendezvous at ${esc(J.rv)}; expect about ${J.wait} minutes on the ground.`;
+  return `<div class="cgbox"><b>Joint rescue · ${esc(J.team)}</b><p class="why" style="margin:4px 0">They are ${esc(J.what)}. ${st}</p>${J.land && !J.handed && m.status === "active" ? `<button class="ghost" data-jointgo="${m.id}">Patient at the aircraft now</button>` : ""}</div>`; }
+document.addEventListener("click", e => { const b = e.target.closest("[data-jointgo]"); if (!b) return; const m = byId(+b.dataset.jointgo); if (m && m.joint && !m.joint.handed) { m.joint.due = Date.now(); jointTick(); } });
+{ const _rh = realismHTML; realismHTML = function (m) { let h = _rh(m); try { if (m && m.div === "heli") h += jointHTML(m) + ghHTML(m); } catch (e) { console.error(e); } return h; }; }
+mrCases = (f => function (id) { const out = f(id); out.forEach(c => { const m = (ST.log || []).find(x => x.ref === c.ref); if (m && m.joint) c.details = `${c.details} Joint rescue with ${m.joint.team}.`.trim(); if (m && m.gh && m.gh.hosp) c.call_to_hospital_min = ghRes(m).total; }); return out; })(mrCases);
+setInterval(() => { if (!LOADED) return; try { ghTick(); jointTick(); } catch (e) { console.error(e); } }, 5000);
+
+// ---------- API ----------
+apiFiles = (f => function () { const r = f.apply(this, arguments); try { const m = (ST.active && byId(ST.active)) || (ST.offer && byId(ST.offer)), mj = r["mission.json"];
+    if (mj && m && ghLeg(m) > 0) { const G = m.gh || {}, x = ghRes(m), iso = t => t ? new Date(t).toISOString() : null;
+      mj.golden_hour = {call_utc: iso(m.call), on_scene_utc: iso(G.scene), left_scene_utc: iso(G.off), at_hospital_utc: iso(G.hosp), call_to_scene_min: x.resp, scene_min: x.scene, call_to_hospital_min: x.total, target_min: GHT.total, within_golden_hour: x.total == null ? null : x.total <= GHT.total}; }
+    if (mj && m && m.joint) { const J = m.joint; mj.joint_rescue = {team: J.team, agency: J.agency, rendezvous: J.rv, expected_wait_min: J.wait, at_rendezvous_utc: J.land ? new Date(J.land).toISOString() : null, patient_due_utc: J.due ? new Date(J.due).toISOString() : null, handed_over_utc: J.handed ? new Date(J.handed).toISOString() : null}; }
+  } catch (e) { console.error(e); } return r; })(apiFiles);
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.17.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.18");
+const APPVER = () => (window.NL_APPVERSION || "2.18.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.19");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

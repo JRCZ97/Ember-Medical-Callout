@@ -19,6 +19,22 @@
       "notes": "Star of Life in place of the medical cross, in the livery's own colours"
     },
     {
+      "id": "Ember Group EC-EMG - Engineering",
+      "key": "EC-EMG",
+      "reg": "EC-EMG",
+      "name": "Ember Engineering Madrid \u00b7 charcoal with a Spanish gold line",
+      "kind": "base",
+      "file": "liveries/packs/EC-EMG.zip",
+      "size": 11577972,
+      "sha256": "bb9601f0595c9c8b8f508cc0c7bea576298f07cb6e1392ba656579df96bf502a",
+      "files": 21,
+      "preview": "liveries/previews/EC-EMG.jpg",
+      "added": "2026-12-20",
+      "updated": "2026-12-20",
+      "version": 1,
+      "notes": "Ember Engineering Madrid. The F-HEMC design (G-VITA layout) in charcoal with one Spanish gold line, Spanish gold titles and the Engineering feather on the fin; registration on the middle engine."
+    },
+    {
       "id": "Ember Group EC-NEM - Spain",
       "key": "EC-NEM",
       "reg": "EC-NEM",
@@ -49,6 +65,22 @@
       "updated": "2026-12-12",
       "version": 2,
       "notes": "Now includes the full set of cabin and detail textures"
+    },
+    {
+      "id": "Ember Group EI-EMS - Engineering",
+      "key": "EI-EMS",
+      "reg": "EI-EMS",
+      "name": "Ember Engineering Shannon \u00b7 charcoal with an Irish green line",
+      "kind": "base",
+      "file": "liveries/packs/EI-EMS.zip",
+      "size": 11538690,
+      "sha256": "0336de35cd982c393256e71a507702b0466e41745b4e307d79b29db949b1d6c7",
+      "files": 21,
+      "preview": "liveries/previews/EI-EMS.jpg",
+      "added": "2026-12-20",
+      "updated": "2026-12-20",
+      "version": 1,
+      "notes": "Ember Engineering Shannon. The F-HEMC design (G-VITA layout) in charcoal with one Irish green line, Irish green titles and the Engineering feather on the fin; registration on the middle engine."
     },
     {
       "id": "Ember Group F-HEMF - France",
@@ -177,6 +209,22 @@
       "updated": "2026-12-12",
       "version": 1,
       "notes": "First release"
+    },
+    {
+      "id": "Ember Group HB-JEM - Engineering",
+      "key": "HB-JEM",
+      "reg": "HB-JEM",
+      "name": "Ember Engineering Zurich \u00b7 charcoal with a Swiss red line",
+      "kind": "base",
+      "file": "liveries/packs/HB-JEM.zip",
+      "size": 11529195,
+      "sha256": "19c5ff489df80ac6f9758662721d8df1b3a9946f6415637c66e1643f7559267c",
+      "files": 21,
+      "preview": "liveries/previews/HB-JEM.jpg",
+      "added": "2026-12-20",
+      "updated": "2026-12-20",
+      "version": 1,
+      "notes": "Ember Engineering Zurich. The F-HEMC design (G-VITA layout) in charcoal with one Swiss red line, Swiss red titles and the Engineering feather on the fin; registration on the middle engine."
     },
     {
       "id": "Ember Group LN-EMN - Norway",
@@ -1620,5 +1668,5 @@
       "notes": "Fin cross lower and centred on both sides; fin white matched to the fuselage"
     }
   ],
-  "updated": "2026-12-20T16:00:05Z"
+  "updated": "2026-12-20T16:49:31Z"
 }

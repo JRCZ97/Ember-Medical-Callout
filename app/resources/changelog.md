@@ -3,6 +3,17 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.19
+
+Ember Engineering:
+- **Three new bases and aircraft:** EI-EMS at Shannon (EINN), HB-JEM at Zurich (LSZH) and EC-EMG at Madrid (LEMD), each with its own engineers. Their liveries follow the F-HEMC design in the local colour (Irish green, Swiss red, Spanish gold) and are in the liveries feed.
+
+Ember Air Ambulance:
+- **Golden hour:** scene jobs are timed from the 999 call: call to on scene (target 25 min), time on scene (target 20 min) and call to hospital (target 60 min). The mission card shows a live clock and the results, and the Career page shows your averages and how often the patient reaches hospital within the hour.
+- **Joint rescues:** some scene jobs are shared with mountain rescue, the coastguard and lifeboat, or the fire service. You land at a rendezvous point and wait while they bring the patient to you, with a countdown on the mission card and radio calls at the rendezvous and handover.
+- **AW139 load sheet:** the load sheet now uses AW139 weights (4,600 kg operating weight, 6,400 kg maximum take-off, about 1,250 kg of fuel) instead of the Falcon 8X's, and the printed briefing says AW139.
+- **API:** `mission.json` has `golden_hour` and `joint_rescue`.
+
 ## 1.18
 
 Ember Medical and Air Ambulance:
