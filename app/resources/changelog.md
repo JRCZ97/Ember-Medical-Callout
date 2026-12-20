@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.23
+
+- Fixed: in 1.22 the home page could show "The homepage couldn't load" when the app started. The group's shared money now loads with the rest of the app.
+
 ## 1.22
 
 - **Other pilots' money:** when another Ember pilot completes a flight, its revenue, costs and margin now reach your app. The Finances tab has a new "The whole group this month" section with group totals, a table per pilot and a list of other pilots' completed flights, and the home page's "Revenue this month" shows the whole group. You get a pop-up when another pilot finishes a flight. Flights are shared while online, and a pilot who comes online later still gets the month so far. Uses the "Show me on the Ember leaderboard" setting: switch it off to keep your own flights private.

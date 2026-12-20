@@ -10223,7 +10223,7 @@ function cargoRegional(A, call) { const b = A.base, lm = {...person(null, 28, 55
 
 // ==================== 1.22: other pilots' completed flights and money, shared across the group ====================
 // Each app publishes its own completed flights for the month (retained, so a pilot who comes online later still gets them); every other app adds them up.
-const NETFIN = () => (ST.netFin = ST.netFin || {});
+function NETFIN() { return (ST.netFin = ST.netFin || {}); }   // function declarations: the home page can call these before this part of the script has run
 function finEntry() { const mk = monthKey(Date.now()), D = ST.log.filter(m => m.status === "done" && mine(m) && m.doneAt && monthKey(m.doneAt) === mk).sort((a, b) => b.doneAt - a.doneAt).slice(0, 150);
   const flights = D.map(m => { let F = null; try { F = finance(m); } catch (e) {} const g = F ? F.gbp : {revenue: 0, cost: 0, margin: 0};
     return {ref: m.ref, cs: (m.legs || []).map(L => L.cs).join("/"), ac: m.tail || m.ac, div: m.div || "medical", label: cut(m.label || LABEL[m.type] || m.type || "", 60), route: [m.legs[0].a, ...m.legs.map(L => L.b)].join("–"), done: m.doneAt, rev: Math.round(g.revenue), cost: Math.round(g.cost), margin: Math.round(g.margin)}; });
@@ -10241,7 +10241,7 @@ netMsg = (f => function (topic, txt) {
   const mk = monthKey(Date.now()); Object.keys(N).forEach(k => Object.keys(N[k]).forEach(mm => { if (mm < monthKey(Date.now() - 400 * 864e5)) delete N[k][mm]; }));
   save(); try { if (ST.tab === "fin") renderNetFin(); } catch (e) {} return true; })(netMsg);
 function netFinMonth(mk) { mk = mk || monthKey(Date.now()); const out = []; Object.entries(NETFIN()).forEach(([id, P]) => { const e = P[mk]; if (e) out.push({id, ...e}); }); return out; }
-const netRev = mk => netFinMonth(mk).reduce((a, p) => a + p.flights.reduce((b, x) => b + x.rev, 0), 0);
+function netRev(mk) { try { return netFinMonth(mk).reduce((a, p) => a + p.flights.reduce((b, x) => b + x.rev, 0), 0); } catch (e) { return 0; } }
 const DIVN = {medical: "Ember Medical", heli: "Air Ambulance", aviation: "Ember Aviation", defence: "Ember Defence", maint: "Ember Engineering", cargo: "Ember Cargo"};
 function renderNetFin() {
   let el = $("netFinBox"); if (!el) { const fin = $("pane-fin"); if (!fin) return; const s = document.createElement("section"); s.className = "log glass"; s.setAttribute("aria-label", "Other pilots' flights");
@@ -10257,8 +10257,8 @@ function renderNetFin() {
 setInterval(() => { try { finPub(); } catch (e) {} }, 10 * 60000);
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.21.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.22");
+const APPVER = () => (window.NL_APPVERSION || "2.22.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.23");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

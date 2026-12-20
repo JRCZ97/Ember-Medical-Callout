@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.21.0",
-  "displayVersion": "1.22",
+  "version": "2.22.0",
+  "displayVersion": "1.23",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5696110,
-  "sha256": "be3557c6aaf8d1d6ebf992620da64ea7713ef3f5c8c246f9f6cc9932fc652f5b",
-  "notes": "1.22: other pilots' completed flights and money shared across the group",
+  "size": 5696420,
+  "sha256": "66e8439beb28bee654f424eb11ffa9b7076232960c1970b2bdf2060d49bf0c9b",
+  "notes": "1.23: fix the home page at start-up after 1.22",
   "released": "2026-12-20"
 }
