@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.12.0",
-  "displayVersion": "1.13",
+  "version": "2.13.0",
+  "displayVersion": "1.14",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5591828,
-  "sha256": "5ca549f717487a4ff67d8cee08ec9af5ec2f698129c16d767f6e6f37dcc6b9e1",
-  "notes": "1.13: cargo perishables, secure and oversize; engineering ratings, hangar slots, repeat defects, traceability, night shift, engine shop",
-  "released": "2026-12-19"
+  "size": 5593033,
+  "sha256": "ccebea27f49eff4ed4b8a8080524877616ae74f60560609befb4654d552a97dc",
+  "notes": "1.14: F-HEMC, Ember Engineering Bordeaux (LFBD)",
+  "released": "2026-12-20"
 }

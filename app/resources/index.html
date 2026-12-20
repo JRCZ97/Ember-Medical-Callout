@@ -9499,7 +9499,7 @@ function bigSettle(m) { const B = m.big; if (!B || B.res) return;
 const ETY = {Falcon: ["Dassault Falcon 8X", 9000, 6], AW139: ["Leonardo AW139", 8000, 5], "777F": ["Boeing 777F", 15000, 8]};
 const etyOf = reg => { const A = AC.find(a => a.reg === reg) || {}; return A.div === "heli" || /AW139/.test(A.type || "") ? "AW139" : /777/.test(A.type || "") ? "777F" : "Falcon"; };
 const sEty = s => { if (!s.etypes) { const r = seedRand(s.id + "ety"); s.etypes = []; if (r() < .7) s.etypes.push("Falcon"); if (r() < .35) s.etypes.push("AW139"); if (r() < .12) s.etypes.push("777F"); if (!s.etypes.length) s.etypes.push("Falcon"); } return s.etypes; };
-const engAll = () => { try { engStaff("EGNX"); engStaff("EDDH"); } catch (e) {} return ENG().staff; };
+const engAll = () => { try { engStaff("EGNX"); engStaff("EDDH"); engStaff("LFBD"); } catch (e) {} return ENG().staff; };
 const ratedFree = (ty, lic, t) => engAll().filter(s => sEty(s).includes(ty) && (!lic || lics(s).includes(lic)) && !engBusy(s, t || Date.now()));
 function etyCourses() { const now = Date.now(); engAll().forEach(s => { if (s.ecourse && s.ecourse.until <= now) { sEty(s); s.etypes = [...new Set(s.etypes.concat([s.ecourse.ty]))]; addNews("staff", `${s.t} ${s.n} gains a ${ETY[s.ecourse.ty][0]} rating`, `${s.t} ${s.n} at ${s.base} can now sign off work on Ember's ${ETY[s.ecourse.ty][0]} fleet.`); s.ecourse = null; } }); }
 const ownTails = () => allTails().filter(r => ST.fl[r] && !(AC.find(a => a.reg === r) || {}).acmi);
@@ -9660,9 +9660,13 @@ renderEngDesk = (f => function () { const r = f.apply(this, arguments); try { co
 setInterval(() => { try { etyCourses(); quarTick(); nightRun(); engSvTick(); (ENG().rflag || []).filter(x => x.pending && !x.done && ST.fl[x.reg] && !ST.fl[x.reg].mx).forEach(rptDeep); } catch (e) { console.error(e); } }, 60000);
 POSTLOAD.push(() => setTimeout(() => { try { engAll().forEach(sEty); eTails().forEach(eHrs); nightCfg(); engSvTick(); quarTick(); } catch (e) { console.error(e); } }, 7000));
 
+// ==================== 1.14: Ember Engineering Bordeaux, F-HEMC at Bordeaux-Mérignac (LFBD) ====================
+if (!AC.some(a => a.reg === "F-HEMC")) AC.push({div: "maint", reg: "F-HEMC", name: "Ember Engineering Bordeaux", ab: "EB", base: "LFBD", tz: "Europe/Paris", home: ["France"], icao: "EMA", cs: [6001, 6099], cs1: [6001, 6049], pos: [6090, 6099], sn: "647", selcal: "MQ-AF", hex: "39AC4E", lead: ["M.", "Julien", "Lacoste"], hosp: "Ember Engineering, Bordeaux", payer: "AOG support contract", spirit: "Ember Engineering", cur: "EUR",
+  names: {M: ["Julien", "Mathieu", "Antoine", "Guillaume", "Romain", "Thibault", "Nicolas", "Loïc", "Maxime", "Bastien"], F: ["Camille", "Élodie", "Margaux", "Manon", "Pauline", "Céline", "Aurélie", "Chloé", "Laure", "Inès"], S: ["Lacoste", "Dubois", "Moreau", "Laurent", "Girard", "Fontaine", "Rousseau", "Lefèvre", "Mercier", "Bonnet", "Garnier", "Faure"]}});
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.12.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.13");
+const APPVER = () => (window.NL_APPVERSION || "2.13.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.14");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

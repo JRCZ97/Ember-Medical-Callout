@@ -3,6 +3,11 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.14
+- **New aircraft: F-HEMC, Ember Engineering Bordeaux.** A Falcon 8X based at Bordeaux-Mérignac (LFBD), flying aircraft-on-ground (AOG) jobs like G-EMEN and D-AEMH.
+  - Bordeaux has its own team of eight engineers.
+  - Its livery isn't on the liveries page yet.
+
 ## 1.13
 **Ember Cargo**
 - **Perishables:** flowers from Nairobi, salmon from Oslo, and fruit from Brazil, Peru and Morocco. Each load has a shelf-life countdown on the mission card. On time earns a £5,000 freshness bonus; late arrivals bring a claim; if the load spoils, it's written off.
