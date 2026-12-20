@@ -3,6 +3,22 @@
   "sim": "X-Plane 12",
   "liveries": [
     {
+      "id": "Ember Group C-GEMQ - Engineering",
+      "key": "C-GEMQ",
+      "reg": "C-GEMQ",
+      "name": "Ember Engineering Montreal \u00b7 charcoal with a Canadian red line",
+      "kind": "base",
+      "file": "liveries/packs/C-GEMQ.zip",
+      "size": 11562890,
+      "sha256": "9ca6a18273404c56871d8aad678202ba04295cb4b159e36c5b2974ca11abc69d",
+      "files": 21,
+      "preview": "liveries/previews/C-GEMQ.jpg",
+      "added": "2026-12-20",
+      "updated": "2026-12-20",
+      "version": 1,
+      "notes": "Ember Engineering Montreal. The F-HEMC design (G-VITA layout) in charcoal with a Canadian red line, and the Engineering feather on the fin; registration on the middle engine."
+    },
+    {
       "id": "Ember Group C-GEMT - Canada",
       "key": "C-GEMT",
       "reg": "C-GEMT",
@@ -243,6 +259,22 @@
       "notes": "First release"
     },
     {
+      "id": "Ember Group LN-EMV - Engineering",
+      "key": "LN-EMV",
+      "reg": "LN-EMV",
+      "name": "Ember Engineering Stavanger \u00b7 charcoal with a Norwegian blue line",
+      "kind": "base",
+      "file": "liveries/packs/LN-EMV.zip",
+      "size": 11567437,
+      "sha256": "c0a6a9281d79465eaec7deea207ba4c0101dc70c72d543aa2ca708311948c0c4",
+      "files": 21,
+      "preview": "liveries/previews/LN-EMV.jpg",
+      "added": "2026-12-20",
+      "updated": "2026-12-20",
+      "version": 1,
+      "notes": "Ember Engineering Stavanger. The F-HEMC design (G-VITA layout) in charcoal with a Norwegian blue line, and the Engineering feather on the fin; registration on the middle engine."
+    },
+    {
       "id": "Ember Group N811EM - USA",
       "key": "N811EM",
       "reg": "N811EM",
@@ -273,6 +305,22 @@
       "updated": "2026-12-12",
       "version": 2,
       "notes": "Star of Life in place of the medical cross, in the livery's own colours"
+    },
+    {
+      "id": "Ember Group VH-EEB - Engineering",
+      "key": "VH-EEB",
+      "reg": "VH-EEB",
+      "name": "Ember Engineering Brisbane \u00b7 charcoal with an Australian green line and gold titles",
+      "kind": "base",
+      "file": "liveries/packs/VH-EEB.zip",
+      "size": 11535489,
+      "sha256": "f79270711090600492807ccf047085f8803065a906db457a4c9728a58f1eb08c",
+      "files": 21,
+      "preview": "liveries/previews/VH-EEB.jpg",
+      "added": "2026-12-20",
+      "updated": "2026-12-20",
+      "version": 1,
+      "notes": "Ember Engineering Brisbane. The F-HEMC design (G-VITA layout) in charcoal with an Australian green line and gold titles, and the Engineering feather on the fin; registration on the middle engine."
     },
     {
       "id": "Ember Group VH-EMQ - Australia",
@@ -1668,5 +1716,5 @@
       "notes": "Fin cross lower and centred on both sides; fin white matched to the fuselage"
     }
   ],
-  "updated": "2026-12-20T16:49:31Z"
+  "updated": "2026-12-20T17:04:29Z"
 }

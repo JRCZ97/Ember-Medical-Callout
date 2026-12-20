@@ -581,7 +581,7 @@ function randCS(A, used) {   // 0.48: EMV123, EMV1234 or EMV45G (US and Canada: 
 }
 const isNA = A => !!A && (/^(N|C-)/.test(A.reg) || (A.home || []).some(h => /United States|Canada|Puerto Rico/.test(h)));
 function missionCS(A, n, used) {   // a whole mission's callsigns: numbers run on consecutively (EMV123 out, EMV124 back)
-  const na = isNA(A), r = Math.random(), kind = na ? (r < .5 ? 3 : 4) : r < .35 ? 3 : r < .6 ? 4 : "A";
+  const na = isNA(A), r = Math.random(), kind = na ? (r < .5 ? 3 : 4) : r < .5 ? 3 : 4;   // 1.20: always numbers, so they can run on
   for (let t = 0; t < 400; t++) {
     let L;
     if (kind === "A") { L = []; const loc = new Set(used); for (let k = 0; k < n; k++) { let c; do { c = desig(A) + String(10 + R(90)) + CSL[R(CSL.length)]; } while (loc.has(c)); loc.add(c); L.push(c); } }
@@ -1875,7 +1875,7 @@ async function briefingPDF(m, open) {
   K.h2("Crew");
   const cr = m.crew || {}; K.table([["Role", X0], ["Name", X0 + 40], ["Duty (28 days)", X1, "right"]], [["Captain", crewName(cr.cpt), cr.cpt ? `${duty28(cr.cpt).toFixed(1)} h` : "–"], ["First Officer", crewName(cr.fo), cr.fo ? `${duty28(cr.fo).toFixed(1)} h` : "–"], ...(m.type === "org" ? [["Retrieval team", "Provided by the transplant service", ""]] : m.type === "neo" ? [["Neonatal team", "Hospital neonatal transport team", ""]] : [["Flight doctor", crewName(cr.doc), ""], ["Flight nurse", crewName(cr.nurse), ""]])]);
   K.h2("Airports, runways and daylight");
-  [...new Set([m.legs[0].a, ...m.legs.map(L => L.b)])].forEach(k => { const st = sunTimes(k, m.legs[0].dep), a = AP[k]; K.para(`${k} ${a ? a.n : ""}: longest runway ${rwOf(k) ? fmtN(rwOf(k)) + " m" : "unknown"}${m.div !== "heli" && rwOf(k) && rwOf(k) < rwMin(k) ? " (below the Falcon 8X minimum)" : ""}. ${st.polar ? st.polar : `Sunrise ${st.rise ? tLocal(new Date(st.rise), a.tz) : "-"}, sunset ${st.set ? tLocal(new Date(st.set), a.tz) : "-"} local`}.`, 8.6); });
+  [...new Set([m.legs[0].a, ...m.legs.map(L => L.b)])].forEach(k => { const st = sunTimes(k, m.legs[0].dep), a = AP[k]; K.para(`${k} ${a ? a.n : ""}: longest runway ${rwOf(k) ? fmtN(rwOf(k)) + " m" : "unknown"}${m.div !== "heli" && !(m.legs || []).some(L => L.a33) && rwOf(k) && rwOf(k) < rwMin(k) ? " (below the Falcon 8X minimum)" : ""}. ${st.polar ? st.polar : `Sunrise ${st.rise ? tLocal(new Date(st.rise), a.tz) : "-"}, sunset ${st.set ? tLocal(new Date(st.set), a.tz) : "-"} local`}.`, 8.6); });
   K.h2("Route and times");
   K.table([["Callsign", X0], ["From", X0 + 22], ["To", X0 + 40], ["ETD (UTC)", X0 + 58], ["ETA (UTC)", X0 + 86], ["Block", 140, "right"], ["Level", 158, "right"], ["NM", 172, "right"], ["Alternate", X1, "right"]],
     m.legs.map(L => { const z = d => `${String(new Date(d).getUTCHours()).padStart(2, "0")}${String(new Date(d).getUTCMinutes()).padStart(2, "0")}Z ${String(new Date(d).getUTCDate()).padStart(2, "0")}`; return [L.cs, L.a, L.b, z(L.dep), z(L.arr), hm(L.blk), `FL${String(L.fl).padStart(3, "0")}`, L.d, altFor(L.b) || "-"]; }), {boldFirst: true});
@@ -1887,7 +1887,7 @@ async function briefingPDF(m, open) {
   K.table([["Leg", X0], ["Payload", 70, "right"], ["Block fuel", 94, "right"], ["ZFW", 116, "right"], ["TOW / limit", 150, "right"], ["LW / limit", X1, "right"]],
     m.legs.map((L, i) => { const x = legLoad(m, L, i); return [`${L.cs} ${L.a}-${L.b}`, `${x.payload} (${x.pax} POB)`, x.fuel, x.zfw, `${x.tow} / ${x.towLim}`, `${x.lw} / ${x.lwLim}`]; }), {sz: 8});
   m.legs.forEach((L, i) => { const x = legLoad(m, L, i); if (x.warn.length) K.para(`WARNING ${L.cs}: ${x.warn.join("; ")}.`, 8.4, K.RED, "bold"); });
-  K.para(m.div === "heli" ? "AW139 planning: 520 kg/h average burn, final reserve 180 kg (about 20 minutes), basic operating weight 4,600 kg with the HEMS fit, maximum take-off weight 6,400 kg, fuel capacity about 1,250 kg." : "Falcon 8X planning: 1,050 kg/h average burn, final reserve 30 minutes, basic operating weight 16,800 kg, maximum take-off weight 33,113 kg. Check against your SimBrief OFP.", 7.5, K.MUTE);
+  K.para((m.legs || []).some(L => L.a33) ? "A330-900neo planning: 5,800 kg/h average burn, final reserve 2,600 kg (30 minutes), operating empty weight about 132,000 kg, maximum take-off weight 251,000 kg." : m.div === "heli" ? "AW139 planning: 520 kg/h average burn, final reserve 180 kg (about 20 minutes), basic operating weight 4,600 kg with the HEMS fit, maximum take-off weight 6,400 kg, fuel capacity about 1,250 kg." : "Falcon 8X planning: 1,050 kg/h average burn, final reserve 30 minutes, basic operating weight 16,800 kg, maximum take-off weight 33,113 kg. Check against your SimBrief OFP.", 7.5, K.MUTE);
   K.h2(`Weather${m.wx && Object.values(m.wx.apts)[0].sim ? " (simulated)" : " (live METAR / TAF, aviationweather.gov)"}`);
   Object.entries(m.wx ? m.wx.apts : {}).forEach(([k, w]) => { K.need(12); K.font("bold", 8.8); K.col(K.INK); K.T(`${k}  ${w.cat}`, X0, K.y); K.y += 4.2; K.para(w.raw || "No report", 8, K.INK, "courier"); if (w.taf) K.para(w.taf, 7.6, K.MUTE, "courier"); });
   if (m.wx && m.wx.fog.length) K.para(`WARNING: ${m.wx.fog.map(i => m.legs[i].b).join(", ")} below landing minima (fog). Extra fuel of 400 kg added. Decide on delay, diversion or cancellation in the app.`, 8.8, K.RED, "bold");
@@ -2848,13 +2848,17 @@ function renderLiveries() {
   $("livAll").disabled = !s.path || !L.length || !!LIVBUSY; $("livAll").textContent = need.length ? `Install and update all (${need.length})` : "All up to date";
   if (!LIVBUSY && !/didn't install|Looking|Found|Couldn't find/.test($("livTxt").textContent)) $("livTxt").textContent = LIVERR || (!s.path ? "Choose where X-Plane's Falcon 8X is installed to start." : LIV ? `${L.length} liveries available · last checked ${tLocal(new Date(), "Europe/London")}` : "");
   if (LIVBUSY) $("livTxt").textContent = `Installing ${LIVBUSY}… (about 20 MB each)${LIVQ.length ? ` · ${LIVQ.length} more queued` : ""}`;
-  const groups = ["base", "special", "milestone", "relief", "group"].map(k => [k, L.filter(l => l.kind === k)]).filter(g => g[1].length);
-  $("livCards").innerHTML = !L.length ? `<p class="why">${LIVERR || "Checking GitHub for liveries…"}</p>` : groups.map(([k, ls]) => `<h3 class="fsub">${KINDL[k]}</h3>` + ls.map(l => {
+  // 1.20: one section per division, in the order of the division switcher
+  const LDIV = [["medical", "Ember Medical"], ["heli", "Ember Air Ambulance"], ["aviation", "Ember Aviation"], ["defence", "Ember Defence"], ["maint", "Ember Engineering"], ["cargo", "Ember Cargo"], ["other", "Special and group liveries"]], KO = ["base", "relief", "special", "milestone", "group"];
+  const livDiv = l => { const A = AC.find(a => a.reg === l.reg), d = A ? appOf(A) : "other"; return LDIV.some(x => x[0] === d) ? d : "other"; };
+  const groups = LDIV.map(([k, n]) => [n, L.filter(l => livDiv(l) === k).sort((x, y) => KO.indexOf(x.kind) - KO.indexOf(y.kind) || String(x.reg).localeCompare(String(y.reg)))]).filter(g => g[1].length);
+  const KSHORT = {base: "Base aircraft", relief: "Relief aircraft", special: "Special livery", milestone: "Milestone livery", group: "Group aircraft"};
+  $("livCards").innerHTML = !L.length ? `<p class="why">${LIVERR || "Checking GitHub for liveries…"}</p>` : groups.map(([k, ls]) => `<h3 class="fsub">${esc(k)} <span class="why" style="font-weight:400">· ${ls.length} liver${ls.length === 1 ? "y" : "ies"}</span></h3>` + ls.map(l => {
     const st = LIVBUSY === lk(l) ? "busy" : LIVQ.includes(lk(l)) ? "queued" : livState(l), i = LIVI[l.id] || {};
     const chip = {busy: `<span class="fst fs-task">Installing…</span>`, queued: `<span class="fst">Queued</span>`, none: `<span class="fst">Not installed</span>`, manual: `<span class="fst fs-mx">Installed by hand</span>`, update: `<span class="fst fs-offer">Update: v${i.version} → v${l.version}</span>`, ok: `<span class="fst fs-ok">Up to date · v${l.version}</span>`}[st];
     const btn = st === "busy" || st === "queued" ? "" : `<button class="ghost" data-liv="${esc(lk(l))}" ${!s.path ? "disabled" : ""}>${{none: "Install", manual: "Replace with tracked copy", update: "Update", ok: "Reinstall"}[st]}</button>${st === "ok" || st === "update" ? `<button class="ghost" data-livrm="${esc(lk(l))}">Remove</button>` : ""}`;
     return `<div class="fcard livc">${l.preview ? `<img class="livimg" loading="lazy" alt="${esc(l.reg)} livery" src="${LIV_RAW + l.preview}">` : ""}
-      <div class="fhead"><div><b>${esc(l.reg)}</b><small>${esc(l.name)}</small></div>${chip}</div>
+      <div class="fhead"><div><b>${esc(l.reg)}</b><small>${esc(l.name)}${KSHORT[l.kind] ? ` · ${KSHORT[l.kind]}` : ""}</small></div>${chip}</div>
       <div class="fkv"><span>Version <b>${l.version}</b></span><span>Updated <b>${esc(l.updated)}</b></span><span><b>${(l.size / 1e6).toFixed(0)} MB</b></span></div>
       <p class="why" style="margin:4px 0 8px">${esc(l.notes || "")}</p><div style="display:flex;gap:8px;flex-wrap:wrap">${btn}</div></div>`;
   }).join("")).join("");
@@ -3472,7 +3476,7 @@ function legLoad(m, L, i) {
 function loadHTML(m) {
   if (m.status === "plan") return ""; const rows = m.legs.map((L, i) => [L, legLoad(m, L, i)]), any = rows.some(([, x]) => x.warn.length);
   return `<div class="sub"><details${any ? " open" : ""}><summary><h3 style="display:inline">Load sheet${any ? ' <span style="color:var(--red)">· check weights</span>' : ""}</h3></summary><div class="scroll"><table><thead><tr><th>Leg</th><th class="n">Payload</th><th class="n">Block fuel</th><th class="n">ZFW</th><th class="n">TOW / limit</th><th class="n">LW / limit</th></tr></thead><tbody>${rows.map(([L, x]) => `<tr><td><span class="code">${L.cs}</span> ${L.a}–${L.b}</td><td class="n num">${fmtN(x.payload)} kg<div class="why">${x.pax} on board</div></td><td class="n num">${fmtN(x.fuel)}</td><td class="n num">${fmtN(x.zfw)}</td><td class="n num${x.tow > x.towLim ? " bad" : ""}">${fmtN(x.tow)} / ${fmtN(x.towLim)}</td><td class="n num${x.lw > x.lwLim ? " bad" : ""}">${fmtN(x.lw)} / ${fmtN(x.lwLim)}</td></tr>${x.warn.length ? `<tr><td colspan="6" class="opsn warn">${esc(L.cs)}: ${esc(x.warn.join("; "))}.</td></tr>` : ""}`).join("")}</tbody></table></div>
-    ${m.div === "cargo" ? `<p class="why">Boeing 777F: operating empty weight ${fmtN(W7.OEW)} kg, maximum zero-fuel ${fmtN(W7.MZFW)} kg, take-off ${fmtN(W7.MTOW)} kg, landing ${fmtN(W7.MLW)} kg, fuel ${fmtN(W7.MAXF)} kg, payload about ${fmtN(W7.PAY)} kg. Short, hot or wet runways lower the limits.</p>` : m.div === "heli" ? `<p class="why">AW139: basic operating weight 4,600 kg with crew and the HEMS fit, maximum take-off and landing 6,400 kg, fuel about 1,250 kg. Payload includes about 350 kg of medical equipment.</p>` : `<p class="why">Falcon 8X: basic operating weight ${fmtN(WT.BOW)} kg with crew, maximum zero-fuel ${fmtN(WT.MZFW)} kg, take-off ${fmtN(WT.MTOW)} kg, landing ${fmtN(WT.MLW)} kg, fuel ${fmtN(WT.MAXF)} kg. Short, hot or wet runways lower the limits.</p>`}</details></div>`;
+    ${m.div === "cargo" ? `<p class="why">Boeing 777F: operating empty weight ${fmtN(W7.OEW)} kg, maximum zero-fuel ${fmtN(W7.MZFW)} kg, take-off ${fmtN(W7.MTOW)} kg, landing ${fmtN(W7.MLW)} kg, fuel ${fmtN(W7.MAXF)} kg, payload about ${fmtN(W7.PAY)} kg. Short, hot or wet runways lower the limits.</p>` : (m.legs || []).some(L => L.a33) ? `<p class="why">Airbus A330-900neo (government VIP layout): operating empty weight about 132,000 kg, maximum zero-fuel 181,000 kg, take-off 251,000 kg, landing 191,000 kg, fuel about 111,000 kg. Runways of 2,500 m or more.</p>` : m.div === "heli" ? `<p class="why">AW139: basic operating weight 4,600 kg with crew and the HEMS fit, maximum take-off and landing 6,400 kg, fuel about 1,250 kg. Payload includes about 350 kg of medical equipment.</p>` : `<p class="why">Falcon 8X: basic operating weight ${fmtN(WT.BOW)} kg with crew, maximum zero-fuel ${fmtN(WT.MZFW)} kg, take-off ${fmtN(WT.MTOW)} kg, landing ${fmtN(WT.MLW)} kg, fuel ${fmtN(WT.MAXF)} kg. Short, hot or wet runways lower the limits.</p>`}</details></div>`;
 }
 
 // ---------- newsroom ----------
@@ -7428,7 +7432,7 @@ function engTeam(A, need) {   // picks rested engineers with the right licences;
 }
 // ---------- airlines: contract airlines get most of the calls ----------
 const engAirline0 = () => { const C = Object.keys(ENG().contracts); if (C.length && !(ENG().audit && ENG().audit.open) && Math.random() < .65) { const al = pick(C); return pick(AIRL.filter(x => x[0] === al)) || pick(AIRL); } return pick(AIRL); };
-const engAirline = () => { for (let i = 0; i < 40; i++) { const x = engAirline0(); if (typeof engOK !== "function" || engOK(x[1])) return x; } return pick(AIRL.filter(x => typeof engOK !== "function" || engOK(x[1]))) || pick(AIRL); };   // 0.91: approved types only
+const engAirline = () => { const X_ = window.__aogx; if (X_ && X_.ctx && X_.local[X_.ctx]) return pick(X_.local[X_.ctx]); for (let i = 0; i < 40; i++) { const x = engAirline0(); if (typeof engOK !== "function" || engOK(x[1])) return x; } return pick(AIRL.filter(x => typeof engOK !== "function" || engOK(x[1]))) || pick(AIRL); };   // 0.91: approved types only
 const retainer = al => { const c_ = ((ST.eng || {}).contracts || {})[al]; if (c_ && c_.ret) return c_.ret; const x = AIRL.find(a => a[0] === al); return x ? Math.round((6000 + x[3] * 55) / 500) * 500 : 12000; };
 // ---------- cargo, contractors, night stops ----------
 function engFinish(m, A, x) {
@@ -9498,7 +9502,7 @@ function bigSettle(m) { const B = m.big; if (!B || B.res) return;
 const ETY = {Falcon: ["Dassault Falcon 8X", 9000, 6], AW139: ["Leonardo AW139", 8000, 5], "777F": ["Boeing 777F", 15000, 8]};
 const etyOf = reg => { const A = AC.find(a => a.reg === reg) || {}; return A.div === "heli" || /AW139/.test(A.type || "") ? "AW139" : /777/.test(A.type || "") ? "777F" : "Falcon"; };
 const sEty = s => { if (!s.etypes) { const r = seedRand(s.id + "ety"); s.etypes = []; if (r() < .7) s.etypes.push("Falcon"); if (r() < .35) s.etypes.push("AW139"); if (r() < .12) s.etypes.push("777F"); if (!s.etypes.length) s.etypes.push("Falcon"); } return s.etypes; };
-const engAll = () => { try { engStaff("EGNX"); engStaff("EDDH"); engStaff("LFBD"); engStaff("EINN"); engStaff("LSZH"); engStaff("LEMD"); } catch (e) {} return ENG().staff; };
+const engAll = () => { try { engStaff("EGNX"); engStaff("EDDH"); engStaff("LFBD"); engStaff("EINN"); engStaff("LSZH"); engStaff("LEMD"); engStaff("ENZV"); engStaff("CYUL"); engStaff("YBBN"); } catch (e) {} return ENG().staff; };
 const ratedFree = (ty, lic, t) => engAll().filter(s => sEty(s).includes(ty) && (!lic || lics(s).includes(lic)) && !engBusy(s, t || Date.now()));
 function etyCourses() { const now = Date.now(); engAll().forEach(s => { if (s.ecourse && s.ecourse.until <= now) { sEty(s); s.etypes = [...new Set(s.etypes.concat([s.ecourse.ty]))]; addNews("staff", `${s.t} ${s.n} gains a ${ETY[s.ecourse.ty][0]} rating`, `${s.t} ${s.n} at ${s.base} can now sign off work on Ember's ${ETY[s.ecourse.ty][0]} fleet.`); s.ecourse = null; } }); }
 const ownTails = () => allTails().filter(r => ST.fl[r] && !(AC.find(a => a.reg === r) || {}).acmi);
@@ -10087,9 +10091,90 @@ apiFiles = (f => function () { const r = f.apply(this, arguments); try { const m
     if (mj && m && m.joint) { const J = m.joint; mj.joint_rescue = {team: J.team, agency: J.agency, rendezvous: J.rv, expected_wait_min: J.wait, at_rendezvous_utc: J.land ? new Date(J.land).toISOString() : null, patient_due_utc: J.due ? new Date(J.due).toISOString() : null, handed_over_utc: J.handed ? new Date(J.handed).toISOString() : null}; }
   } catch (e) { console.error(e); } return r; })(apiFiles);
 
+
+// ==================== 1.20: consecutive callsigns; Ember Engineering Stavanger, Montreal and Brisbane; National Airlines 777Fs; Garuda Indonesia government A330-900neo ====================
+// ---------- consecutive flight numbers on every job (EMA477 out, EMA478 back) ----------
+const CSP = c => /^([A-Z]{3})(\d{1,4})([A-Z]?)$/.exec(c || "");
+function csSeq(m, from) {
+  if (!m || !Array.isArray(m.legs) || m.legs.length < 2) return false; 
+  const fw = m.legs.map((L, i) => [L, i]).filter(([L]) => !L.heli); if (fw.length < 2) return false;
+  if (new Set(fw.map(([L]) => L.cs)).size === 1) return false;          // one special callsign for the whole job (VIP, IRL296, 3AMGA)
+  from = from || 0; const start = fw.findIndex(([, i]) => i >= from); if (start < 0) return false;
+  let pre, n0;
+  if (start === 0) { const p = CSP(fw[0][0].cs); if (!p) return false; pre = p[1]; n0 = +p[2];
+    if (p[3]) { const used = new Set((ST.log || []).filter(x => x !== m).flatMap(x => (x.legs || []).map(L => L.cs))); n0 = 100 + R(800); for (let t = 0; t < 50 && fw.some((_, k) => used.has(pre + (n0 + k))); t++) n0 = 100 + R(800); } }
+  else { const p = CSP(fw[start - 1][0].cs); if (!p || p[3]) return false; pre = p[1]; n0 = +p[2] - (start - 1); }
+  if (n0 + fw.length > 9999) n0 = 9999 - fw.length;
+  const map = {}; let ch = false;
+  fw.forEach(([L], k) => { if (k < start) return; const want = pre + (n0 + k); if (L.cs !== want) { if (L.cs) map[L.cs] = want; L.cs = want; ch = true; } });
+  if (!ch) return false; m.cs = m.legs.map(L => L.cs);
+  const keys = Object.keys(map).sort((a, b) => b.length - a.length);
+  if (keys.length) { const rx = new RegExp(`\\b(${keys.join("|")})\\b`, "g"), fix = t => typeof t === "string" ? t.replace(rx, x => map[x] || x) : t; m.notes = (m.notes || []).map(fix); m.legs.forEach((L, i) => { if (i >= from) L.why = fix(L.why); }); }
+  return true;
+}
+{ const _bd = build; build = function () { const m = _bd.apply(this, arguments); try { csSeq(m); } catch (e) { console.error(e); } return m; }; }
+{ const _of = offer; offer = function (m) { try { if (m && !(m.flown || []).some(Boolean)) csSeq(m); } catch (e) {} return _of.apply(this, arguments); }; }
+// legs added during a job (diversions, fuel stops) carry on the numbering; legs already flown or being flown keep theirs
+setInterval(() => { try { if (!LOADED) return; const m = ST.active ? byId(ST.active) : null; if (!m) return; const i = legNow(m); if (i < 0) return; const from = flyingNow(m, i) ? i + 1 : i;
+  if (from > 0 && from < m.legs.length && csSeq(m, from)) { save(); if (CUR === m) renderCard(m); } } catch (e) {} }, 10000);
+
+// ---------- Ember Engineering: Stavanger, Montreal and Brisbane ----------
+[{reg: "LN-EMV", name: "Ember Engineering Stavanger", ab: "SV", base: "ENZV", tz: "Europe/Oslo", home: ["Norway"], cs: [6701, 6799], cs1: [6701, 6749], pos: [6790, 6799], sn: "655", selcal: "HQ-AB", hex: "4790A1", lead: ["Hr.", "Eirik", "Solberg"], hosp: "Ember Engineering, Stavanger", cur: "NOK",
+  names: {M: ["Eirik", "Lars", "Ola", "Håkon", "Sindre", "Magnus", "Jonas", "Torbjørn", "Espen", "Øyvind"], F: ["Ingrid", "Kari", "Silje", "Marte", "Hanne", "Ragnhild", "Tone", "Ida", "Guro", "Siri"], S: ["Hansen", "Johansen", "Olsen", "Larsen", "Solberg", "Berg", "Haugen", "Dahl", "Eriksen", "Lie", "Bakke", "Strand"]}},
+ {reg: "C-GEMQ", name: "Ember Engineering Montreal", ab: "MQ", base: "CYUL", tz: "America/Toronto", home: ["Canada"], cs: [6801, 6899], cs1: [6801, 6849], pos: [6890, 6899], sn: "656", selcal: "HR-BC", hex: "C0A2B3", lead: ["M.", "Étienne", "Tremblay"], hosp: "Ember Engineering, Montreal", cur: "CAD",
+  names: {M: ["Étienne", "Mathieu", "Simon", "Olivier", "Gabriel", "Alexandre", "Maxime", "Félix", "Liam", "Ryan"], F: ["Geneviève", "Catherine", "Émilie", "Isabelle", "Marie-Ève", "Chloé", "Sarah", "Jessica", "Audrey", "Megan"], S: ["Tremblay", "Gagnon", "Roy", "Côté", "Bouchard", "Gauthier", "Morin", "Lavoie", "Fortin", "Smith", "Brown", "Wilson"]}},
+ {reg: "VH-EEB", name: "Ember Engineering Brisbane", ab: "BN", base: "YBBN", tz: "Australia/Brisbane", home: ["Australia"], cs: [6901, 6999], cs1: [6901, 6949], pos: [6990, 6999], sn: "657", selcal: "HS-CD", hex: "7C6EB4", lead: ["Mr", "Lachlan", "Mitchell"], hosp: "Ember Engineering, Brisbane", cur: "AUD",
+  names: {M: ["Lachlan", "Jack", "Cooper", "Hamish", "Lachie", "Riley", "Bailey", "Mitchell", "Josh", "Brodie"], F: ["Chloe", "Emily", "Jessica", "Matilda", "Sophie", "Isla", "Grace", "Mia", "Zoe", "Ruby"], S: ["Smith", "Jones", "Williams", "Brown", "Wilson", "Taylor", "Mitchell", "Campbell", "Kelly", "Ryan", "Murphy", "Walker"]}}]
+  .forEach(x => { if (!AC.some(a => a.reg === x.reg)) AC.push({div: "maint", icao: "EMA", payer: "AOG support contract", spirit: "Ember Engineering", ...x}); });
+
+// ---------- Ember Cargo: National Airlines Boeing 777Fs at bases that support Ember Engineering and Ember Medical ----------
+TELS.NCR = "National Cargo";
+[["N791CA", "EDDH", "Hamburg", "Europe/Berlin", "Germany", "EUR", "N1"], ["N792CA", "LEMD", "Madrid", "Europe/Madrid", "Spain", "EUR", "N2"], ["N795CA", "CYUL", "Montreal", "America/Toronto", "Canada", "CAD", "N5"], ["N798CA", "YBBN", "Brisbane", "Australia/Brisbane", "Australia", "AUD", "N8"]]
+  .forEach(([reg, base, city, tz, home, cur, ab]) => { if (!AC.some(a => a.reg === reg)) AC.push({div: "cargo", type: "Boeing 777F", reg, name: "Ember Cargo · National Airlines", ab, base, tz, home: [home], icao: "NCR", cs: [800, 899], cs1: [800, 899], pos: [800, 899], sn: "", selcal: "", hex: "", lead: ["Mr", "Marcus", "Reed"], hosp: `Ember Cargo, ${city}`, payer: "Ember Cargo", spirit: "Ember Cargo", cur, op: "National Airlines", acmi: true}); });
+// cargo jobs from a base other than East Midlands: the wording follows the base, and a job that can't be built from there is tried again
+{ const _bd = build; build = function (type, call, A_, retry) { const A = A_ || ac(); if (!A || A.div !== "cargo" || A.base === "EGNX") return _bd.apply(this, arguments);
+    for (let t = 0; t < 30; t++) { let m = null; try { m = _bd.call(this, t < 6 ? type : "any", call, A_, retry); } catch (e) {}
+      if (!m || !m.legs || !m.legs.length || m.legs.some(L => !AP[L.a] || !AP[L.b] || nm(L.a, L.b) > 4800)) continue;   // a 777F's range with a useful load
+      const city = AP[A.base].c, fix = s => typeof s === "string" ? s.replace(/East Midlands/g, city) : s; m.legs.forEach(L => L.why = fix(L.why)); m.notes = (m.notes || []).map(fix); if (m.label) m.label = fix(m.label); return m; }
+    return null; }; }
+
+// ---------- Ember Defence: Garuda Indonesia's government Airbus A330-900neo ----------
+if (!AIRPORTS.some(a => a[0] === "WIII")) AIRPORTS.push(["WIII", "Soekarno-Hatta International Airport", "Jakarta", "Indonesia", -6.1256, 106.6559, "Asia/Jakarta", 3660]);
+if (!AIRPORTS.some(a => a[0] === "WIHH")) AIRPORTS.push(["WIHH", "Halim Perdanakusuma International Airport", "Jakarta", "Indonesia", -6.2666, 106.8911, "Asia/Jakarta", 3000]);
+TELS.GIA = "Indonesia";
+if (!AC.some(a => a.reg === "PK-GHG")) AC.push({div: "defence", type: "Airbus A330-900neo", reg: "PK-GHG", name: "Ember Defence · Government of Indonesia", ab: "ID", base: "WIII", tz: "Asia/Jakarta", home: ["Indonesia"], icao: "GIA", cs: [9001, 9099], cs1: [9001, 9049], pos: [9090, 9099], sn: "", selcal: "", hex: "8A0A4F", lead: ["Bapak", "Arief", "Santoso"],
+  hosp: "Garuda Indonesia government flight unit, Jakarta", payer: "Government of Indonesia (Ministry of State Secretariat)", spirit: "Ember Defence", cur: "USD", op: "Garuda Indonesia", a33: true,
+  names: {M: ["Budi", "Agus", "Andi", "Rizky", "Dimas", "Fajar", "Hendra", "Wahyu", "Yusuf", "Arief"], F: ["Siti", "Dewi", "Putri", "Ayu", "Rina", "Nur", "Fitri", "Indah", "Ratna", "Wulan"], S: ["Santoso", "Wijaya", "Pratama", "Saputra", "Hidayat", "Kusuma", "Nugroho", "Setiawan", "Siregar", "Harahap", "Gunawan", "Lubis"]}});
+const W33 = {OEW: 132000, MZFW: 181000, MTOW: 251000, MLW: 191000, MAXF: 111000, BURN: 5800, RW: 2500};
+const a33OK = k => AP[k] && (rwOf(k) || AP[k].rw || 0) >= W33.RW;
+{ const _bd = build; build = function (type, call, A_, retry) { const A = A_ || ac(); if (!A || !A.a33) return _bd.apply(this, arguments);
+    for (let t = 0; t < 25; t++) { let m = null; try { m = _bd.apply(this, arguments); } catch (e) {} if (!m || !m.legs || !m.legs.length) continue;
+      if (!m.legs.every(L => a33OK(L.a) && a33OK(L.b))) continue;
+      m.legs.forEach(L => { L.a33 = true; L.fl = Math.max(L.fl || 0, L.d > 300 ? 370 : 250); }); const fix = s => typeof s === "string" ? s.replace(/Falcon 8X/g, "A330-900neo") : s; m.legs.forEach(L => L.why = fix(L.why)); m.notes = (m.notes || []).map(fix);
+      m.notes.push("Garuda Indonesia's government A330-900neo: runways of 2,500 m or more only. Use the A330's own performance and fuel planning."); return m; }
+    return null; }; }
+{ const _ff = fuelFor; fuelFor = function (L, extra) { if (!L || !L.a33) return _ff.apply(this, arguments);
+    const taxi = 400, trip = Math.round(Math.max(20, L.blk - 15) / 60 * W33.BURN / 10) * 10, cont = Math.max(1200, Math.round(trip * .05 / 10) * 10), alt = altFor(L.b), altD = alt ? nm(L.b, alt) : 120, altF = Math.round(((altD / 450) * 60 + 25) / 60 * 5200 / 10) * 10, fin = 2600, ext = extra ? extra * 6 : 0, block_ = taxi + trip + cont + altF + fin + ext;
+    const zfw = W33.OEW + (L.ppl || []).length * 100, tow = zfw + block_ - taxi, lw = tow - trip; return {taxi, trip, cont, alt, altF, fin, ext, block: block_, zfw, tow, lw}; }; }
+{ const _ll = legLoad; legLoad = function (m, L, i) { if (!L || !L.a33) return _ll.apply(this, arguments);
+    const pax = L.ppl.length, f = fuelFor(L, 0), payload = pax * 100 + 1500, zfw = W33.OEW + payload, fuel = f.block, tow = zfw + fuel - f.taxi, lw = tow - f.trip, warn = [];
+    if (fuel > W33.MAXF) warn.push(`needs ${fmtN(fuel)} kg of fuel, more than the A330's tanks hold: plan a fuel stop`); if (tow > W33.MTOW) warn.push(`take-off weight ${fmtN(tow - W33.MTOW)} kg over the maximum`); if (lw > W33.MLW) warn.push(`landing weight ${fmtN(lw - W33.MLW)} kg over the maximum: hold to burn fuel or uplift less`);
+    return {pax, kit: 1500, payload, zfw, fuel, tow, lw, towLim: W33.MTOW, lwLim: W33.MLW, warn}; }; }
+
+// ---------- Ember Engineering outside Europe: AOG jobs in the base's own country, with local airlines ----------
+window.__aogx = {ctx: null, local: {Canada: [["Air Canada", "Airbus A220-300", "C-", 137], ["WestJet", "Boeing 737-800", "C-", 174], ["Porter Airlines", "Embraer E195-E2", "C-", 132], ["Air Transat", "Airbus A321LR", "C-", 199]],
+  Australia: [["Qantas", "Boeing 737-800", "VH-", 174], ["Virgin Australia", "Boeing 737-800", "VH-", 176], ["Jetstar", "Airbus A320", "VH-", 180], ["QantasLink", "Dash 8-400", "VH-", 74]]}};
+const aogRegion = A => { const k = A && AP[A.base] && AP[A.base].k; return k && !EUROPE.has(k) ? k : null; };
+aogDest = (f => function (A, alt) { const c = aogRegion(A); if (!c) return f.apply(this, arguments); const near = k => (d => d >= 120 && d <= 1800)(nm(A.base, k));
+  let L = Object.keys(AP).filter(k => k !== A.base && AP[k].k === c && AP[k].rw >= (alt ? acRw(alt) : 2000) && rwOK(k) && near(k)); if (!L.length) L = Object.keys(AP).filter(k => k !== A.base && AP[k].rw >= 2000 && rwOK(k) && near(k)); return pick(L); })(aogDest);
+buildAOG = (f => function (type, call, A) { window.__aogx.ctx = aogRegion(A); try { return f.apply(this, arguments); } finally { window.__aogx.ctx = null; } })(buildAOG);
+{ const _bd = build; build = function (type, call, A_, retry) { const A = A_ || ac(); if (!A || A.div !== "maint" || !aogRegion(A)) return _bd.apply(this, arguments);
+    for (let t = 0; t < 12; t++) { let m = null; try { m = _bd.call(this, t < 6 ? type : "aog", call, A_, retry); } catch (e) {} if (m && m.legs && m.legs.length && m.legs.every(L => AP[L.a] && AP[L.b] && nm(L.a, L.b) <= 3500 && nm(A.base, L.a) <= 3500 && nm(A.base, L.b) <= 3500)) return m; }
+    return null; }; }
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.18.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.19");
+const APPVER = () => (window.NL_APPVERSION || "2.19.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.20");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

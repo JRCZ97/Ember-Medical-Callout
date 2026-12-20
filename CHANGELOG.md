@@ -3,6 +3,14 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.20
+
+- **Consecutive callsigns:** every job's legs now run on in order (EMA477 out, EMA478 back, EMA479 for a third leg), in every division. Legs added during a job, such as after a diversion or a fuel stop, carry on the numbering. Helicopters keep their single HEMS callsign, and special callsigns (VIP flights, IRL296, 3AMGA) are unchanged.
+- **Ember Engineering:** three more aircraft and bases: LN-EMV at Stavanger (ENZV) in Norwegian blue, C-GEMQ at Montreal (CYUL) in Canadian red, and VH-EEB at Brisbane (YBBN) in Australian green and gold, each with its own engineers. Their liveries are in the liveries feed. Montreal and Brisbane get AOG jobs in their own region, with local airlines (Air Canada, WestJet, Porter, Air Transat; Qantas, Virgin Australia, Jetstar, QantasLink).
+- **Ember Cargo:** four National Airlines Boeing 777Fs (callsign National Cargo, NCR): N791CA at Hamburg, N792CA at Madrid, N795CA at Montreal and N798CA at Brisbane, next to the Ember Engineering and Ember Medical aircraft they support. Their jobs start and end at their own base and stay within a 777F's range.
+- **Ember Defence:** Garuda Indonesia's government Airbus A330-900neo, PK-GHG, at Jakarta Soekarno-Hatta (WIII), callsign Indonesia (GIA). Its jobs use runways of 2,500 m or more, and its fuel plan and load sheet use A330-900neo figures.
+- **Liveries tab:** now split into a section for each division (Medical, Air Ambulance, Aviation, Defence, Engineering, Cargo), plus special and group liveries. Each card says whether it's a base, relief, special or milestone livery.
+
 ## 1.19
 
 Ember Engineering:

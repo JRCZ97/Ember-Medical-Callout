@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.18.0",
-  "displayVersion": "1.19",
+  "version": "2.19.0",
+  "displayVersion": "1.20",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5662396,
-  "sha256": "ec7e40c32ee29eb843a22262d9087fea267074e680588e80540f56ed8e969a67",
-  "notes": "1.19: Ember Engineering Shannon, Zurich and Madrid; Air Ambulance golden hour and joint rescues; AW139 load sheet",
+  "size": 5677508,
+  "sha256": "437cae606befdb1983a0672439f5ae026a19681f16c80ecee745a25d0e0299b5",
+  "notes": "1.20: consecutive callsigns; Ember Engineering Stavanger, Montreal and Brisbane; National Airlines 777Fs; Garuda Indonesia A330-900neo; liveries by division",
   "released": "2026-12-20"
 }
