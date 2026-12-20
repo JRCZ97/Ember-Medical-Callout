@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.25.0",
-  "displayVersion": "1.26",
+  "version": "2.26.0",
+  "displayVersion": "1.27",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5715134,
-  "sha256": "d251926a68acb3f366739dc5ca17b4739e8b13a9502c5f27f6c75c93d935d74e",
-  "notes": "1.26: Silk Way West and Kalitta 777Fs replace eight of the 1.21 freighters",
+  "size": 5718962,
+  "sha256": "a1a85411f6d5b721caa7480e4ef7fde4ce754174a32f464a2af9138619cca237",
+  "notes": "1.27: Ember Cargo flies from wherever each 777F was left; random routes and one-way jobs",
   "released": "2026-12-20"
 }

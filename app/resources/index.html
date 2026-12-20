@@ -10351,9 +10351,33 @@ POSTLOAD.unshift(function mig126() { try { if (ST.mig126) return; const keys = O
       m.legs.forEach((L, i) => { if (flown[i]) return; const p = /(\d+)$/.exec(L.cs || ""); L.cs = A.icao + (p ? +p[1] % 800 + 200 : 200 + R(700)); }); try { csSeq(m); } catch (e) {} m.cs = m.legs.map(L => L.cs); });
     ST.mig126 = 1; save(); } catch (e) { console.error(e); } });
 
+// ==================== 1.27: Ember Cargo flies from wherever each 777F was left: no home bases, random routes, one-way jobs ====================
+// A freighter's "base" now follows the aircraft: it is wherever the last job ended, so jobs start there and nothing calls it "away" or sends it home.
+function cargoFloat() { try { AC.forEach(A => { if (A.div !== "cargo") return; A.home0 = A.home0 || A.base; const loc = (ST.loc || {})[A.reg]; if (loc && AP[loc] && A.base !== loc) { A.base = loc; A.tz = AP[loc].tz || A.tz; } }); } catch (e) {} }
+POSTLOAD.push(() => setTimeout(cargoFloat, 0));
+setInterval(() => { if (LOADED) cargoFloat(); }, 5000);
+const CGFREE = [["e-commerce parcels", 30000, 60000], ["automotive parts", 40000, 70000], ["pharmaceuticals kept at 2 to 8 °C", 20000, 40000], ["fresh produce", 40000, 70000], ["industrial machinery", 50000, 90000], ["mail and express packages", 25000, 50000], ["consumer electronics", 30000, 60000],
+  ["aircraft spare parts", 20000, 45000], ["textiles and garments", 35000, 65000], ["seafood on ice", 35000, 60000], ["humanitarian aid", 40000, 80000], ["oil and gas equipment", 45000, 85000], ["flowers", 30000, 55000], ["wine and spirits", 30000, 60000]];
+function cargoRandom(A, call) {
+  const n = wpick([1, 2, 3], [50, 35, 15]), lm = {...person(null, 28, 55), role: "Loadmaster"}, steps = [], used = new Set([A.base]); let at = A.base;
+  for (let i = 0; i < n; i++) { const pool = Object.keys(AP).filter(k => !used.has(k) && cargoOK(k) && AP[k].la != null && (d => d >= 300 && d <= 4300)(nm(at, k))); if (!pool.length) break;
+    const d = pick(pool), [what, lo, hi] = pick(CGFREE), kg = lo + R(Math.round((hi - lo) / 1000) + 1) * 1000;
+    steps.push([at, d, [lm], `${what[0].toUpperCase() + what.slice(1)} (${fmtN(kg)} kg) from ${where(at)} to ${where(d)}`, 90 + R(4) * 30, kg]); used.add(d); at = d; }
+  if (!steps.length) return null; steps[steps.length - 1][4] = 0;
+  const m = cargoLegs(A, call, steps, "cchart", 3, steps.length === 1 ? "One-way freight" : `Freight route · ${steps.length} legs`, "Ember Cargo spot charter");
+  (m.notes = m.notes || []).push(`No return leg: ${A.reg} stays at ${where(at)} afterwards, and the next job starts from there.`); return m; }
+{ const _bd = build; build = function (type, call, A_, retry) { const A = A_ || ac(); if (!A || A.div !== "cargo") return _bd.apply(this, arguments);
+    cargoFloat(); let m = null;
+    if ((type === "any" || type === "cchart") && Math.random() < .4) { try { m = cargoRandom(A, call); } catch (e) { console.error(e); } }
+    if (!m) { m = _bd.apply(this, arguments);
+      // the themed jobs end where the work ends: drop an empty leg straight back to where the job started
+      if (m && m.legs && m.legs.length > 1) { const L = m.legs[m.legs.length - 1]; if (!(L.freight > 0) && L.b === m.legs[0].a && !(m.flown || []).some(Boolean)) { m.legs.pop(); if (m.flown) m.flown.length = m.legs.length; m.cs = m.legs.map(x => x.cs);
+        (m.notes = m.notes || []).push(`No return leg: ${A.reg} stays at ${where(m.legs[m.legs.length - 1].b)} afterwards, and the next job starts from there.`); } } }
+    try { if (m) csSeq(m); } catch (e) {} return m; }; }
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.25.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.26");
+const APPVER = () => (window.NL_APPVERSION || "2.26.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.27");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

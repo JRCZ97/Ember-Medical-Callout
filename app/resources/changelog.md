@@ -3,6 +3,13 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.27
+
+- **Ember Cargo has no home bases any more.** Pick a 777F and its next job starts wherever it was left at the end of the last one. Jobs can end at any airport, so the aircraft stays there until you fly it again.
+  - About 40% of jobs are random freight routes of one, two or three legs from the aircraft's current airport, including plenty of one-way, one-leg flights.
+  - The other jobs (parts runs, medical supplies, relief, perishables, secure and oversize cargo and the rest) now start where the aircraft is, and drop the empty leg back to where they started.
+  - A freighter is never "away from base", and nothing sends it home.
+
 ## 1.26
 
 - **Ember Cargo: Silk Way West and Kalitta 777Fs.** Silk Way West Airlines (callsign Silk West, AZQ): VP-BAA at Amsterdam, VP-BAU at Malta, VP-BMG at Dubai and VP-BMU at Keflavík. Kalitta Air (callsign Connie, CKS): N790CK at Wichita, N778CK at Miami, N792CK at Prestwick and N795CK at Christchurch. They replace the Lufthansa, Turkish, Emirates, Qatar (Keflavík), FedEx, AeroLogic and China Airlines 777Fs added in 1.21; Cathay Cargo B-LJA stays at Singapore. Any saved state or job on the old registrations moves to the new ones automatically.
