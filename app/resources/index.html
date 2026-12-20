@@ -10167,7 +10167,7 @@ window.__aogx = {ctx: null, local: {Canada: [["Air Canada", "Airbus A220-300", "
 const aogRegion = A => { const k = A && AP[A.base] && AP[A.base].k; return k && !EUROPE.has(k) ? k : null; };
 aogDest = (f => function (A, alt) { const c = aogRegion(A); if (!c) return f.apply(this, arguments); const near = k => (d => d >= 120 && d <= 1800)(nm(A.base, k));
   let L = Object.keys(AP).filter(k => k !== A.base && AP[k].k === c && AP[k].rw >= (alt ? acRw(alt) : 2000) && rwOK(k) && near(k)); if (!L.length) L = Object.keys(AP).filter(k => k !== A.base && AP[k].rw >= 2000 && rwOK(k) && near(k)); return pick(L); })(aogDest);
-buildAOG = (f => function (type, call, A) { window.__aogx.ctx = aogRegion(A); try { return f.apply(this, arguments); } finally { window.__aogx.ctx = null; } })(buildAOG);
+buildAOG = (f => function (type, call, A) { const pv = window.__aogx.ctx; window.__aogx.ctx = pv || aogRegion(A); try { return f.apply(this, arguments); } finally { window.__aogx.ctx = pv; } })(buildAOG);
 { const _bd = build; build = function (type, call, A_, retry) { const A = A_ || ac(); if (!A || A.div !== "maint" || !aogRegion(A)) return _bd.apply(this, arguments);
     for (let t = 0; t < 12; t++) { let m = null; try { m = _bd.call(this, t < 6 ? type : "aog", call, A_, retry); } catch (e) {} if (m && m.legs && m.legs.length && m.legs.every(L => AP[L.a] && AP[L.b] && nm(L.a, L.b) <= 3500 && nm(A.base, L.a) <= 3500 && nm(A.base, L.b) <= 3500)) return m; }
     return null; }; }
@@ -10208,7 +10208,7 @@ Object.assign(window.__aogx.local, {
 
 // ---------- Engineering outside Europe: every job type uses the local airlines, not only AOG rescues ----------
 { const _bd = build; build = function (type, call, A_) { const A = A_ || ac(); if (!A || A.div !== "maint" || !aogRegion(A)) return _bd.apply(this, arguments);
-    window.__aogx.ctx = aogRegion(A); try { return _bd.apply(this, arguments); } finally { window.__aogx.ctx = null; } }; }
+    const pv = window.__aogx.ctx; window.__aogx.ctx = pv || aogRegion(A); try { return _bd.apply(this, arguments); } finally { window.__aogx.ctx = pv; } }; }
 // ---------- 777Fs based outside Europe: regional freight charters as well as the group jobs, and no round-the-world positioning ----------
 const CGREG = [["e-commerce parcels", 40000], ["fresh seafood on ice", 50000], ["pharmaceuticals kept at 2 to 8 °C", 30000], ["machinery and spare parts", 60000], ["mail and express packages", 35000], ["fresh fruit and flowers", 45000], ["consumer electronics", 40000], ["automotive parts", 55000], ["live seafood in tanks", 38000], ["mining equipment", 65000]];
 function cargoRegional(A, call) { const b = A.base, lm = {...person(null, 28, 55), role: "Loadmaster"}, pool = Object.keys(AP).filter(k => k !== b && cargoOK(k) && (d => d >= 400 && d <= 4300)(nm(b, k))); if (!pool.length) return null;
@@ -10276,9 +10276,74 @@ function naFix(m) {
 { const _of = offer; offer = function (m) { try { naFix(m); } catch (e) {} return _of.apply(this, arguments); }; }
 POSTLOAD.push(() => { try { let n = 0; (ST.log || []).filter(m => ["offer", "active"].includes(m.status)).forEach(m => { if (naFix(m)) n++; }); if (n) save(); } catch (e) {} });
 
+
+// ==================== 1.25: a fold-away Engineering desk; Mexico, Central and South America and the Caribbean for the US and Canadian aircraft ====================
+// ---------- airports ----------
+[["MMUN", "Cancún International", "Cancún", "Mexico", 21.0365, -86.8771, "America/Cancun", 3500], ["MMSD", "Los Cabos International", "San José del Cabo", "Mexico", 23.1518, -109.7215, "America/Mazatlan", 3000],
+ ["MMPR", "Puerto Vallarta International", "Puerto Vallarta", "Mexico", 20.6801, -105.2542, "America/Mexico_City", 3100], ["MMMX", "Mexico City Benito Juárez", "Mexico City", "Mexico", 19.4363, -99.0721, "America/Mexico_City", 3985],
+ ["MMGL", "Guadalajara Miguel Hidalgo", "Guadalajara", "Mexico", 20.5218, -103.3112, "America/Mexico_City", 4000], ["MMMY", "Monterrey Mariano Escobedo", "Monterrey", "Mexico", 25.7785, -100.1069, "America/Monterrey", 3000],
+ ["MMMD", "Mérida Manuel Crescencio Rejón", "Mérida", "Mexico", 20.937, -89.6577, "America/Merida", 3200], ["MMMZ", "Mazatlán General Rafael Buelna", "Mazatlán", "Mexico", 23.1614, -106.2661, "America/Mazatlan", 2700],
+ ["MMZH", "Ixtapa-Zihuatanejo International", "Zihuatanejo", "Mexico", 17.6016, -101.4605, "America/Mexico_City", 2500], ["MROC", "Juan Santamaría International", "San José", "Costa Rica", 9.9939, -84.2088, "America/Costa_Rica", 3012],
+ ["MRLB", "Daniel Oduber Quirós International", "Liberia", "Costa Rica", 10.5933, -85.5444, "America/Costa_Rica", 2750], ["MZBZ", "Philip S. W. Goldson International", "Belize City", "Belize", 17.5391, -88.3082, "America/Belize", 2953],
+ ["MPTO", "Tocumen International", "Panama City", "Panama", 9.0714, -79.3835, "America/Panama", 3050], ["MGGT", "La Aurora International", "Guatemala City", "Guatemala", 14.5833, -90.5275, "America/Guatemala", 2987],
+ ["MHRO", "Juan Manuel Gálvez International", "Roatán", "Honduras", 16.3168, -86.523, "America/Tegucigalpa", 2100], ["MSLP", "Monseñor Óscar Arnulfo Romero International", "San Salvador", "El Salvador", 13.4409, -89.0557, "America/El_Salvador", 3200],
+ ["MNMG", "Augusto C. Sandino International", "Managua", "Nicaragua", 12.1415, -86.1682, "America/Managua", 2442], ["MUHA", "José Martí International", "Havana", "Cuba", 22.9892, -82.4091, "America/Havana", 4000],
+ ["MUVR", "Juan Gualberto Gómez", "Varadero", "Cuba", 23.0344, -81.4353, "America/Havana", 3502], ["SKBO", "El Dorado International", "Bogotá", "Colombia", 4.7016, -74.1469, "America/Bogota", 3800],
+ ["SKCG", "Rafael Núñez International", "Cartagena", "Colombia", 10.4424, -75.513, "America/Bogota", 2600], ["SKRG", "José María Córdova International", "Medellín", "Colombia", 6.1645, -75.4231, "America/Bogota", 3500],
+ ["SPJC", "Jorge Chávez International", "Lima", "Peru", -12.0219, -77.1143, "America/Lima", 3507], ["SEQM", "Mariscal Sucre International", "Quito", "Ecuador", -0.1292, -78.3575, "America/Guayaquil", 4100],
+ ["SEGU", "José Joaquín de Olmedo International", "Guayaquil", "Ecuador", -2.1574, -79.8836, "America/Guayaquil", 2790], ["SBGR", "São Paulo Guarulhos International", "São Paulo", "Brazil", -23.4356, -46.4731, "America/Sao_Paulo", 3700],
+ ["SBKP", "Viracopos International", "Campinas", "Brazil", -23.0074, -47.1345, "America/Sao_Paulo", 3240], ["SBGL", "Rio de Janeiro Galeão International", "Rio de Janeiro", "Brazil", -22.81, -43.2506, "America/Sao_Paulo", 4000],
+ ["SAEZ", "Ministro Pistarini International (Ezeiza)", "Buenos Aires", "Argentina", -34.8222, -58.5358, "America/Argentina/Buenos_Aires", 3300], ["SUMU", "Carrasco International", "Montevideo", "Uruguay", -34.8384, -56.0308, "America/Montevideo", 3200],
+ ["SGAS", "Silvio Pettirossi International", "Asunción", "Paraguay", -25.24, -57.5191, "America/Asuncion", 3353]]
+  .forEach(a => { if (!AIRPORTS.some(x => x[0] === a[0])) AIRPORTS.push(a); });
+const LATAM = new Set(["Mexico", "Bahamas", "Jamaica", "Dominican Republic", "Aruba", "Sint Maarten", "Cayman Islands", "Turks and Caicos Islands", "Colombia", "Peru", "Brazil", "Argentina", "Chile", "Ecuador", "Costa Rica", "Panama", "Belize", "Guatemala", "Honduras", "Cuba", "Barbados", "Trinidad and Tobago", "Uruguay", "Paraguay", "El Salvador", "Nicaragua", "Bermuda", "Curaçao", "Guadeloupe", "Martinique", "Saint Lucia", "Antigua and Barbuda", "Grenada", "Saint Kitts and Nevis", "U.S. Virgin Islands", "Saint Vincent and the Grenadines", "Anguilla", "Dominica"]);
+const naBase = A => !!A && AP[A.base] && /^(United States|Canada|Puerto Rico)$/.test(AP[A.base].k);
+const latPool = (b, lo, hi, ok) => Object.keys(AP).filter(k => AP[k] && LATAM.has(AP[k].k) && AP[k].la != null && (!ok || ok(k)) && (d => d >= lo && d <= hi)(nm(b, k)));
+
+// ---------- Ember Medical: repatriations from Mexico, the Caribbean, Central and South America ----------
+const AMREP = [["a broken hip after a fall on holiday", "T", 2], ["a heart attack on a cruise", "C", 1], ["injuries from a road accident", "T", 1], ["a stroke while travelling", "C", 1], ["severe pneumonia", "G", 2], ["a spinal injury after a fall", "T", 1], ["burns from a resort fire", "B", 1],
+  ["complications of pregnancy", "G", 2], ["a serious infection after surgery abroad", "G", 2], ["a head injury from a scooter accident", "T", 1], ["dengue fever with complications", "G", 2], ["a diving accident, after treatment in a recompression chamber", "G", 2]];
+function buildAmericas(call, A) {
+  const b = A.base, pool = latPool(b, 250, 5200, k => rwOK(k)); if (!pool.length) return null;
+  const d = pick(pool), [cond, tag, pri] = pick(AMREP), H = hospFor(A, tag), cruise = /cruise/.test(cond), team = [{...person(null, 32, 60), role: "Flight doctor"}, {...person(null, 26, 58), role: "Flight nurse"}], pt = {...person(null, 25, 88), role: "Patient"}, fam = Math.random() < .5 ? [{...person(null, 25, 80), role: "Family"}] : [];
+  const m = mkMission(A, call, [[b, d, team, `Flight doctor and nurse flown to ${where(d)} to collect a patient with ${cond}`, 90 + R(4) * 30], [d, b, [pt, ...fam, ...team], `Repatriation of a patient with ${cond} from ${cruise ? `the cruise ship's port at ${AP[d].c}` : `a hospital in ${AP[d].c}`} to ${H[0]}`, 0]], "rep", pri);
+  m.label = cruise ? `Cruise ship medevac · ${AP[d].k}` : `Repatriation from ${AP[d].k}`; m.client = cruise ? "The cruise line's medical department" : "The travel insurer's assistance company";
+  m.gnd = [{apt: d, dir: "from", hosp: cruise ? `The cruise terminal at ${AP[d].c}` : `A hospital in ${AP[d].c}`, kind: "away", mode: "Local ambulance meets the aircraft airside", mins: 20 + R(6) * 5}, {apt: b, dir: "to", hosp: H[0], kind: pri === 1 ? "p1" : "p2", mode: "Emergency ambulance", mins: H[2]}];
+  (m.notes = m.notes || []).push(`${AP[d].k}: carry the patient's passport and the insurer's guarantee of payment; ${/Mexico|Colombia|Peru|Ecuador|Argentina|Chile|Uruguay|Paraguay|Costa Rica|Panama|Guatemala|Honduras|El Salvador|Nicaragua|Cuba/.test(AP[d].k) ? "the handover from the local hospital will be in Spanish" : /Brazil/.test(AP[d].k) ? "the handover from the local hospital will be in Portuguese" : "the handover from the local hospital will be in English"}.`);
+  return post(m, A); }
+{ const _bd = build; build = function (type, call, A_, retry) { const A = A_ || ac(); if (!A || A.div || !naBase(A) || !["any", "rep", "long"].includes(type) || Math.random() > .4) return _bd.apply(this, arguments);
+    try { const m = buildAmericas(call, A); if (m) { try { csSeq(m); naFix(m); } catch (e) {} return m; } } catch (e) { console.error(e); } return _bd.apply(this, arguments); }; }
+
+// ---------- Ember Engineering: AOG jobs across Latin America and the Caribbean, with local airlines ----------
+window.__aogx.local.LatAm = [["Aeroméxico", "Boeing 737-800", "XA-", 160], ["Volaris", "Airbus A320neo", "XA-", 186], ["Viva Aerobus", "Airbus A321neo", "XA-", 240], ["Copa Airlines", "Boeing 737-800", "HP-", 166], ["Avianca", "Airbus A320neo", "N", 180], ["LATAM", "Airbus A320", "CC-", 174],
+  ["LATAM Brasil", "Airbus A321", "PR-", 220], ["GOL", "Boeing 737 MAX 8", "PR-", 186], ["Aerolíneas Argentinas", "Boeing 737-800", "LV-", 170], ["JetSMART", "Airbus A320neo", "CC-", 186], ["Caribbean Airlines", "Boeing 737-800", "9Y-", 154], ["Bahamasair", "ATR 72-600", "C6-", 70]];
+aogDest = (f => function (A, alt) { if (window.__aogx.ctx !== "LatAm") return f.apply(this, arguments);
+  let L = latPool(A.base, 150, 3400, k => AP[k].rw >= (alt ? acRw(alt) : 2000) && rwOK(k)); if (!L.length) L = latPool(A.base, 150, 3400, k => rwOK(k)); return L.length ? pick(L) : f.apply(this, arguments); })(aogDest);
+{ const _bd = build; build = function (type, call, A_) { const A = A_ || ac(); if (!A || A.div !== "maint" || !naBase(A) || Math.random() > .4) return _bd.apply(this, arguments);
+    const pv = window.__aogx.ctx; window.__aogx.ctx = "LatAm"; try { return _bd.apply(this, arguments); } finally { window.__aogx.ctx = pv; } }; }
+
+// ---------- Ember Cargo: freight to and from Latin America for the 777Fs based in the US and Canada ----------
+const CGLAT = [["SKBO", "fresh-cut roses and carnations for the flower markets", 70000], ["SEQM", "Ecuadorian roses", 60000], ["SCEL", "Chilean salmon and cherries", 65000], ["SPJC", "Peruvian asparagus and blueberries", 60000], ["SBKP", "Brazilian machinery and car parts", 70000],
+  ["MMGL", "electronics from Guadalajara's factories", 55000], ["MMMY", "car parts from Monterrey", 65000], ["MMMX", "pharmaceuticals and medical devices", 40000], ["MPTO", "e-commerce freight transhipped through Panama", 50000], ["SAEZ", "Argentine beef and wine", 60000], ["SUMU", "Uruguayan beef", 55000], ["MROC", "pineapples and medical devices from Costa Rica", 55000]];
+function cargoLatAm(A, call) { const b = A.base, L = CGLAT.filter(x => AP[x[0]] && cargoOK(x[0])); if (!L.length) return null;
+  const [d, what, kg0] = pick(L), kg = kg0 + R(15) * 1000, out = 25000 + R(20) * 1000, lm = {...person(null, 28, 55), role: "Loadmaster"};
+  return cargoLegs(A, call, [[b, d, [lm], `Latin America freight: consumer goods and spare parts (${fmtN(out)} kg) from ${AP[b].c} to ${where(d)}`, 150, out], [d, b, [lm], `${what[0].toUpperCase() + what.slice(1)} (${fmtN(kg)} kg) from ${where(d)} to ${AP[b].c}`, 0, kg]], "cchart", 2, "Latin America freight", "Ember Cargo Americas charter"); }
+{ const _bd = build; build = function (type, call, A_, retry) { const A = A_ || ac(); if (!A || A.div !== "cargo" || !naBase(A) || !["any", "cchart"].includes(type) || Math.random() > .45) return _bd.apply(this, arguments);
+    try { const m = cargoLatAm(A, call); if (m) { try { csSeq(m); } catch (e) {} return m; } } catch (e) { console.error(e); } return _bd.apply(this, arguments); }; }
+
+// ---------- the Engineering desk folds away ----------
+renderEngDesk = (f => function () { const r = f.apply(this, arguments); try {
+    const el = $("engDesk"); if (!el || el.hidden) return r; const shut = ST.engDeskShut !== false, h = el.querySelector("h3");
+    if (h) { h.style.display = "flex"; h.style.alignItems = "center"; h.style.gap = "10px"; h.style.flexWrap = "wrap";
+      let A = null; try { A = ac(); } catch (e) {} const E = ENG(), C = Object.keys(E.contracts || {}).length, staff = A ? engStaff(A.base) : [], free = staff.filter(s => (s.restUntil || 0) <= Date.now()).length, live = ST.log.filter(m => m.div === "maint" && m.aog && !m.aog.internal && ["offer", "active"].includes(m.status)).length;
+      h.querySelectorAll("[data-engfold],.engsum").forEach(x => x.remove());
+      h.insertAdjacentHTML("beforeend", `${shut ? `<span class="why engsum" style="font-weight:400;font-size:13px">${C} contract${C === 1 ? "" : "s"} · ${free}/${staff.length} engineers available · ${live} grounded aircraft</span>` : ""}<button class="ghost" data-engfold aria-expanded="${!shut}" style="margin-left:auto">${shut ? "Show desk ▾" : "Hide desk ▴"}</button>`); }
+    [...el.children].forEach(c => { if (c !== h) { c.hidden = shut; c.style.display = shut ? "none" : ""; } }); el.style.paddingBottom = shut ? "10px" : ""; } catch (e) { console.error(e); } return r; })(renderEngDesk);
+document.addEventListener("click", e => { if (!e.target.closest("[data-engfold]")) return; ST.engDeskShut = ST.engDeskShut === false; save(); renderEngDesk(); });
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.23.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.24");
+const APPVER = () => (window.NL_APPVERSION || "2.24.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.25");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

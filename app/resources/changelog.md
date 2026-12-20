@@ -3,6 +3,15 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.25
+
+- **Engineering desk folds away:** a "Show desk / Hide desk" button on the desk's title bar. Folded (the default) it's one line with the key figures: contracts, engineers available and grounded aircraft. Your choice is remembered.
+- **Mexico, the Caribbean, Central and South America for the US and Canadian aircraft:**
+  - Ember Medical (Rochester, Toronto, San Juan): repatriations and cruise-ship medevacs from Cancún, Los Cabos, Mexico City, the Bahamas, Jamaica, the Dominican Republic, Costa Rica, Panama, Colombia, Peru, Brazil, Argentina and more, with the handover language noted.
+  - Ember Engineering (Montreal, Wichita, Miami): AOG and inspection jobs across Latin America and the Caribbean for Aeroméxico, Volaris, Viva Aerobus, Copa, Avianca, LATAM, GOL, Aerolíneas Argentinas, JetSMART, Caribbean Airlines and Bahamasair.
+  - Ember Cargo (Montreal, Wichita, Miami): Latin America freight such as Colombian and Ecuadorian flowers, Chilean salmon and cherries, Peruvian asparagus, Mexican car parts and electronics, and Argentine beef.
+  - 31 airports added in Mexico, Central America, Cuba and South America.
+
 ## 1.24
 
 - **Home page and group dashboard count the whole group:** each division's missions and revenue this month, the 7-day activity bars, "Missions today", "On task" and "Revenue this month" now include other Ember pilots' flights (shared from 1.22 onwards). Aircraft other pilots are flying live count as on task.
