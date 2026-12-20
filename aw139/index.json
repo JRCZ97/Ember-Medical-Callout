@@ -1,0 +1,36 @@
+{
+  "product": "Ember AW139 Medevac",
+  "version": "1.0.0",
+  "released": "2026-12-20",
+  "simulator": "X-Plane 12",
+  "aircraft": "X-Rotors AW139 v5.05",
+  "livery": "Ember Medical LN-EMH",
+  "platform": "win-x64",
+  "file": "Ember-AW139-Setup.exe",
+  "bytes": 135790080,
+  "sha256": "1801e29ac23d4fc2bb985fec8a3a87029543ff65b9b90e02f817d3681ed65c37",
+  "parts": [
+    {
+      "path": "aw139/1.0.0/Ember-AW139-Setup.exe.001",
+      "bytes": 40000000,
+      "sha256": "0466363724ebad623b5ca979c1e8a39379de92c1bdb662a79396ba0292c1419f"
+    },
+    {
+      "path": "aw139/1.0.0/Ember-AW139-Setup.exe.002",
+      "bytes": 40000000,
+      "sha256": "4622c850edb4fa03ae33c4d4adc88058c4f2fb8f078e4dc47aa6ce759caf0d02"
+    },
+    {
+      "path": "aw139/1.0.0/Ember-AW139-Setup.exe.003",
+      "bytes": 40000000,
+      "sha256": "ac2dcf70a452540c362a1977c753594e39985016fd8c8b00b31bc335da5e7f09"
+    },
+    {
+      "path": "aw139/1.0.0/Ember-AW139-Setup.exe.004",
+      "bytes": 15790080,
+      "sha256": "226e6bdaaa86261da79b607f6e42ae040e45c2188494029d438f6a70495b8d12"
+    }
+  ],
+  "docs": "aw139/1.0.0/INTEGRATION.md",
+  "summary": "Adds the Ember cabin to your X-Rotors AW139: captain iPad, crew tablet, medical displays with live simulated vitals, patient transfers, ground responses, accident scenes and the Ember Medical LN-EMH livery."
+}

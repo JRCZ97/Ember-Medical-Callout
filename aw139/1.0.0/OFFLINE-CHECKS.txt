@@ -1,0 +1,41 @@
+Ember AW139 1.0.0 - Windows x64
+
+Installer tests on a disposable aircraft tree
+PASS check 10 Select your X-Plane 12 folder. changes 0
+PASS check 11 Install the X-Rotors AW139 v5.05 in X-Plane 12 Aircraft first. changes 0
+PASS check 12 The aircraft does not match the supported X-Rotors AW139 v5.05 build. changes 0
+PASS install 13 Choose the intended AW139 folder. Multiple compatible copies found. changes 0
+PASS check 0 Compatible AW139 found. changes 70
+PASS check 0 Compatible AW139 found. changes 70
+PASS install 14 Original or supported file required. Preserving AviTab.json changes 0
+PASS install 19 Changes rolled back. The process cannot access the file because it is being used by another process. changes 6
+PASS install 0 Installed and verified. Select Ember Medical LN-EMH in X-Plane. changes 70
+PASS verify 0 Verified the installed AW139 package. changes 0
+PASS install 0 Already installed and verified. Select Ember Medical LN-EMH in X-Plane. changes 0
+PASS verify 17 Missing or modified file. liveries/Ember Medical LN-EMH/tailnum.txt changes 0
+PASS restore 14 Restore would overwrite a changed file. liveries/Ember Medical LN-EMH/tailnum.txt changes 0
+PASS install 18 An interrupted installation needs --restore before continuing. changes 0
+PASS restore 0 Restored the previous build. Your backup has been retained. changes 70
+PASS restore 18 No active Ember backup exists for this aircraft. changes 0
+PASS exact stock restoration, untouched personal files, livery, both plugins and all scene texture references
+
+Desktop host adapter
+Checking the AW139 and installing Ember Air Ambulance…
+Installed and verified. Select Ember Medical LN-EMH in X-Plane.
+Checking the AW139 and installing Ember Air Ambulance…
+Already installed and verified. Select Ember Medical LN-EMH in X-Plane.
+PASS host button, double click guard, tab status, retry, verification, restore and error mapping
+
+Offline XPLM display harness
+panasonic-transport.png: 65 graphics calls, 15 labels
+vitals-0-first.png: 65 graphics calls, 22 labels
+vitals-0-next.png: 65 graphics calls, 22 labels
+vitals-1-first.png: 90 graphics calls, 31 labels
+vitals-1-next.png: 90 graphics calls, 31 labels
+vitals-2-first.png: 60 graphics calls, 26 labels
+vitals-2-next.png: 60 graphics calls, 26 labels
+vitals-empty.png: 85 graphics calls, 35 labels
+PASS: animated vitals on both rails, device gates, five scene demos, night, release, dual and training
+PASS: cabin patient visibility, occupied side, parked and fully deployed interlocks
+
+The simulator was not launched. In-simulator acceptance is pending.

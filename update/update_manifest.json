@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.27.0",
-  "displayVersion": "1.28",
+  "version": "2.28.0",
+  "displayVersion": "1.29",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5721471,
-  "sha256": "a03f9e7428c61d3abac569c64f08b43709c1c30591f1e29e22c0d5b92b3b9814",
-  "notes": "1.28: Air Ambulance major incident, one leg",
+  "size": 5821450,
+  "sha256": "cd498be7f0ff5674ee9dbf2b2446b40ff45a23bd57e18ff5b4bb9cd68b862ce1",
+  "notes": "New AW139 Medevac tab in Air Ambulance: install the Ember AW139 cabin and LN-EMH livery into X-Plane 12",
   "released": "2026-12-20"
 }
