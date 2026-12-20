@@ -3,6 +3,54 @@
   "sim": "X-Plane 12",
   "liveries": [
     {
+      "id": "Ember Group 9H-EMT - Engineering",
+      "key": "9H-EMT",
+      "reg": "9H-EMT",
+      "name": "Ember Engineering Malta",
+      "kind": "base",
+      "file": "liveries/packs/9H-EMT.zip",
+      "size": 11521262,
+      "sha256": "8a020b2c36625104c148df743cfb9a297b72585f227f664b9430774a6686ff49",
+      "files": 21,
+      "preview": "liveries/previews/9H-EMT.jpg",
+      "added": "2026-12-20",
+      "updated": "2026-12-20",
+      "version": 1,
+      "notes": "Ember Engineering Malta. The F-HEMC design (G-VITA layout) in charcoal with the local colours, the Engineering feather on the fin and the registration on the middle engine."
+    },
+    {
+      "id": "Ember Group 9V-EMS - Engineering",
+      "key": "9V-EMS",
+      "reg": "9V-EMS",
+      "name": "Ember Engineering Singapore",
+      "kind": "base",
+      "file": "liveries/packs/9V-EMS.zip",
+      "size": 11580352,
+      "sha256": "19075b379f65a55faa2c05705c927e277cf9b18df025cc27b5eb935d4652a7b3",
+      "files": 21,
+      "preview": "liveries/previews/9V-EMS.jpg",
+      "added": "2026-12-20",
+      "updated": "2026-12-20",
+      "version": 1,
+      "notes": "Ember Engineering Singapore. The F-HEMC design (G-VITA layout) in charcoal with the local colours, the Engineering feather on the fin and the registration on the middle engine."
+    },
+    {
+      "id": "Ember Group A6-EME - Engineering",
+      "key": "A6-EME",
+      "reg": "A6-EME",
+      "name": "Ember Engineering Dubai",
+      "kind": "base",
+      "file": "liveries/packs/A6-EME.zip",
+      "size": 11544437,
+      "sha256": "633eeede443f8ac2e5436ff68c3f462521f80c0e9da5c222ea836a6bd80bdffe",
+      "files": 21,
+      "preview": "liveries/previews/A6-EME.jpg",
+      "added": "2026-12-20",
+      "updated": "2026-12-20",
+      "version": 1,
+      "notes": "Ember Engineering Dubai. The F-HEMC design (G-VITA layout) in charcoal with the local colours, the Engineering feather on the fin and the registration on the middle engine."
+    },
+    {
       "id": "Ember Group C-GEMQ - Engineering",
       "key": "C-GEMQ",
       "reg": "C-GEMQ",
@@ -195,6 +243,22 @@
       "notes": "First release"
     },
     {
+      "id": "Ember Group G-EMPK - Engineering",
+      "key": "G-EMPK",
+      "reg": "G-EMPK",
+      "name": "Ember Engineering Prestwick",
+      "kind": "base",
+      "file": "liveries/packs/G-EMPK.zip",
+      "size": 11577871,
+      "sha256": "d1c02f90a66a9ae892601da97e1a6e076fed13a78aed4136c67892730c05220c",
+      "files": 21,
+      "preview": "liveries/previews/G-EMPK.jpg",
+      "added": "2026-12-20",
+      "updated": "2026-12-20",
+      "version": 1,
+      "notes": "Ember Engineering Prestwick. The F-HEMC design (G-VITA layout) in charcoal with the local colours, the Engineering feather on the fin and the registration on the middle engine."
+    },
+    {
       "id": "Ember Group G-EMSC - Scotland",
       "key": "G-EMSC",
       "reg": "G-EMSC",
@@ -275,6 +339,22 @@
       "notes": "Ember Engineering Stavanger. The F-HEMC design (G-VITA layout) in charcoal with a Norwegian blue line, and the Engineering feather on the fin; registration on the middle engine."
     },
     {
+      "id": "Ember Group N305EM - Engineering",
+      "key": "N305EM",
+      "reg": "N305EM",
+      "name": "Ember Engineering Miami",
+      "kind": "base",
+      "file": "liveries/packs/N305EM.zip",
+      "size": 11578985,
+      "sha256": "bd1f10b2a9b56b18999a307dd659eedf5462937b2822428a739e9cca8e7477b9",
+      "files": 21,
+      "preview": "liveries/previews/N305EM.jpg",
+      "added": "2026-12-20",
+      "updated": "2026-12-20",
+      "version": 1,
+      "notes": "Ember Engineering Miami. The F-HEMC design (G-VITA layout) in charcoal with the local colours, the Engineering feather on the fin and the registration on the middle engine."
+    },
+    {
       "id": "Ember Group N811EM - USA",
       "key": "N811EM",
       "reg": "N811EM",
@@ -307,6 +387,54 @@
       "notes": "Star of Life in place of the medical cross, in the livery's own colours"
     },
     {
+      "id": "Ember Group N820EM - Engineering",
+      "key": "N820EM",
+      "reg": "N820EM",
+      "name": "Ember Engineering Wichita",
+      "kind": "base",
+      "file": "liveries/packs/N820EM.zip",
+      "size": 11584687,
+      "sha256": "782cbfe1da56813b479567a994a8bdea4ee95051a582c6120107061ee5f79d0f",
+      "files": 21,
+      "preview": "liveries/previews/N820EM.jpg",
+      "added": "2026-12-20",
+      "updated": "2026-12-20",
+      "version": 1,
+      "notes": "Ember Engineering Wichita. The F-HEMC design (G-VITA layout) in charcoal with the local colours, the Engineering feather on the fin and the registration on the middle engine."
+    },
+    {
+      "id": "Ember Group PH-EMA - Engineering",
+      "key": "PH-EMA",
+      "reg": "PH-EMA",
+      "name": "Ember Engineering Amsterdam",
+      "kind": "base",
+      "file": "liveries/packs/PH-EMA.zip",
+      "size": 11563606,
+      "sha256": "fba6f2eaf4db8bd2cca7e15ea37e345ba5ebba4594e44acbe05468f1ce218b16",
+      "files": 21,
+      "preview": "liveries/previews/PH-EMA.jpg",
+      "added": "2026-12-20",
+      "updated": "2026-12-20",
+      "version": 1,
+      "notes": "Ember Engineering Amsterdam. The F-HEMC design (G-VITA layout) in charcoal with the local colours, the Engineering feather on the fin and the registration on the middle engine."
+    },
+    {
+      "id": "Ember Group TF-EMK - Engineering",
+      "key": "TF-EMK",
+      "reg": "TF-EMK",
+      "name": "Ember Engineering Keflavik",
+      "kind": "base",
+      "file": "liveries/packs/TF-EMK.zip",
+      "size": 11534336,
+      "sha256": "196ea6838b010bc66df88ead5fd09810d53255a973c9b5b4c75f41dcbe7967d7",
+      "files": 21,
+      "preview": "liveries/previews/TF-EMK.jpg",
+      "added": "2026-12-20",
+      "updated": "2026-12-20",
+      "version": 1,
+      "notes": "Ember Engineering Keflavik. The F-HEMC design (G-VITA layout) in charcoal with the local colours, the Engineering feather on the fin and the registration on the middle engine."
+    },
+    {
       "id": "Ember Group VH-EEB - Engineering",
       "key": "VH-EEB",
       "reg": "VH-EEB",
@@ -337,6 +465,22 @@
       "updated": "2026-12-12",
       "version": 2,
       "notes": "Now includes the full set of cabin and detail textures"
+    },
+    {
+      "id": "Ember Group ZK-EME - Engineering",
+      "key": "ZK-EME",
+      "reg": "ZK-EME",
+      "name": "Ember Engineering Christchurch",
+      "kind": "base",
+      "file": "liveries/packs/ZK-EME.zip",
+      "size": 11565120,
+      "sha256": "0fa1d0384f1231feef28844b57c1e98c97d96f99bcc49d8f3226fabce1348219",
+      "files": 21,
+      "preview": "liveries/previews/ZK-EME.jpg",
+      "added": "2026-12-20",
+      "updated": "2026-12-20",
+      "version": 1,
+      "notes": "Ember Engineering Christchurch. The F-HEMC design (G-VITA layout) in charcoal with the local colours, the Engineering feather on the fin and the registration on the middle engine."
     },
     {
       "id": "Ember Group ZK-EMZ - New Zealand",
@@ -1716,5 +1860,5 @@
       "notes": "Fin cross lower and centred on both sides; fin white matched to the fuselage"
     }
   ],
-  "updated": "2026-12-20T17:04:29Z"
+  "updated": "2026-12-20T17:14:40Z"
 }

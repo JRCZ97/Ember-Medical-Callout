@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.19.0",
-  "displayVersion": "1.20",
+  "version": "2.20.0",
+  "displayVersion": "1.21",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5677508,
-  "sha256": "437cae606befdb1983a0672439f5ae026a19681f16c80ecee745a25d0e0299b5",
-  "notes": "1.20: consecutive callsigns; Ember Engineering Stavanger, Montreal and Brisbane; National Airlines 777Fs; Garuda Indonesia A330-900neo; liveries by division",
+  "size": 5688715,
+  "sha256": "62671e724c89ca6ee3009a92d1d98959ad8d6118a479ed479cb821f90081241c",
+  "notes": "1.21: nine more Ember Engineering bases with liveries; a 777F alongside each; local airlines and regional freight outside Europe",
   "released": "2026-12-20"
 }

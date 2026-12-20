@@ -3,6 +3,12 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.21
+
+- **Nine more Ember Engineering bases**, each with its own aircraft, engineers and a livery in the base's colours (all in the liveries feed): PH-EMA Amsterdam (Dutch orange), G-EMPK Prestwick (Saltire blue), 9H-EMT Malta (Maltese red), TF-EMK Keflavík (Icelandic blue and red), A6-EME Dubai (UAE green and red), 9V-EMS Singapore Seletar (Singapore red), N820EM Wichita (blue and red), N305EM Miami (Caribbean teal) and ZK-EME Christchurch (black and silver).
+- **A Boeing 777F alongside each new base:** Lufthansa Cargo D-ALFA at Amsterdam, AeroLogic D-AALA at Prestwick, Turkish Cargo TC-LJM at Malta, Qatar Airways Cargo A7-BFA at Keflavík, Emirates SkyCargo A6-EFD at Dubai, Cathay Cargo B-LJA at Singapore Changi, FedEx N850FD at Wichita and N851FD at Miami, and China Airlines Cargo B-18771 at Christchurch.
+- Outside Europe, all Engineering jobs now use local airlines (Emirates, flydubai, Etihad, Air Arabia; Singapore Airlines, Scoot; Southwest, American, Delta, United, Alaska; Air New Zealand, Jetstar), and 777Fs based outside Europe also fly regional freight charters instead of positioning halfway round the world.
+
 ## 1.20
 
 - **Consecutive callsigns:** every job's legs now run on in order (EMA477 out, EMA478 back, EMA479 for a third leg), in every division. Legs added during a job, such as after a diversion or a fuel stop, carry on the numbering. Helicopters keep their single HEMS callsign, and special callsigns (VIP flights, IRL296, 3AMGA) are unchanged.

@@ -9502,7 +9502,7 @@ function bigSettle(m) { const B = m.big; if (!B || B.res) return;
 const ETY = {Falcon: ["Dassault Falcon 8X", 9000, 6], AW139: ["Leonardo AW139", 8000, 5], "777F": ["Boeing 777F", 15000, 8]};
 const etyOf = reg => { const A = AC.find(a => a.reg === reg) || {}; return A.div === "heli" || /AW139/.test(A.type || "") ? "AW139" : /777/.test(A.type || "") ? "777F" : "Falcon"; };
 const sEty = s => { if (!s.etypes) { const r = seedRand(s.id + "ety"); s.etypes = []; if (r() < .7) s.etypes.push("Falcon"); if (r() < .35) s.etypes.push("AW139"); if (r() < .12) s.etypes.push("777F"); if (!s.etypes.length) s.etypes.push("Falcon"); } return s.etypes; };
-const engAll = () => { try { engStaff("EGNX"); engStaff("EDDH"); engStaff("LFBD"); engStaff("EINN"); engStaff("LSZH"); engStaff("LEMD"); engStaff("ENZV"); engStaff("CYUL"); engStaff("YBBN"); } catch (e) {} return ENG().staff; };
+const engAll = () => { try { engStaff("EGNX"); engStaff("EDDH"); engStaff("LFBD"); engStaff("EINN"); engStaff("LSZH"); engStaff("LEMD"); engStaff("ENZV"); engStaff("CYUL"); engStaff("YBBN"); [...new Set(AC.filter(a => a.div === "maint").map(a => a.base))].forEach(b => engStaff(b)); } catch (e) {} return ENG().staff; };
 const ratedFree = (ty, lic, t) => engAll().filter(s => sEty(s).includes(ty) && (!lic || lics(s).includes(lic)) && !engBusy(s, t || Date.now()));
 function etyCourses() { const now = Date.now(); engAll().forEach(s => { if (s.ecourse && s.ecourse.until <= now) { sEty(s); s.etypes = [...new Set(s.etypes.concat([s.ecourse.ty]))]; addNews("staff", `${s.t} ${s.n} gains a ${ETY[s.ecourse.ty][0]} rating`, `${s.t} ${s.n} at ${s.base} can now sign off work on Ember's ${ETY[s.ecourse.ty][0]} fleet.`); s.ecourse = null; } }); }
 const ownTails = () => allTails().filter(r => ST.fl[r] && !(AC.find(a => a.reg === r) || {}).acmi);
@@ -10172,9 +10172,57 @@ buildAOG = (f => function (type, call, A) { window.__aogx.ctx = aogRegion(A); tr
     for (let t = 0; t < 12; t++) { let m = null; try { m = _bd.call(this, t < 6 ? type : "aog", call, A_, retry); } catch (e) {} if (m && m.legs && m.legs.length && m.legs.every(L => AP[L.a] && AP[L.b] && nm(L.a, L.b) <= 3500 && nm(A.base, L.a) <= 3500 && nm(A.base, L.b) <= 3500)) return m; }
     return null; }; }
 
+
+// ==================== 1.21: nine more Ember Engineering bases, each with a Boeing 777F alongside ====================
+if (!AIRPORTS.some(a => a[0] === "WSSL")) AIRPORTS.push(["WSSL", "Seletar Airport", "Singapore", "Singapore", 1.4169, 103.8678, "Asia/Singapore", 1836]);
+const ENG121 = [
+  ["PH-EMA", "Amsterdam", "EHAM", "Europe/Amsterdam", "Netherlands", "EUR", 7001, "658", "HT-AE", "484C1A", ["Dhr.", "Bram", "de Vries"], {M: ["Bram", "Daan", "Jeroen", "Sander", "Thijs", "Ruben", "Bas", "Joost", "Pieter", "Wouter"], F: ["Anouk", "Femke", "Lotte", "Sanne", "Eva", "Iris", "Marieke", "Lieke", "Inge", "Noor"], S: ["de Vries", "Jansen", "van den Berg", "Bakker", "Visser", "Smit", "Meijer", "de Boer", "Mulder", "de Groot", "Bos", "Vos"]}],
+  ["G-EMPK", "Prestwick", "EGPK", "Europe/London", "United Kingdom", "GBP", 7101, "659", "HU-BF", "4074C2", ["Mr", "Calum", "Fraser"], {M: ["Calum", "Euan", "Fraser", "Ross", "Struan", "Callum", "Jamie", "Craig", "Gregor", "Alasdair"], F: ["Eilidh", "Morag", "Iona", "Kirsty", "Catriona", "Fiona", "Isla", "Mhairi", "Shona", "Ailsa"], S: ["Fraser", "MacLeod", "Campbell", "Stewart", "Robertson", "Murray", "Ross", "Henderson", "Paterson", "Duncan", "MacDonald", "Reid"]}],
+  ["9H-EMT", "Malta", "LMML", "Europe/Malta", "Malta", "EUR", 7201, "660", "HV-CG", "4D21C5", ["Mr", "Joseph", "Borg"], {M: ["Joseph", "Mark", "Matthew", "Luke", "Kurt", "Jean", "Clayton", "Neil", "Daniel", "Andrea"], F: ["Maria", "Rebecca", "Christine", "Nicole", "Claire", "Sarah", "Michela", "Annalise", "Elaine", "Kristina"], S: ["Borg", "Camilleri", "Vella", "Farrugia", "Zammit", "Galea", "Micallef", "Grech", "Attard", "Spiteri", "Azzopardi", "Cassar"]}],
+  ["TF-EMK", "Keflavík", "BIKF", "Atlantic/Reykjavik", "Iceland", "EUR", 7301, "661", "HW-DJ", "4CC2B7", ["Hr.", "Gunnar", "Jónsson"], {M: ["Gunnar", "Jón", "Sigurður", "Ólafur", "Einar", "Kristján", "Magnús", "Stefán", "Björn", "Ari"], F: ["Guðrún", "Anna", "Sigríður", "Kristín", "Helga", "Katrín", "Sara", "Ásta", "Eva", "Hildur"], S: ["Jónsson", "Sigurðsson", "Guðmundsson", "Ólafsdóttir", "Magnússon", "Einarsson", "Stefánsdóttir", "Kristjánsson", "Björnsson", "Gunnarsdóttir", "Helgason", "Arnarson"]}],
+  ["A6-EME", "Dubai", "OMDW", "Asia/Dubai", "UAE", "USD", 7401, "662", "HX-EK", "896E2B", ["Mr", "Omar", "Al Mansoori"], {M: ["Omar", "Khalid", "Rashid", "Saeed", "Ahmed", "Rahul", "Arjun", "James", "Daniel", "Faisal"], F: ["Fatima", "Mariam", "Aisha", "Noura", "Priya", "Anjali", "Sarah", "Hannah", "Layla", "Reem"], S: ["Al Mansoori", "Al Nuaimi", "Al Hashimi", "Khan", "Nair", "Menon", "Sharma", "Smith", "O'Connor", "Haddad", "Rahman", "Pereira"]}],
+  ["9V-EMS", "Singapore", "WSSL", "Asia/Singapore", "Singapore", "USD", 7501, "663", "HY-FL", "76CE4F", ["Mr", "Wei Ming", "Tan"], {M: ["Wei Ming", "Jun Jie", "Kumar", "Ravi", "Darren", "Marcus", "Hafiz", "Zhi Hao", "Ryan", "Arif"], F: ["Hui Min", "Mei Ling", "Priya", "Nurul", "Jasmine", "Rachel", "Xin Yi", "Siti", "Michelle", "Kavitha"], S: ["Tan", "Lim", "Lee", "Ng", "Ong", "Wong", "Goh", "Chua", "Kumar", "Rahman", "Pillai", "Teo"]}],
+  ["N820EM", "Wichita", "KICT", "America/Chicago", "United States", "USD", 7601, "664", "HZ-GM", "AB3D71", ["Mr", "Tyler", "Anderson"], {M: ["Tyler", "Cody", "Brandon", "Justin", "Ryan", "Kyle", "Travis", "Derek", "Austin", "Jason"], F: ["Ashley", "Brittany", "Megan", "Kayla", "Amanda", "Lauren", "Courtney", "Jessica", "Hannah", "Taylor"], S: ["Anderson", "Johnson", "Miller", "Davis", "Wilson", "Thompson", "Schmidt", "Peterson", "Nelson", "Carlson", "Becker", "Clark"]}],
+  ["N305EM", "Miami", "KMIA", "America/New_York", "United States", "USD", 7701, "665", "JK-HP", "A3B2C9", ["Mr", "Carlos", "Rodríguez"], {M: ["Carlos", "Luis", "José", "Miguel", "Alejandro", "Michael", "David", "Andrés", "Javier", "Kevin"], F: ["María", "Gabriela", "Daniela", "Isabel", "Sofía", "Ashley", "Jennifer", "Valeria", "Camila", "Nicole"], S: ["Rodríguez", "García", "Hernández", "Martínez", "López", "González", "Pérez", "Díaz", "Smith", "Johnson", "Fernández", "Morales"]}],
+  ["ZK-EME", "Christchurch", "NZCH", "Pacific/Auckland", "New Zealand", "NZD", 7801, "666", "JL-KQ", "C81E2F", ["Mr", "Liam", "Tane"], {M: ["Liam", "Tane", "Nikau", "Jack", "Hamish", "Ben", "Mason", "Wiremu", "Sam", "Oliver"], F: ["Aroha", "Mia", "Ruby", "Olivia", "Isla", "Hana", "Charlotte", "Mere", "Ella", "Kate"], S: ["Smith", "Williams", "Brown", "Wilson", "Taylor", "Ngata", "Parata", "Walker", "Thompson", "Te Whare", "Clarke", "Campbell"]}]];
+ENG121.forEach(([reg, city, base, tz, home, cur, c0, sn, selcal, hex, lead, names]) => { if (!AC.some(a => a.reg === reg)) AC.push({div: "maint", reg, name: `Ember Engineering ${city}`, ab: ({"PH-EMA": "AM", "G-EMPK": "PK", "9H-EMT": "MT", "TF-EMK": "KF", "A6-EME": "DX", "9V-EMS": "SG", "N820EM": "WI", "N305EM": "MI", "ZK-EME": "CH"})[reg], base, tz, home: [home], icao: "EMA", cs: [c0, c0 + 98], cs1: [c0, c0 + 48], pos: [c0 + 89, c0 + 98], sn, selcal, hex, lead, hosp: `Ember Engineering, ${city}`, payer: "AOG support contract", spirit: "Ember Engineering", cur, names}); });
+
+// ---------- a Boeing 777F alongside each new base ----------
+const CARGO121 = [["D-ALFA", "Lufthansa Cargo", "GEC", "Lufthansa Cargo", "EHAM", "Amsterdam", "Europe/Amsterdam", "Netherlands", "EUR", "L1", [8100, 8199]],
+  ["D-AALA", "AeroLogic", "BOX", "German Cargo", "EGPK", "Prestwick", "Europe/London", "United Kingdom", "GBP", "X1", [100, 199]],
+  ["TC-LJM", "Turkish Cargo", "THY", "Turkish", "LMML", "Malta", "Europe/Malta", "Malta", "EUR", "T1", [6300, 6399]],
+  ["A7-BFA", "Qatar Airways Cargo", "QTR", "Qatari", "BIKF", "Keflavík", "Atlantic/Reykjavik", "Iceland", "EUR", "Q1", [8000, 8999]],
+  ["A6-EFD", "Emirates SkyCargo", "UAE", "Emirates", "OMDW", "Dubai", "Asia/Dubai", "UAE", "USD", "E1", [9800, 9899]],
+  ["B-LJA", "Cathay Cargo", "CPA", "Cathay", "WSSS", "Singapore", "Asia/Singapore", "Singapore", "USD", "C1", [3000, 3099]],
+  ["N850FD", "FedEx Express", "FDX", "FedEx", "KICT", "Wichita", "America/Chicago", "United States", "USD", "F1", [5000, 5099]],
+  ["N851FD", "FedEx Express", "FDX", "FedEx", "KMIA", "Miami", "America/New_York", "United States", "USD", "F2", [5100, 5199]],
+  ["B-18771", "China Airlines Cargo", "CAL", "Dynasty", "NZCH", "Christchurch", "Pacific/Auckland", "New Zealand", "NZD", "CI", [5200, 5299]]];
+CARGO121.forEach(([reg, op, icao, tel, base, city, tz, home, cur, ab, cs]) => { TELS[icao] = TELS[icao] || tel; if (!AC.some(a => a.reg === reg)) AC.push({div: "cargo", type: "Boeing 777F", reg, name: `Ember Cargo · ${op}`, ab, base, tz, home: [home], icao, cs, cs1: cs, pos: cs, sn: "", selcal: "", hex: "", lead: ["Mr", "Marcus", "Reed"], hosp: `Ember Cargo, ${city}`, payer: "Ember Cargo", spirit: "Ember Cargo", cur, op, acmi: true}); });
+
+// ---------- local airlines for AOG jobs around the new bases outside Europe ----------
+Object.assign(window.__aogx.local, {
+  UAE: [["Emirates", "Boeing 777-300ER", "A6-", 354], ["flydubai", "Boeing 737 MAX 8", "A6-", 174], ["Etihad Airways", "Boeing 787-9", "A6-", 290], ["Air Arabia", "Airbus A320", "A6-", 168]],
+  Singapore: [["Singapore Airlines", "Airbus A350-900", "9V-", 253], ["Scoot", "Airbus A321neo", "9V-", 236], ["Scoot", "Boeing 787-9", "9V-", 375], ["Singapore Airlines", "Boeing 737 MAX 8", "9V-", 154]],
+  "United States": [["Southwest Airlines", "Boeing 737-800", "N", 175], ["American Airlines", "Airbus A321", "N", 190], ["Delta Air Lines", "Airbus A321", "N", 191], ["United Airlines", "Boeing 737 MAX 9", "N", 179], ["Alaska Airlines", "Boeing 737-900ER", "N", 178]],
+  "New Zealand": [["Air New Zealand", "Airbus A320neo", "ZK-", 171], ["Air New Zealand", "ATR 72-600", "ZK-", 68], ["Jetstar", "Airbus A320", "ZK-", 180]]});
+
+// ---------- Engineering outside Europe: every job type uses the local airlines, not only AOG rescues ----------
+{ const _bd = build; build = function (type, call, A_) { const A = A_ || ac(); if (!A || A.div !== "maint" || !aogRegion(A)) return _bd.apply(this, arguments);
+    window.__aogx.ctx = aogRegion(A); try { return _bd.apply(this, arguments); } finally { window.__aogx.ctx = null; } }; }
+// ---------- 777Fs based outside Europe: regional freight charters as well as the group jobs, and no round-the-world positioning ----------
+const CGREG = [["e-commerce parcels", 40000], ["fresh seafood on ice", 50000], ["pharmaceuticals kept at 2 to 8 °C", 30000], ["machinery and spare parts", 60000], ["mail and express packages", 35000], ["fresh fruit and flowers", 45000], ["consumer electronics", 40000], ["automotive parts", 55000], ["live seafood in tanks", 38000], ["mining equipment", 65000]];
+function cargoRegional(A, call) { const b = A.base, lm = {...person(null, 28, 55), role: "Loadmaster"}, pool = Object.keys(AP).filter(k => k !== b && cargoOK(k) && (d => d >= 400 && d <= 4300)(nm(b, k))); if (!pool.length) return null;
+  const d = pick(pool), [what, kg0] = pick(CGREG), kg = kg0 + R(20) * 1000, back = pick([["return freight", .5], ["e-commerce parcels", .4], ["empty containers", .1]]);
+  return cargoLegs(A, call, [[b, d, [lm], `Freight charter: ${what} (${fmtN(kg)} kg) from ${AP[b].c} to ${where(d)}`, 120, kg], [d, b, [lm], `Back to ${AP[b].c} with ${back[0]}`, 0, Math.round(kg * back[1])]], "cchart", 2, "Freight charter", "Ember Cargo regional charter"); }
+{ const _bd = build; build = function (type, call, A_, retry) { const A = A_ || ac(); if (!A || A.div !== "cargo" || !AP[A.base] || EUROPE.has(AP[A.base].k)) return _bd.apply(this, arguments);
+    const reg = () => { try { const m = cargoRegional(A, call); if (m) csSeq(m); return m; } catch (e) { console.error(e); return null; } };
+    if ((type === "any" || type === "cchart") && Math.random() < .55) { const m = reg(); if (m) return m; }
+    let m = null; try { m = _bd.apply(this, arguments); } catch (e) {}
+    if (m && m.legs.reduce((a, L) => a + nm(L.a, L.b), 0) <= 12000) return m; return reg() || m; }; }
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.19.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.20");
+const APPVER = () => (window.NL_APPVERSION || "2.20.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.21");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
