@@ -3,6 +3,18 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.18
+
+Ember Medical and Air Ambulance:
+- **Hospital capacity:** the receiving hospital is pre-alerted, and now and then it can't take the patient (emergency department full, no intensive care bed, scanner down, or for the helicopters a closed or occupied helipad). It happens while you're flying the patient leg. Air Ambulance diverts to the nearest suitable hospital helipad, or holds off a busy pad; on Medical jet jobs, ambulance control redirects the road transfer to another hospital. You get a radio call, a notification and the change on the mission card.
+- **Oxygen and blood on board:** each aircraft carries its own oxygen (4,500 L on the jets, 1,360 L on the helicopters) and a blood box (2 units of O-negative red cells and 2 of plasma, good for 72 hours). The mission card shows what's on board against what the job needs, and you can take spare oxygen cylinders. Oxygen and blood used on a job are taken off, and the aircraft restocks at base (30 minutes for a jet, 20 for a helicopter); a new job before then leaves with what's left. The EFB shows the current aircraft's stock with a "Restock at base" button.
+- **Patient follow-ups:** a few hours to two days after a job, the hospital reports how each patient is doing (home, on a ward, in intensive care, in rehabilitation, or sadly died). It appears in the news and in the patient's medical record, with any diversion and blood given in flight.
+- **API:** `status.json` has `medical_supplies`; `mission.json` has `receiving_hospital`, `oxygen` and `blood_given`; medical records include `follow_up`.
+- Unnamed babies now get a proper medical record (for example "Baby Wood", born a few weeks ago).
+
+All divisions:
+- SimBrief no longer opens by itself for each leg, and its setting has gone. The SimBrief link and "Import from SimBrief" on the mission card still work.
+
 ## 1.17
 
 - **The pager is now for Ember Medical and Air Ambulance only.** New jobs in Aviation, Defence, Engineering and Cargo no longer sound the pager tone, read out a spoken pager call or send a page to your phone.

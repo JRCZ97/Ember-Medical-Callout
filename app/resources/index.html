@@ -134,7 +134,6 @@ applyTheme();
     <div class="segwrap"><div class="seg" id="xpModes" role="group" aria-label="How to connect"></div><div class="foot" id="xpModeTxt"></div></div>
     <label class="opt"><span>X-Plane web port</span><input class="fld" id="xpPort" inputmode="numeric" maxlength="5" aria-label="X-Plane web API port"></label>
     <label class="opt"><span>SimBrief username or Pilot ID</span><input class="fld" id="sbUser" autocomplete="off" spellcheck="false" placeholder="e.g. 123456"></label>
-    <label class="opt"><span>Open SimBrief for each leg</span><input type="checkbox" id="sbAuto"></label>
     <label class="opt"><span>Spoken pager and radio calls</span><input type="checkbox" id="optVoice"></label>
     <label class="opt"><span>In-flight medical events</span><input type="checkbox" id="optEvents"></label>
     <label class="opt"><span>Aircraft defects in flight</span><input type="checkbox" id="optDefects"></label>
@@ -1763,7 +1762,7 @@ function sbLink(m, i) {
 function openURL(u) { if (DESK) Neutralino.os.open(u).catch(() => {}); else window.open(u, "_blank", "noopener"); }
 const SBW = {mid: null, leg: -1, since: 0, until: 0, last: 0};
 function sbPlanLeg(m, i, auto) {
-  if (!m.legs[i]) return; if (!auto || ST.sim.sbAuto !== false) openURL(sbLink(m, i));
+  if (!m.legs[i]) return; if (!auto) openURL(sbLink(m, i));   // 1.18: SimBrief no longer opens by itself
   SBW.mid = m.id; SBW.leg = i; SBW.since = Date.now() - 60000; SBW.until = Date.now() + 25 * 60000;
 }
 async function sbPoll() {
@@ -9684,8 +9683,9 @@ const isPatient = q => /patient|baby|infant/i.test(q.role || "");
 const mrSec = m => !m.div || m.div === "heli";
 function mrCountry(m) { const A = AC.find(a => a.reg === (m.tail || m.ac)) || {}; return (A.home && A.home[0]) || "United Kingdom"; }
 function mrNew(p, m) {
-  const D = MR(), id = "MR" + String(++D.n).padStart(6, "0"), parts = String(p.n || "Unknown Patient").trim().split(/\s+/), first = parts[0], last = parts.slice(1).join(" ") || "Unknown";
-  const r = seedRand(id + first + last), at = new Date(m.call || Date.now()), age = Math.max(0, p.age ?? 40), b = new Date(Date.UTC(at.getUTCFullYear() - age, at.getUTCMonth(), at.getUTCDate()) - Math.floor(r() * 364 + 1) * 864e5);
+  const D = MR(), id = "MR" + String(++D.n).padStart(6, "0"), baby = /baby|infant|newborn/i.test(`${p.n} ${p.role}`) && (p.age == null || p.age < 1) && (!p.n || /baby|infant|incubator|newborn/i.test(p.n));
+  const parts = baby ? ["Baby", person(null, 25, 40).n.split(" ").slice(-1)[0]] : String(p.n || "Unknown Patient").trim().split(/\s+/), first = parts[0], last = parts.slice(1).join(" ") || "Unknown";
+  const r = seedRand(id + first + last), at = new Date(m.call || Date.now()), age = baby ? 0 : Math.max(0, p.age ?? 40), b = baby ? new Date(+at - (2 + Math.floor(r() * 50)) * 864e5) : new Date(Date.UTC(at.getUTCFullYear() - age, at.getUTCMonth(), at.getUTCDate()) - Math.floor(r() * 364 + 1) * 864e5);
   const sex = /^(Mr|Master)$/.test(p.t) ? "M" : /^(Mrs|Ms|Miss)$/.test(p.t) ? "F" : (r() < .5 ? "M" : "F");
   const rec = {id, t: p.t || "", first, last, sex, dob: b.toISOString().slice(0, 10), cty: mrCountry(m), made: Date.now()}; D.r[id] = rec; return rec;
 }
@@ -9772,7 +9772,7 @@ function mrHTML(R) { const e = esc, row = (k, v) => v ? `<div><small>${k}</small
     <h3>Family</h3><div class="mr-grid">${R.parents.map(p => row(p.relationship, ppl(p))).join("")}${R.partner ? row(R.partner.relationship, ppl(R.partner)) : ""}</div>
     <h3>Medical history</h3>${R.history.length ? `<table>${R.history.map(h => `<tr><td><b>${e(h.condition)}</b></td><td>since ${h.since}</td><td>${e(h.treatment)}</td></tr>`).join("")}</table>` : `<p class="why">No long-term conditions recorded.</p>`}
     ${R.surgeries.length ? `<h3>Operations</h3><table>${R.surgeries.map(s => `<tr><td>${e(s.procedure)}</td><td>${s.year}</td></tr>`).join("")}</table>` : ""}
-    <h3>Ember cases</h3>${R.previous_cases.length ? `<table>${R.previous_cases.map(c => `<tr><td>${c.date}</td><td><b>${e(c.ref)}</b> · ${e(c.aircraft)}<br><span class="why">${e(c.division)} · ${e(c.route)}</span></td><td>${e(c.details)}<br><span class="why">${e(c.status)}</span></td></tr>`).join("")}</table>` : `<p class="why">No Ember cases.</p>`}
+    <h3>Ember cases</h3>${R.previous_cases.length ? `<table>${R.previous_cases.map(c => `<tr><td>${c.date}</td><td><b>${e(c.ref)}</b> · ${e(c.aircraft)}<br><span class="why">${e(c.division)} · ${e(c.route)}</span></td><td>${e(c.details)}<br><span class="why">${e(c.status)}</span>${(c.follow_up || []).map(f => `<br><b>Follow-up ${f.date}:</b> ${e(f.text)}`).join("")}${c.follow_up_due_utc ? `<br><span class="why">Follow-up from the hospital expected ${new Date(c.follow_up_due_utc).toLocaleString("en-GB", {weekday: "short", hour: "2-digit", minute: "2-digit"})}</span>` : ""}</td></tr>`).join("")}</table>` : `<p class="why">No Ember cases.</p>`}
     <p class="why" style="margin-top:14px">Record ${e(R.record_id)} · lookup key ${e(R.record_key)}</p>`; }
 function mrOpen(rec) { document.querySelectorAll(".mr-ov").forEach(x => x.remove()); document.body.insertAdjacentHTML("beforeend", `<div class="mr-ov" role="dialog" aria-modal="true" aria-label="Medical record"><div class="mr-card">${mrHTML(mrFull(rec))}</div></div>`); }
 document.addEventListener("click", e => { const g = s => e.target.closest(s); let b;
@@ -9854,9 +9854,161 @@ new MutationObserver(list => { if (RQBUSY || !RQON()) return; for (const r of li
 { const _aa = applyApp; applyApp = function () { const r = _aa.apply(this, arguments); try { if (RQON()) rqSweep(document.body); else rqRestore(); } catch (e) {} return r; }; }
 POSTLOAD.push(() => setTimeout(() => { try { if (RQON()) rqSweep(document.body); } catch (e) {} }, 300));
 
+
+// ==================== 1.18: hospital capacity and diversions; oxygen and blood carried on each aircraft; patient follow-ups (Ember Medical and Air Ambulance) ====================
+const MEDDIV = m => !!m && (!m.div || m.div === "heli");
+const PTKINDS = new Set(["p1", "p2", "rep", "neo"]);
+const hName = k => (AP[k] ? AP[k].n : k).replace(/ helipad$/i, "");
+const hhmm = t => new Date(t).toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"});
+// where each patient is being taken: [leg index, hospital name, the ground entry for jets]
+function recvList(m) { const out = [];
+  m.legs.forEach((L, i) => { if (!hasPatient(L)) return;
+    if (m.div === "heli") { if (HSITE[L.b] && HSITE[L.b][7] === "H") out.push({i, name: hName(L.b), heli: true}); return; }
+    const A = AC.find(a => a.reg === (m.tail || m.ac)), H0 = (A && HOSP[A.reg]) || [];
+    const G = (m.gnd || []).find(g => g.apt === L.b && g.dir === "to" && PTKINDS.has(g.kind) && H0.some(h => h[0] === g.hosp)); if (G) out.push({i, name: G.hosp, G}); });
+  return out; }
+
+// ---------- 2. hospital capacity ----------
+const CAPWHY = {full: ["the emergency department is full and on divert", "no intensive care bed is free", "the CT scanner has failed", "a major incident has been declared there", "the specialist team is already in theatre with another case"],
+  closed: ["the helipad is closed: its landing lights have failed", "the helipad is closed for snow clearing", "the helipad is closed: no fire cover is available", "the helipad is closed for resurfacing"],
+  pad: ["another air ambulance is on the helipad", "the helipad is occupied while a patient is unloaded"]};
+function capSetup(m) {
+  if (!MEDDIV(m) || m.cap !== undefined) return; m.cap = null; const R_ = recvList(m); if (!R_.length || Math.random() > .22) return;
+  const r = R_[R_.length - 1], heli = !!r.heli; let kind = "full";
+  if (heli) { const x = Math.random(); kind = x < .45 ? "full" : x < .7 ? "closed" : "pad"; }
+  let why = pick(CAPWHY[kind]); if (kind === "closed" && /lights/.test(why) && !m.night) why = CAPWHY.closed[2];
+  m.cap = {i: r.i, kind, why, from: r.name, delay: (heli ? 1 + R(3) : 3 + R(6)) * 60000, fly0: 0, done: false};
+}
+function capFire(m) {
+  const C = m.cap, L = m.legs[C.i], A = AC.find(a => a.reg === (m.tail || m.ac)); if (!L || !A) { C.done = "skip"; return; }
+  let text = "";
+  if (m.div === "heli") {
+    if (C.kind === "pad") { const hold = 3 + R(5); L.blk += hold; L.arr += hold * 60000; shiftFrom(m, C.i + 1, hold); C.hold = hold; text = `${C.from}: ${C.why}. Hold off the pad for about ${hold} minutes.`; }
+    else { const orig = L.b, tags = (HSITE[orig] || [])[8] || "G", alts = hNear(orig, hSites(A, "H").filter(k => k !== orig && [...tags].some(t => HSITE[k][8].includes(t)))), alt = alts[0];
+      if (!alt) { C.kind = "pad"; C.why = pick(CAPWHY.pad); return capFire(m); }
+      const oA = L.arr; L.b = alt; L.blk = hMin(L.a, alt); L.arr = L.dep + L.blk * 60000; L.d = Math.round(nm(L.a, alt)); L.why = L.why.replace(hName(orig), hName(alt)) + ` (diverted from ${hName(orig)})`; shiftFrom(m, C.i + 1, (L.arr - oA) / 60000);
+      const N = m.legs[C.i + 1]; if (N && N.a === orig) { const oN = N.arr; N.a = alt; N.blk = hMin(alt, N.b); N.d = Math.round(nm(alt, N.b)); N.arr = N.dep + N.blk * 60000; shiftFrom(m, C.i + 2, (N.arr - oN) / 60000); }
+      C.to = hName(alt); text = `${C.from} can't take the patient: ${C.why}. Divert to ${C.to} (${Math.round(nm(L.a, alt))} nm from ${L.a === orig ? "here" : hName(L.a)}).`; }
+  } else {
+    const G = (m.gnd || []).find(g => g.apt === L.b && g.dir === "to" && g.hosp === C.from); const H0 = HOSP[A.reg] || [], me = H0.find(h => h[0] === C.from), tags = me ? me[1] : "G";
+    const used = new Set((m.gnd || []).map(g => g.hosp)), alts = H0.filter(h => h[0] !== C.from && !used.has(h[0]) && [...tags].some(t => h[1].includes(t))).sort((a, b) => a[2] - b[2]); const alt = alts.find(h => !me || h[2] <= me[2] + 45) || alts[0];
+    const nmH = alt ? alt[0] : `the next nearest hospital to ${where(L.b)}`, mins = alt ? alt[2] : (G ? G.mins + 20 : 40);
+    if (G) { G.hosp = nmH; if (G.mode !== HELI) G.mins = mins; } C.to = nmH;
+    text = `${C.from} can't take the patient: ${C.why}. Ambulance control has arranged ${nmH} instead, about ${mins} minutes by road from ${L.b}.`;
+  }
+  C.done = true; C.at = Date.now(); C.text = text; (m.notes = m.notes || []).push(`Receiving hospital: ${text}`);
+  const dn = m.div === "heli" ? "Ember Air Ambulance" : "Ember Medical";
+  toast(`Receiving hospital: ${text}`); notify(`${dn} · receiving hospital`, text);
+  say(`${spokenCS(L.cs)}, ${C.kind === "pad" ? `${C.from}, helipad occupied. Hold for ${C.hold} minutes.` : `${C.from} unable to accept. ${m.div === "heli" ? "Divert to" : "Patient now going to"} ${C.to}.`}`);
+  save(); try { if (CUR === m) renderCard(m); } catch (e) {}
+}
+function capTick() { const m = ST.active ? byId(ST.active) : null; if (!m || !m.cap || m.cap.done) return; const C = m.cap;
+  if (m.flown && m.flown[C.i]) { C.done = "late"; save(); return; }
+  if (!flyingNow(m, C.i)) return; if (!C.fly0) { C.fly0 = Date.now(); save(); return; } if (Date.now() - C.fly0 >= C.delay) capFire(m); }
+
+// ---------- 3. oxygen and blood on each aircraft ----------
+const SUPCAP = A => A.div === "heli" ? {o2: 1360, rbc: 2, ffp: 2, mins: 20} : {o2: O2.fixed, rbc: 2, ffp: 2, mins: 30};
+const SPARE = 680;   // litres in a portable cylinder
+function medSup(reg) { const A = AC.find(a => a.reg === reg), c = SUPCAP(A || {}); ST.msup = ST.msup || {}; let S = ST.msup[reg];
+  if (!S) S = ST.msup[reg] = {o2: c.o2, rbc: c.rbc, ffp: c.ffp, exp: Date.now() + 72 * 36e5, ready: 0}; return S; }
+const supNeedsRestock = (S, c) => S.o2 < c.o2 || S.rbc < c.rbc || S.ffp < c.ffp || S.exp - Date.now() < 12 * 36e5;
+function o2Need(m) { const pl = m.legs.filter(hasPatient); if (!pl.length) return {flow: 0, litres: 0};
+  const flow = m.div === "heli" ? (m.pri === 1 ? 10 : 4) : ((m.o2 && m.o2.flow) || 4), mins = pl.reduce((a, L) => a + L.blk + (m.div === "heli" ? 10 : 30), 0) + 30;
+  return {flow, litres: Math.round(flow * mins)}; }
+const o2Avail = (m, S) => S.o2 + (m.div !== "heli" && m.o2 ? (m.o2.extra || 0) * O2.bottle : 0) + (m.spares || 0) * SPARE;
+const busyReg = reg => [ST.active, ST.offer].map(id => id && byId(id)).some(m => m && (m.tail || m.ac) === reg);
+function medSupTick() { const now = Date.now();
+  AC.filter(a => !a.div || a.div === "heli").forEach(A => { if (!ST.msup || !ST.msup[A.reg]) return; const S = ST.msup[A.reg], c = SUPCAP(A);
+    if (S.ready && now >= S.ready) { Object.assign(S, {o2: c.o2, rbc: c.rbc, ffp: c.ffp, exp: now + 72 * 36e5, ready: 0, expired: false}); if (A.reg === ST.ac) toast(`${A.reg} restocked: oxygen full and a fresh blood box on board.`); save(); }
+    if (now > S.exp && (S.rbc || S.ffp)) { S.rbc = 0; S.ffp = 0; S.expired = true; save(); }
+    if (!S.ready && locOf(A.reg) === A.base && !busyReg(A.reg) && supNeedsRestock(S, c)) { S.ready = now + c.mins * 60000; save(); } }); }
+function supOnAccept(m) { if (!MEDDIV(m) || m.supAcc) return; m.supAcc = true; const S = medSup(m.tail || m.ac);
+  if (S.ready && Date.now() < S.ready) { S.ready = 0; (m.notes = m.notes || []).push("Restock interrupted by this job: the aircraft leaves with what was on board."); } }
+const TRAUMA = /accident|crash|collision|fall|fallen|injur|trauma|bleed|burn|stab|shot|crush|rtc|motorbike|cyclist|climber|walker|horse/i;
+function supOnDone(m) { const S = medSup(m.tail || m.ac), N = o2Need(m); if (!N.litres) return;
+  const fromSpare = (m.div !== "heli" && m.o2 ? (m.o2.extra || 0) * O2.bottle : 0) + (m.spares || 0) * SPARE; S.o2 = Math.max(0, S.o2 - Math.max(0, N.litres - 30 * N.flow - fromSpare));
+  m.o2Used = N.litres - 30 * N.flow;
+  const why = m.legs.filter(hasPatient).map(L => L.why).join(" "), p = m.pri === 1 ? (m.div === "heli" ? (m.type === "hems" ? .45 : .2) : TRAUMA.test(why) ? .3 : .08) : m.pri === 2 && TRAUMA.test(why) ? .08 : 0;
+  if (Math.random() < p) { const want = {rbc: 1 + R(2), ffp: R(3)}, got = {rbc: Math.min(S.rbc, want.rbc), ffp: Math.min(S.ffp, want.ffp)}; S.rbc -= got.rbc; S.ffp -= got.ffp;
+    m.blood = {rbc: got.rbc, ffp: got.ffp, short: got.rbc + got.ffp === 0};
+    (m.notes = m.notes || []).push(m.blood.short ? "The patient needed blood but none was on board: the hospital transfused on arrival." : `Blood given in flight: ${bloodTxt(m.blood)}.`); } }
+const bloodTxt = b => [b.rbc ? `${b.rbc} unit${b.rbc > 1 ? "s" : ""} of O-negative red cells` : "", b.ffp ? `${b.ffp} unit${b.ffp > 1 ? "s" : ""} of plasma` : ""].filter(Boolean).join(" and ");
+function supHTML(m) { if (m.status === "done") return m.o2Used ? `<div class="cgbox"><b>Oxygen and blood</b><p class="why" style="margin:4px 0">Used on this job: about ${fmtN(m.o2Used)} L of oxygen${m.blood && !m.blood.short ? `, ${bloodTxt(m.blood)}` : ""}.</p></div>` : ""; if (!["offer", "active"].includes(m.status)) return ""; const reg = m.tail || m.ac, S = medSup(reg), A = AC.find(a => a.reg === reg), c = SUPCAP(A), N = o2Need(m), av = o2Avail(m, S), now = Date.now(), live = ["offer", "active"].includes(m.status);
+  const short = live && N.litres > av, hrs = Math.max(0, Math.round((S.exp - now) / 36e5));
+  const blood = S.rbc + S.ffp ? `${S.rbc} red cells, ${S.ffp} plasma · box expires in ${hrs} h` : S.expired ? "None: the blood box expired, swap it at base" : "None on board";
+  const rs = S.ready && now < S.ready ? `<br><span class="why">Restocking at base, ready at ${hhmm(S.ready)}.</span>` : "";
+  let w = ""; if (short) w += `<p class="opsn warn" style="margin:4px 0">Not enough oxygen: about ${fmtN(N.litres)} L needed, ${fmtN(av)} L available.${S.ready && now < S.ready ? ` Wait for the restock (ready ${hhmm(S.ready)}) or take spare cylinders.` : " Take spare cylinders."}</p>${m.status === "offer" || (m.status === "active" && !(m.flown || []).some(Boolean)) ? `<button class="ghost" data-spares="${m.id}">Take ${Math.min(4, Math.ceil((N.litres - av) / SPARE))} spare cylinder${Math.ceil((N.litres - av) / SPARE) > 1 ? "s" : ""} (${SPARE} L each)</button>` : ""}`;
+  if (live && m.pri === 1 && !(S.rbc + S.ffp) && (m.div === "heli" || TRAUMA.test(m.legs.map(L => L.why).join(" ")))) w += `<p class="opsn warn" style="margin:4px 0">No blood on board for a priority 1 patient.</p>`;
+  const used = m.status === "done" && m.o2Used ? `<br><span class="why">Used on this job: about ${fmtN(m.o2Used)} L of oxygen${m.blood && !m.blood.short ? `, ${bloodTxt(m.blood)}` : ""}.</span>` : "";
+  return `<div class="cgbox"><b>Oxygen and blood</b><p class="why" style="margin:4px 0">Oxygen: ${fmtN(S.o2)} of ${fmtN(c.o2)} L on board${m.spares ? ` + ${m.spares} spare cylinder${m.spares > 1 ? "s" : ""}` : ""}${N.litres && live ? ` · this job needs about ${fmtN(N.litres)} L (${N.flow} L/min with a 30-minute reserve)` : ""}<br>Blood: ${blood}${rs}${used}</p>${w}</div>`; }
+
+// ---------- 4. patient follow-ups ----------
+function fuQueue(m) { if (!MEDDIV(m) || m.fuQ) return; m.fuQ = true; const seen = new Set();
+  m.legs.forEach(L => (L.ppl || []).forEach(q => { if (!isPatient(q) || !q.mrid || seen.has(q.mrid)) return; seen.add(q.mrid);
+    (ST.fu = ST.fu || []).push({due: Date.now() + (m.div === "heli" ? 3 + R(28) : 6 + R(42)) * 36e5, mid: m.id, mrid: q.mrid}); })); }
+const FUW = {1: [["home", 25], ["ward", 30], ["icu", 25], ["rehab", 12], ["died", 8]], 2: [["home", 45], ["ward", 35], ["icu", 8], ["rehab", 10], ["died", 2]], 3: [["home", 70], ["ward", 25], ["rehab", 5]]};
+function fuGen(it) { const m = ST.log.find(x => x.id === it.mid), rec = MR().r[it.mrid]; if (!m || !rec) return null;
+  const R_ = recvList(m), H = (m.cap && m.cap.to) || (R_.length ? R_[R_.length - 1].name : "hospital"), who = `${rec.t ? rec.t + " " : ""}${rec.first} ${rec.last}`, cs = m.legs.find(hasPatient)?.cs || m.legs[0].cs;
+  const baby = mrAge(rec.dob) < 1, W = (FUW[m.pri] || FUW[3]).filter(x => !it.second || x[0] !== "icu"), st = wpick(W.map(x => x[0]), W.map(x => x[1]));
+  const blood = m.blood && !m.blood.short && st !== "died" ? " The hospital said the blood given on board made a real difference." : "";
+  const T = baby ? {home: `${who} has left the neonatal unit at ${H} and gone home with the family.`, ward: `${who} is doing well in the neonatal unit at ${H} and gaining weight.`, icu: `${who} is still in neonatal intensive care at ${H}, stable and being closely watched.`, rehab: `${who} has moved to a special care baby unit closer to home.`, died: `Sadly, ${who} died in neonatal intensive care at ${H}. The family thanked the crew for everything they did.`}
+    : {home: `${who} has been discharged from ${H} and is back home.`, ward: `${who} is out of intensive care and recovering on a ward at ${H}.`, icu: `${who} remains in intensive care at ${H}, critical but stable.`, rehab: `${who} has moved from ${H} to a rehabilitation unit to carry on recovering.`, died: `Sadly, ${who} died at ${H} despite the efforts of the crew and the hospital team. The family thanked everyone involved.`};
+  const title = {home: `${who} home after ${cs}`, ward: `Update on the patient flown on ${cs}`, icu: `Update on the patient flown on ${cs}`, rehab: `${who} moves to rehabilitation`, died: `Sad news after ${cs}`}[st];
+  return {st, text: T[st] + blood, title, m, rec}; }
+function fuTick() { const now = Date.now(); let ch = false;
+  (ST.fu || []).filter(it => !it.done && it.due <= now).forEach(it => { it.done = true; ch = true; const F = fuGen(it); if (!F) return;
+    const D = MR(); D.fu = D.fu || {}; (D.fu[it.mrid] = D.fu[it.mrid] || []).push({t: now, ref: F.m.ref, status: F.st, text: F.text});
+    F.m.followup = F.text; addNews("ember", F.title, F.text); toast(`Follow-up: ${F.text}`);
+    if (F.st === "icu" && !it.second) ST.fu.push({due: now + (12 + R(36)) * 36e5, mid: it.mid, mrid: it.mrid, second: true}); });
+  if (ST.fu) ST.fu = ST.fu.filter(it => !it.done || now - it.due < 30 * 864e5); if (ch) save(); }
+// the older good-news stories are replaced by follow-ups for patients with a medical record
+{ const _sq = storyQueue; storyQueue = function (m) { if (m && m.legs.some(L => (L.ppl || []).some(q => isPatient(q) && q.mrid))) return; return _sq.apply(this, arguments); }; }
+
+// ---------- the medical record shows diversions, blood and follow-ups ----------
+mrCases = (f => function (id) { const out = f(id);
+  out.forEach(c => { const m = (ST.log || []).find(x => x.ref === c.ref); if (!m) return; const ex = [];
+    if (m.cap && m.cap.done === true && m.cap.kind !== "pad") ex.push(`Diverted from ${m.cap.from} to ${m.cap.to}: ${m.cap.why}.`);
+    if (m.blood) ex.push(m.blood.short ? "Needed blood in flight; none on board." : `Transfused in flight: ${bloodTxt(m.blood)}.`);
+    if (ex.length) c.details = `${c.details} ${ex.join(" ")}`.trim();
+    c.follow_up = ((MR().fu || {})[id] || []).filter(x => x.ref === c.ref).map(x => ({date: mrDOB(new Date(x.t).toISOString().slice(0, 10)), status: {home: "Discharged home", ward: "Recovering on a ward", icu: "In intensive care", rehab: "In rehabilitation", died: "Died in hospital"}[x.status], text: x.text}));
+    const due = (ST.fu || []).find(it => !it.done && it.mid === m.id && it.mrid === id); if (due) c.follow_up_due_utc = new Date(due.due).toISOString(); });
+  return out; })(mrCases);
+
+// ---------- mission card, EFB and clicks ----------
+{ const _rh = realismHTML; realismHTML = function (m) { let h = _rh(m); try { if (MEDDIV(m) && m.legs.some(hasPatient)) {
+      const R_ = recvList(m); if (R_.length) { const C = m.cap; let st;
+        if (C && C.done === true) st = C.kind === "pad" ? `${esc(C.from)}: helipad busy, held for about ${C.hold} min.` : `<s>${esc(C.from)}</s> unable to accept (${esc(C.why)}). Now going to <b>${esc(C.to)}</b>.`;
+        else st = R_.map(r => `${esc(r.name)} · ${m.status === "done" ? "patient handed over" : "pre-alerted, accepting"}`).join("<br>");
+        h += `<div class="cgbox"><b>Receiving hospital</b><p class="why" style="margin:4px 0">${st}</p></div>`; }
+      h += supHTML(m); } } catch (e) { console.error(e); } return h; }; }
+document.addEventListener("click", e => { const b = e.target.closest("[data-spares]"), r = e.target.closest("[data-restock]");
+  if (b) { const m = byId(+b.dataset.spares) || CUR; if (!m) return; const S = medSup(m.tail || m.ac), N = o2Need(m); m.spares = Math.min(4, (m.spares || 0) + Math.max(1, Math.ceil((N.litres - o2Avail(m, S)) / SPARE))); save(); toast(`${m.spares} spare oxygen cylinder${m.spares > 1 ? "s" : ""} loaded.`); try { renderCard(m); } catch (x) {} }
+  if (r) { const A = AC.find(a => a.reg === r.dataset.restock); if (!A) return; const S = medSup(A.reg); if (locOf(A.reg) !== A.base) { toast("Restocking is done at base."); return; } if (busyReg(A.reg)) { toast("Finish the current job first."); return; } S.ready = Date.now() + SUPCAP(A).mins * 60000; save(); supPanel(); toast(`Restocking ${A.reg}: ready at ${hhmm(S.ready)}.`); } });
+function supPanel() { const s = $("mrBox"); if (!s) return; let p = $("supBox"); const A = ac(); if (!A || !(!A.div || A.div === "heli")) { if (p) p.innerHTML = ""; return; }
+  if (!p) { s.insertAdjacentHTML("beforebegin", `<div id="supBox" style="margin-bottom:12px"></div>`); p = $("supBox"); }
+  const S = medSup(A.reg), c = SUPCAP(A), now = Date.now(), hrs = Math.max(0, Math.round((S.exp - now) / 36e5));
+  p.innerHTML = `<p class="why" style="margin:0 0 6px"><b>${esc(A.reg)} oxygen and blood:</b> ${fmtN(S.o2)} of ${fmtN(c.o2)} L oxygen · ${S.rbc + S.ffp ? `${S.rbc} red cells, ${S.ffp} plasma (expires in ${hrs} h)` : S.expired ? "blood box expired" : "no blood on board"}${S.ready && now < S.ready ? ` · restocking, ready at ${hhmm(S.ready)}` : supNeedsRestock(S, c) ? ` <button class="ghost" data-restock="${esc(A.reg)}">Restock at base</button>` : " · fully stocked"}</p>`; }
+{ const _mp = mrPanel; mrPanel = function () { const r = _mp.apply(this, arguments); try { supPanel(); } catch (e) {} return r; }; }
+
+// ---------- watching jobs: accept, flight and completion ----------
+function medWatch() { const a = ST.active ? byId(ST.active) : null;
+  if (a && MEDDIV(a)) { capSetup(a); supOnAccept(a); }
+  (ST.log || []).forEach(m => { if (m.status === "done" && MEDDIV(m) && !m.medDone && m.doneAt && Date.now() - m.doneAt < 864e5) { m.medDone = true; try { supOnDone(m); } catch (e) { console.error(e); } try { fuQueue(m); } catch (e) { console.error(e); } save(); } }); }
+POSTLOAD.push(() => { (ST.log || []).forEach(m => { if (m.status === "done" && !m.medDone) m.medDone = true; }); });
+setInterval(() => { if (!LOADED) return; try { medWatch(); capTick(); medSupTick(); fuTick(); } catch (e) { console.error(e); } }, 5000);
+
+// ---------- API ----------
+apiFiles = (f => function () { const r = f.apply(this, arguments); try {
+    const m = (ST.active && byId(ST.active)) || (ST.offer && byId(ST.offer)), A = ac(), st = r["status.json"];
+    if (st && A && (!A.div || A.div === "heli")) { const S = medSup(A.reg), c = SUPCAP(A); st.medical_supplies = {aircraft: A.reg, oxygen_litres: S.o2, oxygen_capacity_litres: c.o2, blood: {red_cells: S.rbc, plasma: S.ffp, expired: !!S.expired, expires_utc: new Date(S.exp).toISOString()}, restocking_until_utc: S.ready && Date.now() < S.ready ? new Date(S.ready).toISOString() : null}; }
+    const mj = r["mission.json"]; if (mj && m && MEDDIV(m)) { const R_ = recvList(m), C = m.cap;
+      mj.receiving_hospital = R_.length ? {name: R_[R_.length - 1].name, status: C && C.done === true ? (C.kind === "pad" ? "holding" : "diverted") : "accepting", diverted_from: C && C.done === true && C.kind !== "pad" ? C.from : null, reason: C && C.done === true ? C.why : null, hold_minutes: C && C.hold || null} : null;
+      const N = o2Need(m); mj.oxygen = {needed_litres: N.litres, flow_l_min: N.flow, available_litres: o2Avail(m, medSup(m.tail || m.ac)), spare_cylinders: m.spares || 0}; if (m.blood) mj.blood_given = {red_cells: m.blood.rbc, plasma: m.blood.ffp}; }
+  } catch (e) { console.error(e); } return r; })(apiFiles);
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.16.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.17");
+const APPVER = () => (window.NL_APPVERSION || "2.17.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.18");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
@@ -10033,7 +10185,6 @@ $("csv").addEventListener("click", e => {
   liveConnect(); setInterval(() => { livePub(); renderPeers(true); liveStatus(); }, 5000); addEventListener("beforeunload", () => liveClose());
   $("compactBtn").addEventListener("click", () => compact(!ST.compact)); if (ST.compact) compact(true);
   renderMonths(); $("finStmt").addEventListener("click", () => { const k = $("finMonth").value; if (k) statementPDF(k, true); else toast("Complete a mission first."); });
-  $("sbAuto").checked = ST.sim.sbAuto !== false; $("sbAuto").addEventListener("change", e => { ST.sim.sbAuto = e.target.checked; save(); });
   $("finCsv").addEventListener("click", e => { const rows = [["reference", "date", "aircraft", "mission", "status", "currency", "block_hours", "revenue", "costs", "margin", "margin_gbp"]].concat(ST.log.filter(m => m.status === "done" || m.status === "abandoned").sort((a, b) => a.call - b.call).map(m => { const F = finance(m); return [m.ref || "", m.day, m.ac, (m.label || LABEL[m.type]), m.status, F.cur, F.bh.toFixed(2), Math.round(F.revenue), Math.round(F.cost), Math.round(F.margin), Math.round(F.gbp.margin)]; })); copyText(rows.map(r => r.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(",")).join("\n"), e.target); });
   $("useCsv").addEventListener("click", e => { const U = ST.usage || {}, rows = [["aircraft", "name", "base", "serial", "callouts", "accepted", "completed", "declined", "missed", "abandoned", "legs", "block_minutes", "distance_nm", "people_carried", "landings"]].concat(AC.map(a => { const u = Object.assign(blankUse(), U[a.reg] || {}); return [a.reg, a.name, a.base, a.sn, u.offered, u.accepted, u.completed, u.declined, u.missed, u.abandoned, u.legs, u.blockMin, u.nm, u.pob, (ST.landings || []).filter(x => x.ac === a.reg).length]; })); copyText(rows.map(r => r.join(",")).join("\n"), e.target); });
   document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab); });

@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.16.0",
-  "displayVersion": "1.17",
+  "version": "2.17.0",
+  "displayVersion": "1.18",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5625484,
-  "sha256": "597fd05b30e90a63f9a0087d0ce33ef4f0d15f34fbb88089065167c36c32784f",
-  "notes": "1.17: pager for Medical and Air Ambulance only; requests instead of call-outs in Aviation, Defence, Engineering and Cargo",
+  "size": 5647690,
+  "sha256": "e9221f8f23f824c7256641f8609bfaa50aeb4c264de9590a9e93a7965fa3ef12",
+  "notes": "1.18: hospital capacity and diversions; oxygen and blood on board with restocking; patient follow-ups; SimBrief no longer opens by itself",
   "released": "2026-12-20"
 }
