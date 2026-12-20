@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.24.0",
-  "displayVersion": "1.25",
+  "version": "2.25.0",
+  "displayVersion": "1.26",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5713226,
-  "sha256": "384a7451ca2419bea89161cc865bc1334c1e79c7f90ef7acfe1b90a03067e73e",
-  "notes": "1.25: fold-away Engineering desk; Latin America and Caribbean jobs for the US and Canadian aircraft",
+  "size": 5715134,
+  "sha256": "d251926a68acb3f366739dc5ca17b4739e8b13a9502c5f27f6c75c93d935d74e",
+  "notes": "1.26: Silk Way West and Kalitta 777Fs replace eight of the 1.21 freighters",
   "released": "2026-12-20"
 }

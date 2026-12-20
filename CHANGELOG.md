@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.26
+
+- **Ember Cargo: Silk Way West and Kalitta 777Fs.** Silk Way West Airlines (callsign Silk West, AZQ): VP-BAA at Amsterdam, VP-BAU at Malta, VP-BMG at Dubai and VP-BMU at Keflavík. Kalitta Air (callsign Connie, CKS): N790CK at Wichita, N778CK at Miami, N792CK at Prestwick and N795CK at Christchurch. They replace the Lufthansa, Turkish, Emirates, Qatar (Keflavík), FedEx, AeroLogic and China Airlines 777Fs added in 1.21; Cathay Cargo B-LJA stays at Singapore. Any saved state or job on the old registrations moves to the new ones automatically.
+
 ## 1.25
 
 - **Engineering desk folds away:** a "Show desk / Hide desk" button on the desk's title bar. Folded (the default) it's one line with the key figures: contracts, engineers available and grounded aircraft. Your choice is remembered.
