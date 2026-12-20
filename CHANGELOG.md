@@ -3,6 +3,11 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.24
+
+- **Home page and group dashboard count the whole group:** each division's missions and revenue this month, the 7-day activity bars, "Missions today", "On task" and "Revenue this month" now include other Ember pilots' flights (shared from 1.22 onwards). Aircraft other pilots are flying live count as on task.
+- **US and Canadian aircraft fly numbers-only callsigns** (EMA245, EMA2457, EMV381), including one-leg jobs, jobs waiting from before the update and jobs shared by pilots on older versions. A job already under way keeps its callsigns.
+
 ## 1.23
 
 - Fixed: in 1.22 the home page could show "The homepage couldn't load" when the app started. The group's shared money now loads with the rest of the app.

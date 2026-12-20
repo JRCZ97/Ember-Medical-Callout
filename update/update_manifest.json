@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.22.0",
-  "displayVersion": "1.23",
+  "version": "2.23.0",
+  "displayVersion": "1.24",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5696420,
-  "sha256": "66e8439beb28bee654f424eb11ffa9b7076232960c1970b2bdf2060d49bf0c9b",
-  "notes": "1.23: fix the home page at start-up after 1.22",
+  "size": 5699805,
+  "sha256": "68c23c155b51d8318bb59ca3eb57b987546b9e6636d4ecb8b41cce22d40a8ba9",
+  "notes": "1.24: home page and group dashboard count other pilots; numbers-only callsigns for US and Canadian aircraft",
   "released": "2026-12-20"
 }

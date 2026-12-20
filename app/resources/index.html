@@ -8592,7 +8592,7 @@ function renderHome() {
   const el = $("pane-home"); if (!el || el.hidden) return;
   try {
     const now = Date.now(), secs = UIDIV.map(x => x[0]), S = {}; secs.forEach(s => { try { S[s] = secStats(s); } catch (e) { S[s] = {n: 0, air: 0, missions: 0, rev: 0}; } });
-    const act = ST.log.filter(m => m.status === "active"), off = ST.log.filter(m => m.status === "offer"), today = (() => { const d0 = new Date(); d0.setHours(0, 0, 0, 0); return ST.log.filter(m => m.status === "done" && (m.doneAt || m.call) >= d0.getTime()).length; })();   // 0.93: completed missions only, since midnight
+    const act = ST.log.filter(m => m.status === "active"), off = ST.log.filter(m => m.status === "offer"), today = (() => { const d0 = new Date(); d0.setHours(0, 0, 0, 0); return ST.log.filter(m => m.status === "done" && (m.doneAt || m.call) >= d0.getTime()).length + netDay(null, d0.getTime()); })();   // 0.93: completed missions only, since midnight
     const rev = secs.reduce((a, s) => a + (S[s].rev || 0), 0), alerts = uiAlerts();
     const h1 = document.querySelector(".top h1"); if (h1) h1.textContent = uiGreet();
     const cm = (ST.active && byId(ST.active)) || act[0] || (ST.offer && byId(ST.offer)) || off[0] || null;
@@ -8630,8 +8630,8 @@ function renderHome() {
       ${qa("#C8A058", "clock", shiftOn ? "24-hour shift" : "Start a 24-hour shift", shiftOn ? "Your shift is running" : "Call-outs arrive through the day", "shift")}
       ${qa("#1F55C2", "log", "Flight log", "Every mission and leg you've flown", "log")}
       ${qa("#D9822B", "wrench", "AOG response board", "Ember Engineering jobs and contracts", "maint")}</section>`;
-    const spark = s => { const d0 = new Date(); d0.setHours(0, 0, 0, 0); const v = [6, 5, 4, 3, 2, 1, 0].map(i => { const a = d0.getTime() - i * 864e5; return ST.log.filter(m => secOf(m) === s && m.status === "done" && (m.doneAt || m.call) >= a && (m.doneAt || m.call) < a + 864e5).length; }), mx = Math.max(1, ...v); return v.map(n => `<i style="height:${Math.max(8, n / mx * 100)}%"></i>`).join(""); };
-    const divs = `<section class="u-card u-divs2 glass"><div class="u-ch"><h3>Divisions</h3><span class="why">This month · last 7 days</span></div><div class="u-dg">${UIDIV.map(([s, ic]) => { const x = S[s]; return `<button class="u-dc" style="--c:${SECCOL[s]}" data-uihome="div" data-sec="${s}"><div class="u-dh2"><span>${uiI(ic, 17)}</span><b>${esc((APPS[s] || {}).n ? APPS[s].n.replace("Ember ", "") : s)}</b></div>
+    const spark = s => { const d0 = new Date(); d0.setHours(0, 0, 0, 0); const v = [6, 5, 4, 3, 2, 1, 0].map(i => { const a = d0.getTime() - i * 864e5; return ST.log.filter(m => secOf(m) === s && m.status === "done" && (m.doneAt || m.call) >= a && (m.doneAt || m.call) < a + 864e5).length + netDay(s, a); }), mx = Math.max(1, ...v); return v.map(n => `<i style="height:${Math.max(8, n / mx * 100)}%"></i>`).join(""); };
+    const divs = `<section class="u-card u-divs2 glass"><div class="u-ch"><h3>Divisions</h3><span class="why">This month${netRev() ? ", whole group" : ""} · last 7 days</span></div><div class="u-dg">${UIDIV.map(([s, ic]) => { const x = S[s]; return `<button class="u-dc" style="--c:${SECCOL[s]}" data-uihome="div" data-sec="${s}"><div class="u-dh2"><span>${uiI(ic, 17)}</span><b>${esc((APPS[s] || {}).n ? APPS[s].n.replace("Ember ", "") : s)}</b></div>
       <div class="u-ds"><div><b>${x.n}</b><small>aircraft</small></div><div><b>${x.air}</b><small>on task</small></div><div><b>${x.missions}</b><small>missions</small></div></div><div class="u-df"><div><b>${money(x.rev || 0, "GBP")}</b><small>revenue</small></div><div class="u-spark">${spark(s)}</div></div></button>`; }).join("")}</div></section>`;
     const ord = {task: 0, offer: 1, mx: 2, away: 3, rest: 4, ok: 5};
     const fl = AC.map(A => { let st = ["ok", "Available"]; try { st = fleetStatus(A.reg); } catch (e) {} return [A, st]; }).sort((a, b) => (ord[a[1][0]] ?? 6) - (ord[b[1][0]] ?? 6)).slice(0, 9);
@@ -8639,7 +8639,7 @@ function renderHome() {
     const done = ST.log.filter(m => m.status === "done" && mine(m)).sort((a, b) => (b.doneAt || b.call) - (a.doneAt || a.call)).slice(0, 4);
     const recent = `<section class="u-card u-recent glass"><div class="u-ch"><h3>Recent flights</h3><button class="u-lnk" data-uinav="log">Flight log ${uiI("chev", 14)}</button></div>${done.length ? done.map(m => { const L = m.legs || [], b = L.reduce((a, x) => a + (x.blk || 0), 0); return `<button class="u-rf" data-uinav="log"><i style="background:${SECCOL[secOf(m)]}"></i><div><b>${esc(m.ref || (m.cs || [])[0] || "")}</b><small>${esc([L[0] && L[0].a, ...L.map(x => x.b)].filter(Boolean).join(" → "))}</small></div><span>${hm(b)}<small>${esc(new Date(m.doneAt || m.call).toLocaleDateString("en-GB", {day: "numeric", month: "short"}))}</small></span></button>`; }).join("") : `<p class="u-empty">No finished missions yet. Your flights appear here when you complete them.</p>`}</section>`;
     const al = `<section class="u-card u-alerts glass"><div class="u-ch"><h3>Alerts</h3><button class="u-lnk" data-uinav="hq">Ember HQ ${uiI("chev", 14)}</button></div>${alerts.length ? alerts.slice(0, 3).map(a => `<div class="u-al${a.red ? " red" : ""}">${uiI(a.red ? "warn" : "cloud", 16)}<div><b>${esc(a.t)}</b><small>${esc(a.s)}</small></div></div>`).join("") + (alerts.length > 3 ? `<button class="u-lnk" data-uinav="hq">${alerts.length - 3} more ${uiI("chev", 14)}</button>` : "") : `<p class="u-empty">No weather or airport alerts at your bases.</p>`}</section>`;
-    const hst = $("uHomeStats"); if (hst) hst.innerHTML = `<div class="u-stat"><small>Aircraft</small><b>${AC.length}</b></div><div class="u-stat"><small>On task</small><b>${act.length}</b></div><div class="u-stat"><small>Missions today</small><b>${today}</b></div><div class="u-stat"><small>Revenue this month${typeof netRev === "function" && netRev() ? " · whole group" : ""}</small><b>${money(rev + (typeof netRev === "function" ? netRev() : 0), "GBP")}</b></div>`;
+    const hst = $("uHomeStats"); if (hst) hst.innerHTML = `<div class="u-stat"><small>Aircraft</small><b>${AC.length}</b></div><div class="u-stat"><small>On task</small><b>${act.length + UIDIV.reduce((n, d) => n + netOnTask(d[0]), 0)}</b></div><div class="u-stat"><small>Missions today</small><b>${today}</b></div><div class="u-stat"><small>Revenue this month${typeof netRev === "function" && netRev() ? " · whole group" : ""}</small><b>${money(rev, "GBP")}</b></div>`;
     el.innerHTML = `<div class="u-grid">${hero}${quick}${car}${divs}${fleet}${recent}${al}</div>`;
   } catch (e) { console.error(e); el.innerHTML = `<section class="u-card glass"><p class="u-empty">The homepage couldn't load (${esc(String(e && e.message || e))}). Every other page still works from the menu.</p></section>`; }
 }
@@ -10256,9 +10256,29 @@ function renderNetFin() {
 { const _st = showTab; showTab = function (k) { const r = _st.apply(this, arguments); try { if (k === "fin") renderNetFin(); } catch (e) { console.error(e); } return r; }; }
 setInterval(() => { try { finPub(); } catch (e) {} }, 10 * 60000);
 
+// ==================== 1.24: the home page and group dashboard count other pilots too; numbers-only callsigns for US and Canadian aircraft ====================
+// ---------- divisions: other pilots' flights, money and aircraft on task ----------
+function netDay(sec, a) { try { return netFinMonth(monthKey(a)).concat(monthKey(a) !== monthKey(a + 864e5 - 1) ? netFinMonth(monthKey(a + 864e5 - 1)) : []).reduce((n, p) => n + p.flights.filter(x => (!sec || (x.div || "medical") === sec) && x.done >= a && x.done < a + 864e5).length, 0); } catch (e) { return 0; } }
+function netOnTask(sec) { try { const now = Date.now(), mineReg = ST.active && byId(ST.active) ? byId(ST.active).ac : null; return Object.values(LV.peers || {}).filter(p => now - (p.rx || 0) < 3 * 60000 && p.mission && p.reg && p.reg !== mineReg && (A => A && appOf(A) === sec)(AC.find(a => a.reg === p.reg))).length; } catch (e) { return 0; } }
+secStats = (f => function (sec) { const S = f.apply(this, arguments); try {
+    const F = netFinMonth(monthKey(Date.now())).flatMap(p => p.flights).filter(x => (x.div || "medical") === sec);
+    S.missions += F.length; S.rev += F.reduce((a, x) => a + x.rev, 0); S.cost += F.reduce((a, x) => a + x.cost, 0); S.netMissions = F.length;
+    const t = netOnTask(sec); S.air += t; S.free = Math.max(0, S.free - t); } catch (e) {} return S; })(secStats);
+
+// ---------- US and Canadian aircraft: callsigns are numbers only (EMA245, EMA2457, EMV381) ----------
+function naFix(m) {
+  if (!m || !Array.isArray(m.legs)) return false; const A = AC.find(a => a.reg === m.ac); if (!A || !isNA(A)) return false;
+  const bad = m.legs.some(L => !L.heli && (p => p && p[3] && /^(EMA|EMV)$/.test(p[1]))(CSP(L.cs))); if (!bad) return false;
+  const flown = m.legs.findIndex((L, i) => m.flown && m.flown[i]) >= 0; if (flown) return false;   // never change a job that has started
+  if (m.legs.filter(L => !L.heli).length >= 2) { const p = CSP(m.legs.find(L => !L.heli).cs); if (p && p[3]) return csSeq(m); }
+  const used = new Set((ST.log || []).flatMap(x => (x.legs || []).map(L => L.cs))); m.legs.forEach(L => { const p = CSP(L.cs); if (L.heli || !p || !p[3]) return; let c; do { c = p[1] + (Math.random() < .5 ? 100 + R(900) : 1000 + R(9000)); } while (used.has(c)); used.add(c); L.cs = c; }); m.cs = m.legs.map(L => L.cs); return true; }
+{ const _bd = build; build = function () { const m = _bd.apply(this, arguments); try { naFix(m); } catch (e) {} return m; }; }
+{ const _of = offer; offer = function (m) { try { naFix(m); } catch (e) {} return _of.apply(this, arguments); }; }
+POSTLOAD.push(() => { try { let n = 0; (ST.log || []).filter(m => ["offer", "active"].includes(m.status)).forEach(m => { if (naFix(m)) n++; }); if (n) save(); } catch (e) {} });
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.22.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.23");
+const APPVER = () => (window.NL_APPVERSION || "2.23.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.24");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
