@@ -9670,9 +9670,157 @@ POSTLOAD.push(() => { try { let n = 0; (ST.log || []).filter(m => ["offer", "act
     m.notes = (m.notes || []).filter(t => !/[Dd]iplomatic clearance|has refused overflight|rerouted around .* airspace/.test(t)); });
   if (n) save(); } catch (e) { console.error(e); } });
 
+
+// ==================== 1.16: G-EAVA (Ember Aviation, London Luton); patient medical records for Ember Medical and Air Ambulance, in the app and the API ====================
+if (!AC.some(a => a.reg === "G-EAVA")) AC.push({div: "aviation", reg: "G-EAVA", name: "Ember Aviation", ab: "EV", base: "EGGW", tz: "Europe/London", home: ["United Kingdom"], icao: "EMA", cs: [6101, 6199], cs1: [6101, 6199], pos: [6190, 6199], sn: "648", selcal: "HK-BQ", hex: "40A1C7", lead: ["Mr", "Oliver", "Hartley"], hosp: "Ember Aviation FBO, London Luton", payer: "Ember Aviation charter clients", spirit: "Ember Aviation"});
+
+// ---------- the records database: only identity is stored; the rest of a record is generated the same way every time from its id ----------
+const MR = () => { ST.mr = ST.mr || {n: 0, r: {}}; return ST.mr; };
+const mrNorm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const mrDOB = iso => { const [y, m, d] = iso.split("-"); return `${d}/${m}/${y}`; };   // UK style
+const mrKey = r => `${mrDOB(r.dob).replace(/\//g, "")}-${mrNorm(r.first)}-${mrNorm(r.last)}`;
+const mrAge = (iso, at) => { const b = new Date(iso + "T12:00:00Z"), t = new Date(at || Date.now()); let a = t.getUTCFullYear() - b.getUTCFullYear(); if (t.getUTCMonth() < b.getUTCMonth() || (t.getUTCMonth() === b.getUTCMonth() && t.getUTCDate() < b.getUTCDate())) a--; return a; };
+const isPatient = q => /patient|baby|infant/i.test(q.role || "");
+const mrSec = m => !m.div || m.div === "heli";
+function mrCountry(m) { const A = AC.find(a => a.reg === (m.tail || m.ac)) || {}; return (A.home && A.home[0]) || "United Kingdom"; }
+function mrNew(p, m) {
+  const D = MR(), id = "MR" + String(++D.n).padStart(6, "0"), parts = String(p.n || "Unknown Patient").trim().split(/\s+/), first = parts[0], last = parts.slice(1).join(" ") || "Unknown";
+  const r = seedRand(id + first + last), at = new Date(m.call || Date.now()), age = Math.max(0, p.age ?? 40), b = new Date(Date.UTC(at.getUTCFullYear() - age, at.getUTCMonth(), at.getUTCDate()) - Math.floor(r() * 364 + 1) * 864e5);
+  const sex = /^(Mr|Master)$/.test(p.t) ? "M" : /^(Mrs|Ms|Miss)$/.test(p.t) ? "F" : (r() < .5 ? "M" : "F");
+  const rec = {id, t: p.t || "", first, last, sex, dob: b.toISOString().slice(0, 10), cty: mrCountry(m), made: Date.now()}; D.r[id] = rec; return rec;
+}
+// a returning patient now and then, so earlier Ember cases show up in the record
+function mrReuse(p, m) { const cty = mrCountry(m), kid = (p.age ?? 40) < 16, used = new Set(m.legs.flatMap(L => (L.ppl || []).map(q => q.mrid)).filter(Boolean));
+  const pool = Object.values(MR().r).filter(r => r.cty === cty && !used.has(r.id) && (mrAge(r.dob) < 16) === kid && Date.now() - r.made > 864e5); if (pool.length < 6 || Math.random() > .1) return null; return pick(pool); }
+function mrAttach(m, allowReuse) {
+  if (!m || !mrSec(m)) return; const byName = {};
+  m.legs.forEach(L => (L.ppl || []).forEach(q => { if (!isPatient(q)) return; const k = q.n; if (q.mrid && MR().r[q.mrid]) { byName[k] = MR().r[q.mrid]; return; }
+    let rec = byName[k]; if (!rec) { const old = allowReuse ? mrReuse(q, m) : null; rec = old || mrNew(q, m); byName[k] = rec;
+      if (old) { const nm = `${old.first} ${old.last}`; m.legs.forEach(L2 => (L2.ppl || []).forEach(q2 => { if (q2.n === k) { q2.n = nm; q2.t = old.t || q2.t; q2.age = mrAge(old.dob, m.call); q2.mrid = old.id; } })); (m.notes = m.notes || []).push(`${old.t} ${nm} has flown with Ember before: earlier cases are in the medical record.`); return; } }
+    q.mrid = rec.id; }));
+}
+
+// ---------- generated details ----------
+const MRX = {
+  streets: {"United Kingdom": ["Church Lane", "Station Road", "Victoria Street", "Mill Lane", "Park Avenue", "Queens Road", "The Crescent", "Elm Grove", "Highfield Road", "Manor Close", "Orchard Way", "Kingsway"], Ireland: ["Main Street", "Church Road", "Mill Road", "Strand Road", "Ashfield Avenue", "Seaview Park", "Castle Street"], Norway: ["Storgata", "Kirkeveien", "Skolegata", "Fjordveien", "Bjørkeveien", "Strandgata", "Granveien"], Germany: ["Hauptstraße", "Bahnhofstraße", "Schulstraße", "Gartenweg", "Lindenallee", "Kirchweg", "Bergstraße"], France: ["Rue de la République", "Avenue Jean Jaurès", "Rue Victor Hugo", "Rue des Lilas", "Chemin des Vignes", "Place de l'Église"], Switzerland: ["Bahnhofstrasse", "Dorfstrasse", "Seestrasse", "Kirchgasse", "Rosenweg"], Spain: ["Calle Mayor", "Avenida del Mar", "Calle de la Paz", "Paseo de las Flores"], Monaco: ["Boulevard des Moulins", "Avenue de la Costa", "Rue Grimaldi"]},
+  jobs: [["Teacher", "a local primary school", "a secondary school"], ["Nurse", "the regional hospital", "a GP practice"], ["Electrician", "self-employed", "a building contractor"], ["Accountant", "a high-street accountancy firm", "a manufacturing company"], ["Software developer", "a software company", "a bank's IT department"], ["Farmer", "the family farm"],
+    ["Plumber", "self-employed", "a heating firm"], ["Police officer", "the local police force"], ["Shop manager", "a supermarket chain", "an independent shop"], ["Civil engineer", "a construction firm", "the local council"], ["Chef", "a hotel restaurant", "a city-centre restaurant"], ["Lorry driver", "a haulage firm"], ["Solicitor", "a law firm"], ["Pharmacist", "a community pharmacy"],
+    ["Social worker", "the local council"], ["Architect", "an architecture practice", "self-employed"], ["Hairdresser", "self-employed", "a salon"], ["Joiner", "self-employed", "a building contractor"], ["Paramedic", "the ambulance service"], ["Marketing manager", "a retail company", "a hotel group"], ["Fisherman", "a family fishing boat"], ["Offshore technician", "an energy company"],
+    ["Bank clerk", "a regional bank"], ["Mechanic", "a local garage"], ["Journalist", "a regional newspaper"], ["Care worker", "a care home"], ["Firefighter", "the fire and rescue service"], ["Dentist", "a dental practice"], ["Estate agent", "a local estate agency"], ["Graphic designer", "a design studio", "self-employed"]],
+  conditions: [["Asthma", 0, 90, "Salbutamol inhaler as needed"], ["Type 1 diabetes", 3, 90, "Insulin (basal-bolus)"], ["Type 2 diabetes", 35, 95, "Metformin 500 mg twice daily"], ["High blood pressure", 35, 95, "Amlodipine 5 mg daily"], ["Atrial fibrillation", 50, 95, "Apixaban 5 mg twice daily"], ["Epilepsy", 2, 90, "Levetiracetam 500 mg twice daily"],
+    ["COPD", 50, 95, "Tiotropium inhaler daily"], ["Coronary heart disease", 45, 95, "Aspirin 75 mg, atorvastatin 40 mg daily"], ["Hypothyroidism", 20, 95, "Levothyroxine 75 micrograms daily"], ["Migraine", 12, 70, "Sumatriptan as needed"], ["Depression", 16, 90, "Sertraline 50 mg daily"], ["Chronic kidney disease (stage 3)", 55, 95, "Monitored by the renal clinic"], ["Coeliac disease", 5, 90, "Gluten-free diet"], ["Osteoarthritis", 50, 95, "Paracetamol as needed"], ["Eczema", 0, 60, "Emollients"]],
+  allergies: [["Penicillin", "Rash and swelling"], ["Latex", "Contact dermatitis"], ["Peanuts", "Anaphylaxis: carries an adrenaline auto-injector"], ["Codeine", "Vomiting"], ["Ibuprofen", "Wheeze"], ["Shellfish", "Hives"], ["Sulfonamides", "Rash"], ["Iodine contrast", "Hives"], ["Bee stings", "Anaphylaxis: carries an adrenaline auto-injector"], ["Morphine", "Itching and low blood pressure"]],
+  surgeries: [["Appendicectomy", 8], ["Tonsillectomy", 4], ["Knee arthroscopy", 18], ["Hip replacement", 55], ["Gallbladder removal", 30], ["Caesarean section", 20], ["Hernia repair", 25], ["Coronary stent", 45], ["Broken wrist, plated", 10], ["Cataract surgery", 60]],
+  blood: [["O+", 37], ["A+", 35], ["B+", 8], ["O-", 7], ["A-", 7], ["AB+", 3], ["B-", 2], ["AB-", 1]],
+  gps: ["Riverside", "Church Street", "Parkview", "Westgate", "Meadowbank", "Harbour", "Oakwood", "Castle Medical"]};
+function mrPhone(cty, r) { const d = n => Array.from({length: n}, () => Math.floor(r() * 10)).join("");
+  return cty === "United Kingdom" ? `07700 900${d(3)}` : cty === "Ireland" ? `+353 85 ${d(3)} ${d(4)}` : cty === "Norway" ? `+47 4${d(2)} ${d(2)} ${d(3)}` : cty === "Germany" ? `+49 151 ${d(8)}` : cty === "France" ? `+33 6 ${d(2)} ${d(2)} ${d(2)} ${d(2)}` : cty === "Switzerland" ? `+41 79 ${d(3)} ${d(2)} ${d(2)}` : cty === "Spain" ? `+34 6${d(2)} ${d(3)} ${d(3)}` : `+1 555 01${d(2)}`; }
+function mrPost(cty, r) { const L = () => "ABCDEFGHJKLMNPRSTUWXY"[Math.floor(r() * 21)], d = () => Math.floor(r() * 10);
+  return cty === "United Kingdom" ? `${L()}${L()}${d()} ${d()}${L()}${L()}` : cty === "Ireland" ? `${L()}${d()}${d()} ${L()}${d()}${L()}${d()}` : ["Norway", "Switzerland"].includes(cty) ? `${d() + 1}${d()}${d()}${d()}` : `${d() + 1}${d()}${d()}${d()}${d()}`; }
+function nhsNo(r) { for (;;) { const ds = [9, 9, 9, ...Array.from({length: 6}, () => Math.floor(r() * 10))], s = ds.reduce((a, v, i) => a + v * (10 - i), 0), c = 11 - (s % 11); if (c === 10) continue; ds.push(c === 11 ? 0 : c); return `${ds.slice(0, 3).join("")} ${ds.slice(3, 6).join("")} ${ds.slice(6).join("")}`; } }
+function mrFull(rec) {
+  const r = seedRand("rec" + rec.id), rp = a => a[Math.floor(r() * a.length)], age = mrAge(rec.dob), cty = rec.cty, towns = AIRPORTS.filter(a => a[3] === cty && a[7] > 1).map(a => a[2]), town = towns.length ? towns[Math.floor(r() * towns.length)] : "Townsville";
+  const st = (MRX.streets[cty] || MRX.streets["United Kingdom"]), house = 1 + Math.floor(r() * 140), street = st[Math.floor(r() * st.length)];
+  const address = {line1: ["France", "Spain"].includes(cty) ? `${house} ${street}` : ["Germany", "Norway", "Switzerland"].includes(cty) ? `${street} ${house}` : `${house} ${street}`, town, postcode: mrPost(cty, r), country: cty};
+  const pickN = (arr, n) => { const a = arr.slice(), o = []; while (o.length < n && a.length) o.push(a.splice(Math.floor(r() * a.length), 1)[0]); return o; };
+  let job; if (age < 5) job = "Pre-school child"; else if (age < 16) job = `School pupil (year ${Math.max(1, Math.min(11, age - 4))})`; else if (age < 18) job = "Sixth-form student"; else if (age < 22 && r() < .5) job = `University student (${rp(["engineering", "nursing", "history", "law", "medicine", "business"])})`;
+  else if (age >= 67) job = `Retired (formerly ${rp(MRX.jobs)[0].toLowerCase()})`; else { const J = rp(MRX.jobs), emp = rp(J.slice(1)); job = emp === "self-employed" ? `${J[0]} (self-employed)` : `${J[0]}, ${emp}`; }
+  const cond = MRX.conditions.filter(c => age >= c[1] && age <= c[2]), nC = age < 30 ? (r() < .55 ? 0 : 1) : age < 60 ? Math.floor(r() * 3) : 1 + Math.floor(r() * 3);
+  const history = pickN(cond, nC).map(c => ({condition: c[0], since: new Date(rec.dob).getUTCFullYear() + c[1] + Math.floor(r() * Math.max(1, age - c[1])), treatment: c[3]}));
+  const allergies = r() < .68 ? [] : pickN(MRX.allergies, r() < .8 ? 1 : 2).map(a => ({substance: a[0], reaction: a[1]}));
+  const surgeries = pickN(MRX.surgeries.filter(s => age >= s[1]), age < 20 ? (r() < .7 ? 0 : 1) : Math.floor(r() * 3)).filter(s => !(s[0] === "Caesarean section" && rec.sex === "M")).map(s => ({procedure: s[0], year: new Date(rec.dob).getUTCFullYear() + s[1] + Math.floor(r() * Math.max(1, age - s[1]))}));
+  let w = r() * 100, blood = "O+"; for (const [g, p] of MRX.blood) { if ((w -= p) < 0) { blood = g; break; } }
+  const fN = (sex) => { const A = AC.find(a => (a.home || [])[0] === cty && a.names) || {}; const N = A.names || {M, F}; return rp(sex === "M" ? N.M : N.F); };
+  const parents = [["Father", "M"], ["Mother", "F"]].map(([rel, sx]) => { const pa = age + 24 + Math.floor(r() * 12), alive = r() < Math.max(0, Math.min(1, (88 - pa) / 25)) || age < 18, name = `${sx === "M" ? "Mr" : "Mrs"} ${fN(sx)} ${rec.last}`;
+    return alive ? {relationship: rel, name, age: pa, alive: true, phone: mrPhone(cty, r), lives: r() < .3 || age < 18 ? "Same address" : `${rp(towns.length ? towns : [town])}, ${cty}`} : {relationship: rel, name, alive: false, died: new Date().getUTCFullYear() - 1 - Math.floor(r() * Math.max(1, Math.min(40, age - 10)))}; });
+  const partner = age >= 23 && r() < .6 ? {relationship: rec.sex === "M" ? "Wife" : (r() < .85 ? "Husband" : "Wife"), name: `${rec.sex === "M" ? "Mrs" : "Mr"} ${fN(rec.sex === "M" ? "F" : "M")} ${rec.last}`, phone: mrPhone(cty, r)} : null;
+  const nok = age < 18 ? parents.find(p => p.alive) : partner || parents.find(p => p.alive) || {relationship: rp(["Son", "Daughter", "Brother", "Sister"]), name: `${fN(r() < .5 ? "M" : "F")} ${rec.last}`, phone: mrPhone(cty, r)};
+  const gp = cty === "United Kingdom" ? `Dr ${fN(r() < .5 ? "M" : "F")} ${rp(["Shah", "Patel", "Murray", "Clarke", "Hughes", "Evans", "Kerr", "Reid"])}, ${MRX.gps[Math.floor(r() * MRX.gps.length)]} Surgery, ${town}` : `${MRX.gps[Math.floor(r() * MRX.gps.length)]} medical practice, ${town}`;
+  const cases = mrCases(rec.id);
+  return {record_id: rec.id, record_key: mrKey(rec), title: rec.t, first_name: rec.first, last_name: rec.last, sex: rec.sex === "M" ? "Male" : "Female", date_of_birth: mrDOB(rec.dob), age,
+    health_number: cty === "United Kingdom" ? {type: "NHS number", value: nhsNo(r)} : {type: "Health insurance number", value: `${cty.slice(0, 2).toUpperCase()}-${Math.floor(r() * 9e8 + 1e8)}`},
+    blood_group: blood, address, phone: mrPhone(cty, r), email: age >= 13 ? `${mrNorm(rec.first)}.${mrNorm(rec.last)}${Math.floor(r() * 90 + 10)}@example.com` : null,
+    occupation: job, gp, next_of_kin: nok || null, partner, parents, allergies, history, medications: history.map(h => h.treatment).filter(t => !/^Monitored|diet$/i.test(t)), surgeries, previous_cases: cases};
+}
+function mrCases(id) { const out = [];
+  (ST.log || []).forEach(m => { const legs = (m.legs || []).filter(L => (L.ppl || []).some(q => q.mrid === id)); if (!legs.length) return; const L = legs[0], q = L.ppl.find(x => x.mrid === id);
+    out.push({date: mrDOB(new Date(m.call || m.doneAt || Date.now()).toISOString().slice(0, 10)), ref: m.ref, aircraft: m.tail || m.ac, division: m.div === "heli" ? "Air Ambulance" : "Ember Medical", route: [legs[0].a, ...legs.map(x => x.b)].join("–"), details: L.why || "", role: q ? q.role : "", status: m.status === "done" ? "Completed" : m.status === "active" ? "In progress" : m.status === "offer" ? "Offered" : m.status}); });
+  return out.sort((a, b) => b.date.split("/").reverse().join("").localeCompare(a.date.split("/").reverse().join(""))); }
+function mrFind(dobTxt, first, last) {
+  const m = /^\s*(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](\d{4})\s*$/.exec(dobTxt || ""); if (!m) return {error: "Enter the date of birth as DD/MM/YYYY."};
+  const iso = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`, f = mrNorm(first), l = mrNorm(last);
+  if (!f || !l) return {error: "Enter the patient's first and last name."};
+  const hit = Object.values(MR().r).find(r => r.dob === iso && mrNorm(r.first) === f && mrNorm(r.last) === l);
+  return hit ? {rec: hit} : {error: "No record found. Check the date of birth (DD/MM/YYYY) and the spelling of both names."};
+}
+
+// ---------- in the app: EFB lookup and a record viewer ----------
+document.head.insertAdjacentHTML("beforeend", `<style>
+.mr-ov{position:fixed;inset:0;z-index:9000;background:rgba(10,14,24,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.mr-card{background:var(--card,#fff);color:var(--ink,#111);border-radius:18px;max-width:760px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:22px 24px}
+.mr-card h2{margin:0 0 2px;font-size:22px}.mr-card h3{margin:16px 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.mr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px}.mr-grid div small{display:block;color:var(--mute);font-size:11px}
+.mr-alg{background:#FDECEC;color:#9B1C1C;border-radius:10px;padding:8px 12px;font-weight:600}.mr-alg.none{background:var(--fill);color:var(--ink);font-weight:400}
+.mr-form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}.mr-form label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:3px}.mr-form input{min-width:150px;text-align:left!important}.mr-grid div{overflow-wrap:anywhere}
+.mr-card table{width:100%;border-collapse:collapse}.mr-card td{padding:5px 6px;border-top:1px solid var(--line,#e5e7eb);vertical-align:top;font-size:13px}
+</style>`);
+function mrHTML(R) { const e = esc, row = (k, v) => v ? `<div><small>${k}</small>${v}</div>` : "";
+  const ppl = p => p ? `${e(p.name)}${p.alive === false ? ` · died ${p.died}` : ""}${p.age ? ` · ${p.age}` : ""}${p.phone ? ` · ${e(p.phone)}` : ""}${p.lives ? ` · ${e(p.lives)}` : ""}` : "";
+  return `<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><h2>${e(R.title)} ${e(R.first_name)} ${e(R.last_name)}</h2><span class="why">Born ${R.date_of_birth} · ${R.age} · ${R.sex} · ${e(R.health_number.type)} ${e(R.health_number.value)} · Blood group ${R.blood_group}</span></div><button class="ghost" data-mrclose aria-label="Close">Close</button></div>
+    <h3>Allergies</h3>${R.allergies.length ? R.allergies.map(a => `<div class="mr-alg">${e(a.substance)}: ${e(a.reaction)}</div>`).join('<div style="height:4px"></div>') : `<div class="mr-alg none">No known drug allergies</div>`}
+    <h3>Contact</h3><div class="mr-grid">${row("Home address", `${e(R.address.line1)}, ${e(R.address.town)} ${e(R.address.postcode)}, ${e(R.address.country)}`)}${row("Phone", e(R.phone))}${row("Email", R.email ? e(R.email) : "")}${row("Occupation", e(R.occupation))}${row("GP", e(R.gp))}${row("Next of kin", R.next_of_kin ? `${e(R.next_of_kin.relationship)}: ${ppl(R.next_of_kin)}` : "")}</div>
+    <h3>Family</h3><div class="mr-grid">${R.parents.map(p => row(p.relationship, ppl(p))).join("")}${R.partner ? row(R.partner.relationship, ppl(R.partner)) : ""}</div>
+    <h3>Medical history</h3>${R.history.length ? `<table>${R.history.map(h => `<tr><td><b>${e(h.condition)}</b></td><td>since ${h.since}</td><td>${e(h.treatment)}</td></tr>`).join("")}</table>` : `<p class="why">No long-term conditions recorded.</p>`}
+    ${R.surgeries.length ? `<h3>Operations</h3><table>${R.surgeries.map(s => `<tr><td>${e(s.procedure)}</td><td>${s.year}</td></tr>`).join("")}</table>` : ""}
+    <h3>Ember cases</h3>${R.previous_cases.length ? `<table>${R.previous_cases.map(c => `<tr><td>${c.date}</td><td><b>${e(c.ref)}</b> · ${e(c.aircraft)}<br><span class="why">${e(c.division)} · ${e(c.route)}</span></td><td>${e(c.details)}<br><span class="why">${e(c.status)}</span></td></tr>`).join("")}</table>` : `<p class="why">No Ember cases.</p>`}
+    <p class="why" style="margin-top:14px">Record ${e(R.record_id)} · lookup key ${e(R.record_key)}</p>`; }
+function mrOpen(rec) { document.querySelectorAll(".mr-ov").forEach(x => x.remove()); document.body.insertAdjacentHTML("beforeend", `<div class="mr-ov" role="dialog" aria-modal="true" aria-label="Medical record"><div class="mr-card">${mrHTML(mrFull(rec))}</div></div>`); }
+document.addEventListener("click", e => { const g = s => e.target.closest(s); let b;
+  if (g("[data-mrclose]") || (e.target.classList && e.target.classList.contains("mr-ov"))) { document.querySelectorAll(".mr-ov").forEach(x => x.remove()); return; }
+  if ((b = g("[data-mr]"))) { const r = MR().r[b.dataset.mr]; if (r) mrOpen(r); return; }
+  if ((b = g("[data-mrfill]"))) { const r = MR().r[b.dataset.mrfill]; if (r) { $("mrDob").value = mrDOB(r.dob); $("mrFirst").value = r.first; $("mrLast").value = r.last; } return; }
+  if (g("#mrGo")) { const res = mrFind($("mrDob").value, $("mrFirst").value, $("mrLast").value); $("mrOut").innerHTML = res.error ? `<p class="opsn warn">${esc(res.error)}</p>` : ""; if (res.rec) mrOpen(res.rec); return; } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".mr-ov").forEach(x => x.remove()); if (e.key === "Enter" && e.target.closest && e.target.closest("#mrBox")) $("mrGo") && $("mrGo").click(); });
+function mrPanel() {
+  const pane = $("pane-efb"); if (!pane) return; let s = $("mrBox");
+  if (!["medical", "heli"].includes(curApp()) && !["medical", "heli"].includes(appOf(ac()))) { if (s) s.closest("section").hidden = true; return; }
+  if (!s) { const sec = document.createElement("section"); sec.className = "log glass"; sec.setAttribute("aria-label", "Patient medical records"); sec.innerHTML = `<div class="logtop"><h2>Patient medical records</h2><span class="why">Look up a patient's record</span></div><div id="mrBox"></div>`; pane.prepend(sec); s = $("mrBox"); }
+  s.closest("section").hidden = false; mrLive(); const m = curMission(), now = (m && mrSec(m)) ? [...new Map(m.legs.flatMap(L => (L.ppl || []).filter(q => isPatient(q) && q.mrid)).map(q => [q.mrid, MR().r[q.mrid]])).values()].filter(Boolean) : [];
+  if (!s.dataset.ready) { s.dataset.ready = 1; s.innerHTML = `<div class="mr-form"><label>Date of birth (DD/MM/YYYY)<input class="fld" id="mrDob" inputmode="numeric" placeholder="15/03/1984" autocomplete="off"></label><label>First name<input class="fld" id="mrFirst" autocomplete="off"></label><label>Last name<input class="fld" id="mrLast" autocomplete="off"></label><button class="go" id="mrGo">Find record</button></div><div id="mrOut"></div><div id="mrNow"></div>`; }
+  $("mrNow").innerHTML = now.length ? `<p class="why" style="margin-top:10px">On this call-out: ${now.map(r => `<button class="ghost" data-mrfill="${r.id}">${esc(r.t + " " + r.first + " " + r.last)}, born ${mrDOB(r.dob)}</button>`).join(" ")}</p>` : "";
+}
+{ const _st = showTab; showTab = function (k) { const r = _st.apply(this, arguments); try { if (k === "efb") mrPanel(); } catch (e) { console.error(e); } return r; }; }
+{ const _rh = realismHTML; realismHTML = function (m) { let h = _rh(m); try { if (m && mrSec(m) && (m.id === ST.offer || m.id === ST.active || (ST.log || []).includes(m))) { if (m.legs.some(L => (L.ppl || []).some(q => isPatient(q) && !q.mrid))) mrAttach(m, true); const P = [...new Map(m.legs.flatMap(L => (L.ppl || []).filter(q => isPatient(q) && q.mrid)).map(q => [q.mrid, MR().r[q.mrid]])).values()].filter(Boolean);
+      if (P.length) h += `<div class="cgbox"><b>Patient records</b><p class="why" style="margin:4px 0">${P.map(r => `${esc(r.t + " " + r.first + " " + r.last)}, born ${mrDOB(r.dob)} <button class="ghost" data-mr="${r.id}">Medical record</button>`).join("<br>")}</p></div>`; } } catch (e) {} return h; }; }
+
+// ---------- every new medical or air ambulance call-out gets records; earlier ones are filled in once ----------
+function mrLive() { let ch = 0; [ST.offer, ST.active].filter(Boolean).forEach(id => { const m = byId(id); if (m && mrSec(m) && m.legs.some(L => (L.ppl || []).some(q => isPatient(q) && !(q.mrid && MR().r[q.mrid])))) { mrAttach(m, true); ch++; if (CUR === m) try { renderCard(m); } catch (e) {} } }); if (ch) save(); }
+POSTLOAD.push(() => { try { let n = 0; (ST.log || []).forEach(m => { if (mrSec(m) && m.legs.some(L => (L.ppl || []).some(q => isPatient(q) && !q.mrid))) { mrAttach(m, false); n++; } }); if (n) save(); } catch (e) { console.error(e); } });
+
+// ---------- API: patients.json carries each patient's date of birth and full record; records/ holds the whole database for look-ups ----------
+apiFiles = (f => function () { try { if (LOADED) mrLive(); } catch (e) {} const r = f.apply(this, arguments); try {
+    const act = ST.active ? byId(ST.active) : null, off = ST.offer ? byId(ST.offer) : null, m = act || off, P = r["patients.json"];
+    if (m && P && Array.isArray(P.patients)) P.patients.forEach(p => { const q = m.legs.flatMap(L => L.ppl || []).find(x => x.n === p.name && x.mrid), rec = q && MR().r[q.mrid]; if (rec) { p.first_name = rec.first; p.last_name = rec.last; p.date_of_birth = mrDOB(rec.dob); p.record_key = mrKey(rec); p.medical_record = mrFull(rec); } });
+    Object.assign(r["index.json"].endpoints, {"records/index.json": "Every patient in the medical records database: record key, names and date of birth (DD/MM/YYYY)",
+      "records/{record_key}.json": "One patient's full medical record. record_key = date of birth as DDMMYYYY, then first name, then last name, lower case, joined with hyphens; accents removed and any other characters replaced by hyphens. Example: 15031984-jane-smith"});
+  } catch (e) { console.error(e); } return r; })(apiFiles);
+const MRAPI = {sig: "", busy: false};
+async function mrApiWrite(force) {
+  if (!DESK || !ST.api || !ST.api.on || MRAPI.busy) return; const recs = Object.values(MR().r), sig = recs.length + ":" + (ST.log || []).length + ":" + (ST.log || []).filter(m => m.status === "done").length;
+  if (!force && sig === MRAPI.sig) return; MRAPI.busy = true;
+  try { const dir = (await apiDir()) + "/records"; await Neutralino.filesystem.createDirectory(dir).catch(() => {});
+    const idx = recs.map(r => ({record_key: mrKey(r), record_id: r.id, first_name: r.first, last_name: r.last, date_of_birth: mrDOB(r.dob)}));
+    await Neutralino.filesystem.writeFile(`${dir}/index.json`, JSON.stringify({updated_utc: new Date().toISOString(), count: idx.length, how_to_look_up: "GET records/{record_key}.json, where record_key = DDMMYYYY-first-last (lower case, accents removed, other characters as hyphens)", records: idx}, null, 2));
+    for (const r of recs) await Neutralino.filesystem.writeFile(`${dir}/${mrKey(r)}.json`, JSON.stringify({updated_utc: new Date().toISOString(), ...mrFull(r)}, null, 2));
+    MRAPI.sig = sig; } catch (e) { console.error(e); }
+  MRAPI.busy = false;
+}
+setInterval(() => { try { if (LOADED) mrLive(); } catch (e) {} mrApiWrite().catch(() => {}); try { if (ST.tab === "efb") mrPanel(); } catch (e) {} }, 15000);
+POSTLOAD.push(() => setTimeout(() => mrApiWrite(true).catch(() => {}), 8000));
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.14.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.15");
+const APPVER = () => (window.NL_APPVERSION || "2.15.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.16");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

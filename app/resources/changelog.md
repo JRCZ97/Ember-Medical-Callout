@@ -3,6 +3,12 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.16
+
+- **G-EAVA joins Ember Aviation** at London Luton (EGGW), in a new silver and black livery with a gold pinstripe. The livery is in the liveries feed.
+- **Patient medical records** for Ember Medical and Air Ambulance. In the EFB, enter a patient's date of birth (DD/MM/YYYY), first name and last name to open their record: allergies, medical history and medication, operations, home address, phone, occupation, GP, next of kin, parents (alive or not) and partner, and previous Ember cases. Patients on the current call-out have quick buttons, and the mission card has a "Medical record" button for each patient. Now and then a patient who has flown with Ember before turns up again.
+- **API:** `patients.json` now includes each patient's date of birth (DD/MM/YYYY), `record_key` and full `medical_record`. New endpoints `records/index.json` (every record) and `records/{record_key}.json`, where the key is the date of birth as DDMMYYYY, then the first and last names, e.g. `15031984-jane-smith`.
+
 ## 1.15
 - **Diplomatic clearances removed from Ember Defence.** Foreign Defence flights no longer wait for a clearance or get overflight refusals, and embassy evacuations can depart straight away.
   - Holds already on Defence call-outs that are waiting or in progress are cleared too.

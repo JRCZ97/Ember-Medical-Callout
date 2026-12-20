@@ -67,6 +67,22 @@
       "notes": "First release"
     },
     {
+      "id": "Ember Group G-EAVA - Aviation",
+      "key": "G-EAVA",
+      "reg": "G-EAVA",
+      "name": "Ember Aviation \u00b7 silver and black with a gold pinstripe",
+      "kind": "base",
+      "file": "liveries/packs/G-EAVA.zip",
+      "size": 14842963,
+      "sha256": "5a0ddb7f9619c6905cadf96c9386812f363de5a88074850b1eab4024e29ce821",
+      "files": 21,
+      "preview": "liveries/previews/G-EAVA.jpg",
+      "added": "2026-12-20",
+      "updated": "2026-12-20",
+      "version": 1,
+      "notes": "Ember Aviation executive charter, London Luton (EGGW). Silver forward fuselage, black aft with a gold pinstripe, the Ember Aviation ring and feather on the fin."
+    },
+    {
       "id": "Ember Group G-EMED - Flagship",
       "key": "G-EMED",
       "reg": "G-EMED",
@@ -1604,5 +1620,5 @@
       "notes": "Fin cross lower and centred on both sides; fin white matched to the fuselage"
     }
   ],
-  "updated": "2026-12-19T13:16:03Z"
+  "updated": "2026-12-20T16:00:05Z"
 }

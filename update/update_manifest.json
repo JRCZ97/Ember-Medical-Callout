@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.14.0",
-  "displayVersion": "1.15",
+  "version": "2.15.0",
+  "displayVersion": "1.16",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5593606,
-  "sha256": "1e48a3f6a343e57cf55b9baba023cf1b0f02011be0c65daecce876e4929e0a30",
-  "notes": "1.15: diplomatic clearances removed from Defence",
+  "size": 5620306,
+  "sha256": "9c53261366ad38a701ea8a101259ecef700d3e68f64b6f81d1f3b80243685e6c",
+  "notes": "1.16: G-EAVA (Ember Aviation, London Luton); patient medical records for Medical and Air Ambulance in the EFB, the mission card and the API",
   "released": "2026-12-20"
 }
