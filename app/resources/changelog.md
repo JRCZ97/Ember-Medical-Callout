@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.22
+
+- **Other pilots' money:** when another Ember pilot completes a flight, its revenue, costs and margin now reach your app. The Finances tab has a new "The whole group this month" section with group totals, a table per pilot and a list of other pilots' completed flights, and the home page's "Revenue this month" shows the whole group. You get a pop-up when another pilot finishes a flight. Flights are shared while online, and a pilot who comes online later still gets the month so far. Uses the "Show me on the Ember leaderboard" setting: switch it off to keep your own flights private.
+
 ## 1.21
 
 - **Nine more Ember Engineering bases**, each with its own aircraft, engineers and a livery in the base's colours (all in the liveries feed): PH-EMA Amsterdam (Dutch orange), G-EMPK Prestwick (Saltire blue), 9H-EMT Malta (Maltese red), TF-EMK Keflavík (Icelandic blue and red), A6-EME Dubai (UAE green and red), 9V-EMS Singapore Seletar (Singapore red), N820EM Wichita (blue and red), N305EM Miami (Caribbean teal) and ZK-EME Christchurch (black and silver).

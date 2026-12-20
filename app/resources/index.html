@@ -8639,7 +8639,7 @@ function renderHome() {
     const done = ST.log.filter(m => m.status === "done" && mine(m)).sort((a, b) => (b.doneAt || b.call) - (a.doneAt || a.call)).slice(0, 4);
     const recent = `<section class="u-card u-recent glass"><div class="u-ch"><h3>Recent flights</h3><button class="u-lnk" data-uinav="log">Flight log ${uiI("chev", 14)}</button></div>${done.length ? done.map(m => { const L = m.legs || [], b = L.reduce((a, x) => a + (x.blk || 0), 0); return `<button class="u-rf" data-uinav="log"><i style="background:${SECCOL[secOf(m)]}"></i><div><b>${esc(m.ref || (m.cs || [])[0] || "")}</b><small>${esc([L[0] && L[0].a, ...L.map(x => x.b)].filter(Boolean).join(" → "))}</small></div><span>${hm(b)}<small>${esc(new Date(m.doneAt || m.call).toLocaleDateString("en-GB", {day: "numeric", month: "short"}))}</small></span></button>`; }).join("") : `<p class="u-empty">No finished missions yet. Your flights appear here when you complete them.</p>`}</section>`;
     const al = `<section class="u-card u-alerts glass"><div class="u-ch"><h3>Alerts</h3><button class="u-lnk" data-uinav="hq">Ember HQ ${uiI("chev", 14)}</button></div>${alerts.length ? alerts.slice(0, 3).map(a => `<div class="u-al${a.red ? " red" : ""}">${uiI(a.red ? "warn" : "cloud", 16)}<div><b>${esc(a.t)}</b><small>${esc(a.s)}</small></div></div>`).join("") + (alerts.length > 3 ? `<button class="u-lnk" data-uinav="hq">${alerts.length - 3} more ${uiI("chev", 14)}</button>` : "") : `<p class="u-empty">No weather or airport alerts at your bases.</p>`}</section>`;
-    const hst = $("uHomeStats"); if (hst) hst.innerHTML = `<div class="u-stat"><small>Aircraft</small><b>${AC.length}</b></div><div class="u-stat"><small>On task</small><b>${act.length}</b></div><div class="u-stat"><small>Missions today</small><b>${today}</b></div><div class="u-stat"><small>Revenue this month</small><b>${money(rev, "GBP")}</b></div>`;
+    const hst = $("uHomeStats"); if (hst) hst.innerHTML = `<div class="u-stat"><small>Aircraft</small><b>${AC.length}</b></div><div class="u-stat"><small>On task</small><b>${act.length}</b></div><div class="u-stat"><small>Missions today</small><b>${today}</b></div><div class="u-stat"><small>Revenue this month${typeof netRev === "function" && netRev() ? " · whole group" : ""}</small><b>${money(rev + (typeof netRev === "function" ? netRev() : 0), "GBP")}</b></div>`;
     el.innerHTML = `<div class="u-grid">${hero}${quick}${car}${divs}${fleet}${recent}${al}</div>`;
   } catch (e) { console.error(e); el.innerHTML = `<section class="u-card glass"><p class="u-empty">The homepage couldn't load (${esc(String(e && e.message || e))}). Every other page still works from the menu.</p></section>`; }
 }
@@ -10220,9 +10220,45 @@ function cargoRegional(A, call) { const b = A.base, lm = {...person(null, 28, 55
     let m = null; try { m = _bd.apply(this, arguments); } catch (e) {}
     if (m && m.legs.reduce((a, L) => a + nm(L.a, L.b), 0) <= 12000) return m; return reg() || m; }; }
 
+
+// ==================== 1.22: other pilots' completed flights and money, shared across the group ====================
+// Each app publishes its own completed flights for the month (retained, so a pilot who comes online later still gets them); every other app adds them up.
+const NETFIN = () => (ST.netFin = ST.netFin || {});
+function finEntry() { const mk = monthKey(Date.now()), D = ST.log.filter(m => m.status === "done" && mine(m) && m.doneAt && monthKey(m.doneAt) === mk).sort((a, b) => b.doneAt - a.doneAt).slice(0, 150);
+  const flights = D.map(m => { let F = null; try { F = finance(m); } catch (e) {} const g = F ? F.gbp : {revenue: 0, cost: 0, margin: 0};
+    return {ref: m.ref, cs: (m.legs || []).map(L => L.cs).join("/"), ac: m.tail || m.ac, div: m.div || "medical", label: cut(m.label || LABEL[m.type] || m.type || "", 60), route: [m.legs[0].a, ...m.legs.map(L => L.b)].join("–"), done: m.doneAt, rev: Math.round(g.revenue), cost: Math.round(g.cost), margin: Math.round(g.margin)}; });
+  return {pilot: pilotName(ST.pilot), month: mk, t: Date.now(), flights}; }
+function finPub() { if (OPT().board === false) return; netPub(`fin/${liveId()}`, finEntry(), true); }
+{ const _ns = netSubscribe; netSubscribe = function (c) { const r = _ns.apply(this, arguments); try { c.subscribe(`${NET_ROOT}/fin/+`); setTimeout(finPub, 2500); } catch (e) {} return r; }; }
+{ const _nc = netCompleted; netCompleted = function (m) { const r = _nc.apply(this, arguments); try { setTimeout(finPub, 500); } catch (e) {} return r; }; }
+netMsg = (f => function (topic, txt) {
+  if (!topic.startsWith(`${NET_ROOT}/fin/`)) return f.apply(this, arguments);
+  const key = topic.slice(NET_ROOT.length + 5); if (!key || key === liveId() || !txt) return true; let o = null; try { o = JSON.parse(txt); } catch (e) { return true; }
+  if (!o || !o.month || !Array.isArray(o.flights)) return true; const N = NETFIN(), P = (N[key] = N[key] || {}), old = P[o.month], seen = new Set(old ? old.flights.map(x => x.ref) : []);
+  const clean = {pilot: cut(String(o.pilot || "Ember pilot"), 40), month: String(o.month).slice(0, 7), t: +o.t || Date.now(), flights: o.flights.slice(0, 200).map(x => ({ref: cut(String(x.ref || ""), 40), cs: cut(String(x.cs || ""), 60), ac: cut(String(x.ac || ""), 12), div: cut(String(x.div || ""), 12), label: cut(String(x.label || ""), 60), route: cut(String(x.route || ""), 80), done: +x.done || 0, rev: +x.rev || 0, cost: +x.cost || 0, margin: +x.margin || 0}))};
+  P[clean.month] = clean;
+  if (old) clean.flights.filter(x => !seen.has(x.ref) && Date.now() - x.done < 30 * 60000).forEach(x => toast(`${clean.pilot} completed ${x.cs} (${x.ac}): ${money(x.rev, "GBP")} revenue for the group.`));
+  const mk = monthKey(Date.now()); Object.keys(N).forEach(k => Object.keys(N[k]).forEach(mm => { if (mm < monthKey(Date.now() - 400 * 864e5)) delete N[k][mm]; }));
+  save(); try { if (ST.tab === "fin") renderNetFin(); } catch (e) {} return true; })(netMsg);
+function netFinMonth(mk) { mk = mk || monthKey(Date.now()); const out = []; Object.entries(NETFIN()).forEach(([id, P]) => { const e = P[mk]; if (e) out.push({id, ...e}); }); return out; }
+const netRev = mk => netFinMonth(mk).reduce((a, p) => a + p.flights.reduce((b, x) => b + x.rev, 0), 0);
+const DIVN = {medical: "Ember Medical", heli: "Air Ambulance", aviation: "Ember Aviation", defence: "Ember Defence", maint: "Ember Engineering", cargo: "Ember Cargo"};
+function renderNetFin() {
+  let el = $("netFinBox"); if (!el) { const fin = $("pane-fin"); if (!fin) return; const s = document.createElement("section"); s.className = "log glass"; s.setAttribute("aria-label", "Other pilots' flights");
+    s.innerHTML = `<div class="logtop"><h2>The whole group this month</h2><span class="why">Your flights and other Ember pilots' flights, shared over the network</span></div><div id="netFinBox"></div>`; const first = fin.querySelector("section"); first ? first.after(s) : fin.appendChild(s); el = $("netFinBox"); }
+  const mk = monthKey(Date.now()), P = netFinMonth(mk), me = finEntry(), sum = L => L.reduce((t, x) => ({r: t.r + x.rev, c: t.c + x.cost, n: t.n + 1}), {r: 0, c: 0, n: 0});
+  const rows = [{pilot: `${me.pilot} (you)`, ...sum(me.flights), me: true}].concat(P.map(p => ({pilot: p.pilot, ...sum(p.flights), t: p.t}))).sort((a, b) => b.r - a.r), G = rows.reduce((t, x) => ({r: t.r + x.r, c: t.c + x.c, n: t.n + x.n}), {r: 0, c: 0, n: 0});
+  const flights = P.flatMap(p => p.flights.map(x => ({...x, pilot: p.pilot}))).sort((a, b) => b.done - a.done).slice(0, 60);
+  el.innerHTML = `<div class="u-stats" style="display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 10px">${[["Group revenue", money(G.r, "GBP")], ["Group costs", money(G.c, "GBP")], ["Group margin", money(G.r - G.c, "GBP")], ["Flights", fmtN(G.n)], ["Pilots", rows.length]].map(([k, v]) => `<div><small class="why">${k}</small><div style="font-size:20px;font-weight:700">${v}</div></div>`).join("")}</div>
+    <div class="scroll"><table><thead><tr><th>Pilot</th><th class="n">Flights</th><th class="n">Revenue</th><th class="n">Costs</th><th class="n">Margin</th></tr></thead><tbody>${rows.map(r => `<tr${r.me ? ' style="font-weight:600"' : ""}><td>${esc(r.pilot)}${r.t ? `<div class="why">updated ${tLocal(new Date(r.t), "Europe/London")}</div>` : ""}</td><td class="n num">${r.n}</td><td class="n num">${money(r.r, "GBP")}</td><td class="n num">${money(r.c, "GBP")}</td><td class="n num">${money(r.r - r.c, "GBP")}</td></tr>`).join("")}</tbody></table></div>
+    <h3 class="fsub" style="margin-top:14px">Other pilots' completed flights</h3>${flights.length ? `<div class="scroll"><table><thead><tr><th>Completed</th><th>Pilot</th><th>Flight</th><th>Division</th><th class="n">Revenue</th><th class="n">Margin</th></tr></thead><tbody>${flights.map(x => `<tr><td>${x.done ? `${dLocal(new Date(x.done), "Europe/London")} ${tLocal(new Date(x.done), "Europe/London")}` : ""}</td><td>${esc(x.pilot)}</td><td><b>${esc(x.cs)}</b> · ${esc(x.ac)}<div class="why">${esc(x.label)} · ${esc(x.route)}</div></td><td>${esc(DIVN[x.div] || x.div)}</td><td class="n num">${money(x.rev, "GBP")}</td><td class="n num">${money(x.margin, "GBP")}</td></tr>`).join("")}</tbody></table></div>` : `<p class="why">No flights from other pilots yet this month. They appear here when other Ember pilots on version 1.22 or later complete flights while online, with “Show me on the Ember leaderboard” switched on in Settings.</p>`}`;
+}
+{ const _st = showTab; showTab = function (k) { const r = _st.apply(this, arguments); try { if (k === "fin") renderNetFin(); } catch (e) { console.error(e); } return r; }; }
+setInterval(() => { try { finPub(); } catch (e) {} }, 10 * 60000);
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.20.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.21");
+const APPVER = () => (window.NL_APPVERSION || "2.21.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.22");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

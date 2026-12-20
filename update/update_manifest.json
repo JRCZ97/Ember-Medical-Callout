@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.20.0",
-  "displayVersion": "1.21",
+  "version": "2.21.0",
+  "displayVersion": "1.22",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5688715,
-  "sha256": "62671e724c89ca6ee3009a92d1d98959ad8d6118a479ed479cb821f90081241c",
-  "notes": "1.21: nine more Ember Engineering bases with liveries; a 777F alongside each; local airlines and regional freight outside Europe",
+  "size": 5696110,
+  "sha256": "be3557c6aaf8d1d6ebf992620da64ea7713ef3f5c8c246f9f6cc9932fc652f5b",
+  "notes": "1.22: other pilots' completed flights and money shared across the group",
   "released": "2026-12-20"
 }
