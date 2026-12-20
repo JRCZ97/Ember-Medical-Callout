@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.15.0",
-  "displayVersion": "1.16",
+  "version": "2.16.0",
+  "displayVersion": "1.17",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5620306,
-  "sha256": "9c53261366ad38a701ea8a101259ecef700d3e68f64b6f81d1f3b80243685e6c",
-  "notes": "1.16: G-EAVA (Ember Aviation, London Luton); patient medical records for Medical and Air Ambulance in the EFB, the mission card and the API",
+  "size": 5625484,
+  "sha256": "597fd05b30e90a63f9a0087d0ce33ef4f0d15f34fbb88089065167c36c32784f",
+  "notes": "1.17: pager for Medical and Air Ambulance only; requests instead of call-outs in Aviation, Defence, Engineering and Cargo",
   "released": "2026-12-20"
 }

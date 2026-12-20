@@ -3,6 +3,11 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.17
+
+- **The pager is now for Ember Medical and Air Ambulance only.** New jobs in Aviation, Defence, Engineering and Cargo no longer sound the pager tone, read out a spoken pager call or send a page to your phone.
+- **Aviation, Defence, Engineering and Cargo say "request" instead of "call-out"** on screen, in desktop notifications, in pop-up messages and in Discord/WhatsApp alerts (for example "Incoming request", "Accept request", "New request"). Their notifications now carry the division's own name, and Air Ambulance notifications say "Ember Air Ambulance".
+
 ## 1.16
 
 - **G-EAVA joins Ember Aviation** at London Luton (EGGW), in a new silver and black livery with a gold pinstripe. The livery is in the liveries feed.

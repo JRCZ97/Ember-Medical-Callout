@@ -5025,7 +5025,7 @@ async function postOut(url, body, json) {
   try { const cmd = json ? `curl -s -m 15 -H "Content-Type: application/json" -d ${q(JSON.stringify(body))} ${q(url)}` : `curl -s -m 15 ${q(url)}`; const o = await Neutralino.os.execCommand(cmd); return o.exitCode === 0; } catch (e) { return false; }
 }
 async function alertSend(kind, text) {
-  const c = alertsCfg(); if (!c.on[kind] && kind !== "test") return; const msg = `🚑 Ember · ${text}`;
+  const c = alertsCfg(); if (!c.on[kind] && kind !== "test") return; const msg = `${typeof divEmoji === "function" ? divEmoji() : "🚑"} Ember · ${text}`;
   if (/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(c.discord || "")) postOut(c.discord, {username: "Ember Ops", content: msg}, true);
   if (c.wa && c.waKey) postOut(`https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(c.wa)}&text=${encodeURIComponent(msg)}&apikey=${encodeURIComponent(c.waKey)}`, null, false);
 }
@@ -9818,9 +9818,45 @@ async function mrApiWrite(force) {
 setInterval(() => { try { if (LOADED) mrLive(); } catch (e) {} mrApiWrite().catch(() => {}); try { if (ST.tab === "efb") mrPanel(); } catch (e) {} }, 15000);
 POSTLOAD.push(() => setTimeout(() => mrApiWrite(true).catch(() => {}), 8000));
 
+
+// ==================== 1.17: the pager is for Ember Medical and Air Ambulance only; the other divisions get "requests", not "call-outs" ====================
+const PAGERDIV = new Set(["medical", "heli"]);
+const divOfM = m => { const A = m && AC.find(a => a.reg === (m.tail || m.ac)); return A ? appOf(A) : curApp(); };
+const jobDiv = () => { const m = (ST.active && byId(ST.active)) || (ST.offer && byId(ST.offer)); return m ? divOfM(m) : curApp(); };
+const RQON = d => !PAGERDIV.has(d || curApp());
+function rq(t) {
+  if (!t || !/call[- ]?out/i.test(t)) return t;
+  return String(t)
+    .replace(/\bpress Call out\b/g, "press New request").replace(/\bnext Call out\b/g, "next request").replace(/\bCall out ([A-Z0-9]{1,2}-[A-Z0-9]+)/g, "New request for $1").replace(/^(\s*)Call out(\s*)$/, "$1New request$2")
+    .replace(/CALL-OUTS/g, "REQUESTS").replace(/CALL-OUT/g, "REQUEST").replace(/Call-outs/g, "Requests").replace(/Call-out/g, "Request").replace(/call-outs/g, "requests").replace(/call-out/g, "request");
+}
+// pager tone, spoken pager and the phone pager: only for Medical and Air Ambulance jobs
+{ const _ps = pagerSend; pagerSend = function (m) { if (!PAGERDIV.has(divOfM(m))) return; return _ps.apply(this, arguments); }; }
+{ const _tn = tone; tone = function () { if (RQON(jobDiv())) return; return _tn.apply(this, arguments); }; }
+{ const _so = sayOffer; sayOffer = function (m) { if (!PAGERDIV.has(divOfM(m))) return; return _so.apply(this, arguments); }; }
+// notifications, toasts and Discord/WhatsApp alerts use the division's name and "request"
+{ const _nf = notify; notify = function (title, body) { const d = jobDiv(); if (d === "heli") title = String(title).replace(/^Ember Medical/, "Ember Air Ambulance"); if (RQON(d)) { const n = (APPS[d] || {}).n || "Ember Group"; title = rq(String(title).replace(/^Ember Medical/, n)); body = rq(body); } return _nf.call(this, title, body); }; }
+{ const _ts = toast; toast = function (t, ...a) { if (RQON()) t = rq(t); return _ts.call(this, t, ...a); }; }
+{ const _as = alertSend; alertSend = function (kind, text) { if (RQON(jobDiv())) text = rq(text); return _as.call(this, kind, text); }; }
+const divEmoji = () => ({medical: "🚑", heli: "🚁", aviation: "✈️", defence: "🛡️", maint: "🔧", cargo: "📦"})[jobDiv()] || "🚑";
+// on-screen wording: rewritten as it is shown, and put back when you switch to Medical or Air Ambulance
+const RQORIG = new WeakMap(), RQSEEN = []; let RQBUSY = false;
+function rqNode(n) { const v = n.nodeValue; if (!v || !/call[- ]?out/i.test(v)) return; const p = n.parentElement; if (!p || p.closest("script,style,textarea,input,[data-norq],.mr-ov")) return;
+  const w = rq(v); if (w !== v) { if (!RQORIG.has(n)) { RQORIG.set(n, v); RQSEEN.push(new WeakRef(n)); } n.nodeValue = w; } }
+function rqAttr(el) { for (const a of ["placeholder", "title", "aria-label"]) { const v = el.getAttribute && el.getAttribute(a); if (v && /call[- ]?out/i.test(v)) { const k = "rqo_" + a.replace("-", ""); if (!(k in el.dataset)) el.dataset[k] = v; el.setAttribute(a, rq(v)); } } }
+function rqSweep(root) { if (!RQON() || !root) return; RQBUSY = true;
+  try { if (root.nodeType === 3) rqNode(root); else { const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) rqNode(n); if (root.querySelectorAll) { rqAttr(root); root.querySelectorAll("[placeholder],[title],[aria-label]").forEach(rqAttr); } } } catch (e) {}
+  RQBUSY = false; }
+function rqRestore() { RQBUSY = true; for (let i = RQSEEN.length - 1; i >= 0; i--) { const n = RQSEEN[i].deref(); if (n && RQORIG.has(n)) { n.nodeValue = RQORIG.get(n); RQORIG.delete(n); } RQSEEN.splice(i, 1); }
+  document.querySelectorAll("[data-rqo_placeholder],[data-rqo_title],[data-rqo_arialabel]").forEach(el => { for (const [k, a] of [["rqo_placeholder", "placeholder"], ["rqo_title", "title"], ["rqo_arialabel", "aria-label"]]) if (k in el.dataset) { el.setAttribute(a, el.dataset[k]); delete el.dataset[k]; } }); RQBUSY = false; }
+new MutationObserver(list => { if (RQBUSY || !RQON()) return; for (const r of list) { if (r.type === "characterData") rqSweep(r.target); else r.addedNodes.forEach(n => rqSweep(n)); } })
+  .observe(document.body, {subtree: true, childList: true, characterData: true});
+{ const _aa = applyApp; applyApp = function () { const r = _aa.apply(this, arguments); try { if (RQON()) rqSweep(document.body); else rqRestore(); } catch (e) {} return r; }; }
+POSTLOAD.push(() => setTimeout(() => { try { if (RQON()) rqSweep(document.body); } catch (e) {} }, 300));
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.15.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.16");
+const APPVER = () => (window.NL_APPVERSION || "2.16.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.17");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
