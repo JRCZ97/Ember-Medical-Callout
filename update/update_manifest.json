@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.26.0",
-  "displayVersion": "1.27",
+  "version": "2.27.0",
+  "displayVersion": "1.28",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5718962,
-  "sha256": "a1a85411f6d5b721caa7480e4ef7fde4ce754174a32f464a2af9138619cca237",
-  "notes": "1.27: Ember Cargo flies from wherever each 777F was left; random routes and one-way jobs",
+  "size": 5721471,
+  "sha256": "a03f9e7428c61d3abac569c64f08b43709c1c30591f1e29e22c0d5b92b3b9814",
+  "notes": "1.28: Air Ambulance major incident, one leg",
   "released": "2026-12-20"
 }

@@ -6665,7 +6665,7 @@ function miHTML(m) {
 { const _oe = outcomeExtra; outcomeExtra = function (m, o) { const r = _oe(m, o); try {
     if (m.winch && m.status === "done") { if (m.winch.done) { o.score += 4; o.notes.push(`Winch rescue completed at ${m.winch.apt}${m.winch.auto ? " with a steady hover" : ""}.`); } }
     if (m.bo && m.status === "done") { if (m.bo.at && m.bo.at <= m.bo.due) { o.score += 6; o.notes.push(`${m.bo.kind === "organ" ? "The organ" : "The blood"} reached ${m.bo.apt} on time.`); } else if (m.bo.at) { const late = Math.round((m.bo.at - m.bo.due) / 60000); o.score -= Math.min(20, Math.ceil(late / 2)); o.notes.push(`${m.bo.kind === "organ" ? "The organ" : "The blood"} reached ${m.bo.apt} ${late} min late.`); } }
-    if (m.hmi && m.status === "done") { o.score += 6; o.notes.push(`Major incident at ${AP[m.hmi.site].c}: two rotations flown alongside ${[m.hmi.partner, m.hmi.fal].filter(Boolean).join(" and ") || "the other services"}.`); }
+    if (m.hmi && m.status === "done") { o.score += 6; o.notes.push(`Major incident at ${AP[m.hmi.site].c}: ${m.hmi.one ? "HEMS team and incident commander flown to the scene" : "two rotations flown"} alongside ${[m.hmi.partner, m.hmi.fal].filter(Boolean).join(" and ") || "the other services"}.`); }
   } catch (e) {} return r; }; }
 document.addEventListener("click", e => { const b = e.target.closest("[data-winch]"); if (b) { const m = curMission(); if (m && m.status === "active") winchDone(m, false); } });
 
@@ -10375,9 +10375,23 @@ function cargoRandom(A, call) {
         (m.notes = m.notes || []).push(`No return leg: ${A.reg} stays at ${where(m.legs[m.legs.length - 1].b)} afterwards, and the next job starts from there.`); } } }
     try { if (m) csSeq(m); } catch (e) {} return m; }; }
 
+// ==================== 1.28: Air Ambulance major incident, one leg: fly the HEMS team to the scene ====================
+{ const i = DTYPES.heli.findIndex(t => t[0] === "mi"); if (!DTYPES.heli.some(t => t[0] === "mi1")) DTYPES.heli.splice(i < 0 ? DTYPES.heli.length : i + 1, 0, ["mi1", "Major incident (1 leg)", 0]); }
+function buildMI1(call, A) {
+  const m = buildMI(call, A); if (!m || !m.hmi) return null; const L = m.legs[0], cmdr = {...person(null, 38, 60), role: "Incident medical commander"};
+  m.legs = [L]; m.flown = []; L.ppl = [...L.ppl, cmdr];
+  L.why = `MAJOR INCIDENT: ${m.hmi.what}. HEMS team and the incident medical commander flown to the scene at ${AP[m.hmi.site].c}: they stay to run triage and treatment while other aircraft and road crews move the casualties`;
+  m.label = "Major incident (1 leg)"; m.hmi.one = true; m.cs = m.legs.map(x => x.cs);
+  m.notes = (m.notes || []).map(t => typeof t === "string" ? t.replace("You fly two rotations; the other aircraft are shown on the incident board.", "You fly one leg: the HEMS team and the incident medical commander to the scene. The other aircraft and road ambulances on the incident board move the casualties.") : t);
+  m.notes.push(`Land at the scene landing site at ${AP[m.hmi.site].c}. The job ends when you land; the aircraft stays with the incident and is released back to ${A.base} afterwards.`);
+  return m; }
+{ const _bh = buildHeli; buildHeli = function (type, call, A) { if (type === "mi1") { try { const m = buildMI1(call, A); if (m) return m; } catch (e) { console.error(e); } return _bh("mi", call, A); } return _bh.apply(this, arguments); }; }
+// after landing, the helicopter is released back to base rather than left at the scene
+setInterval(() => { try { if (!LOADED) return; (ST.log || []).forEach(m => { if (m.status === "done" && m.hmi && m.hmi.one && !m.hmi.released) { m.hmi.released = true; const A = AC.find(a => a.reg === m.ac); if (A) { ST.loc = ST.loc || {}; ST.loc[m.ac] = A.base; } save(); } }); } catch (e) {} }, 5000);
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.26.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.27");
+const APPVER = () => (window.NL_APPVERSION || "2.27.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.28");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {

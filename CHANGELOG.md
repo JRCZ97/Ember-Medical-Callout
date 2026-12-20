@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.28
+
+- **Air Ambulance: "Major incident (1 leg)".** A new call-out type for the helicopters: fly the HEMS team and an incident medical commander from base to the major incident scene. The job ends when you land; the incident board shows the other aircraft and road ambulances moving the casualties, and the helicopter is released back to base afterwards. The full two-rotation "Major incident" is still there.
+
 ## 1.27
 
 - **Ember Cargo has no home bases any more.** Pick a 777F and its next job starts wherever it was left at the end of the last one. Jobs can end at any airport, so the aircraft stays there until you fly it again.
