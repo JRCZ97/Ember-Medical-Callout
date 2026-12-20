@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.15
+- **Diplomatic clearances removed from Ember Defence.** Foreign Defence flights no longer wait for a clearance or get overflight refusals, and embassy evacuations can depart straight away.
+  - Holds already on Defence call-outs that are waiting or in progress are cleared too.
+
 ## 1.14
 - **New aircraft: F-HEMC, Ember Engineering Bordeaux.** A Falcon 8X based at Bordeaux-Mérignac (LFBD), flying aircraft-on-ground (AOG) jobs like G-EMEN and D-AEMH.
   - Bordeaux has its own team of eight engineers.

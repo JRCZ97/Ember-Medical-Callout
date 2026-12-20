@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.13.0",
-  "displayVersion": "1.14",
+  "version": "2.14.0",
+  "displayVersion": "1.15",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5593033,
-  "sha256": "ccebea27f49eff4ed4b8a8080524877616ae74f60560609befb4654d552a97dc",
-  "notes": "1.14: F-HEMC, Ember Engineering Bordeaux (LFBD)",
+  "size": 5593606,
+  "sha256": "1e48a3f6a343e57cf55b9baba023cf1b0f02011be0c65daecce876e4929e0a30",
+  "notes": "1.15: diplomatic clearances removed from Defence",
   "released": "2026-12-20"
 }

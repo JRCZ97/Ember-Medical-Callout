@@ -5241,13 +5241,12 @@ function buildEvac(call, A, medical) {
   m.label = medical ? "Medical evacuation" : "Evacuation";
   m.evac = {apt: a, threat, ground: 40, dip: {ref: `DIP/${String(new Date(call).getUTCFullYear()).slice(2)}/${1000 + R(8999)}`, at: +call + (15 + R(10) * 5) * 60000}};
   m.gnd = [{apt: a, dir: "from", hosp: "The embassy evacuation handling point", kind: "away", mode: "Armoured convoy from the embassy", mins: 0}];
-  m.notes.push(`Diplomatic clearance ${m.evac.dip.ref} has been requested for ${AP[a].k}. Do not depart until it is granted. Ground time at ${a} is ${m.evac.ground} minutes, engines running if needed.`); return m;
+  m.notes.push(`Ground time at ${a} is ${m.evac.ground} minutes, engines running if needed.`); return m;
 }
-const dipOK = m => m.evac && Date.now() >= m.evac.dip.at;
+const dipOK = m => true;   // 1.15: no diplomatic clearance wait
 function evacHTML(m) { if (!m.evac) return ""; const E = m.evac, z = AP[E.apt].tz;
   return `<div class="sub"><h3>Security briefing · ${E.apt}</h3><p class="opsn${E.threat === "Critical" ? " warn" : ""}">Threat level <b>${E.threat}</b>. The airport is open for evacuation flights only; ground handling by embassy staff, with the evacuees brought airside by armoured convoy.</p>
-    <p class="opsn">Rules: no night stop, the crew stays with the aircraft, doors close at ${E.ground} minutes whatever happens, and no fuel is available at ${E.apt}: tanker enough for the return or plan a fuel stop on the way out.</p>
-    <p class="opsn${dipOK(m) ? "" : " warn"}">Diplomatic clearance ${E.dip.ref}: ${dipOK(m) ? "<b>granted</b>" : `pending, expected about ${tLocal(new Date(E.dip.at), ac().tz)}`}.</p></div>`; }
+    <p class="opsn">Rules: no night stop, the crew stays with the aircraft, doors close at ${E.ground} minutes whatever happens, and no fuel is available at ${E.apt}: tanker enough for the return or plan a fuel stop on the way out.</p></div>`; }
 
 // ---------- 7. Ember Vet ----------
 const VET = [["a snow leopard moving zoos on a breeding loan", "Zoo keeper", "Kira (snow leopard)"], ["an injured police dog after a pursuit, going to a specialist veterinary hospital", "Police dog handler", "PD Rocco (German shepherd)"], ["a pair of red pandas moving to a new enclosure", "Zoo keeper", "Mei and Tao (red pandas)"], ["an orphaned rhino calf going to a sanctuary", "Wildlife vet", "Tumelo (white rhino calf)"], ["a rescued sea turtle going back to warmer water", "Marine biologist", "Shelly (loggerhead turtle)"], ["racehorse vets flown to a big race meeting", null, null]];
@@ -5297,7 +5296,7 @@ if (!DTYPES.defence.some(t => t[0] === "evac")) DTYPES.defence.push(["evac", "Ev
     try { if (m.evac && i === 0 && typeof gtStart === "function") gtStart({id: `ev${m.id}`, kind: "turn", title: `Evacuation at ${m.evac.apt}`, mid: m.id, i, steps: [["Convoy arrives airside", 0, 10], ["Evacuees and baggage screened and boarded", 10, 32], ["Doors closed, engines running", 32, m.evac.ground]]}); } catch (e) {} return r; }; }
 { const _oe = outcomeExtra; outcomeExtra = function (m, o) { const r = _oe(m, o);
     try {
-      if (m.evac) { if (m.evac.noDip) { o.score -= 12; o.notes.push("Departed before the diplomatic clearance came through."); } else o.notes.push("Diplomatic clearance in place before departure."); const f = m.flownAt || {}; if (f[0] && f[1] && f[1] - m.legs[1].blk * 60000 - f[0] > (m.evac.ground + 20) * 60000) { o.score -= 6; o.notes.push("Ground time at the evacuation airport ran long."); } }
+      if (m.evac) { if (m.evac.noDip) { o.score -= 12; o.notes.push("Departed before the diplomatic clearance came through."); } const f = m.flownAt || {}; if (f[0] && f[1] && f[1] - m.legs[1].blk * 60000 - f[0] > (m.evac.ground + 20) * 60000) { o.score -= 6; o.notes.push("Ground time at the evacuation airport ran long."); } }
       if (m.vet && m.vet.animal) { const lands = (ST.landings || []).filter(x => m.acceptedAt && x.t >= m.acceptedAt); const hard = lands.some(x => Math.abs(x.fpm) > 300); o.notes.push(hard ? `${m.vet.animal.split(" (")[0]} was unsettled after a firm landing.` : `${m.vet.animal.split(" (")[0]} travelled calmly.`); }
       if (m.xmas) o.notes.push("The family sent a Christmas card to the base."); } catch (e) {} return r; }; }
 document.addEventListener("click", e => { let b; const g = s => e.target.closest(s);
@@ -5420,6 +5419,7 @@ function clearTick() { Object.entries(ST.clear || {}).forEach(([pid, c]) => { if
 // ---------- 6. diplomatic clearances on foreign Defence flights ----------
 const SLOWDIP = ["Russia", "China", "Iran", "Saudi Arabia", "Egypt", "India", "Algeria", "Libya", "Sudan", "Pakistan", "Turkey", "Israel", "Kazakhstan"];
 function dipSetup(m, A) {
+  return;   // 1.15: diplomatic clearances removed (they came up far too often)
   if (m.div !== "defence" || m.evac) return; const home = (A.home && A.home[0]) || "United Kingdom";
   m.legs.forEach((L, i) => { const k = AP[L.b] ? AP[L.b].k : null; if (!k || k === home || L.dip) return;
     const slow = SLOWDIP.includes(k), at = Date.now() + (slow ? (120 + R(240)) : (10 + R(60))) * 60000;
@@ -6018,7 +6018,7 @@ function buildQRA(call, A) {
 }
 function qraFix(m) {   // a QRA launch is pre-cleared: no diplomatic or ATC holds, off blocks 30 minutes after the call
   m.legs.forEach(L => { delete L.dip; }); if (m.atc) m.atc = {}; shiftLegs(m, 0, (Date.now() + 30 * 60000) - m.legs[0].dep);
-  m.notes = (m.notes || []).filter(n => !/^ATC delay|diplomatic/i.test(n)); m.notes.push("Diplomatic and ATC clearances pre-approved for the QRA launch."); return m;
+  m.notes = (m.notes || []).filter(n => !/^ATC delay|diplomatic/i.test(n)); m.notes.push("ATC clearances pre-approved for the QRA launch."); return m;
 }
 function qraOff(m, t) {
   if (!m.qra || m.qra.off) return; m.qra.off = t || Date.now(); const min = Math.round((m.qra.off - (m.offeredAt || m.call)) / 60000), ok = m.qra.off <= m.qra.deadline;
@@ -9664,9 +9664,15 @@ POSTLOAD.push(() => setTimeout(() => { try { engAll().forEach(sEty); eTails().fo
 if (!AC.some(a => a.reg === "F-HEMC")) AC.push({div: "maint", reg: "F-HEMC", name: "Ember Engineering Bordeaux", ab: "EB", base: "LFBD", tz: "Europe/Paris", home: ["France"], icao: "EMA", cs: [6001, 6099], cs1: [6001, 6049], pos: [6090, 6099], sn: "647", selcal: "MQ-AF", hex: "39AC4E", lead: ["M.", "Julien", "Lacoste"], hosp: "Ember Engineering, Bordeaux", payer: "AOG support contract", spirit: "Ember Engineering", cur: "EUR",
   names: {M: ["Julien", "Mathieu", "Antoine", "Guillaume", "Romain", "Thibault", "Nicolas", "Loïc", "Maxime", "Bastien"], F: ["Camille", "Élodie", "Margaux", "Manon", "Pauline", "Céline", "Aurélie", "Chloé", "Laure", "Inès"], S: ["Lacoste", "Dubois", "Moreau", "Laurent", "Girard", "Fontaine", "Rousseau", "Lefèvre", "Mercier", "Bonnet", "Garnier", "Faure"]}});
 
+// ==================== 1.15: diplomatic clearances removed from Ember Defence ====================
+POSTLOAD.push(() => { try { let n = 0; (ST.log || []).filter(m => ["offer", "active"].includes(m.status)).forEach(m => {
+    (m.legs || []).forEach(L => { if (L.dip) { delete L.dip; n++; } }); if (m.evac) { m.evac.noDip = false; if (m.evac.dip) n++; } delete m.dipEarly; delete m.dipOvf;
+    m.notes = (m.notes || []).filter(t => !/[Dd]iplomatic clearance|has refused overflight|rerouted around .* airspace/.test(t)); });
+  if (n) save(); } catch (e) { console.error(e); } });
+
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
-const APPVER = () => (window.NL_APPVERSION || "2.13.0");
-const DISPVER = () => (window.NL_DISPLAYVER || "1.14");
+const APPVER = () => (window.NL_APPVERSION || "2.14.0");
+const DISPVER = () => (window.NL_DISPLAYVER || "1.15");
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let updating = false, installed = null;
 async function checkUpdates(manual) {
