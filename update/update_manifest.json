@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.30.0",
-  "displayVersion": "1.31",
+  "version": "2.31.0",
+  "displayVersion": "1.32",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5862665,
-  "sha256": "9049bb459ff2c636040309ee5b01b90444a438d50946d7994f3191a8801d7f4a",
-  "notes": "Medical stores at every base, linked to the new Ember Pharma app",
+  "size": 5876963,
+  "sha256": "12b2e58d68972f47d8dfc00dadbc5c9a657c6f4d23ceadfe1e96aa44055666ab",
+  "notes": "Medical stores show exact products, plus forward stores at 229 airports",
   "released": "2026-12-22"
 }

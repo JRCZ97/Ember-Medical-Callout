@@ -3,6 +3,13 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.32
+
+- **Medical stores show the exact product.** Instead of "pain relief", you now see morphine 10 mg/ml, fentanyl, ketamine and so on, each with its pack size, what's left and what's been used this month. 53 products in ten groups.
+- **Missions use the right things.** A trauma call takes tranexamic acid, trauma dressings and pain relief; a heart call takes adrenaline, amiodarone and defibrillator pads; a newborn transfer takes surfactant and line sets. The last missions and what they used are listed under each base.
+- **Forward stores at 229 airports.** Small stocks around the world, from Stornoway to Suva. Crews use them where they pick a patient up, and they order from Ember Pharma when they run low. Open one at any airport, or close those you don't want.
+- Orders to Ember Pharma list every product and quantity. Needs Ember Pharma 0.02, which updates itself.
+
 ## 1.31
 
 - **Medical stores at every base.** Each Ember Medical and Air Ambulance base now keeps its own stock: oxygen, blood, plasma, medicines, fluids, newborn packs and dressings. See it on the homepage of either section, under Medical stores.
