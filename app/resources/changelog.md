@@ -3,6 +3,20 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.30
+
+- **New aircraft: G-EMRX, Ember Medical Pharmaceuticals, at Manchester (EGCC).** A Falcon 8X that flies for pharmaceutical companies instead of taking medevac call-outs. Pick it in the Ember Medical section and the mission types change to match:
+  - **Executive run:** company teams between their sites, including AstraZeneca in Macclesfield, Cambridge and Liverpool, and trips to sites in Europe and the US.
+  - **Medical supply run** and **Cold chain:** medicines and vaccines to hospital pharmacies around the UK, the islands, Ireland, Iceland, the Faroes, Gibraltar and Malta, often with two or three drops. Delays spoil the temperature log.
+  - **Clinical trial run:** trial kits to several European cities in a row, collecting samples on the way.
+  - **Race the clock:** cell therapies, scan tracers and antivenom with a use-by time shown on the mission card. Beat it for extra score.
+  - **Production rescue**, **Scientists on tour** and **Site tour** for something different.
+  - 15 companies, including AstraZeneca, GSK, Pfizer, Almac, Moderna, CSL Seqirus and Accord Healthcare. The places are real; the flights and people are invented. Fly for the same company to go from Partner to Silver, Gold and Platinum.
+- **G-EMRX doesn't always go home.** It stays where the last job ended and the next one starts there. The longer it's away, the more likely a job ends in Manchester.
+- You can still choose your own airport or route for it.
+- Four new achievements. G-EMRX is never sent on patient call-outs, and its flights are never passed to a medevac aircraft.
+- **Fixed:** finished missions could show "Waited undefined hours for the weather" in their notes.
+
 ## 1.29
 
 - **Air Ambulance: new "AW139 Medevac" tab.** It only appears in the Air Ambulance section (in the sidebar under EFB). It installs the Ember AW139 Medevac configuration 1.0.0 into the X-Rotors AW139 v5.05 in X-Plane 12: the Ember medical cabin, captain iPad, crew tablet, medical displays with simulated live vitals, patient transfers, ground responses, accident scenes and the Ember Medical LN-EMH livery.

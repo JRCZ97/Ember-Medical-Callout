@@ -1086,11 +1086,13 @@ function renderRelief() {
   $("reliefList").innerHTML = RELIEF.map(r => { const f = ST.fl[r.reg] || {}, st = f.mx ? `<span style="color:#C77700">maintenance</span>` : f.cover ? `<span style="color:var(--tint)">covering ${f.cover}</span>` : `spare at ${locAny(r.reg)}`;
     return `<div class="row" style="cursor:default"><span class="ic" style="background:#3A4A70">${r.ab}</span><span class="t"><b>${r.reg}</b><small>${esc(r.spirit)} · ${st}</small></span></div>`; }).join("");
 }
+const typesOf = A => A && A.div ? DTYPES[A.div] : A && A.pharma ? DTYPES.pharma : TYPES;
 function renderChips() {
+  if (LOADED && ST.type !== "any" && !typesOf(ac()).some(t => t[0] === ST.type)) ST.type = "any";
   if (typeof renderRelief === "function") renderRelief();
   const RK = rankOf().k;
-  $("chips").innerHTML = AC.map(a => `<button class="row fleet" aria-pressed="${a.reg === ST.ac}" data-ac="${a.reg}"><span class="ic">${a.ab}</span><span class="t"><b>${a.reg}</b><small>${a.name} · ${a.base}${locOf(a.reg) !== a.base ? ` · <span style="color:var(--red)">at ${locOf(a.reg)}</span>` : ""}${ST.fl && ST.fl[a.reg] && ST.fl[a.reg].mx ? ` · <span style="color:#C77700">maintenance${ST.fl[a.reg].coveredBy ? ", relief " + ST.fl[a.reg].coveredBy : ""}</span>` : ""}${locked(a.reg, RK) ? ` · <span style="color:var(--mute)">locked</span>` : ""}</small></span><span class="ck" aria-hidden="true">✓</span></button>`).join("");
-  $("types").innerHTML = (ac().div ? DTYPES[ac().div] : TYPES).map(([k, l, w]) => `<button aria-pressed="${ST.type === k}" data-type="${k}"${w ? ' class="wide"' : ""}>${l}</button>`).join("");
+  $("chips").innerHTML = AC.map(a => `<button class="row fleet" aria-pressed="${a.reg === ST.ac}" data-ac="${a.reg}"><span class="ic">${a.ab}</span><span class="t"><b>${a.reg}</b><small>${a.name} · ${a.pharma && a.base !== a.home0 ? `${a.home0}, now at ${a.base}` : a.base}${locOf(a.reg) !== a.base ? ` · <span style="color:var(--red)">at ${locOf(a.reg)}</span>` : ""}${ST.fl && ST.fl[a.reg] && ST.fl[a.reg].mx ? ` · <span style="color:#C77700">maintenance${ST.fl[a.reg].coveredBy ? ", relief " + ST.fl[a.reg].coveredBy : ""}</span>` : ""}${locked(a.reg, RK) ? ` · <span style="color:var(--mute)">locked</span>` : ""}</small></span><span class="ck" aria-hidden="true">✓</span></button>`).join("");
+  $("types").innerHTML = typesOf(ac()).map(([k, l, w]) => `<button aria-pressed="${ST.type === k}" data-type="${k}"${w ? ' class="wide"' : ""}>${l}</button>`).join("");
   $("times").innerHTML = TIMES.map(([k, l]) => `<button aria-pressed="${ST.time === k}" data-time="${k}">${l}</button>`).join("");
   $("customBox").hidden = ST.time !== "custom";
   $("autoOn").innerHTML = `<button class="switch" role="switch" aria-label="Random call-outs" aria-checked="${!!ST.auto.on}" data-auto="${ST.auto.on ? "off" : "on"}"></button>`;
@@ -1592,8 +1594,8 @@ function stationState(st) {
 }
 function pickStation(pref) {
   const s0 = stationState(pref); if (s0.ok) return {st: pref, tail: s0.tail};
-  const P = AC.find(a => a.reg === pref); if (P.div) return {none: true, why: s0.why};
-  const others = AC.filter(a => a.reg !== pref && !a.div && AP[a.base] && AP[P.base]).sort((a, b) => nm(P.base, a.base) - nm(P.base, b.base));
+  const P = AC.find(a => a.reg === pref); if (P.div || P.pharma) return {none: true, why: s0.why};
+  const others = AC.filter(a => a.reg !== pref && !a.div && !a.pharma && AP[a.base] && AP[P.base]).sort((a, b) => nm(P.base, a.base) - nm(P.base, b.base));
   for (const a of others) { const s_ = stationState(a.reg); if (s_.ok && nm(P.base, a.base) < 2500) return {st: a.reg, tail: s_.tail, from: pref, why: s_.why || s0.why}; }
   return {none: true, why: s0.why};
 }
@@ -2955,7 +2957,7 @@ function buildCharter(type, call, A) {
 
 // ---------- two-aircraft missions: organ relay and twin transfer ----------
 function partnerFor(A) {
-  const others = AC.filter(a => !a.div && a.reg !== A.reg && AP[a.base] && AP[A.base]).sort((x, y) => nm(A.base, x.base) - nm(A.base, y.base));
+  const others = AC.filter(a => !a.div && !a.pharma && a.reg !== A.reg && AP[a.base] && AP[A.base]).sort((x, y) => nm(A.base, x.base) - nm(A.base, y.base));
   return others.find(a => stationState(a.reg).ok) || others[0];
 }
 function midway(a, b) {   // a suitable airport near the middle of the route
@@ -3361,7 +3363,7 @@ Object.assign(LABEL, {mi: "Major incident"}); Object.assign(COL, {mi: "#D7262E"}
 if (!TYPES.some(t => t[0] === "mi")) TYPES.push(["mi", "Major incident", 0]);
 function buildIncident(call, A) {
   const P = pools(A), site = pick((P.reg.length ? P.reg : P.dom).filter(k => AP[k] && rwOK(k))) || pick(P.dom), [what] = pick(MI);
-  const others = AC.filter(a => !a.div && a.reg !== A.reg && AP[a.base] && nm(site, a.base) < 900).sort((x, y) => nm(site, x.base) - nm(site, y.base)).slice(0, 2 + R(2));
+  const others = AC.filter(a => !a.div && !a.pharma && a.reg !== A.reg && AP[a.base] && nm(site, a.base) < 900).sort((x, y) => nm(site, x.base) - nm(site, y.base)).slice(0, 2 + R(2));
   const id = "MI" + Date.now().toString(36), title = `${what[0].toUpperCase() + what.slice(1)} ${where(site)}`;
   const mk = (B, i) => {
     const pt = {...person(null, 16, 82), role: "Patient"}, team = [{...person(null, 30, 60), role: "Flight doctor"}, {...person(null, 26, 58), role: "Flight nurse"}], TR = hospFor(B, "T");
@@ -3804,7 +3806,7 @@ function gevTick() {
   const e = gevNow(); if (!e) return; const key = e.n + new Date().toDateString();
   if (!gevHosted[key] && LV.c && LV.c.connected && poolOn()) {   // the online pilot with the lowest id deals the shared wave
     const ids = Object.values(NET.board).filter(b => Date.now() - (+b.t || 0) < 12 * 60000).map(b => b.id).concat([liveId()]).sort();
-    if (ids[0] === liveId()) { gevHosted[key] = true; const st = AC.filter(a => !a.div && !locked(a.reg)).sort(() => Math.random() - .5).slice(0, 4);
+    if (ids[0] === liveId()) { gevHosted[key] = true; const st = AC.filter(a => !a.div && !a.pharma && !locked(a.reg)).sort(() => Math.random() - .5).slice(0, 4);
       st.forEach((A, i) => setTimeout(() => { const m = build(e.type === "any" ? "any" : e.type, r5(new Date()), A); m.grpEvent = e.n; shareJob(m); }, i * 1500));
       opsSay(`Ember Ops: ${e.n} is on. ${st.length} call-outs shared with every pilot online.`); }
     else gevHosted[key] = true;
@@ -4926,7 +4928,7 @@ function mibOpen(m) {
   ST.mib = {id: m.mi.id, title: m.mi.title, site, t: Date.now(), need, own: {ac: m.ac, n: 1, mid: m.id}, tasked: [], done: false};
   addNews("ember", `Major incident: ${m.mi.title}`, `Ember Ops declared a major incident with about ${need} casualties needing transfer by air. Aircraft are being tasked from the incident board.`); save();
 }
-function mibCands() { const B = mib(); if (!B) return []; return AC.filter(a => !a.div && a.reg !== B.own.ac && !B.tasked.some(t => t.ac === a.reg) && AP[a.base] && nm(a.base, B.site) < 1200 && !(ST.fl[a.reg] || {}).mx).map(a => ({a, d: Math.round(nm(a.base, B.site)), eta: Date.now() + (20 + block(a.base, B.site)) * 60000})).sort((x, y) => x.d - y.d).slice(0, 8); }
+function mibCands() { const B = mib(); if (!B) return []; return AC.filter(a => !a.div && !a.pharma && a.reg !== B.own.ac && !B.tasked.some(t => t.ac === a.reg) && AP[a.base] && nm(a.base, B.site) < 1200 && !(ST.fl[a.reg] || {}).mx).map(a => ({a, d: Math.round(nm(a.base, B.site)), eta: Date.now() + (20 + block(a.base, B.site)) * 60000})).sort((x, y) => x.d - y.d).slice(0, 8); }
 function mibTask(reg) { const B = mib(); if (!B || B.done) return; const A = AC.find(a => a.reg === reg); if (!A) return; const left = B.need - B.own.n - B.tasked.reduce((s, t) => s + t.n, 0); if (left <= 0) { toast("Every casualty already has an aircraft."); return; }
   const n = Math.min(2, left), t0 = Date.now() + 20 * 60000, atSite = t0 + block(A.base, B.site) * 60000, home = atSite + 35 * 60000 + block(B.site, A.base) * 60000, hosp = home + (hospFor(A, "T")[2] || 25) * 60000;
   B.tasked.push({ac: reg, n, atSite, home, hosp, cs: desig(A) + String(100 + R(900))}); opsSay(`Ember Ops: ${reg} tasked to the major incident at ${B.site} for ${n} casualt${n > 1 ? "ies" : "y"}, on scene about ${tLocal(new Date(atSite), AP[B.site].tz)}.`); save(); renderMIB(); }
@@ -5009,7 +5011,7 @@ function swapAircraft(reg) { const m = curMission(); if (!m || m.status !== "off
 
 // ---------- customer accounts ----------
 const ACCTS = [{id: "northstar", n: "Northstar Travel Insurance", k: "ins"}, {id: "meridian", n: "Meridian Assistance", k: "ins"}, {id: "harbour", n: "Harbour Global Health", k: "ins"}, {id: "bluepeak", n: "Bluepeak Corporate Health", k: "ins"}];
-const accts = () => { ST.acct = ST.acct || {}; ACCTS.forEach(c => { if (!ST.acct[c.id]) ST.acct[c.id] = {sat: 70 + R(15), n: 0}; }); AC.filter(a => !a.div && a.payer).forEach(a => { const id = "hs:" + a.payer; if (!ST.acct[id]) ST.acct[id] = {sat: 75, n: 0, name: a.payer}; }); return ST.acct; };
+const accts = () => { ST.acct = ST.acct || {}; ACCTS.forEach(c => { if (!ST.acct[c.id]) ST.acct[c.id] = {sat: 70 + R(15), n: 0}; }); AC.filter(a => !a.div && !a.pharma && a.payer).forEach(a => { const id = "hs:" + a.payer; if (!ST.acct[id]) ST.acct[id] = {sat: 75, n: 0, name: a.payer}; }); return ST.acct; };
 function clientFor(m) { const A = AC.find(a => a.reg === m.ac); if (m.div || !A) return null; if (["rep", "long"].includes(m.type)) { const C = ACCTS.map(c => [c, accts()[c.id].sat]); return wpick(C.map(x => x[0].id), C.map(x => Math.max(5, x[1]))); } return "hs:" + A.payer; }
 const clientName = id => { const c = ACCTS.find(x => x.id === id); return c ? c.n : (accts()[id] || {}).name || String(id).replace(/^hs:/, ""); };
 function clientResult(m) { if (!m.acct || m.acctRec) return; m.acctRec = true; const a = accts()[m.acct]; if (!a) return; let o = null; try { o = outcomeFor(m); } catch (e) {}
@@ -5266,7 +5268,7 @@ const APPS = {medical: {n: "Ember Medical", word: "MEDICAL", call: "Call-out", t
 const curApp = () => (ST.app && APPS[ST.app]) ? ST.app : appOf(ac());
 function setApp(k) {
   if (!APPS[k]) return; ST.lastAc = ST.lastAc || {}; ST.lastAc[curApp()] = ST.ac; ST.app = k; const L = AC.filter(a => appOf(a) === k), want = ST.lastAc[k];
-  if (L.length) ST.ac = want && L.some(a => a.reg === want) ? want : L[0].reg; const T_ = appOf(ac()) === "medical" ? TYPES : DTYPES[appOf(ac())]; if (!T_.some(t => t[0] === ST.type)) ST.type = "any";
+  if (L.length) ST.ac = want && L.some(a => a.reg === want) ? want : L[0].reg; const T_ = typesOf(ac()); if (!T_.some(t => t[0] === ST.type)) ST.type = "any";
   save(); applyApp(); renderChips(); renderLog(); showTab(ST.tab || "call");
 }
 function applyApp() {
@@ -6639,7 +6641,7 @@ function buildMI(call, A) {
   const [sc, what] = pick(MISITES[A.region] || MISITES.nw), T = hNear(sc, hSites(A, "H", "T")), H1 = T[0], H2 = T[1] || hNear(sc, hSites(A, "H").filter(k => k !== H1))[0], crew = [{...person(null, 32, 58), role: "HEMS doctor"}, {...person(null, 28, 55), role: "Critical care paramedic"}];
   const p1 = {...person(null, 18, 80), role: "Patient"}, p2 = {...person(null, 18, 80), role: "Patient"};
   const m = heliMission(A, call, "mi", 1, [[A.base, sc, crew, `MAJOR INCIDENT: ${what}. First on scene: triage and the first critical patient`, 25], [sc, H1, [p1, ...crew], `Priority 1 casualty from the major incident flown to ${AP[H1].n.replace(" helipad", "")}`, 12], [H1, sc, crew, `Back to the scene at ${AP[sc].c} for a second casualty`, 15], [sc, H2, [p2, ...crew], `Priority 2 casualty flown to ${AP[H2].n.replace(" helipad", "")} to spread the load across hospitals`, 12], [H2, A.base, crew, "Return to base", 0]], "Major incident", `Major incident declared: ${what}. Every Ember asset nearby is tasked. You fly two rotations; the other aircraft are shown on the incident board.`);
-  const t0 = +call, n = 9 + R(12), partner = HELIFLEET.find(h => h.reg !== A.reg && AP[h.base] && nm(h.base, sc) < 200), fal = AC.filter(a => !a.div && AP[a.base] && (a.home || ["United Kingdom"]).some(c => (A.home || []).includes(c))).sort((x, y) => nm(x.base, sc) - nm(y.base, sc))[0];
+  const t0 = +call, n = 9 + R(12), partner = HELIFLEET.find(h => h.reg !== A.reg && AP[h.base] && nm(h.base, sc) < 200), fal = AC.filter(a => !a.div && !a.pharma && AP[a.base] && (a.home || ["United Kingdom"]).some(c => (A.home || []).includes(c))).sort((x, y) => nm(x.base, sc) - nm(y.base, sc))[0];
   const ev = [], add = (min, who, text) => ev.push({t: t0 + min * 60000, who, text});
   if (partner) { const f = hMin(partner.base, sc), Hp = T[2] || H1; add(6, partner.reg, `${partner.hcs} airborne from ${partner.base}`); add(6 + f, partner.reg, `${partner.hcs} on scene`); add(6 + f + 28, partner.reg, `${partner.hcs} leaves with a Priority 1 casualty for ${AP[Hp].c}`); add(6 + f + 28 + hMin(sc, Hp), partner.reg, `${partner.hcs} at ${AP[Hp].n.replace(" helipad", "")}`); }
   else add(10, "Partner", "A second air ambulance helicopter from the national service is tasked and on scene within the hour");
@@ -8200,7 +8202,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-e97]
       if (m.boro) { if (!m.boro.pick) { o.score -= 6; o.notes.push("The borescope images were never assessed."); } else if (m.boro.ok) { o.score += 5; o.notes.push("Borescope finding judged correctly."); } else if (m.boro.ans === "remove") { o.score -= 18; o.notes.push("An engine with a defect beyond limits was released."); } else { o.score -= 5; o.notes.push("Borescope decision didn't match the limits."); } }
       if (m.strk) { if (!m.strk.pick) { o.score -= 6; o.notes.push("No decision was made on the strike inspection."); } else if (m.strk.ok) { o.score += 5; o.notes.push("Strike damage judged correctly against the manual."); } else if (m.strk.ans === "ground") { o.score -= 18; o.notes.push("An aircraft with strike damage beyond limits was released."); } else { o.score -= 6; o.notes.push("An airworthy aircraft was grounded."); } }
       if (m.can && m.can.pick) o.notes.push("Part cannibalised to save time.");
-      if (m.wx) o.notes.push(m.wx.pick === "hangar" ? "Hangar hired to beat the weather." : `Waited ${m.wx.waitH} hours for the weather.`);
+      if (m.wx && (m.wx.pick === "hangar" || m.wx.waitH > 0)) o.notes.push(m.wx.pick === "hangar" ? "Hangar hired to beat the weather." : `Waited ${m.wx.waitH} hours for the weather.`);
     } catch (e) {} return r; }; }
 // ---------- 8. warranty recovery ----------
 const WMAKERS = {windscreen: "PPG Aerospace", brake: "Safran Landing Systems", starter: "Honeywell", hyd: "Parker Aerospace", apu: "Honeywell", flap: "Collins Aerospace", nws: "Safran Landing Systems", adc: "Collins Aerospace", wheel: "Safran Landing Systems", fuelpump: "Eaton", radar: "Collins Aerospace"};
@@ -8304,7 +8306,7 @@ function buildCargo(type, call, A) {
     m = out ? cargoLegs(A, call, [[b, shop, [lm], `Spare engine shipment: ${eng} (${fmtN(kg)} kg) from the Ember Engineering pool to ${who}`, 120, kg], [shop, b, [lm], `Overhauled engine collected and flown home to the Ember pool`, 0, kg]], type, 2, "Spare engine shipment", "Ember Engineering engine pool")
       : cargoLegs(A, call, [[b, shop, [lm], `Positioning to ${where(shop)} to collect an overhauled engine for the Ember pool`, 120, 0], [shop, b, [lm], `${eng[0].toUpperCase() + eng.slice(1)} (${fmtN(kg)} kg) from ${who} to the Ember Engineering pool`, 0, kg]], type, 2, "Spare engine shipment", "Ember Engineering engine pool");
     m.cg = {kind: "engine", shop, who, eng, kg}; }
-  else if (type === "cmed") { const what = pick(CGMED), mb = [...new Set(AC.filter(a => !a.div).map(a => a.base))].filter(k => cargoOK(k) && k !== b && nm(b, k) >= 100 && nm(b, k) <= 4300), d = mb.length && Math.random() < .7 ? pick(mb) : pick(Object.keys(AP).filter(k => cargoOK(k) && k !== b && EUROPE.has(AP[k].k) && (x => x >= 300 && x <= 2000)(nm(b, k)))), kg = 18000 + R(30) * 1000;
+  else if (type === "cmed") { const what = pick(CGMED), mb = [...new Set(AC.filter(a => !a.div && !a.pharma).map(a => a.base))].filter(k => cargoOK(k) && k !== b && nm(b, k) >= 100 && nm(b, k) <= 4300), d = mb.length && Math.random() < .7 ? pick(mb) : pick(Object.keys(AP).filter(k => cargoOK(k) && k !== b && EUROPE.has(AP[k].k) && (x => x >= 300 && x <= 2000)(nm(b, k)))), kg = 18000 + R(30) * 1000;
     m = cargoLegs(A, call, [[b, d, [lm, ...crewC(1, ["Ember Medical logistics nurse"])], `Medical supplies for Ember Medical: ${what} (${fmtN(kg)} kg) to ${where(d)}`, 120, kg], [d, b, [lm, ...crewC(1, ["Ember Medical logistics nurse"])], "Empty back to East Midlands", 0, 0]], type, 2, "Medical supplies", "Ember Medical");
     if (/2 and 8/.test(what)) m.notes.push("Cold chain: the main deck is held at 2 to 8 °C. Keep the cargo heat on the cold setting and don't let the doors stand open on the ground."); m.cg = {kind: "med", what, kg}; }
   else if (type === "crelief") { const [d, why] = pick(CGRELIEF.filter(h => cargoOK(h[0]))), kg = 60000 + R(30) * 1000;
@@ -10388,6 +10390,126 @@ function buildMI1(call, A) {
 { const _bh = buildHeli; buildHeli = function (type, call, A) { if (type === "mi1") { try { const m = buildMI1(call, A); if (m) return m; } catch (e) { console.error(e); } return _bh("mi", call, A); } return _bh.apply(this, arguments); }; }
 // after landing, the helicopter is released back to base rather than left at the scene
 setInterval(() => { try { if (!LOADED) return; (ST.log || []).forEach(m => { if (m.status === "done" && m.hmi && m.hmi.one && !m.hmi.released) { m.hmi.released = true; const A = AC.find(a => a.reg === m.ac); if (A) { ST.loc = ST.loc || {}; ST.loc[m.ac] = A.base; } save(); } }); } catch (e) {} }, 5000);
+
+// ==================== 1.30: G-EMRX, Ember Medical Pharmaceuticals (Manchester): pharma flights instead of medevac call-outs ====================
+// Missions carry div "medical", so they count for Ember Medical but skip everything that belongs to patients (medical team, vital signs, records).
+AC.push({pharma: true, reg: "G-EMRX", name: "Pharmaceuticals", ab: "RX", base: "EGCC", home0: "EGCC", tz: "Europe/London", home: ["United Kingdom"], cs: [7801, 7899], cs1: [751, 779], pos: [780, 799], sn: "667", selcal: "GH-KR", hex: "410F78", lead: ["Dr", "Priya", "Ashworth"], hosp: "Ember Medical Pharmaceuticals, Manchester", payer: "Pharmaceutical clients", spirit: "Spirit of Discovery", reg_: [], spec: []});
+if (!ORIG["G-EMRX"]) ORIG["G-EMRX"] = {name: "Pharmaceuticals", payer: "Pharmaceutical clients", spirit: "Spirit of Discovery"};
+const RXHOME = "EGCC", isRX = A => !!A && !!A.pharma && !A.div;
+DTYPES.pharma = [["any", "Any flight", 1], ["rxexec", "Executive run", 0], ["rxsup", "Medical supply run", 0], ["rxcold", "Cold chain", 0], ["rxtrial", "Clinical trial run", 0], ["rxrace", "Race the clock", 0], ["rxplant", "Production rescue", 0], ["rxsci", "Scientists on tour", 0], ["rxtour", "Site tour", 0]];
+const RXTYPES = DTYPES.pharma.map(t => t[0]).filter(t => t !== "any");
+DTYPES.pharma.slice(1).forEach(([k, l], i) => { LABEL[k] = l; COL[k] = ["#0D4CA0", "#00A4DC", "#2E86C1", "#6A5ACD", "#D7262E", "#D9822B", "#17A398", "#B08A45"][i]; });
+// company, UK sites, sites abroad, what they send. Every flight, person and shipment is invented; only the places are real.
+const RXCO = [
+  {c: "AstraZeneca", w: 26, uk: [["EGCC", "the Macclesfield campus"], ["EGSC", "the Discovery Centre and head office in Cambridge"], ["EGGP", "the Speke vaccines site in Liverpool"], ["EGGW", "the Luton office"]], ab: [["ESGG", "the Gothenburg research site"], ["ESSA", "the Södertälje plant near Stockholm"], ["KIAD", "the Gaithersburg research campus in Maryland"]], p: ["cancer medicines", "respiratory medicines", "nasal flu vaccine", "heart and kidney medicines"]},
+  {c: "GSK", w: 16, uk: [["EGNV", "the Barnard Castle plant"], ["EGPD", "the Montrose plant"], ["EGPK", "the Irvine plant"], ["EGSS", "the Ware plant"], ["EGGW", "the Stevenage research centre"]], ab: [["EBBR", "the Wavre vaccines campus"], ["LIRQ", "the Siena vaccines site"]], p: ["asthma inhalers", "vaccines", "HIV medicines", "antibiotics"]},
+  {c: "Pfizer", w: 9, uk: [["EGMC", "the Sandwich research site at Discovery Park"], ["EGLF", "the Walton Oaks office in Surrey"]], ab: [["EBBR", "the Puurs vaccines plant"], ["EICK", "the Ringaskiddy plant near Cork"]], p: ["clinical trial capsules", "vaccines", "anti-infectives"]},
+  {c: "Almac", w: 8, uk: [["EGAA", "the Craigavon headquarters"], ["EGNX", "the Charnwood campus in Loughborough"]], ab: [["EIDW", "the Dundalk site"]], p: ["clinical trial kits", "comparator medicines", "packaged tablets for rare diseases"]},
+  {c: "Moderna", w: 5, uk: [["EGLF", "the Innovation and Technology Centre at Harwell"]], ab: [["LEMD", "the Madrid laboratory"]], p: ["mRNA vaccines", "mRNA drug substance"]},
+  {c: "CSL Seqirus", w: 5, uk: [["EGGP", "the flu vaccine plant in Liverpool"], ["EGLF", "the Maidenhead office"]], ab: [], p: ["seasonal flu vaccine", "pandemic-preparedness vaccine stock"]},
+  {c: "Accord Healthcare", w: 5, uk: [["EGTE", "the Barnstaple plant"], ["EGNT", "the Newcastle site"], ["EGLF", "the head office in Harrow"]], ab: [], p: ["chemotherapy medicines", "everyday NHS tablets"]},
+  {c: "Wockhardt UK", w: 4, uk: [["EGNR", "the Wrexham plant"]], ab: [], p: ["sterile injectables", "insulin cartridges"]},
+  {c: "Ipsen", w: 4, uk: [["EGNR", "the Wrexham biologics plant"], ["EGLF", "the Slough office"]], ab: [["LFPB", "the Paris headquarters"]], p: ["neurology medicines", "biologics"]},
+  {c: "Fujifilm Diosynth Biotechnologies", w: 4, uk: [["EGNV", "the Billingham biologics campus"]], ab: [["EKCH", "the Hillerød plant near Copenhagen"]], p: ["biologic drug substance", "cell-culture samples"]},
+  {c: "Teva", w: 4, uk: [["EGGP", "the Runcorn sterile plant"], ["EGNM", "the Castleford site"]], ab: [["EIDW", "the Dublin office"]], p: ["respiratory nebules", "generic medicines"]},
+  {c: "UCB", w: 3, uk: [["EGLF", "the Slough research site"]], ab: [["EBBR", "the Braine-l'Alleud campus"]], p: ["epilepsy medicines", "antibody samples"]},
+  {c: "Novo Nordisk", w: 3, uk: [["EGKK", "the Gatwick office"], ["EGLF", "the Oxford research centre"]], ab: [["EKCH", "the Bagsværd headquarters"]], p: ["insulin", "haemophilia medicines"]},
+  {c: "Roche", w: 3, uk: [["EGGW", "the Welwyn Garden City site"]], ab: [["LFSB", "the Basel headquarters"], ["EDDM", "the Penzberg biotech campus"]], p: ["cancer antibodies", "diagnostic reagents"]},
+  {c: "Lonza", w: 3, uk: [["EGLF", "the Slough biologics site"], ["EGSC", "the Cambridge laboratories"]], ab: [["LSGS", "the Visp campus"], ["LFSB", "the Basel headquarters"]], p: ["cell banks", "biologic drug substance"]}];
+const RXDEL = [["EGPO", "Western Isles Hospital, Stornoway"], ["EGPB", "Gilbert Bain Hospital, Lerwick"], ["EGPA", "the Balfour, Kirkwall"], ["EGPC", "Caithness General Hospital, Wick"], ["EGPE", "Raigmore Hospital, Inverness"], ["EGPD", "Aberdeen Royal Infirmary"], ["EGPH", "the Royal Infirmary of Edinburgh"], ["EGPF", "the Queen Elizabeth University Hospital, Glasgow"], ["EGAC", "the Royal Victoria Hospital, Belfast"], ["EGAE", "Altnagelvin Hospital, Derry"], ["EGNS", "Noble's Hospital, Isle of Man"], ["EGJJ", "Jersey General Hospital"], ["EGJB", "the Princess Elizabeth Hospital, Guernsey"], ["EGHQ", "the Royal Cornwall Hospital, Truro"], ["EGTE", "the Royal Devon University Hospital, Exeter"], ["EGFF", "the University Hospital of Wales, Cardiff"], ["EGNT", "the Royal Victoria Infirmary, Newcastle"], ["EGHI", "Southampton General Hospital"], ["EGSH", "the Norfolk and Norwich University Hospital"], ["EGGD", "the Bristol Royal Infirmary"], ["EGBB", "the Queen Elizabeth Hospital Birmingham"], ["EGNM", "St James's University Hospital, Leeds"], ["EIDW", "St James's Hospital, Dublin"], ["EICK", "Cork University Hospital"], ["LXGB", "St Bernard's Hospital, Gibraltar"], ["LMML", "Mater Dei Hospital, Malta"], ["BIKF", "Landspítali, Reykjavík"], ["EKVG", "the National Hospital of the Faroe Islands"]];
+const RXTRIAL = [["EGPH", "the Edinburgh clinical research facility"], ["EGNT", "the Newcastle clinical research facility"], ["EGFF", "the Cardiff trials unit"], ["EGHI", "the Southampton clinical trials unit"], ["EGAC", "the Belfast cancer trials centre"], ["EIDW", "a trial centre in Dublin"], ["EHRD", "Erasmus MC, Rotterdam"], ["EBAW", "Antwerp University Hospital"], ["EKCH", "Rigshospitalet, Copenhagen"], ["ESSA", "Karolinska University Hospital, Stockholm"], ["ENGM", "Oslo University Hospital"], ["LOWW", "Vienna General Hospital"], ["LSZH", "University Hospital Zurich"], ["LEBL", "Hospital Clínic, Barcelona"], ["LIML", "a trial centre in Milan"], ["EDDM", "a trial centre in Munich"], ["LFLL", "a trial centre in Lyon"], ["LPPT", "a trial centre in Lisbon"], ["EFHK", "Helsinki University Hospital"], ["LKPR", "a trial centre in Prague"], ["EPWA", "a trial centre in Warsaw"]];
+const RXTALK = [["LEBL", "a cancer congress in Barcelona"], ["LOWW", "a respiratory medicine congress in Vienna"], ["EHAM", "a vaccines conference in Amsterdam"], ["LSGG", "a global health meeting in Geneva"], ["EKCH", "a diabetes congress in Copenhagen"], ["LPPT", "a digital health summit in Lisbon"], ["EDDB", "a biotech summit in Berlin"], ["LIRF", "a cardiology congress in Rome"], ["LFMN", "a biotech partnering week on the Riviera"], ["EGPH", "the Edinburgh science festival"], ["EGAC", "a school science day in Belfast"], ["EGPO", "a school science day in Stornoway, with a suitcase of microscopes"], ["EGPA", "a school science day in Orkney"], ["EGFF", "a young chemists' final in Cardiff"], ["BIKF", "a genetics symposium in Reykjavík"], ["LGAV", "a medicines-history conference in Athens"]];
+const RXISO = [["a personalised cell therapy made for one person", "−150 °C, vapour-phase nitrogen shipper", 9, "EGGW", "the cell therapy manufacturing centre in Stevenage"], ["a radioactive tracer for PET scans that halves in strength every 110 minutes", "ambient, lead-lined case", 3.5, "EGPH", "the tracer production unit in Edinburgh"], ["medical isotopes for the week's cancer scans", "ambient, shielded cases", 7, "EHAM", "the isotope reactor at Petten (by road to Schiphol)"], ["snake antivenom from the national reserve", "2 to 8 °C", 6, "EGGP", "the antivenom stores in Liverpool"], ["fresh plasma-derived clotting factor", "2 to 8 °C", 8, "EGLF", "the Elstree plasma laboratory"]];
+const RXPART = ["a filling-line pump", "a sterile filter housing", "a freeze-dryer vacuum pump", "a blister-pack tooling set", "a bioreactor control unit", "a labelling-line servo motor", "a clean-room air-handling controller"];
+const RXWHY = ["a board day", "a new building opening", "a production planning day", "a partnership signing", "a quality review", "an investor visit", "a research portfolio review", "an apprentices' graduation"];
+const rxOK = k => !!AP[k] && AP[k].la != null && rwOK(k);
+const rxP = (role, lo, hi) => ({...person(null, lo || 28, hi || 60), role});
+const rxTeam = n => ["Site director", "Chief scientific officer", "Head of manufacturing", "Finance director", "Head of quality", "Communications lead", "Medical director"].sort(() => Math.random() - .5).slice(0, n).map(r => rxP(r, 34, 63));
+const rxSites = (C, abroad) => C.uk.concat(abroad ? C.ab : []).filter(s => rxOK(s[0]));
+const rxMakes = s => !/office|headquarters|research (site|centre|campus)|laborator|Discovery Centre/.test(s[1]), rxPlants = C => rxSites(C).filter(rxMakes);   // sites that make or pack medicines
+// companies with a site where the aircraft is parked come up more often, so there is less empty flying
+const rxCo = f => { const at = (AC.find(a => a.pharma) || {}).base, L = RXCO.filter(x => rxSites(x).length && (!f || f(x))); return L.length ? wpick(L, L.map(x => x.w * (rxSites(x).some(s => s[0] === at) ? 2 : 1))) : null; };
+const rxNear = (at, L, lo, hi) => { const ok = L.filter(s => rxOK(s[0]) && s[0] !== at && nm(at, s[0]) >= (lo || 60) && nm(at, s[0]) <= (hi || 1700)); return ok.length ? pick(ok) : null; };
+function rxFloat() { try { const A = AC.find(a => a.reg === "G-EMRX"); if (!isRX(A)) return; const loc = (ST.loc || {})[A.reg]; if (loc && AP[loc] && A.base !== loc) { A.base = loc; A.tz = AP[loc].tz || A.tz; } } catch (e) {} }
+POSTLOAD.push(() => setTimeout(rxFloat, 0)); setInterval(() => { if (LOADED) rxFloat(); }, 5000);
+const rxAway = () => { let n = 0; for (const m of ST.log.filter(x => x.ac === "G-EMRX" && x.status === "done").sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0))) { if (m.legs[m.legs.length - 1].b === RXHOME) break; n++; } return n; };
+function buildRX(type, call, A, stops) {
+  rxFloat(); if (!RXTYPES.includes(type)) type = wpick(RXTYPES, [22, 20, 13, 13, 10, 8, 8, 8]);
+  const S = [], at = () => S.length ? S[S.length - 1][1] : A.base, host = {...person(null, 24, 45), role: "Cabin host"}, cour = rxP("Pharma courier", 26, 58); let cargo = null, C = null, pri = 3, home = "";
+  const go = (k, ppl, why, g) => { if (k !== at()) S.push([at(), k, ppl, why, g == null ? 60 : g]); };
+  const toPick = (site, co, crew) => { if (site[0] === at()) return site; if (nm(at(), site[0]) < 60) return [at(), `${site[1]} (by road to ${AP[at()].c})`];   // too close to be worth flying
+    go(site[0], crew || [host], `Positioning to ${where(site[0])} to pick up from ${co}: ${site[1]}`, 45); return site; };
+  if (stops && stops.length) {   // airports the pilot chose in the planner
+    C = rxCo(); const team = rxTeam(2 + R(3)); let any = false; stops.filter(k => rxOK(k)).forEach(k => { if (k !== at()) { go(k, [...team, host], `${C.c} team flown to ${where(k)} for ${pick(RXWHY)}`, 90 + 30 * R(4)); any = true; } });
+    if (!any) return null; type = "rxexec"; home = `${C.c} team flown home to Manchester`;
+  } else if (type === "rxexec") {
+    C = rxCo(x => rxSites(x, true).length > 1); const from = toPick(rxSites(C).find(s => s[0] === A.base) || pick(rxSites(C)), C.c), to = rxNear(from[0], rxSites(C, true), 60, 3800); if (!to) return null;
+    const team = rxTeam(2 + R(4)), why = pick(RXWHY); go(to[0], [...team, host], `${C.c} executives from ${from[1]} to ${to[1]} for ${why}`, 180 + 30 * R(5));
+    if (Math.random() < .45) { const third = rxNear(to[0], rxSites(C, true).filter(s => s[0] !== from[0]), 60, 1500) || from; go(third[0], [...team, host], third === from ? `Executives back to ${from[1]} after ${why}` : `On to ${third[1]} for an evening meeting`, 90); }
+    home = `${C.c} executives dropped at Manchester`;
+  } else if (type === "rxsup" || type === "rxcold") {
+    const cold = type === "rxcold"; C = rxCo(x => rxPlants(x).length && (!cold || /vaccine|antibod|insulin|biologic|mRNA|cell/.test(x.p.join()))); const from = toPick(rxPlants(C).find(s => s[0] === A.base) || pick(rxPlants(C)), C.c);
+    const what = pick(cold ? C.p.filter(p => /vaccine|antibod|insulin|biologic|mRNA|cell/.test(p)) : C.p), temp = cold ? (/mRNA/.test(what) ? "−20 °C, dry ice" : /cell/.test(what) ? "−70 °C, dry ice" : "2 to 8 °C") : "15 to 25 °C", n = 1 + R(3), kg = 80 + R(60) * 10, used = [from[0]];
+    for (let i = 0; i < n; i++) { const d = rxNear(at(), RXDEL.filter(x => !used.includes(x[0])), 60, i ? 500 : 1500); if (!d) break; used.push(d[0]); go(d[0], [cour], `${i ? "Next drop" : `${C.c} ${what} from ${from[1]}`}: ${Math.max(20, Math.round(kg / n / 10) * 10)} kg for the pharmacy at ${d[1]}`, 35 + 5 * R(4)); }
+    if (used.length < 2) return null; cargo = {what, temp, kg, cold}; pri = 2;
+  } else if (type === "rxtrial") {
+    C = rxCo(x => ["Almac", "AstraZeneca", "GSK", "Pfizer", "Roche", "UCB"].includes(x.c)); const from = toPick(rxSites(C).find(s => s[0] === A.base) || pick(rxSites(C)), C.c), n = 2 + R(2), used = [from[0]], mon = rxP("Clinical trial monitor", 28, 52);
+    for (let i = 0; i < n; i++) { const d = rxNear(at(), RXTRIAL.filter(x => !used.includes(x[0])), 80, i ? 750 : 1100); if (!d) break; used.push(d[0]); go(d[0], [cour, mon], `${C.c} trial kits (blinded, ${20 + R(60)} boxes) to ${d[1]}${i ? "; blood samples collected for the central laboratory" : ""}`, 50 + 10 * R(4)); }
+    if (used.length < 2) return null; cargo = {what: "blinded clinical trial kits", temp: "2 to 8 °C", kg: 120 + R(20) * 10, cold: true}; pri = 2; home = "Trial samples brought back to the Manchester laboratory";
+  } else if (type === "rxrace") {
+    const [what, temp, hrs, k0, who0] = pick(RXISO.filter(x => rxOK(x[3]))), [k, who] = toPick([k0, who0], "the supplier"), d = rxNear(k, RXDEL, 100, Math.min(1300, (hrs - 1.6) * 380)); if (!d) return null; C = {c: "NHS specialist pharmacy"};
+    go(d[0], [cour, rxP("Specialist pharmacist", 28, 58)], `RACE THE CLOCK: ${what}, from ${who} to ${d[1]}`, 45); cargo = {what, temp, kg: 15 + R(12) * 5, cold: /°C/.test(temp), hrs}; pri = 1;
+  } else if (type === "rxplant") {
+    C = rxCo(x => rxPlants(x).length); const to = rxPlants(C).find(s => s[0] !== A.base && nm(A.base, s[0]) >= 60) || pick(rxPlants(C)), src = [["EDDF", "the maker's stores near Frankfurt"], ["EDDK", "the maker's works near Cologne"], ["LIML", "the maker's works near Milan"], ["LSZH", "the maker's stores near Zurich"], ["EKCH", "the maker's stores in Copenhagen"], ["EGBB", "a precision engineer in Birmingham"]].filter(x => rxOK(x[0]) && x[0] !== A.base && nm(x[0], to[0]) >= 60), s = pick(src), part = pick(RXPART), eng = [rxP("Process engineer", 26, 58), rxP("Validation engineer", 26, 58)];
+    go(s[0], [eng[0], host], `Collect ${part} from ${s[1]}`, 50); go(to[0], [...eng, host], `${part[0].toUpperCase() + part.slice(1)} and two engineers to ${C.c} at ${to[1]}, to restart a production line`, 60); cargo = {what: part, temp: "", kg: 60 + R(40) * 10}; pri = 2;
+  } else if (type === "rxsci") {
+    C = rxCo(); const from = toPick(rxSites(C).find(s => s[0] === A.base) || pick(rxSites(C)), C.c), dec = new Date(+call).getUTCMonth() === 11 && new Date(+call).getUTCDate() <= 12 && rxOK("ESSA"), d = dec && Math.random() < .5 ? ["ESSA", "Nobel week in Stockholm"] : rxNear(from[0], RXTALK, 100, 1900); if (!d) return null;
+    const team = [rxP("Principal scientist", 34, 66), rxP("Research chemist", 25, 50), ...(Math.random() < .6 ? [rxP("PhD student", 23, 30)] : []), ...(Math.random() < .4 ? [rxP("Lab technician", 22, 55)] : [])]; go(d[0], [...team, host], `${C.c} scientists from ${from[1]} to ${d[1]}`, 240 + 60 * R(4));
+    if (Math.random() < .35) go(from[0], [...team, host], `Scientists home from ${d[1]}`, 0); home = "Scientists flown back to Manchester";
+  } else {
+    C = {c: "UK pharma site tour"}; const n = 3 + R(2), used = [], who = pick(["a group of new graduates", "overseas investors", "a trade delegation", "health journalists", "medicines-quality auditors"]), team = Array.from({length: 4 + R(4)}, (_, i) => rxP(i ? "Tour guest" : "Tour leader", i ? 23 : 35, 64)), pool = RXCO.flatMap(x => x.uk.map(s => [s[0], s[1], x.c]));
+    if (!rxNear(A.base, pool, 60, 420)) go(rxNear(A.base, [["EGLF"], ["EGPH"], ["EGCC"]], 60, 5000)[0], [host], "Positioning to the UK to meet the tour party", 60);
+    for (let i = 0; i < n; i++) { const d = rxNear(at(), pool.filter(x => !used.includes(x[0]) && !S.some(z => z[3].includes(x[2]))), 60, 420); if (!d) break; used.push(d[0]); go(d[0], [...team, host], `Stop ${i + 1} of the tour with ${who}: ${d[2]}, ${d[1]}`, 90 + 15 * R(5)); } if (used.length < 2) return null; home = "Tour ends back in Manchester";
+  }
+  if (!S.length) return null;
+  if (at() !== RXHOME && nm(at(), RXHOME) >= 60 && !(stops && stops.length) && Math.random() < Math.min(.85, .15 + .15 * rxAway())) { const ppl = home ? S[S.length - 1][2] : [host]; go(RXHOME, ppl, home || "Empty containers back to Manchester", 0); }
+  S[S.length - 1][4] = 0; const end = at(), m = mkMission(A, call, S, type, pri); m.div = "medical"; m.label = LABEL[type]; m.client = C.c; m.ref = m.ref.replace(/^EMM/, "EMP"); m.oneWay = end !== RXHOME;
+  const co = RXCO.find(x => x.c === C.c); m.rx = {co: co ? co.c : "", client: C.c, cargo, end};
+  if (cargo && cargo.hrs) { const L = m.legs[m.legs.findIndex(l => /^RACE/.test(l.why))]; m.rx.due = Math.max(L.dep + cargo.hrs * 3600000, L.arr + 40 * 60000); m.rx.leg = m.legs.indexOf(L); }
+  m.notes.push(end === RXHOME ? "The day ends at home in Manchester." : `${A.reg} stays at ${where(end)} (${end}) afterwards, and its next flight starts from there.`);
+  if (cargo && cargo.cold) m.notes.push(`Keep the shipment at ${cargo.temp}: load it last, unload it first, and don't let it sit on a warm apron. Delays count against you.`);
+  if (/dry ice/.test((cargo || {}).temp || "")) m.notes.push("Dry ice on board: keep the cabin air flowing, and tell the ground crew before the door opens.");
+  return m;
+}
+{ const _b = build; build = function (type, call, A_, retry) { const A = A_ || ac(); if (!isRX(A)) return _b(RXTYPES.includes(type) ? "any" : type, call, A_, retry);
+    const stops = GO_ROUTE && GO_ROUTE.length ? [...GO_ROUTE] : GO_DEST ? [GO_DEST] : null; GO_ROUTE = null; GO_DEST = null; let m = null;
+    if (stops) { try { m = buildRX(type, call, A, stops); } catch (e) { console.error(e); } if (m) { m.notes.push(`Airports chosen by the dispatcher: ${stops.join(", ")}.`); ST.dest = ""; save(); setTimeout(destShow, 0); } else toast("Couldn't route there: another flight was planned instead."); }
+    for (let i = 0; !m && i < 25; i++) { try { m = buildRX(i < 15 ? type : "any", call, A); } catch (e) { console.error(e); } }
+    if (!m) { m = mkMission(A, call, [[A.base, A.base === RXHOME ? "EGSC" : RXHOME, [rxP("Pharma courier")], "Company documents and samples", 0]], "rxsup", 3); m.div = "medical"; m.label = LABEL.rxsup; m.client = "AstraZeneca"; m.rx = {co: "AstraZeneca", client: "AstraZeneca"}; }
+    m = post(m, A); if (m.rx.due) m.rx.due = Math.max(m.rx.due, m.legs[m.rx.leg].arr + 40 * 60000); try { csSeq(m); } catch (e) {} return m; }; }
+{ const _rc = renderChips; renderChips = function () { const r = _rc.apply(this, arguments); try { const A = ac(); if (isRX(A)) $("subTitle").textContent = `${A.reg} · ${A.name} · Falcon 8X · flying for the pharmaceutical industry`; } catch (e) {} return r; }; }
+// ---------- who pays ----------
+{ const _f = finance; finance = function (m) { const r = _f.apply(this, arguments); try { if (m && m.rx && r) { const loc = v => v / FX[r.cur], n = r.bh ? 1 : 0, c = m.rx.cargo;
+      r.rev = [{label: `${m.rx.client}: ${r.bh.toFixed(1)} block hours at ${money(loc(9200), r.cur)}`, v: loc(r.bh * 9200)}, {label: "Handling and catering recharged", v: loc(1400 * n)}]; if (c && c.cold) r.rev.push({label: "Temperature-controlled handling", v: loc(1900 * n)}); if (c && c.hrs) r.rev.push({label: "Urgent delivery fee", v: loc(4200 * n)});
+      r.revenue = r.rev.reduce((a, x) => a + x.v, 0); r.margin = r.revenue - r.cost; r.pct = r.revenue ? r.margin / r.revenue * 100 : 0; r.gbp = {cost: r.cost * FX[r.cur], revenue: r.revenue * FX[r.cur], margin: r.margin * FX[r.cur]}; } } catch (e) { console.error(e); } return r; }; }
+// ---------- mission card, result and partner companies ----------
+const rxCount = co => ST.log.filter(m => m.rx && m.rx.co === co && m.status === "done").length;
+const RXLV = [[25, "Platinum partner"], [10, "Gold partner"], [5, "Silver partner"], [1, "Partner"]], rxLevel = n => (RXLV.find(l => n >= l[0]) || [0, "New client"])[1];
+const rxDelivered = m => (m.flownAt && m.flownAt[m.rx.leg]) || (m.flown && m.flown[m.rx.leg] ? m.doneAt || Date.now() : 0);
+{ const _rh = realismHTML; realismHTML = function (m) { const h = _rh.apply(this, arguments); try { if (!m || !m.rx) return h; const x = m.rx, c = x.cargo, out = [];
+      if (c) out.push(`<p class="opsn">On board: ${esc(c.what)}, ${fmtN(c.kg)} kg${c.temp ? ` · <b>${esc(c.temp)}</b>` : ""}</p>`);
+      if (x.due) { const L = m.legs[x.leg], d = rxDelivered(m); out.push(`<p class="opsn${d > x.due ? " warn" : ""}">Use-by time: <b>${tLocal(new Date(x.due), AP[L.b].tz)}</b> local at ${L.b}${d ? (d > x.due ? " · arrived too late" : " · delivered in time") : ` (planned arrival ${tLocal(new Date(L.arr), AP[L.b].tz)})`}</p>`); }
+      if (x.co) { const n = rxCount(x.co); out.push(`<p class="opsn">${esc(x.co)}: ${n ? `${n} flight${n > 1 ? "s" : ""} so far` : "first flight"} · <b>${rxLevel(n)}</b></p>`); }
+      return `<div class="sub"><h3>Ember Medical Pharmaceuticals · ${esc(m.label)}</h3>${out.join("")}</div>` + h; } catch (e) { console.error(e); return h; } }; }
+{ const _oe = outcomeExtra; outcomeExtra = function (m, o) { const r = _oe.apply(this, arguments); try { if (m && m.rx && m.status === "done") { const c = m.rx.cargo, late = m.delays || 0;
+      if (m.rx.due) { const d = rxDelivered(m), miss = d > m.rx.due; o.score += miss ? -14 : 8; o.notes.push(miss ? "The delivery arrived after its use-by time and had to be replaced." : "Delivered with time to spare."); }
+      else if (c && c.cold) { o.score += late > 60 ? -8 : 4; o.notes.push(late > 60 ? `The temperature log showed a warm spell after ${late} minutes of delays.` : `The temperature log stayed at ${c.temp} all the way.`); }
+      else o.notes.push(late > 30 ? `${m.rx.client} noted the late arrival.` : `${m.rx.client} arrived on schedule.`); } } catch (e) {} return r; }; }
+{ const _af = afterFlight; afterFlight = function (m) { const r = _af.apply(this, arguments); try { if (m && m.rx && m.status === "done" && !m.rx.paid) { m.rx.paid = 1; rxFloat(); const n = m.rx.co ? rxCount(m.rx.co) : 0, L = RXLV.find(l => l[0] === n);
+      if (L && n > 1) { addNews("group", `${m.rx.co} is now an Ember Medical ${L[1].toLowerCase()}`, `G-EMRX has completed ${n} flights for ${m.rx.co}.`); toast(`${m.rx.co}: ${L[1]} after ${n} flights.`); } save(); } } catch (e) { console.error(e); } return r; }; }
+try { const rx = L => L.filter(m => m.rx); achA("rx1", "medical", "First Prescription", "Fly your first pharmaceutical flight in G-EMRX", L => [rx(L).length, 1]); achA("rx25", "medical", "Repeat Prescription", "Fly 25 pharmaceutical flights", L => [rx(L).length, 25]);
+  achA("rxco", "medical", "Medicine Cabinet", "Fly for 10 different pharmaceutical companies", L => [new Set(rx(L).map(m => m.rx.co).filter(Boolean)).size, 10]); achA("rxrace", "medical", "Before It Expires", "Deliver 5 race-the-clock shipments in time", L => [rx(L).filter(m => m.rx.due && rxDelivered(m) <= m.rx.due).length, 5]); } catch (e) { console.error(e); }
+POSTLOAD.push(() => setTimeout(() => { try { if (!ST.rxLaunched) { ST.rxLaunched = Date.now(); addNews("group", "Ember Medical launches a pharmaceuticals arm", "G-EMRX, a Falcon 8X, joins Ember Medical at Manchester. It flies executives, scientists, medicines, vaccines and trial kits for pharmaceutical companies across the UK and beyond, and rarely spends two nights in the same place."); save(); } } catch (e) {} }, 6000));
 
 // =====================================================================
 // 1.29: AW139 Medevac configuration (Ember Air Ambulance only).

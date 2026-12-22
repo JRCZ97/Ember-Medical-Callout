@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.28.0",
-  "displayVersion": "1.29",
+  "version": "2.29.0",
+  "displayVersion": "1.30",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5821450,
-  "sha256": "cd498be7f0ff5674ee9dbf2b2446b40ff45a23bd57e18ff5b4bb9cd68b862ce1",
-  "notes": "New AW139 Medevac tab in Air Ambulance: install the Ember AW139 cabin and LN-EMH livery into X-Plane 12",
-  "released": "2026-12-20"
+  "size": 5848526,
+  "sha256": "64114188938a4930991569a35dba939562a3fcd7462de66e2b602fcc935e4b96",
+  "notes": "G-EMRX, Ember Medical Pharmaceuticals, at Manchester: executive runs, medical supplies, trials and more for UK pharma companies",
+  "released": "2026-12-22"
 }
