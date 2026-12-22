@@ -3,6 +3,13 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.31
+
+- **Medical stores at every base.** Each Ember Medical and Air Ambulance base now keeps its own stock: oxygen, blood, plasma, medicines, fluids, newborn packs and dressings. See it on the homepage of either section, under Medical stores.
+- **Missions use it up.** Flying patients takes stock off the shelves, and restocking an aircraft takes oxygen and blood from its base.
+- **Linked to the new Ember Pharma app.** When something runs low the base sends an order. Fly it in Ember Pharma and the stock arrives here, with the flight shown while it's on the way. Nothing to set up: just have both apps on the same PC.
+- If nobody flies an order, a wholesaler delivers it, so a base is never stuck. Without Ember Pharma installed, the bases restock themselves.
+
 ## 1.30
 
 - **New aircraft: G-EMRX, Ember Medical Pharmaceuticals, at Manchester (EGCC).** A Falcon 8X that flies for pharmaceutical companies instead of taking medevac call-outs. Pick it in the Ember Medical section and the mission types change to match:

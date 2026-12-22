@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.29.0",
-  "displayVersion": "1.30",
+  "version": "2.30.0",
+  "displayVersion": "1.31",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5848526,
-  "sha256": "64114188938a4930991569a35dba939562a3fcd7462de66e2b602fcc935e4b96",
-  "notes": "G-EMRX, Ember Medical Pharmaceuticals, at Manchester: executive runs, medical supplies, trials and more for UK pharma companies",
+  "size": 5862665,
+  "sha256": "9049bb459ff2c636040309ee5b01b90444a438d50946d7994f3191a8801d7f4a",
+  "notes": "Medical stores at every base, linked to the new Ember Pharma app",
   "released": "2026-12-22"
 }
