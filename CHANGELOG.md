@@ -3,6 +3,14 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.33
+
+- **One flight per call-out, from A to B.** The positioning has already been done when a mission arrives: the aircraft and team are waiting where the job starts. A Falcon major incident is now the casualty's flight, and an Air Ambulance one is the flight to the scene. Long routes can still need a fuel stop. Engineering and quick-reaction jobs keep the flight home, because the work happens in between.
+- **Legs now works.** Choose 1 to 12 in the Destination row and every call-out has that many flights, in every section, until you change it. Airport and Route now work in the sections that used to ignore them.
+- **Major incidents appear in X-Plane.** With the AW139 Medevac add-on, the landing site gets the scene that fits best: a road collision, an overturned vehicle, a burning vehicle, or emergency vehicles and crews. It stays for up to 20 minutes after you land and complete the mission. The mission card says which one to expect.
+- **Air Ambulance doesn't always go home.** After the hospital you often go to a closer airport or helipad and wait there, and the next call starts from there.
+- **Voice switch.** Settings has a Sound section with one switch for all spoken calls. It's now off to begin with.
+
 ## 1.32
 
 - **Medical stores show the exact product.** Instead of "pain relief", you now see morphine 10 mg/ml, fentanyl, ketamine and so on, each with its pack size, what's left and what's been used this month. 53 products in ten groups.

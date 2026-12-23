@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.31.0",
-  "displayVersion": "1.32",
+  "version": "2.32.0",
+  "displayVersion": "1.33",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5876963,
-  "sha256": "12b2e58d68972f47d8dfc00dadbc5c9a657c6f4d23ceadfe1e96aa44055666ab",
-  "notes": "Medical stores show exact products, plus forward stores at 229 airports",
-  "released": "2026-12-22"
+  "size": 5899197,
+  "sha256": "20c3f4f5da37f91b84607d03d30a347825fd67aea4196501d89fc15765a73530",
+  "notes": "One flight per call-out, legs on every mission, AW139 scenes for major incidents, standby away from base, voice switch",
+  "released": "2026-12-23"
 }

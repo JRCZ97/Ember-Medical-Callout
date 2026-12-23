@@ -3394,7 +3394,7 @@ function incidentHTML(m) {
   if (!m.mi) return ""; const D = m.mi.debrief;
   return `<div class="sub"><h3 style="color:var(--red)">Major incident: ${esc(m.mi.title)}</h3>
     <div class="scroll"><table><thead><tr><th class="regc">Aircraft</th><th>Callsigns</th><th>Flown by</th><th class="n">${D ? "Casualty in hospital" : "Due"}</th></tr></thead><tbody>
-    <tr><td class="regc"><b>${m.ac}</b></td><td>${m.legs.map(L => L.cs).join("/")}</td><td>${esc(pilotName(ST.pilot))} (you)</td><td class="n num">${tLocal(new Date(D ? D.rows[0].at : m.legs[1].arr), tzOf(m))}</td></tr>
+    <tr><td class="regc"><b>${m.ac}</b></td><td>${m.legs.map(L => L.cs).join("/")}</td><td>${esc(pilotName(ST.pilot))} (you)</td><td class="n num">${tLocal(new Date(D ? D.rows[0].at : m.legs[m.legs.length - 1].arr), tzOf(m))}</td></tr>
     ${m.mi.extra.map((x, i) => `<tr><td class="regc"><b>${x.ac}</b></td><td>${x.cs.join("/")}</td><td>${esc(D ? D.rows[i + 1].by : (x.netJid && winner(x.netJid) ? winner(x.netJid).pilot : x.by || (m.status === "offer" ? "Offered to Ember pilots online when you accept" : "Waiting for a pilot online")))}</td><td class="n num">${tLocal(new Date(x.arr), tzOf(m))}</td></tr>`).join("")}</tbody></table></div>
     ${D ? `<div class="outc oc-good"><b>Debrief</b><p>All ${D.n} casualties reached hospital ${hm(D.total)} after the first call.</p></div>` : ""}</div>`;
 }
@@ -6654,7 +6654,7 @@ function buildMI(call, A) {
 }
 function miHTML(m) {
   const X = m.hmi; if (!X) return ""; const now = Date.now(), tz = tzOf(m);
-  return `<div class="sub"><h3>Major incident board · ${esc(AP[X.site].c)}</h3><p class="opsn">${esc(X.what[0].toUpperCase() + X.what.slice(1))}: ${X.n} casualties, ${X.p1} Priority 1. Aircraft tasked: ${[m.ac, X.partner, X.fal].filter(Boolean).join(", ")}.</p>${X.ev.map(e => `<p class="opsn">${e.t <= now ? "✓" : "○"} ${tLocal(new Date(e.t), tz)} · ${esc(e.text)}</p>`).join("")}<p class="why">You fly two rotations from the scene: the first casualty to ${X.h1}, the second to ${X.h2}.</p></div>`;
+  return `<div class="sub"><h3>Major incident board · ${esc(AP[X.site].c)}</h3><p class="opsn">${esc(X.what[0].toUpperCase() + X.what.slice(1))}: ${X.n} casualties, ${X.p1} Priority 1. Aircraft tasked: ${[m.ac, X.partner, X.fal].filter(Boolean).join(", ")}.</p>${X.ev.map(e => `<p class="opsn">${e.t <= now ? "✓" : "○"} ${tLocal(new Date(e.t), tz)} · ${esc(e.text)}</p>`).join("")}<p class="why">${m.legs.length === 1 ? "You fly the HEMS team and the incident medical commander to the scene." : `You fly ${m.legs.length} legs: ${m.legs.map(L => L.a).concat(m.legs[m.legs.length - 1].b).join(" – ")}.`}</p></div>`;
 }
 
 // ---------- helicopter hooks ----------
@@ -7078,6 +7078,8 @@ document.addEventListener("click", e => { if (!e.target.closest("#go")) return; 
   if (!C || A.div === "heli") return _b.apply(this, arguments);
   const start0 = (ST.loc && ST.loc[A.reg]) || A.base, first = C.find(k => k !== start0) || C[0];
   GO_DEST = first; window.__multiOn = true; let m; try { m = _b(type, call, A, retry); } finally { window.__multiOn = false; } if (!m || !m.legs.length) return m;
+  return routeShape(m, A, C); }; }
+function routeShape(m, A, C) {
   const S = m.legs[0].a, home = A.base || S; m.oneWay = false;
   const route = C.rand ? [S, ...C.slice(1)] : C[0] === S ? C.slice() : [S, ...C, ...(C[C.length - 1] === home ? [] : [home])];   // 0.79: a random route starts where the call-out does
   for (let k = route.length - 1; k > 0; k--) if (route[k] === route[k - 1]) route.splice(k, 1);
@@ -7091,7 +7093,7 @@ document.addEventListener("click", e => { if (!e.target.closest("#go")) return; 
     t += blk * 60000 + gap; }
   m.legs = legs; m.cs = legs.map(L => L.cs); m.slots = []; m.fuelStops = []; m.ocean = {}; m.turb = {};
   m.multi = route.slice(); m.notes = (m.notes || []).filter(x => !/^Destination chosen by the dispatcher/.test(x)).concat([`Multi-stop route chosen by the dispatcher: ${route.join(" – ")}.`]);
-  ST.dest = ""; save(); setTimeout(destShow, 0); return m; }; }
+  ST.dest = ""; save(); setTimeout(destShow, 0); return m; }
 
 // ==================== 0.77: legs flown on call-outs that ended early count in the pilot's career ====================
 // one-off: a call-out marked abandoned or cancelled with every leg flown (such as the restored CTM667) becomes a completed mission
@@ -7173,8 +7175,7 @@ function randomRoute(A, n) {
   const t = $("destTxt"), c = $("destClr"), i = $("destIcao"); if (!t) return; if (i && document.activeElement !== i) i.value = ST.dest; if (c) c.hidden = false;
   t.textContent = n === 1 ? "1 leg: a one-way flight to an airport picked at random. The next Call out flies it." : `${n} legs through airports picked at random, the last one back to base. The next Call out flies it.`;
 }; }
-document.addEventListener("click", e => { if (!e.target.closest("#go")) return; const n = legCount(ST.dest); if (!n) return;
-  const r = randomRoute(ac(), n); if (r) GO_ROUTE = r; else toast("Couldn't find a route with that many legs from here: a normal call-out was built instead."); }, true);
+// the number of legs is applied in build() since 1.33
 
 // ==================== 0.80: Destination row restyled to match the rest of the app ====================
 // Random · Airport · Route · Legs, in the same segmented style as Mission and Time; a soft rounded field; a − / + stepper for legs;
@@ -10378,7 +10379,7 @@ function cargoRandom(A, call) {
     try { if (m) csSeq(m); } catch (e) {} return m; }; }
 
 // ==================== 1.28: Air Ambulance major incident, one leg: fly the HEMS team to the scene ====================
-{ const i = DTYPES.heli.findIndex(t => t[0] === "mi"); if (!DTYPES.heli.some(t => t[0] === "mi1")) DTYPES.heli.splice(i < 0 ? DTYPES.heli.length : i + 1, 0, ["mi1", "Major incident (1 leg)", 0]); }
+{ const i = DTYPES.heli.findIndex(t => t[0] === "mi"); if (false) DTYPES.heli.splice(i < 0 ? DTYPES.heli.length : i + 1, 0, ["mi1", "Major incident (1 leg)", 0]); }
 function buildMI1(call, A) {
   const m = buildMI(call, A); if (!m || !m.hmi) return null; const L = m.legs[0], cmdr = {...person(null, 38, 60), role: "Incident medical commander"};
   m.legs = [L]; m.flown = []; L.ppl = [...L.ppl, cmdr];
@@ -10389,7 +10390,7 @@ function buildMI1(call, A) {
   return m; }
 { const _bh = buildHeli; buildHeli = function (type, call, A) { if (type === "mi1") { try { const m = buildMI1(call, A); if (m) return m; } catch (e) { console.error(e); } return _bh("mi", call, A); } return _bh.apply(this, arguments); }; }
 // after landing, the helicopter is released back to base rather than left at the scene
-setInterval(() => { try { if (!LOADED) return; (ST.log || []).forEach(m => { if (m.status === "done" && m.hmi && m.hmi.one && !m.hmi.released) { m.hmi.released = true; const A = AC.find(a => a.reg === m.ac); if (A) { ST.loc = ST.loc || {}; ST.loc[m.ac] = A.base; } save(); } }); } catch (e) {} }, 5000);
+setInterval(() => { try { if (!LOADED) return; (ST.log || []).forEach(m => { if (m.status === "done" && m.hmi && m.hmi.one && !m.hmi.released) { m.hmi.released = true; const A = AC.find(a => a.reg === m.ac); if (A) { ST.loc = ST.loc || {}; ST.loc[m.ac] = hStandby(A, m.hmi.site); } save(); } }); } catch (e) {} }, 5000);
 
 // ==================== 1.30: G-EMRX, Ember Medical Pharmaceuticals (Manchester): pharma flights instead of medevac call-outs ====================
 // Missions carry div "medical", so they count for Ember Medical but skip everything that belongs to patients (medical team, vital signs, records).
@@ -10772,6 +10773,127 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("change", e => { const t = e.target; if (!t) return; if (t.dataset && t.dataset.mvchk) { mvS().chk[t.dataset.mvchk] = t.checked; save(); } if (t.id === "mvXP") { const v = t.value.trim().replace(/[\\/]+$/, ""); if (!v || mvPathOK(v)) { mvS().xp = v; save(); } } });
 try { mvVis(); } catch (e) {}
+
+
+// ==================== 1.33: one flight per call-out, legs on every mission, AW139 scenes for major incidents, standby away from base, voice switch ====================
+// ---------- voice ----------
+{ const c = $("optVoice"); if (c) { const row = c.closest("label"), box = row.parentElement; row.querySelector("span").textContent = "Voice (text to speech)"; box.parentElement.insertBefore(Object.assign(document.createElement("div"), {className: "sh", textContent: "Sound"}), box.previousElementSibling); const L = document.createElement("div"); L.className = "list"; L.appendChild(row); box.parentElement.insertBefore(L, box.previousElementSibling);
+    c.addEventListener("change", () => { if (!c.checked && window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) {} }); } }
+POSTLOAD.push(() => { if (ST.mig133) return; ST.mig133 = 1; OPT().voice = false; if (/^\d/.test(ST.dest || "")) ST.dest = ""; const c = $("optVoice"); if (c) c.checked = false; save(); });
+
+// ---------- which leg is the job itself, and cutting a mission down to it ----------
+const legStop = L => !!L.refuelAt || /technical stop at|(first|next) sector|stop at .* for fuel/i.test(L.why || "") && !/^Continues after the fuel stop(?!.*technical stop)/i.test(L.why || "");
+function legCore(m) {   // [first, last] leg of the job: the patient's flight, the loaded flight, or the way out
+  const L = m.legs, n = L.length; let e = -1; const lastOf = f => { for (let i = n - 1; i >= 0; i--) if (!(m.div !== "heli" && L[i].heli) && f(L[i], i)) return i; return -1; };
+  if (m.div === "heli") { if (["hems", "winch", "mi", "search"].includes(m.type)) { e = 0; while (L[e].refuelAt && e < n - 1) e++; return [0, e]; } e = m.bo ? L.findIndex(x => x.b === m.bo.apt) : lastOf(hasPatient); if (m.bo && e >= 0) while (e < n - 1 && L[e].refuelAt) e++; }
+  else if (m.div === "cargo") { let k = -1; L.forEach((x, i) => { if (x.freight > 0 && (k < 0 || x.freight > L[k].freight)) k = i; }); e = k; }
+  else if (m.div === "maint") { e = m.aog && m.aog.stuck ? L.findIndex(x => x.b === m.aog.stuck) : 0; }
+  else if (m.rx) { e = m.rx.leg != null ? m.rx.leg : L.findIndex(x => !/position|to (collect|pick)|empty/i.test(x.why)); }
+  else if (!m.div) { e = m.standby ? 0 : lastOf(hasPatient); if (e < 0) e = lastOf(x => /^(donor|the donor|organ)|(heart|lungs?|liver|kidneys?|pancreas|organ)\b.*(flown|handed|to )|remains|coffin|on board/i.test(x.why)); }
+  if (e < 0) { e = 0; if (n > 1 && /^position|to collect|to pick up|empty/i.test(L[0].why)) e = 1; }
+  if (m.rx && e < n - 1 && /^(collect|position)/i.test(L[e].why)) e++;
+  // passengers who go out and come back: the way out, not the way home
+  while (e < n - 1 && legStop(L[e]) && !L[e].heli) e++;
+  let s = e; while (s > 0 && legStop(L[s - 1])) s--; return [s, e];
+}
+const EPOCH = 1.6e12, legShiftT = (x, d, k) => { if (typeof x === "number") return x > EPOCH && x < 3e12 && Number.isFinite(x) ? x + d : x; if (Array.isArray(x)) { x.forEach((v, i) => { x[i] = legShiftT(v, d); }); return x; } if (x && typeof x === "object") Object.keys(x).forEach(q => { if (!["id", "mid", "m", "t0"].includes(q)) x[q] = legShiftT(x[q], d, q); }); return x; };
+function legWindow(m, s, e) {   // keep legs s to e, and move everything that points at a leg or a time along with them
+  const n0 = m.legs.length, all = m.legs; if (s === 0 && e === n0 - 1) return m; const d = all[0].dep - all[s].dep, keep = i => i >= s && i <= e; m.legs = all.slice(s, e + 1); m.cs = m.legs.map(L => L.cs); if (m.flown) m.flown = [];
+  ["atc", "ocean", "turb"].forEach(k => { const o = m[k]; if (!o || typeof o !== "object") return; const r = {}; Object.keys(o).forEach(i => { if (keep(+i)) r[+i - s] = o[i]; }); m[k] = r; });
+  if (m.slots) m.slots = m.slots.filter(x => keep(x.i)).map(x => ({...x, i: x.i - s})); if (m.dgs) { m.dgs = m.dgs.filter(x => keep(x.leg)).map(x => ({...x, leg: x.leg - s})); if (!m.dgs.length) delete m.dgs; }
+  if (m.animals && m.animals.legs) { m.animals.legs = m.animals.legs.filter(keep).map(i => i - s); if (!m.animals.legs.length) m.animals.legs = [0]; }
+  ["peri", "sec", "big", "uld"].forEach(k => { const o = m[k]; if (!o) return; ["i", "i0"].forEach(q => { if (typeof o[q] === "number") { if (keep(o[q])) o[q] -= s; else o[q] = 0; } }); if (k === "sec" && o.n0) o.n0 = m.legs.length; });
+  if (m.md) { if (keep(m.md.i)) m.md.i -= s; else delete m.md; } if (m.bo) { if (keep(m.bo.leg)) m.bo.leg -= s; else delete m.bo; } if (m.rx && m.rx.leg != null) m.rx.leg = clampN(m.rx.leg - s, 0, m.legs.length - 1);
+  if (d) { m.legs.forEach(L => { L.dep += d; L.arr += d; }); Object.keys(m).forEach(k => { if (!["legs", "id", "call", "ref", "mi", "qra", "hmi", "incident", "hub"].includes(k)) m[k] = legShiftT(m[k], d, k); }); }
+  const ends = new Set(m.legs.flatMap(L => [L.a, L.b])), mids = new Set(m.legs.slice(0, -1).map(L => L.b)); if (m.gnd) m.gnd = m.gnd.filter(g => ends.has(g.apt) && !(g.dir === "from" && !m.legs.some(L => L.a === g.apt)) && !(g.dir === "to" && !m.legs.some(L => L.b === g.apt)));
+  if (m.fuelStops) m.fuelStops = m.fuelStops.filter(k => mids.has(k));
+  if (m.multi && Array.isArray(m.multi)) m.multi = [m.legs[0].a, ...m.legs.map(L => L.b)];
+  if (m.stops && Array.isArray(m.stops)) m.stops = m.stops.filter(x => ends.has(x.apt));
+  const cs = new Set(m.cs), gone = all.filter((_, i) => !keep(i)).map(L => L.cs).filter(c => c && !cs.has(c)); m.notes = (m.notes || []).filter(t => typeof t !== "string" || !gone.some(c => t.includes(c)) && !/^No return leg|two rotations/.test(t)); return m; }
+function nightFix(m) { const mids = new Set(m.legs.slice(0, -1).map(L => L.b)); if (m.nightStop && !mids.has(m.nightStop.apt)) { delete m.nightStop; m.notes = (m.notes || []).filter(t => !/night stop at/i.test(t)); m.legs.forEach(L => { const i = L.why.indexOf(" (crew night stop at "); if (i > 0) { let d = 0, j = i + 1; for (; j < L.why.length; j++) { if (L.why[j] === "(") d++; if (L.why[j] === ")" && !--d) break; } L.why = L.why.slice(0, i) + L.why.slice(j + 1); } }); } }
+const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// ---------- more legs than the mission has: carry on from where it ends ----------
+function legMore(m, A, n) {
+  const need = n - m.legs.length; if (need <= 0 || m.hand) return m; const heli = m.div === "heli", L0 = m.legs[m.legs.length - 1], blk = heli ? hMin : block, add = [], used = new Set(m.legs.flatMap(L => [L.a, L.b])), home = heli ? null : A.base; let last = null;
+  if (m.legs.length > 1 && !(L0.freight > 0) && !hasPatient(L0) && (heli || L0.b === home) && /return|home|standby|empty|position/i.test(L0.why)) { last = m.legs.pop(); }
+  let at = m.legs[m.legs.length - 1].b, cnt = n - m.legs.length; const T0 = m.legs[m.legs.length - 1], crew = (T0.ppl || []).filter(p => !/patient|baby/i.test(p.role || "")), end = heli ? null : home;
+  if (heli) { const H = hSites(A, "H"); let left_ = cnt; const mi = m.type === "mi" && m.hmi; while (left_ > 0) { const back = mi && at !== m.hmi.site; if (left_ === 1) { const k = hStandby(A, at); add.push(k === at ? null : [at, k, crew, standbyWhy(A, k)]); left_--; break; }
+      const from = back ? m.hmi.site : pick(H.filter(k => k !== at && nm(at, k) <= 90)) || pick(H.filter(k => k !== at)), to = pick(hNear(from, H.filter(k => k !== from)).slice(0, 4)), pt = {...person(null, 18, 84), role: "Patient"};
+      add.push([at, from, crew, back ? `Back to the scene at ${AP[from].c} for another casualty` : `Next task on the way: collect a patient from ${AP[from].n.replace(" helipad", "")}`]); add.push([from, to, [pt, ...crew], back ? `Casualty from the major incident flown to ${AP[to].n.replace(" helipad", "")}` : `Patient flown to ${AP[to].n.replace(" helipad", "")}`]); at = to; left_ -= 2; } }
+  else { const fit = k => m.div === "cargo" ? cargoOK(k) : AP[k].rw >= 1800 && rwOK(k), pool = Object.keys(AP).filter(k => AP[k].la != null && !isHeliSite(k) && fit(k)), what = {aviation: k => `On to ${where(k)} for the next part of the trip`, defence: k => `On to ${where(k)} for the next part of the tasking`, maint: k => `Engineers on to ${where(k)} for an inspection`, cargo: k => `Freight on to ${where(k)}`}[m.div] || (A.pharma ? k => `Medicines on to ${where(k)}` : k => `Medical team on to ${where(k)} to assess a patient for a later transfer`);
+    for (let i = 0; i < cnt; i++) { const lastOne = i === cnt - 1, mx = 900 + (i % 2) * 300; if (lastOne && end && at !== end && nm(at, end) < 5200) { add.push([at, end, crew, last && last.b === end ? last.why : `Return to ${where(end)}`]); at = end; break; }
+      const f = lo => pool.filter(k => !used.has(k) && k !== end && (d => d >= lo && d <= mx)(nm(at, k)) && (!lastOne ? !end || nm(k, end) < 3000 : true)); const k = pick(f(120)) || pool.filter(k => !used.has(k) && k !== at).sort((x, y) => nm(at, x) - nm(at, y))[0]; if (!k) break; used.add(k); add.push([at, k, crew, what(k)]); at = k; } }
+  let t = T0.arr + (heli ? 15 : 60) * 60000; const cs = heli ? null : missionCS(A, add.length, new Set(m.legs.map(L => L.cs)));
+  add.filter(Boolean).forEach(([a, b, ppl, why], i) => { const bk = blk(a, b); m.legs.push({a, b, dep: t, arr: t + bk * 60000, blk: bk, fl: heli ? 15 : cruise(a, b), d: Math.round(nm(a, b)), ppl, why, cs: heli ? T0.cs : cs[i], ...(heli ? {heli: true} : {}), ...(m.div === "cargo" ? {f7: T0.f7, freight: b === end && /^Return/.test(why) ? 0 : 20000 + R(30) * 1000} : {})}); t += (bk + (heli ? 15 : 60)) * 60000; });
+  m.cs = m.legs.map(L => L.cs); if (m.flown) m.flown = []; if (!heli) try { csSeq(m); } catch (e) {} return m; }
+
+// ---------- the number of flights: one unless you ask for more ----------
+const legWant = () => legCount(ST.dest);
+function legFit(m, A, n) {
+  if (!m || !m.legs || !m.legs.length || m.type === "chk") return m; const heli = m.div === "heli", mi = m.type === "mi", want = n || 0;
+  if (!want && heli && !mi) return m;                                                   // scene jobs keep the patient's flight to hospital and the standby leg
+  let min = 1; if (!want && (m.div === "maint" || m.standby || m.qra)) min = 2;          // the work happens between the two flights
+  let [s, e] = legCore(m); const N = m.legs.length, t = Math.max(want || min, 1), after = heli && s === 0 || m.div === "maint"; const was = N;
+  if (e - s + 1 < t) { while (e - s + 1 < t && (s > 0 || e < N - 1)) { if ((after || s === 0) && e < N - 1) e++; else if (s > 0) s--; else e++; } }
+  const pre = s, from = m.legs[s].a; legWindow(m, s, e); if (want > m.legs.length) legMore(m, A, want); nightFix(m); if (heli) { const rf = m.legs.filter(L => L.refuelAt).map(L => L.b); m.notes = (m.notes || []).filter(t => !/^Fuel: \d+ hot refuel/.test(t)); if (rf.length) m.notes.push(`Fuel: ${rf.length} hot refuel${rf.length > 1 ? "s" : ""} planned on the way (${rf.join(", ")}).`); }
+  m.notes = m.notes || []; if (pre > 0 || !heli && from !== locOf(A.reg)) m.notes.unshift(`The flying before this has already been done: ${m.tail || m.ac} is waiting at ${from} (${where(from)}).`);
+  if (mi && heli && m.hmi) { const one = m.legs.length === 1; m.hmi.one = one || undefined; m.label = "Major incident"; if (one) { const L = m.legs[0], c = AP[m.hmi.site].c; if (!L.ppl.some(p => /commander/i.test(p.role))) L.ppl = [...L.ppl, {...person(null, 38, 60), role: "Incident medical commander"}]; L.why = `MAJOR INCIDENT: ${m.hmi.what}. HEMS team and the incident medical commander flown to the scene at ${c}`; m.notes.push(`Land at the scene landing site at ${c}. The job ends there: the team stays, and the other aircraft and road ambulances on the incident board move the casualties.`); } else m.notes.push(`Major incident at ${AP[m.hmi.site].c}: you fly ${m.legs.length} legs. The other aircraft are on the incident board.`); }
+  if (m.mi && !heli && m.legs.length === 1) m.notes.push("The other casualties are on the aircraft shown on the incident board.");
+  if (!heli && m.legs.length === 1 && was > 1 && m.legs[0].b !== A.base) m.notes.push(`One flight: ${m.tail || m.ac} stays at ${m.legs[0].b} afterwards.`);
+  if (m.div === "cargo" && m.uld && m.legs.some(L => L.freight > 0) && !(m.uld.i < m.legs.length)) { delete m.uld; try { uldPlan(m); } catch (e) {} } return m; }
+
+// ---------- Air Ambulance: wait for the next call somewhere close, not always at base ----------
+function hStandby(A, from) {
+  const R0 = AC.find(a => a.reg === A.reg) || A, base = R0.base, d0 = nm(from, base); if (d0 <= 12) return base; const home = new Set(R0.home || ["United Kingdom"]);
+  const C = Object.keys(AP).filter(k => { const a = AP[k]; if (k === from || k === base || a.la == null || !home.has(a.k) || (isHeliSite(k) ? HSITE[k][7] !== "H" : !(a.rw > 400 || HELIFLEET.some(h => h.base === k)))) return false; const d = nm(from, k); return d <= Math.min(60, d0 * .75); }).sort((x, y) => nm(from, x) + (isHeliSite(x) ? 8 : 0) - nm(from, y) - (isHeliSite(y) ? 8 : 0)).slice(0, 4);
+  if (!C.length || Math.random() < (d0 > 110 ? .3 : .18)) return base; return C[Math.min(C.length - 1, Math.floor(Math.random() * Math.random() * C.length))]; }
+function standbyWhy(A, k) { const b = (AC.find(a => a.reg === A.reg) || A).base; return k === b ? "Return to base" : `Standby at ${AP[k].n.replace(" helipad", "")}, closer than base: ready for the next call from there`; }
+function hEnd(m, A) {   // swap the flight home for a short one to the best place to wait
+  if (!m || m.div !== "heli") return m; let i = m.legs.length; while (i > 1 && !hasPatient(m.legs[i - 1]) && /return to base|hot refuel at.*rotors|continues after the hot refuel/i.test(m.legs[i - 1].why) && /return to base|stood down/i.test(m.legs[m.legs.length - 1].why)) i--;
+  if (i >= m.legs.length || i < 1) return m; const P = m.legs[i - 1], at = P.b, F = m.legs[i], k = hStandby(A, at), txt = m.legs[m.legs.length - 1].why; m.legs.length = i; const bk = hMin(at, k);
+  if (k !== at) { const S = {...F, a: at, b: k, blk: bk, arr: F.dep + bk * 60000, d: Math.round(nm(at, k)), why: /^Return to base:|^Search stood down/i.test(txt) ? txt.replace(/ \(hot refuel[^)]*\)|: continues after the hot refuel at \w+/g, "").replace(/Return to base/i, k === realBase(A) ? "Return to base" : `Standby at ${AP[k].n.replace(" helipad", "")}`) : standbyWhy(A, k)}; delete S.refuelAt; m.legs.push(S); } m.cs = m.legs.map(L => L.cs); return m; }
+const realBase = A => (AC.find(a => a.reg === A.reg) || A).base;
+
+{ const _b = build; let DEPTH = 0; build = function (type, call, A_, retry) {
+    if (DEPTH) return _b.apply(this, arguments); const A = A_ || ac(), route = GO_ROUTE, dest = GO_DEST, n = route || dest ? 0 : legWant(); let m = null; DEPTH++;
+    try {
+      if (A.div === "heli") { GO_ROUTE = GO_DEST = null; const at = locOf(A.reg), H = at !== A.base && AP[at] && !(isHeliSite(at) && HSITE[at][7] !== "H") ? {...A, base: at} : A; try { m = _b(type, call, H, retry); if (m && m.legs.some(L => L.a === L.b || !(L.blk > 0))) m = null; } catch (e) { m = null; } if (!m) m = _b(type, call, A, retry); try { hEnd(m, A); } catch (e) { console.error(e); } if (H !== A) (m.notes = m.notes || []).push(`${A.reg} has been on standby at ${AP[at].n.replace(" helipad", "")} since the last job, so this one starts there.`); }
+      else for (let t = 0; t < 4; t++) { const r0 = GO_ROUTE, d0 = GO_DEST; m = _b(type, call, A_, retry); if (!m || !m.legs || !m.legs.some(L => L.a === L.b)) break; GO_ROUTE = r0; GO_DEST = d0; }
+    } finally { DEPTH--; }
+    if (!m || !m.legs || !m.legs.length) return m;
+    try {
+      if (A.div !== "heli" && route && !m.multi) routeShape(m, A, route);                // some job types build their own legs and used to ignore the Destination box
+      else if (A.div !== "heli" && dest && !m.multi && !m.legs.some(L => L.a === dest || L.b === dest)) routeShape(m, A, [dest]);
+      else if (!route && !dest) legFit(m, A, n);
+      if (route || dest) { GO_ROUTE = GO_DEST = null; }
+      sceneSet(m);
+    } catch (e) { console.error(e); } return m; }; }
+// after a job that ends at a scene, the crew moves to the nearest good place to wait
+setInterval(() => { try { if (!LOADED) return; (ST.log || []).slice(-30).forEach(m => { if (m.status !== "done" || m.div !== "heli" || m.freed || !m.legs.length) return; const k = m.legs[m.legs.length - 1].b; m.freed = 1; if (Date.now() - (m.doneAt || 0) > 864e5) return; if (isHeliSite(k) && HSITE[k][7] !== "H" && (ST.loc || {})[m.ac] === k) { const A = AC.find(a => a.reg === m.ac); if (A) ST.loc[m.ac] = hStandby(A, k); } save(); }); } catch (e) {} }, 5000);
+
+// ---------- AW139 scenes: the Ember AW139 Medevac add-on puts vehicles, crews and wrecks at the landing site ----------
+const SCNAME = {collision: "road collision, with damaged cars, police, ambulance and fire crews", rollover: "overturned vehicle, with police, ambulance and fire crews", vehicle_fire: "burning vehicle, with fire crews and hoses", response: "ambulance, police and fire crews at the landing site"};
+function sceneSet(m) {
+  if (!m || m.div !== "heli" || m.scene || !["mi", "hems"].includes(m.type)) return; const t = m.hmi ? m.hmi.what : m.legs[0].why, mi = !!m.hmi; let k = "response", say_ = "";
+  if (/pile-up/i.test(t)) { k = Math.random() < .4 ? "vehicle_fire" : "collision"; say_ = k === "vehicle_fire" ? "One vehicle is on fire" : "Several vehicles have collided"; }
+  else if (/(coach|bus|lorry) crash/i.test(t)) { k = Math.random() < .5 ? "rollover" : "collision"; say_ = `The ${/bus/i.test(t) ? "bus" : /lorry/i.test(t) ? "lorry" : "coach"} has ${k === "rollover" ? "overturned" : "collided with other vehicles"}`; }
+  else if (/tractor|quad bike/i.test(t)) k = "rollover"; else if (/collision|struck by a car|hit by (a|an) (car|lorry)|motorcyclist/i.test(t)) k = "collision";
+  m.scene = {k, layout: k === "response" && !/road|collision/i.test(t) ? "field" : "road"}; if (mi && say_) { m.scene.txt = say_; m.legs[0].why += `. ${say_}`; } }
+apiMission = (f => function (m) { const r = f(m); try { if (r && m.div === "heli" && m.scene) { const S = m.scene, k = S.k; r.scene_type = k; r.incident_type = {collision: "road traffic collision", rollover: "overturned vehicle", vehicle_fire: "vehicle fire after a collision", response: "emergency response"}[k];
+      r.incident = {type: r.incident_type, collision: k === "collision" || k === "vehicle_fire", rollover: k === "rollover", vehicle_fire: k === "vehicle_fire", fire_extinguished: k !== "vehicle_fire", description: S.txt || ""};
+      if (m.hmi) { const p = AP[m.hmi.site]; r.ember_type = m.type; r.type = "hems"; r.landing_zone = {name: S.layout === "road" ? "Closed carriageway at the scene" : "Sloping meadow above the scene", layout: S.layout, icao: m.hmi.site, city: p.c, lat: p.la, lon: p.lo}; } } } catch (e) { console.error(e); } return r; })(apiMission);
+// a one-flight major incident stays on the aircraft's data link for a while after landing, so the scene doesn't vanish at touchdown
+apiFiles = (f => function () { const r = f.apply(this, arguments); try { const act_ = ST.active ? byId(ST.active) : null, m = act_ || (ST.offer ? null : (ST.log || []).slice(-3).reverse().find(x => x.status === "done" && x.hmi && x.scene && Date.now() - (x.doneAt || 0) < 20 * 60000)); if (!m || !m.hmi || !m.scene || m.legs.length !== 1 || !(m.flown && m.flown[0])) return r;
+    const x = apiMission({...m, status: "active", flown: []}); x.status = "active"; x.current_leg = 1; const o = r["mission.json"]; if (o) o.mission = x; } catch (e) { console.error(e); } return r; })(apiFiles);
+{ const _rh = realismHTML; realismHTML = function (m) { let h = _rh(m); try { if (m && m.scene && m.div === "heli" && ["offer", "active"].includes(m.status)) { const inst = ST.mv && ST.mv.installed; h = `<div class="sub"><h3>Scene in X-Plane</h3><p class="opsn">${esc(SCNAME[m.scene.k][0].toUpperCase() + SCNAME[m.scene.k].slice(1))}.</p><p class="why">${m.hmi ? "Placed at the landing site by itself" : "Placed once you've chosen where to land"}, with the Ember AW139 Medevac add-on${inst ? "" : ` (AW139 Medevac tab)`} and the aircraft data API turned on.</p></div>` + h; } } catch (e) {} return h; }; }
+
+// ---------- the Destination row says what it does ----------
+{ const _ds = destShow; destShow = function () { const r = _ds.apply(this, arguments); try { const t = $("destTxt"), n = legWant(), heli = (ac() || {}).div === "heli"; if (!t) return r;
+      if (n) t.textContent = `Every call-out has ${n} flight${n === 1 ? "" : "s"} until you change this${n === 1 ? ": just the job itself, from A to B" : ""}.`;
+      else if (!ST.dest && !["airport", "route"].includes(ST.destMode)) t.textContent = heli ? "Scene and hospital jobs finish at the nearest good place to wait. Major incidents are one flight to the scene." : "A destination is picked for each call-out: one flight, from A to B. Choose Legs for more.";
+      document.querySelectorAll('#destRow [data-dmode="airport"],#destRow [data-dmode="route"]').forEach(b => { b.hidden = heli; }); } catch (e) {} return r; }; }
+{ const _rc = renderChips; renderChips = function () { const r = _rc.apply(this, arguments); try { destShow(); } catch (e) {} return r; }; }
 
 const UPDATE_URL = "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/update_manifest.json";
 const APPVER = () => (window.NL_APPVERSION || "2.28.0");
