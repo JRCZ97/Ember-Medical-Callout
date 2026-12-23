@@ -3,6 +3,12 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.35
+
+- **Ember Aviation jobs for Engineering.** When an aircraft in the Ember Aviation app (0.23 or later) breaks down and the go-team is called, the job appears on the Ember Engineering homepage. Fly the engineers there yourself and the aircraft can be ready sooner, or leave it to the go-team and Engineering earns its share.
+- **Ember Aviation's flights and results** now show on the Aviation homepage here.
+- **Fixed:** some Engineering job cards lost their extra panels, such as fault-finding, because two weather features got in each other's way.
+
 ## 1.34
 
 - **Fixed: a blank window saying "cannot connect with the framework core".** It happened when the app opened while another copy was still running in the system tray, or hadn't finished closing after an update. The new window now asks the other copy to save and close, then opens normally.

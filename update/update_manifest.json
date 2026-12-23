@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.33.0",
-  "displayVersion": "1.34",
+  "version": "2.34.0",
+  "displayVersion": "1.35",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5902185,
-  "sha256": "dd4c82a84e897f86ad7ec616451ba83caa6ec0b5bc4fead71ca4b08448cd33ee",
-  "notes": "Fixes the blank window when another copy was still running",
+  "size": 5911462,
+  "sha256": "26f961f32b9dc148fc414ff103efd4f4d38cb492b6f4848a51e70f2f34f04649",
+  "notes": "Ember Aviation repairs become Engineering jobs",
   "released": "2026-12-23"
 }
