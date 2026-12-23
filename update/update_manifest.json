@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.32.0",
-  "displayVersion": "1.33",
+  "version": "2.33.0",
+  "displayVersion": "1.34",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5899197,
-  "sha256": "20c3f4f5da37f91b84607d03d30a347825fd67aea4196501d89fc15765a73530",
-  "notes": "One flight per call-out, legs on every mission, AW139 scenes for major incidents, standby away from base, voice switch",
+  "size": 5902185,
+  "sha256": "dd4c82a84e897f86ad7ec616451ba83caa6ec0b5bc4fead71ca4b08448cd33ee",
+  "notes": "Fixes the blank window when another copy was still running",
   "released": "2026-12-23"
 }

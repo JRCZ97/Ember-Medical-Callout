@@ -3,6 +3,10 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.34
+
+- **Fixed: a blank window saying "cannot connect with the framework core".** It happened when the app opened while another copy was still running in the system tray, or hadn't finished closing after an update. The new window now asks the other copy to save and close, then opens normally.
+
 ## 1.33
 
 - **One flight per call-out, from A to B.** The positioning has already been done when a mission arrives: the aircraft and team are waiting where the job starts. A Falcon major incident is now the casualty's flight, and an Air Ambulance one is the flight to the scene. Long routes can still need a fuel stop. Engineering and quick-reaction jobs keep the flight home, because the work happens in between.
