@@ -3,6 +3,17 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.37
+
+- **Norway's Air Ambulance now covers the whole country.** 90 real places across Norway and Svalbard have been added for LN-EMH: 46 major incidents, 24 scene responses, 15 searches and 5 hoist rescues. Each has an incident that fits it, such as a pile-up on Strynefjellet, an avalanche above Trollfjord or a search on a Svalbard glacier. Patients and call-outs are made up.
+- **21 rescue bases.** Each call starts at the closest one, from HEMS Arendal to SAR Longyearbyen, and the helicopter waits at the nearest base afterwards.
+- **17 more hospitals,** from Kirkenes and Tromsø to Longyearbyen. Patients go to a trauma centre when one is close enough, otherwise to the nearest hospital.
+- **Hospital transfers, blood and organ runs** across the country, including blood from Harstad and organs to Rikshospitalet.
+- **New Area choice on the HEMS desk** for LN-EMH: All of Norway, or Near the helicopter to stay within about 120 nm.
+- Landing sites now show their coordinates.
+- Corrected the positions of 11 Norwegian hospital helipads.
+- Places: Norwegian Police (Politiloggen, NLOD 2.0), Kartverket, the Norwegian CAA and OurAirports.
+
 ## 1.36
 
 - **Air Ambulance helipads close far less often.** Closures were stacking up until roughly four in ten hospital helipads were shut. Now it's about one in a hundred, for hours or a couple of days instead of up to ten days, never two in the same region, and never the only hospital of its kind. Existing closures have been cleared.

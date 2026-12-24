@@ -1,10 +1,10 @@
 {
   "applicationId": "uk.co.embergroup.medical.callout",
-  "version": "2.35.0",
-  "displayVersion": "1.36",
+  "version": "2.36.0",
+  "displayVersion": "1.37",
   "resourcesURL": "https://raw.githubusercontent.com/JRCZ97/Ember-Medical-Callout/main/update/resources.neu",
-  "size": 5916389,
-  "sha256": "8aeafd8f5d7e3191e9f2213fc7861f374a04802f9dfca306d4159260dd3c325f",
-  "notes": "Air Ambulance helipads close far less often, and call-outs never route you to a closed one.",
+  "size": 5942279,
+  "sha256": "dbd2aea70e644daed5d3ee80b923b7c5836d9c38c2a1fa8e76c9d45e0f1fd6aa",
+  "notes": "Norway's Air Ambulance covers the whole country: 90 real places, 21 rescue bases and 17 more hospitals.",
   "released": "2026-12-24"
 }
