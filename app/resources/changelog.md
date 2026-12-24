@@ -3,6 +3,13 @@
 Versions are numbered 0.0x, where x is the release number. (The app keeps an internal
 version, 1.x.0, so that copies installed before the change still update automatically.)
 
+## 1.36
+
+- **Air Ambulance helipads close far less often.** Closures were stacking up until roughly four in ten hospital helipads were shut. Now it's about one in a hundred, for hours or a couple of days instead of up to ten days, never two in the same region, and never the only hospital of its kind. Existing closures have been cleared.
+- **Fixed: call-outs no longer route you to a closed helipad.** Closed pads aren't picked for any part of a job, including the flight to wait for the next call and extra legs. If a pad closes after a call-out arrives, the route changes to the next suitable open hospital and the notes say why. The alternate landing site is only used when no other suitable hospital is close enough.
+- **Fewer diversions in flight** for the Air Ambulance, and they never send you to another closed helipad.
+- **New setting:** Air Ambulance helipad closures can be Never, Rare or More often.
+
 ## 1.35
 
 - **Ember Aviation jobs for Engineering.** When an aircraft in the Ember Aviation app (0.23 or later) breaks down and the go-team is called, the job appears on the Ember Engineering homepage. Fly the engineers there yourself and the aircraft can be ready sooner, or leave it to the go-team and Engineering earns its share.
